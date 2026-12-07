@@ -1,6 +1,7 @@
 //! The toolbar above the table: sort, search width, buttons that fold into a menu.
 
 use super::*;
+use crate::gui::widgets::button_named;
 use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) const TOOLBAR_HEIGHT: f32 = 52.0;
@@ -54,12 +55,13 @@ pub(super) fn toolbar(g: &mut GuiApp, ui: &mut Ui, shown: usize, sizes: &Sizes) 
     let icon_only = fit.icon_only;
 
     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-        if button(
+        if button_named(
             ui,
             &theme,
             Some(Icon::Clipboard),
             if icon_only { "" } else { tl("Copy checklist") },
             true,
+            tl("Copy checklist"),
         )
         .tip(tl(
             "Copy the visible MRs as a Markdown release checklist (E)",
@@ -70,11 +72,18 @@ pub(super) fn toolbar(g: &mut GuiApp, ui: &mut Ui, shown: usize, sizes: &Sizes) 
         }
         super::super::export::button_and_panel(g, ui, icon_only);
         let select = if icon_only { "" } else { tl("Select") };
-        if button(ui, &theme, Some(Icon::List), select, g.bulk_mode)
-            .tip(tl(
-                "Bulk mode: tick several MRs to flag them, copy them or stop tracking them",
-            ))
-            .clicked()
+        if button_named(
+            ui,
+            &theme,
+            Some(Icon::List),
+            select,
+            g.bulk_mode,
+            tl("Select"),
+        )
+        .tip(tl(
+            "Bulk mode: tick several MRs to flag them, copy them or stop tracking them",
+        ))
+        .clicked()
         {
             g.bulk_mode = !g.bulk_mode;
             if !g.bulk_mode {
@@ -179,7 +188,7 @@ pub(super) fn display_button(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     } else {
         display_text(g)
     };
-    let response = button(ui, &theme, Some(icon), &text, false).tip(tl(
+    let response = button_named(ui, &theme, Some(icon), &text, false, &display_text(g)).tip(tl(
         "Sort, grouping, density and columns (S: next sort column, Shift+S: reverse, C: columns)",
     ));
     egui::Popup::menu(&response).show(|ui| {

@@ -349,8 +349,9 @@ const PREVIEW_LINES: usize = 6;
 pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     let theme = g.theme;
     let label = if icon_only { "" } else { tl("Export") };
-    let response = button(ui, &theme, Some(Icon::Download), label, false)
-        .tip(tl("Copy or save the MRs as CSV, Markdown or a chat list"));
+    let response =
+        super::widgets::button_named(ui, &theme, Some(Icon::Download), label, false, tl("Export"))
+            .tip(tl("Copy or save the MRs as CSV, Markdown or a chat list"));
     if response.clicked() {
         // Each opening starts from the picked MRs when there are some.
         g.export.rows = default_rows(g);
