@@ -93,11 +93,7 @@ pub(super) fn auto_polling(ui: &mut Ui, theme: &Theme, on: bool) {
             } else {
                 (tl("OFF"), theme.tones.gray)
             };
-            ui.add(
-                bevel_theme::Chip::new(text, tone)
-                    .strong()
-                    .font(fonts::semibold(theme.text_size - 2.5)),
-            );
+            ui.add(bevel_widgets::kit::Badge::new(text, tone).strong());
             ui.label(muted(theme, tl("Auto-polling")).size(theme.text_size - 1.0));
         })
         .response;

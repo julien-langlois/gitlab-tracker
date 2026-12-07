@@ -49,7 +49,7 @@ pub fn compact(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     ui.spacing_mut().item_spacing.y = 4.0;
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 8.0;
-                        ui.add(Chip::new(label, tone).strong());
+                        ui.add(bevel_widgets::kit::Badge::new(label, tone).strong());
                         ui.label(
                             mono(format!("#{}", latest.id), theme.text_size - 0.5)
                                 .color(theme.palette.text),

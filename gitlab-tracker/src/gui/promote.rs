@@ -5,7 +5,7 @@
 //! ticket; those ticked copy as a release checklist, show in the table, or
 //! give the `git cherry-pick` commands that bring them to the second branch.
 
-use bevel_theme::{fonts, Chip, Theme};
+use bevel_theme::{fonts, Theme};
 use egui::{Align, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
 use super::tip::{Tip, TipExt};

@@ -52,9 +52,7 @@ pub(super) fn threads(ui: &mut Ui, theme: &Theme, mr: &TrackedMr, me: Option<&st
                                     (tl("Reviewer's turn"), theme.tones.purple)
                                 }
                             };
-                            ui.add(
-                                Chip::new(text, tone).font(fonts::medium(theme.text_size - 2.5)),
-                            );
+                            ui.add(bevel_widgets::kit::Badge::new(text, tone));
                         });
                     });
                     ui.add(
@@ -103,7 +101,7 @@ pub(super) fn person(ui: &mut Ui, theme: &Theme, me: Option<&str>, display: &str
         }
         let response = response | ui.label(text);
         if is_me {
-            ui.add(Chip::new(tl("you"), theme.tones.blue).pill());
+            ui.add(bevel_widgets::kit::Badge::new(tl("you"), theme.tones.blue).pill());
         }
         if handle.is_some() {
             response.rich(Tip::new().person(display));

@@ -176,7 +176,7 @@ pub(super) fn panel(
                 ui.label(
                     RichText::new(tl("Stand-up")).font(fonts::semibold(theme.text_size + 2.0)),
                 );
-                ui.add(bevel_theme::Chip::new(&standup.since, theme.tones.blue).pill());
+                ui.add(bevel_widgets::kit::Badge::new(&standup.since, theme.tones.blue).pill());
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let changed = Settings {
                         last_copied: settings.last_copied,

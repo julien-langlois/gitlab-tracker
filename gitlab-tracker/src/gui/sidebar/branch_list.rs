@@ -108,8 +108,10 @@ pub(super) fn role_chip(
         BranchRole::Production => t.purple,
     };
     let tone = if branch.guessed { t.gray } else { tone };
-    let chip =
-        ui.add(Chip::new(tl(branch.role.label()), tone).font(fonts::medium(theme.text_size - 3.0)));
+    let chip = ui.add(bevel_widgets::kit::Badge::new(
+        tl(branch.role.label()),
+        tone,
+    ));
     let response = ui
         .interact(
             chip.rect,
@@ -268,10 +270,7 @@ pub(super) fn behind(
                 ),
                 theme.text_size,
             ));
-            ui.add(
-                Chip::new(branch, theme.tones.amber)
-                    .font(egui::FontId::monospace(theme.text_size - 2.5)),
-            );
+            ui.add(bevel_widgets::kit::Badge::new(branch, theme.tones.amber).mono());
         });
         ui.label(
             muted(

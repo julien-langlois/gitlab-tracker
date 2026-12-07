@@ -428,7 +428,7 @@ pub fn panel(g: &mut GuiApp, button: &egui::Response) {
                         );
                         if unread > 0 {
                             ui.add(
-                                bevel_theme::Chip::new(
+                                bevel_widgets::kit::Badge::new(
                                     &tn(unread as u64, "{n} new", "{n} new"),
                                     theme.tones.blue,
                                 )

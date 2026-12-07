@@ -5,7 +5,7 @@
 
 use std::collections::HashMap;
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, Color32, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
 use super::tip::{Tip, TipExt};

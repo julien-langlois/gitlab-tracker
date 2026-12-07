@@ -2,7 +2,7 @@
 //! list, or a board of columns), with a summary of the time on top. A click
 //! selects the MR, whose ticket the inspector shows.
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, CornerRadius, Layout, Margin, Rect, RichText, Sense, Ui, Vec2};
 use gitlab_tracker_core::LinkedTicket;
 
@@ -641,7 +641,7 @@ fn group_heading(
         ui.spacing_mut().item_spacing.x = 8.0;
         dot(ui, tone.fg, 8.0);
         ui.label(semibold(status, theme.text_size));
-        ui.add(Chip::new(&count.to_string(), theme.tones.gray).pill());
+        ui.add(bevel_widgets::kit::Badge::new(&count.to_string(), theme.tones.gray).pill());
         if let Some(time) = time {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let (clock, _) = ui.allocate_exact_size(Vec2::splat(11.0), Sense::hover());

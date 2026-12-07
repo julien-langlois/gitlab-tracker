@@ -203,7 +203,7 @@ pub(super) fn release_block(
         }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             let (caption, tone) = due_caption(r, t);
-            ui.add(Chip::new(&caption, tone.unwrap_or(t.gray)).pill());
+            ui.add(bevel_widgets::kit::Badge::new(&caption, tone.unwrap_or(t.gray)).pill());
         });
     });
     ui.add_space(6.0);

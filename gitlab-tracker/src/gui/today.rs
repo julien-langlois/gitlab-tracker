@@ -4,7 +4,7 @@
 //! project's `gitlab_username`, read from GitLab when the tab opens. A click
 //! shows the MR in its project's tab.
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
 use super::tip::{Tip, TipExt};

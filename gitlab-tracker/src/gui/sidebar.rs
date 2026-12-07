@@ -17,7 +17,7 @@ use crate::branch_flow::{BranchFlow, BranchRole, BranchSetting, FlowBranch};
 use crate::i18n::{tf, tl, tn};
 use crate::models::{BranchPresence, Effort, TrackedMr};
 use crate::utils::format_relative_date;
-use bevel_theme::{fonts, Chip};
+use bevel_theme::fonts;
 
 mod branch_list;
 mod filters;

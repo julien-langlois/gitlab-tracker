@@ -77,9 +77,7 @@ pub(super) fn side_row(
             ui.label(muted(theme, note).size(theme.text_size - 2.0));
         }
         if let Some((label, tone)) = chip {
-            ui.add(
-                Chip::new(&label.to_lowercase(), tone).font(fonts::medium(theme.text_size - 3.0)),
-            );
+            ui.add(bevel_widgets::kit::Badge::new(&label.to_lowercase(), tone));
         }
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             ui.add(

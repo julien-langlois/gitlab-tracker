@@ -334,8 +334,11 @@ pub(super) fn thread_card(
                                 let when = format_relative_date(&last.created_at);
                                 if waiting {
                                     ui.label(muted(theme, when));
-                                    ui.add(Chip::new(tl("Your turn"), theme.tones.orange))
-                                        .tip(tl("The last note is someone else's"));
+                                    ui.add(bevel_widgets::kit::Badge::new(
+                                        tl("Your turn"),
+                                        theme.tones.orange,
+                                    ))
+                                    .tip(tl("The last note is someone else's"));
                                 } else {
                                     ui.label(muted(theme, when));
                                 }
@@ -348,7 +351,7 @@ pub(super) fn thread_card(
                                 } else {
                                     (tl("Unresolved"), theme.tones.amber)
                                 };
-                                ui.add(Chip::new(label, tone));
+                                ui.add(bevel_widgets::kit::Badge::new(label, tone));
                                 match (&thread.path, thread.line) {
                                     (Some(path), line) => {
                                         let text = match line {

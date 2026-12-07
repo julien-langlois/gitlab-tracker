@@ -411,7 +411,10 @@ pub(super) fn urgent_row(
         let mut c = cell(ui, reasons_x, cols.reasons, left_aligned);
         c.spacing_mut().item_spacing.x = Columns::CHIP_GAP;
         for (key, weight) in &u.reasons {
-            c.add(Chip::new(tl(key), weight_tone(theme, *weight)).font(Columns::chip_font(theme)));
+            c.add(bevel_widgets::kit::Badge::new(
+                tl(key),
+                weight_tone(theme, *weight),
+            ));
         }
     }
 

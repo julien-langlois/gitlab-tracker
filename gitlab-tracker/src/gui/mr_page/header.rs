@@ -104,7 +104,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     }
                     ui.label(text);
                     if mine {
-                        ui.add(Chip::new(tl("you"), theme.tones.blue).pill());
+                        ui.add(bevel_widgets::kit::Badge::new(tl("you"), theme.tones.blue).pill());
                     }
                     let mut dates = Vec::new();
                     if let Some(at) = &mr.created_at {
@@ -445,8 +445,7 @@ pub fn behind_popup(
                 theme.text_size,
             ));
             ui.add(
-                Chip::new(&mr.target_branch, theme.tones.amber)
-                    .font(egui::FontId::monospace(theme.text_size - 2.5)),
+                bevel_widgets::kit::Badge::new(&mr.target_branch, theme.tones.amber).mono(),
             );
         });
         ui.label(

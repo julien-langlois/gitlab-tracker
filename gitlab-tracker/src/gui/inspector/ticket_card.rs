@@ -84,12 +84,12 @@ pub fn ticket_card(ui: &mut Ui, theme: &Theme, ticket: &gitlab_tracker_core::Lin
                         .color(theme.palette.accent),
                 );
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.add(Chip::new(
+                    ui.add(bevel_widgets::kit::Badge::new(
                         &ticket.status,
                         tones::ticket_status(&ticket.status, &theme.tones),
                     ));
                     if let Some(kind) = &ticket.tracker_type {
-                        ui.add(Chip::new(kind, theme.tones.gray));
+                        ui.add(bevel_widgets::kit::Badge::new(kind, theme.tones.gray));
                     }
                 });
             });

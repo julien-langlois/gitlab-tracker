@@ -368,7 +368,10 @@ pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> 
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.add(Chip::new(&ticket.status, theme.tones.blue));
+            ui.add(bevel_widgets::kit::Badge::new(
+                &ticket.status,
+                theme.tones.blue,
+            ));
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let id = ui
                     .add(

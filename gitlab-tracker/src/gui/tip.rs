@@ -8,7 +8,7 @@
 //! response.tip(tl("Settings (,)")) // "Settings" and a "," key cap
 //! ```
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Color32, CornerRadius, FontId, Margin, Response, RichText, Ui, Vec2};
 
 use super::icons::Icon;
@@ -327,7 +327,7 @@ fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
                     bg: theme.palette.content,
                     fg: theme.palette.text,
                 };
-                ui.add(Chip::new(id, tone).font(FontId::monospace(theme.text_size - 2.0)));
+                ui.add(bevel_widgets::kit::Badge::new(id, tone).mono());
                 if !title.is_empty() {
                     semibold_label(ui, theme, title);
                 }
@@ -483,7 +483,7 @@ fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing.x = 6.0;
                 for (text, tone) in chips {
-                    ui.add(Chip::new(text, *tone).font(fonts::medium(theme.text_size - 2.5)));
+                    ui.add(bevel_widgets::kit::Badge::new(text, *tone));
                 }
             });
         }

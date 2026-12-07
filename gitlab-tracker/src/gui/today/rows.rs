@@ -108,10 +108,10 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
             Layout::left_to_right(Align::Center),
             |ui| {
                 ui.set_width(PROJECT_WIDTH);
-                ui.add(
-                    Chip::new(&item.project, theme.tones.gray)
-                        .font(fonts::medium(theme.text_size - 2.5)),
-                );
+                ui.add(bevel_widgets::kit::Badge::new(
+                    &item.project,
+                    theme.tones.gray,
+                ));
             },
         );
     }

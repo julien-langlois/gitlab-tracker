@@ -609,7 +609,7 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
         Col::Ticket => match &r.ticket {
             Some((id, status)) => {
                 ui.label(mono(format!("#{id}"), theme.text_size - 1.0).color(theme.palette.accent));
-                ui.add(Chip::new(status, theme.tones.blue));
+                ui.add(bevel_widgets::kit::Badge::new(status, theme.tones.blue));
             }
             None => {
                 ui.label(muted(theme, "—"));
@@ -617,7 +617,7 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
         },
         Col::Queue => {
             if let Some((text, tone, hint)) = &r.queue {
-                ui.add(Chip::new(text, *tone))
+                ui.add(bevel_widgets::kit::Badge::new(text, *tone))
                     .rich(Tip::new().chip(text.as_str(), *tone).text(hint.as_str()));
             }
         }

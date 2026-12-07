@@ -2,7 +2,7 @@
 //! its jobs as a graph of stages as in GitLab, and the log of the job picked
 //! (the first failed one at first) under it, read from GitLab on demand.
 
-use bevel_theme::{fonts, Chip, Theme};
+use bevel_theme::{fonts, Theme};
 use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Ui, Vec2};
 
 use super::details;
@@ -140,7 +140,7 @@ fn card(
             row.style_mut().interaction.selectable_labels = false;
             row.spacing_mut().item_spacing.x = 10.0;
             row.label(muted(theme, if open { "▾" } else { "▸" }));
-            row.add(Chip::new(label, tone).strong());
+            row.add(bevel_widgets::kit::Badge::new(label, tone).strong());
             row.label(
                 mono(format!("#{}", pipeline.id), theme.text_size - 0.5).color(theme.palette.text),
             );

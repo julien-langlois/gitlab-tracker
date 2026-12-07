@@ -191,12 +191,12 @@ pub(super) fn approvals(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&P
                     ui.spacing_mut().item_spacing.x = 6.0;
                     ui.label(&rule.name);
                     if rule.approved {
-                        ui.add(Chip::new(tl("met"), theme.tones.green));
+                        ui.add(bevel_widgets::kit::Badge::new(tl("met"), theme.tones.green));
                     } else {
                         let missing = rule
                             .approvals_required
                             .saturating_sub(rule.approved_by.len() as u32);
-                        ui.add(Chip::new(
+                        ui.add(bevel_widgets::kit::Badge::new(
                             &tn(missing as u64, "needs {n}", "needs {n}"),
                             theme.tones.amber,
                         ));

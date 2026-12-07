@@ -155,10 +155,10 @@ pub(super) fn ready_row(
     c.spacing_mut().item_spacing.x = 6.0;
     match &r.ticket {
         Some((id, status)) => {
-            c.add(
-                Chip::new(&format!("#{id}"), theme.tones.blue)
-                    .font(fonts::medium(theme.text_size - 2.5)),
-            );
+            c.add(bevel_widgets::kit::Badge::new(
+                &format!("#{id}"),
+                theme.tones.blue,
+            ));
             c.add(
                 egui::Label::new(muted(theme, status).size(theme.text_size - 2.0))
                     .truncate()
