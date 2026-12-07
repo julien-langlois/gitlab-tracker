@@ -163,10 +163,17 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
                 regenerate |= dialog.branch != before;
                 ui.add_space(12.0);
                 ui.label(tl("Version"));
-                let edit = ui.add(
-                    egui::TextEdit::singleline(&mut dialog.version)
-                        .hint_text(tl("Unreleased"))
-                        .desired_width(110.0),
+                let edit = crate::gui::widgets::field(
+                    ui,
+                    &theme,
+                    &mut dialog.version,
+                    "changelog_version",
+                    crate::gui::widgets::FieldLook {
+                        hint: tl("Unreleased"),
+                        icon: None,
+                        width: 130.0,
+                        active: false,
+                    },
                 );
                 regenerate |= edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {

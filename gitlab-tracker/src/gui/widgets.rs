@@ -158,6 +158,47 @@ pub fn button_named(
     response
 }
 
+/// A small borderless button of `text` (the kit's ghost button): a link-like
+/// action beside other content, a calendar's arrows.
+pub fn ghost_button(ui: &mut Ui, text: &str) -> egui::Response {
+    ui.add(
+        kit::Button::new(text)
+            .variant(kit::Variant::Ghost)
+            .size(kit::ButtonSize::Small),
+    )
+}
+
+/// A small borderless ✕ (the kit's close glyph on a ghost button); `name` names
+/// it for a screen reader.
+pub fn close_button(ui: &mut Ui, name: &str) -> egui::Response {
+    ghost_icon_button(ui, name, |painter, rect, tint| {
+        kit::glyph::close(painter, rect.shrink(2.0), tint);
+    })
+}
+
+/// A small borderless button showing `icon` alone; `name` names it for a screen
+/// reader.
+pub fn ghost_icon(ui: &mut Ui, icon: Icon, name: &str) -> egui::Response {
+    ghost_icon_button(ui, name, move |painter, rect, tint| {
+        icons::paint(painter, rect, icon, tint);
+    })
+}
+
+fn ghost_icon_button(
+    ui: &mut Ui,
+    name: &str,
+    paint: impl FnOnce(&egui::Painter, Rect, Color32),
+) -> egui::Response {
+    let response = ui.add(
+        kit::Button::new("")
+            .variant(kit::Variant::Ghost)
+            .size(kit::ButtonSize::Small)
+            .icon(paint),
+    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name));
+    response
+}
+
 /// The kit button [`button`] draws.
 fn kit_button(icon: Option<Icon>, text: &str, primary: bool) -> kit::Button<'_> {
     let variant = if primary {

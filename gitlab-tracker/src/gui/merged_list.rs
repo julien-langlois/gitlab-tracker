@@ -165,9 +165,7 @@ pub fn banner(g: &mut GuiApp, ui: &mut Ui) {
                     .truncate(),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    close = ui
-                        .add(egui::Button::new(RichText::new("✕").color(tone.fg)).frame(false))
-                        .clicked();
+                    close = crate::gui::widgets::close_button(ui, tl("Close")).clicked();
                 });
             });
         });

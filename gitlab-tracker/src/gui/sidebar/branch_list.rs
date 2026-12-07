@@ -38,18 +38,28 @@ pub(super) fn branches(g: &mut GuiApp, ui: &mut Ui) {
                 .max_rect(row.response.rect)
                 .layout(Layout::right_to_left(Align::Center)),
         );
-        let small = |ui: &mut Ui, text: &str, hint: &str| {
-            ui.add(egui::Button::new(muted(&theme, text)).frame(false))
+        if !g.app.read_only
+            && crate::gui::widgets::close_button(&mut controls, tl("Stop tracking this branch"))
+                .tip(tl("Stop tracking this branch"))
+                .clicked()
+        {
+            removed = Some(branch.clone());
+        }
+        let small = |ui: &mut Ui, icon: Icon, hint: &str| {
+            crate::gui::widgets::ghost_icon(ui, icon, hint)
                 .tip(hint)
                 .clicked()
         };
-        if !g.app.read_only && small(&mut controls, "✕", tl("Stop tracking this branch")) {
-            removed = Some(branch.clone());
-        }
-        if i + 1 < count && small(&mut controls, "↓", tl("Move right in the table")) {
+        if i + 1 < count
+            && small(
+                &mut controls,
+                Icon::ArrowDown,
+                tl("Move right in the table"),
+            )
+        {
             moved = Some((i, i + 1));
         }
-        if i > 0 && small(&mut controls, "↑", tl("Move left in the table")) {
+        if i > 0 && small(&mut controls, Icon::ArrowUp, tl("Move left in the table")) {
             moved = Some((i, i - 1));
         }
     }
@@ -71,11 +81,17 @@ pub(super) fn branches(g: &mut GuiApp, ui: &mut Ui) {
     ui.add_space(4.0);
     let id = ui.make_persistent_id("new_branch");
     let mut draft: String = ui.data_mut(|d| d.get_temp(id).unwrap_or_default());
-    let response = ui.add(
-        egui::TextEdit::singleline(&mut draft)
-            .hint_text(RichText::new(tl("Add a branch, then Enter")))
-            .margin(Margin::symmetric(8, 5))
-            .desired_width(f32::INFINITY),
+    let response = crate::gui::widgets::field(
+        ui,
+        &theme,
+        &mut draft,
+        "new_branch",
+        crate::gui::widgets::FieldLook {
+            hint: tl("Add a branch, then Enter"),
+            icon: None,
+            width: ui.available_width(),
+            active: false,
+        },
     );
     if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
         let name = draft.trim().trim_start_matches('-').to_string();

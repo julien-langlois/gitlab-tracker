@@ -79,10 +79,8 @@ fn month(
     ui.horizontal(|ui| {
         ui.set_width(CELL.x * 7.0);
         let arrow = |ui: &mut Ui, text: &str| {
-            ui.add_sized(
-                CELL,
-                egui::Button::new(RichText::new(text).color(p.text_secondary)).frame(false),
-            )
+            ui.allocate_ui(CELL, |ui| crate::gui::widgets::ghost_button(ui, text))
+                .inner
         };
         if arrow(ui, "‹")
             .tip(crate::i18n::tl("Previous month"))
@@ -185,12 +183,7 @@ fn month(
             }
         });
     }
-    if ui
-        .add(
-            egui::Button::new(RichText::new(crate::i18n::tl("Today")).color(p.accent)).frame(false),
-        )
-        .clicked()
-    {
+    if crate::gui::widgets::ghost_button(ui, crate::i18n::tl("Today")).clicked() {
         picked = Some(today);
     }
     ui.data_mut(|d| d.insert_temp(id, shown));

@@ -189,9 +189,17 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
                 ui.label(
                     RichText::new(tl("Duration")).font(bevel_theme::fonts::medium(theme.text_size)),
                 );
-                ui.add(
-                    egui::TextEdit::singleline(&mut form.duration_input)
-                        .hint_text("1h30, 45m, 1.5"),
+                crate::gui::widgets::field(
+                    ui,
+                    &theme,
+                    &mut form.duration_input,
+                    "log_time_duration",
+                    crate::gui::widgets::FieldLook {
+                        hint: "1h30, 45m, 1.5",
+                        icon: None,
+                        width: 200.0,
+                        active: false,
+                    },
                 );
                 ui.end_row();
 

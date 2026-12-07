@@ -88,7 +88,8 @@ pub(super) fn merged_between(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &Fi
         }
         if on
             && ui
-                .add(egui::Button::new(muted(&theme, "✕")).frame(false))
+                .scope(|ui| crate::gui::widgets::close_button(ui, tl("Every merge day")))
+                .inner
                 .tip(tl("Every merge day"))
                 .clicked()
         {
