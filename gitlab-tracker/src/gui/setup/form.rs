@@ -1,7 +1,6 @@
 //! The form's building blocks: groups, folded rows, inputs, token inputs, banners.
 
 use super::*;
-use bevel_widgets::kit::paint::Crisp as _;
 
 /// A group of fields: its caption over a card (`aside` muted at the caption's
 /// right end).
@@ -265,37 +264,13 @@ pub(super) fn input_only(
         }
     });
     ui.add_space(5.0);
-    let height = theme.spacing.control_height + 6.0;
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(ui.available_width(), height),
-        egui::Sense::hover(),
-    );
-    let radius = CornerRadius::same(theme.radii.medium);
-    ui.painter().rect_filled(rect, radius, theme.palette.input);
-    let font = if look.mono {
-        egui::FontId::monospace(theme.text_size - 0.5)
-    } else {
-        egui::FontId::proportional(theme.text_size)
-    };
-    let edit = egui::TextEdit::singleline(text)
-        .id_salt(look.label)
-        .frame(egui::Frame::NONE)
-        .margin(Margin::ZERO)
+    let field = bevel_widgets::kit::Field::new(text)
+        .hint(look.hint)
         .password(secret)
-        .font(font)
-        .hint_text(RichText::new(look.hint).color(theme.palette.text_muted))
-        .align(egui::Align2::LEFT_CENTER);
-    let response = ui.put(rect.shrink2(Vec2::new(10.0, 0.0)), edit);
-    let border = if look.bad {
-        theme.tones.red.fg
-    } else if response.has_focus() {
-        theme.palette.accent
-    } else {
-        theme.palette.border
-    };
-    ui.painter()
-        .crisp_frame(rect, radius, egui::Color32::TRANSPARENT, border);
-    response
+        .error(look.bad)
+        .clear_button(None)
+        .id_salt(look.label);
+    if look.mono { field.mono() } else { field }.show(ui)
 }
 
 /// Under a field: its mistake in red, else what `help` draws.
@@ -316,7 +291,8 @@ pub(super) fn below(ui: &mut Ui, theme: &Theme, look: &Input<'_>, help: impl FnO
     }
 }
 
-/// A banner in `tone`: a mark on a round tile, the title, then what `lines` adds.
+/// A banner in `tone`: a mark on a round tile, the title, then what `lines` adds
+/// (the kit's [`bevel_widgets::kit::Callout`]).
 pub(super) fn banner(
     ui: &mut Ui,
     theme: &Theme,
@@ -325,33 +301,19 @@ pub(super) fn banner(
     title: &str,
     lines: impl FnOnce(&mut Ui),
 ) {
-    egui::Frame::new()
-        .fill(tone.bg)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            tone.fg.gamma_multiply(0.35),
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::symmetric(14, 12))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 12.0;
-                let (tile, _) = ui.allocate_exact_size(Vec2::splat(26.0), egui::Sense::hover());
-                ui.painter()
-                    .circle_filled(tile.center(), 13.0, tone.fg.gamma_multiply(0.2));
-                ui.painter().text(
-                    tile.center(),
-                    egui::Align2::CENTER_CENTER,
-                    mark,
-                    bevel_theme::fonts::semibold(theme.text_size),
-                    tone.fg,
-                );
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 4.0;
-                    ui.label(semibold(title, theme.text_size).color(tone.fg));
-                    lines(ui);
-                });
-            });
-        });
+    let font = bevel_theme::fonts::semibold(theme.text_size - 3.0);
+    bevel_widgets::kit::Callout::new("")
+        .tone(tone)
+        .title(title)
+        .icon(|painter, rect, color| {
+            painter.circle_filled(rect.center(), rect.width() / 2.0, color.gamma_multiply(0.2));
+            painter.text(
+                rect.center(),
+                egui::Align2::CENTER_CENTER,
+                mark,
+                font,
+                color,
+            );
+        })
+        .show_with(ui, lines);
 }

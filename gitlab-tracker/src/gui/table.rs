@@ -4,7 +4,7 @@
 //! card (selection ring, highlight of the MRs updated by the last refresh), and
 //! only the rows in view are laid out.
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use bevel_widgets::buttons::IconButton;
 use egui::{
     Align, Color32, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, Ui, UiBuilder,
@@ -25,7 +25,7 @@ use crate::i18n::{tf, tl, tn};
 use crate::models::{Effort, GitlabMrState, MrStatus};
 
 mod body;
-mod cells;
+pub(in crate::gui) mod cells;
 mod columns;
 mod export;
 mod filters;

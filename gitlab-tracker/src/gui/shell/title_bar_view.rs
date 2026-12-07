@@ -184,28 +184,20 @@ pub fn fetch_errors(g: &mut GuiApp, ui: &mut Ui) {
     };
     let theme = g.theme;
     let tone = theme.tones.red;
+    let title = tn(
+        failed.len() as u64,
+        "{n} MR could not be refreshed",
+        "{n} MRs could not be refreshed",
+    );
     let mut retry = false;
     egui::Frame::new()
-        .fill(tone.bg)
-        .corner_radius(CornerRadius::same(theme.radii.medium))
-        .inner_margin(Margin::symmetric(12, 8))
         .outer_margin(Margin::symmetric(16, 6))
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                ui.label(RichText::new("⚠").color(tone.fg));
-                let text = tn(
-                    failed.len() as u64,
-                    "{n} MR could not be refreshed",
-                    "{n} MRs could not be refreshed",
-                );
-                ui.label(
-                    RichText::new(text)
-                        .font(fonts::semibold(theme.text_size))
-                        .color(tone.fg),
-                );
-                ui.add(egui::Label::new(muted(&theme, *first)).truncate());
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            bevel_widgets::kit::Callout::new(first)
+                .title(&title)
+                .status(bevel_widgets::kit::Status::Danger)
+                .tone(tone)
+                .show_trailing(ui, |ui| {
                     retry = super::super::widgets::button(
                         ui,
                         &theme,
@@ -215,7 +207,6 @@ pub fn fetch_errors(g: &mut GuiApp, ui: &mut Ui) {
                     )
                     .clicked();
                 });
-            });
         });
     if retry {
         g.pending.push(Action::Refresh);

@@ -144,18 +144,13 @@ pub fn button(
 /// `name` still names it for a screen reader.
 pub fn button_named(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     icon: Option<Icon>,
     text: &str,
     primary: bool,
     name: &str,
 ) -> egui::Response {
-    let response = button(ui, theme, icon, text, primary);
-    if text.is_empty() {
-        response
-            .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name));
-    }
-    response
+    ui.add(kit_button(icon, text, primary).name(name))
 }
 
 /// A small borderless button of `text` (the kit's ghost button): a link-like
@@ -189,14 +184,13 @@ fn ghost_icon_button(
     name: &str,
     paint: impl FnOnce(&egui::Painter, Rect, Color32),
 ) -> egui::Response {
-    let response = ui.add(
+    ui.add(
         kit::Button::new("")
             .variant(kit::Variant::Ghost)
             .size(kit::ButtonSize::Small)
-            .icon(paint),
-    );
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name));
-    response
+            .icon(paint)
+            .name(name),
+    )
 }
 
 /// The kit button [`button`] draws.
@@ -332,10 +326,7 @@ pub fn hairline(ctx: &egui::Context, color: Color32) -> Stroke {
 /// The kit's card frame ([`kit::Card`]) with its border one device pixel wide
 /// (see [`hairline`]).
 pub fn card_frame(ui: &Ui, _theme: &Theme) -> egui::Frame {
-    let kit = kit::Kit::for_ui(ui);
-    kit::Card::new()
-        .frame(&kit)
-        .stroke(hairline(ui.ctx(), kit.border_soft))
+    kit::Card::new().frame_for(ui)
 }
 
 /// A full-width soft line between sections: the kit's [`kit::Divider`], flush.
@@ -414,38 +405,22 @@ pub fn card(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui))
     });
 }
 
-/// A figure in a card: its name, the value in large, and a caption below.
+/// A figure in a card: its name, the value in large, and a caption below
+/// ([`kit::Stat`]).
 pub fn kpi(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     label: &str,
     value: &str,
     value_color: Color32,
     caption: &str,
     caption_color: Color32,
 ) {
-    card_frame(ui, theme)
-        .inner_margin(Margin::symmetric(16, 14))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 6.0;
-            let kit = kit::Kit::for_ui(ui);
-            ui.label(
-                RichText::new(label)
-                    .font(kit.font(-1.0))
-                    .color(kit.text_secondary),
-            );
-            ui.label(
-                RichText::new(value)
-                    .font(FontId::new(kit.text_size + 11.0, kit.strong.clone()))
-                    .color(value_color),
-            );
-            ui.label(
-                RichText::new(caption)
-                    .font(kit.font(-1.5))
-                    .color(caption_color),
-            );
-        });
+    kit::Stat::new(label, value)
+        .value_color(value_color)
+        .caption(caption)
+        .caption_color(caption_color)
+        .show(ui);
 }
 
 /// A status dot followed by a caption: the kit's [`kit::LegendItem`].

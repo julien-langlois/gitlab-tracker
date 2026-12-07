@@ -114,21 +114,13 @@ pub(super) fn where_it_is(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<
             (glyph, label, tone)
         })
         .collect();
-    let small = ui
-        .style()
-        .text_styles
-        .get(&egui::TextStyle::Small)
-        .map_or(11.0, |f| f.size);
-    // As the chip draws it: "glyph label", padded 7 on each side.
+    // As the kit's badge draws it: the mark (a square of the text's height and
+    // a gap of 3), the label, padded 7 on each side.
+    let font = bevel_widgets::kit::Kit::for_ui(ui).font(-1.5);
+    let mark = ui.fonts_mut(|f| f.row_height(&font)) + 3.0;
     let chip_width = chips
         .iter()
-        .map(|(glyph, label, _)| {
-            text_width(
-                ui,
-                &format!("{glyph} {label}"),
-                egui::FontId::proportional(small),
-            ) + 14.0
-        })
+        .map(|(_, label, _)| text_width(ui, label, font.clone()) + mark + 14.0)
         .fold(0.0, f32::max);
     // Even lines, as tight as the chips allow.
     ui.spacing_mut().item_spacing.y = 4.0;
@@ -145,7 +137,7 @@ pub(super) fn where_it_is(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<
                 .rich(Tip::new().mono(&row.branch));
             });
             fixed(ui, chip_width, |ui| {
-                ui.add(Chip::new(&label, tone).glyph(glyph));
+                ui.add(crate::gui::inspector::presence_badge(glyph, &label, tone));
             });
             let deployed =
                 data.and_then(|d| d.deployments.iter().find(|dep| dep.reference == row.branch));

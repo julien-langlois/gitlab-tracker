@@ -135,61 +135,15 @@ pub fn persona_card(
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// A persona in Settings › Pages: a chip of a radio group.
-pub fn choice_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) -> egui::Response {
-    let p = &theme.palette;
-    let font = if on {
-        fonts::semibold(theme.text_size - 0.5)
-    } else {
-        fonts::medium(theme.text_size - 0.5)
-    };
-    let color = if on { p.text } else { p.text_secondary };
-    let galley = ui.painter().layout_no_wrap(text.to_owned(), font, color);
-    let size = Vec2::new(galley.size().x + 26.0, 32.0);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, text));
-    if ui.is_rect_visible(rect) {
-        let radius = CornerRadius::same(theme.radii.medium);
-        let (fill, stroke) = if on {
-            (p.selection, p.accent)
-        } else if response.hovered() {
-            (p.raised, p.text_muted)
-        } else {
-            (Color32::TRANSPARENT, p.border)
-        };
-        ui.painter().crisp_frame(rect, radius, fill, stroke);
-        ui.painter()
-            .galley(rect.center() - galley.size() / 2.0, galley, color);
-    }
-    focus_ring(ui, theme, &response, theme.radii.medium);
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+/// A persona in Settings › Pages: a chip of a radio group ([`bevel_widgets::kit::ChoiceChip`]).
+pub fn choice_chip(ui: &mut Ui, _theme: &Theme, text: &str, on: bool) -> egui::Response {
+    ui.add(bevel_widgets::kit::ChoiceChip::new(on, text))
 }
 
-/// A start page among the rail's: a pill, filled with the accent when picked.
-pub fn pick_pill(ui: &mut Ui, theme: &Theme, text: &str, on: bool) -> egui::Response {
-    let p = &theme.palette;
-    let color = if on { Color32::WHITE } else { p.text_secondary };
-    let galley =
-        ui.painter()
-            .layout_no_wrap(text.to_owned(), fonts::medium(theme.text_size - 1.0), color);
-    let size = Vec2::new(galley.size().x + 24.0, 30.0);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    response.widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, text));
-    if ui.is_rect_visible(rect) {
-        let radius = CornerRadius::same(15);
-        let (fill, stroke) = if on {
-            (p.accent_fill, p.accent_fill)
-        } else if response.hovered() {
-            (p.raised, p.text_muted)
-        } else {
-            (Color32::TRANSPARENT, p.border)
-        };
-        ui.painter().crisp_frame(rect, radius, fill, stroke);
-        ui.painter()
-            .galley(rect.center() - galley.size() / 2.0, galley, color);
-    }
-    focus_ring(ui, theme, &response, 15);
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+/// A start page among the rail's: a pill, filled with the accent when picked
+/// ([`bevel_widgets::kit::ChoiceChip::solid`]).
+pub fn pick_pill(ui: &mut Ui, _theme: &Theme, text: &str, on: bool) -> egui::Response {
+    ui.add(bevel_widgets::kit::ChoiceChip::new(on, text).solid())
 }
 
 /// What the rail will show, under the persona cards: the pages in it, the

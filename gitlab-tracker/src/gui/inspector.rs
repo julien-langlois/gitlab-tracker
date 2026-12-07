@@ -2,7 +2,7 @@
 //! review, effort, branches, labels, linked ticket, threads, pipelines, people,
 //! planning and history.
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, Margin, RichText, Sense, Stroke, Ui, Vec2};
 
 use super::icons::{self, Icon};

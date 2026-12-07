@@ -7,7 +7,7 @@
 //! What the list does not keep (merge checks, approval rules, the threads in full,
 //! deployments) is read when the page opens (`gitlab_detail`).
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
 
 use super::details::Folder;

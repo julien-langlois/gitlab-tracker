@@ -44,124 +44,119 @@ pub(super) fn cockpit_row(
             if zero && counts.hide_zeros && key.is_some() {
                 return None;
             }
-            let value_color = if zero {
-                theme.palette.text_muted
-            } else {
-                colors::foreground(*color, theme).unwrap_or(theme.palette.text)
-            };
-            let label_color = if zero {
-                theme.palette.text_muted
-            } else {
-                theme.palette.text_secondary
-            };
             // A count of the history lists the tracked MRs among those it counts.
             let of_history = of_history.filter(|_| counts.app.is_some());
             let clickable = key.as_ref().is_some_and(|k| counts.members.contains_key(k))
                 || of_history.is_some();
-            let (rect, response) = ui.allocate_exact_size(
-                Vec2::new(ui.available_width(), ROW_HEIGHT),
-                if clickable {
-                    Sense::click()
-                } else {
-                    Sense::hover()
-                },
-            );
-            if clickable && response.hovered() {
-                ui.painter().rect_filled(
-                    rect.expand2(Vec2::new(6.0, 0.0)),
-                    CornerRadius::same(theme.radii.small),
-                    theme.palette.raised,
-                );
-            }
-            let mut inner = ui.new_child(
-                egui::UiBuilder::new()
-                    .max_rect(rect)
-                    .layout(Layout::left_to_right(Align::Center)),
-            );
-            // The row takes the click, its label too.
-            inner.style_mut().interaction.selectable_labels = false;
+            let moved = key.as_deref().and_then(|key| trend(theme, counts, key));
+            let mut row = bevel_widgets::kit::MetricRow::new(label, value)
+                .color(colors::foreground(*color, theme).unwrap_or(theme.palette.text))
+                .dimmed(zero)
+                .clickable(clickable);
             if *nested {
-                inner.add_space(12.0);
+                row = row.indent(12.0);
             }
-            if history && key.is_none() {
-                let (clock, response) =
-                    inner.allocate_exact_size(Vec2::splat(11.0), Sense::hover());
-                super::super::icons::paint(
-                    inner.painter(),
-                    clock,
-                    super::super::icons::Icon::Clock,
-                    theme.palette.text_muted,
-                );
-                response.tip(tl(
+            let from_history = history && key.is_none();
+            if from_history {
+                row = row.icon(|painter, rect, color| {
+                    super::super::icons::paint(
+                        painter,
+                        rect,
+                        super::super::icons::Icon::Clock,
+                        color,
+                    );
+                });
+            }
+            if let Some(m) = &moved {
+                row = row
+                    .trend(m.trend, &m.text)
+                    .trend_tone(m.tone)
+                    .trend_name(&m.spoken);
+            }
+            let response = ui.add(row);
+            // One tooltip: what the figure counts, where it comes from, how it
+            // moved, and what a click does.
+            let counted: usize = value.parse().unwrap_or(0);
+            let history_list = of_history.zip(counts.app);
+            let mut tip = Tip::new();
+            let mut said = false;
+            if let Some((history, app)) = history_list {
+                tip = tip.text(super::super::merged_list::tip(app, history, counted));
+                said = true;
+            } else if let Some(hint) = key.as_deref().and_then(explain) {
+                tip = tip.text(tl(hint));
+                said = true;
+            }
+            if from_history {
+                tip = tip.text(tl(
                     "From the stats history since recording started, not the listed MRs",
                 ));
+                said = true;
             }
-            inner.label(RichText::new(label).color(label_color));
-            inner.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                ui.label(semibold(value, theme.text_size).color(value_color));
-                if let Some(key) = key {
-                    trend(ui, theme, counts, key);
-                }
-            });
-            let counted: usize = value.parse().unwrap_or(0);
-            if let (Some(history), Some(app)) = (of_history, counts.app) {
-                let response = response
-                    .rich(
-                        Tip::new()
-                            .text(super::super::merged_list::tip(app, history, counted))
-                            .hint(tl("Click to list them")),
-                    )
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
+            if let Some(m) = moved {
+                tip = tip.lines(&m.tip);
+                said = true;
+            }
+            if clickable {
+                tip = tip.hint(tl("Click to list them"));
+                said = true;
+            }
+            let response = if said { response.rich(tip) } else { response };
+            if let Some((history, _)) = history_list {
                 return response
                     .clicked()
                     .then(|| Pick::History(history, counted, label.clone()));
             }
-            let hint = key.as_deref().and_then(explain);
-            let response = match (hint, clickable) {
-                (Some(hint), true) => response
-                    .rich(Tip::new().text(tl(hint)).hint(tl("Click to list them")))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand),
-                (Some(hint), false) => response.tip(tl(hint)),
-                (None, true) => response
-                    .tip(tl("Click to list them"))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand),
-                (None, false) => response,
-            };
-            (clickable && response.clicked())
+            response
+                .clicked()
                 .then(|| Pick::Focus(key.clone().unwrap_or_default(), label.clone()))
         }
     }
 }
 
-/// "▲2" or "▼1" before a counter that moved since the list was first complete:
-/// green when it moved the right way, amber otherwise.
-pub(super) fn trend(ui: &mut Ui, theme: &Theme, counts: &Counts<'_>, key: &str) {
+/// How a counter moved since the list was first complete, for the kit's
+/// metric row ("▲ 2" before the value): green when it moved the right way, amber
+/// otherwise.
+pub(super) struct Moved {
+    pub(super) trend: bevel_widgets::kit::Trend,
+    pub(super) text: String,
+    pub(super) tone: Tone,
+    pub(super) tip: String,
+    /// What a screen reader says of the move ("+2 since 09:00").
+    pub(super) spoken: String,
+}
+
+/// How the counter `key` moved, if it did.
+pub(super) fn trend(theme: &Theme, counts: &Counts<'_>, key: &str) -> Option<Moved> {
+    use bevel_widgets::kit::Trend;
     let delta = counts.delta(key);
     if delta == 0 || key.starts_with("release:") {
-        return;
+        return None;
     }
     let good = matches!(key, "Mergeable" | "Recently updated" | "With ticket") == (delta > 0);
+    let trend = match (delta > 0, good) {
+        (true, true) => Trend::UpGood,
+        (true, false) => Trend::UpBad,
+        (false, true) => Trend::DownGood,
+        (false, false) => Trend::DownBad,
+    };
     let tone = if good {
         theme.tones.green
     } else {
         theme.tones.amber
     };
-    let arrow = if delta > 0 { "▲" } else { "▼" };
     let since = counts.since.unwrap_or("");
-    ui.label(
-        RichText::new(format!("{arrow}{}", delta.abs()))
-            .size(theme.text_size - 2.5)
-            .color(tone.fg),
-    )
-    .tip_lines(format!(
-        "{}\n{}",
-        tf(
-            "{delta} since {time}",
-            &[("delta", &format!("{delta:+}")), ("time", since)],
-        ),
-        tl("Green: good news · amber: to watch")
-    ));
+    let spoken = tf(
+        "{delta} since {time}",
+        &[("delta", &format!("{delta:+}")), ("time", since)],
+    );
+    Some(Moved {
+        trend,
+        text: delta.abs().to_string(),
+        tone,
+        tip: format!("{spoken}\n{}", tl("Green: good news · amber: to watch")),
+        spoken,
+    })
 }
 
 /// A release: its title and due date, a bar of merged / in progress / review /

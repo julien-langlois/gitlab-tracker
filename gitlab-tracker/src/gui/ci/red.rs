@@ -265,55 +265,32 @@ pub(in crate::gui) fn red_banner(ui: &mut Ui, theme: &Theme, red: &RedBranch) ->
         detail.push(title.clone());
     }
     let mut clicked = None;
-    egui::Frame::new()
-        .fill(tone.bg)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            tone.fg.gamma_multiply(0.4),
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(egui::Margin::symmetric(16, 10))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 12.0;
-                let (icon, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
-                super::super::icons::paint(
-                    ui.painter(),
-                    icon,
-                    super::super::icons::Icon::Pulse,
-                    tone.fg,
-                );
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 2.0;
-                    ui.label(
-                        egui::RichText::new(&title)
-                            .font(fonts::semibold(theme.text_size))
-                            .color(tone.fg),
-                    );
-                    ui.label(muted(theme, detail.join(" · ")));
-                });
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    // The one MR that arrived, else the first red pipeline.
-                    if let [(id, _)] = red.arrived.as_slice() {
-                        let label = tf("Open !{id}", &[("id", id)]);
-                        if button(ui, theme, None, &label, false).clicked() {
-                            clicked = Some(RedClick::Mr(id.clone()));
-                        }
-                    } else if !red.first_red.web_url.is_empty()
-                        && button(
-                            ui,
-                            theme,
-                            Some(super::super::icons::Icon::ExternalLink),
-                            tl("Open the first red pipeline"),
-                            false,
-                        )
-                        .clicked()
-                    {
-                        clicked = Some(RedClick::Url(red.first_red.web_url.clone()));
-                    }
-                });
-            });
+    let detail = detail.join(" · ");
+    bevel_widgets::kit::Callout::new(&detail)
+        .title(&title)
+        .tone(tone)
+        .icon(|painter, rect, color| {
+            super::super::icons::paint(painter, rect, super::super::icons::Icon::Pulse, color);
+        })
+        .show_trailing(ui, |ui| {
+            // The one MR that arrived, else the first red pipeline.
+            if let [(id, _)] = red.arrived.as_slice() {
+                let label = tf("Open !{id}", &[("id", id)]);
+                if button(ui, theme, None, &label, false).clicked() {
+                    clicked = Some(RedClick::Mr(id.clone()));
+                }
+            } else if !red.first_red.web_url.is_empty()
+                && button(
+                    ui,
+                    theme,
+                    Some(super::super::icons::Icon::ExternalLink),
+                    tl("Open the first red pipeline"),
+                    false,
+                )
+                .clicked()
+            {
+                clicked = Some(RedClick::Url(red.first_red.web_url.clone()));
+            }
         });
     clicked
 }

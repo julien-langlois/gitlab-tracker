@@ -2,9 +2,9 @@
 //! now (and for how long, the slowest stage flagged), and four figures week by
 //! week over the last six weeks, read from the dates the MRs already carry.
 
-use bevel_theme::{fonts, Theme, Tone};
+use bevel_theme::{fonts, Theme};
 use chrono::{DateTime, Utc};
-use egui::{CornerRadius, Margin, RichText, Sense, Ui, Vec2};
+use egui::{CornerRadius, RichText, Sense, Ui, Vec2};
 
 use super::tip::TipExt;
 use super::widgets::muted;
@@ -495,20 +495,16 @@ pub fn trend_tiles(ui: &mut Ui, theme: &Theme, trends: &[Trend]) {
         }
         ui.columns(per_row, |columns| {
             for (ui, t) in columns.iter_mut().zip(chunk) {
-                crate::gui::widgets::card_frame(ui, theme)
-                    .inner_margin(Margin::symmetric(16, 12))
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        tile(ui, theme, t);
-                    });
+                tile(ui, theme, t);
             }
         });
     }
 }
 
+/// A trend as the kit's figure tile ([`bevel_widgets::kit::Stat`]): this
+/// week's value, its change against the weeks before, and a bar per week.
 fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
-    ui.spacing_mut().item_spacing.y = 4.0;
-    ui.label(muted(theme, &t.name));
+    use bevel_widgets::kit::{Stat, Trend as Moved};
     let n = t.weeks.len();
     let current = t.weeks[n - 1];
     let before: Vec<f64> = t.weeks[n - 1 - t.period.before()..n - 1]
@@ -517,65 +513,7 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
         .copied()
         .collect();
     let average = (!before.is_empty()).then(|| before.iter().sum::<f64>() / before.len() as f64);
-    ui.horizontal(|ui| {
-        ui.label(
-            RichText::new(current.map_or("—".to_string(), t.format))
-                .font(fonts::semibold(theme.text_size + 8.0))
-                .color(theme.palette.text),
-        );
-        if let (Some(now), Some(avg)) = (current, average) {
-            let diff = now - avg;
-            if diff.abs() > f64::EPSILON {
-                let better = (diff > 0.0) == t.higher_is_better;
-                let tone: Tone = if better {
-                    theme.tones.green
-                } else {
-                    theme.tones.amber
-                };
-                let sign = if diff > 0.0 { "↑" } else { "↓" };
-                ui.label(
-                    RichText::new(format!("{sign} {}", (t.format)(diff.abs())))
-                        .font(fonts::semibold(theme.text_size - 1.5))
-                        .color(tone.fg),
-                )
-                .tip(tf(
-                    "against {avg} on average the weeks before",
-                    &[("avg", &(t.format)(avg))],
-                ));
-            }
-        }
-    });
-    // A bar per week, the current one in the accent.
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::hover());
-    let max = t.weeks.iter().flatten().fold(0.0_f64, |a, b| a.max(*b));
-    let bar_gap = 4.0;
-    let bar_w = (rect.width() - bar_gap * (n as f32 - 1.0)) / n as f32;
-    for (i, v) in t.weeks.iter().enumerate() {
-        let x = rect.left() + i as f32 * (bar_w + bar_gap);
-        let color = if i == n - 1 {
-            theme.palette.accent
-        } else {
-            theme.palette.accent.gamma_multiply(0.35)
-        };
-        let h = match v {
-            Some(v) if max > 0.0 => ((*v / max) as f32 * rect.height()).max(3.0),
-            Some(_) => 3.0,
-            None => 0.0,
-        };
-        let bar = egui::Rect::from_min_max(
-            egui::pos2(x, rect.bottom() - h),
-            egui::pos2(x + bar_w, rect.bottom()),
-        );
-        if h > 0.0 {
-            ui.painter().rect_filled(bar, CornerRadius::same(2), color);
-        } else {
-            ui.painter().hairline_h(
-                egui::Rangef::new(x, x + bar_w),
-                rect.bottom() - 0.5,
-                theme.palette.border_soft,
-            );
-        }
-    }
+    let value = current.map_or("—".to_string(), t.format);
     let caption = if t.weeks.iter().all(Option::is_none) {
         tn(
             t.weeks.len() as u64,
@@ -585,7 +523,47 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
     } else {
         t.caption.clone()
     };
-    ui.label(muted(theme, caption).size(theme.text_size - 2.0));
+    let moved = match (current, average) {
+        (Some(now), Some(avg)) if (now - avg).abs() > f64::EPSILON => {
+            let up = now > avg;
+            let better = up == t.higher_is_better;
+            let trend = match (up, better) {
+                (true, true) => Moved::UpGood,
+                (true, false) => Moved::UpBad,
+                (false, true) => Moved::DownGood,
+                (false, false) => Moved::DownBad,
+            };
+            // Better in green, worse in amber: a change to watch, not an alarm.
+            let tone = if better {
+                theme.tones.green
+            } else {
+                theme.tones.amber
+            };
+            let diff = (t.format)((now - avg).abs());
+            // What a screen reader says: the direction, in the user's language.
+            let spoken = if up {
+                tf("{n} above average", &[("n", &diff)])
+            } else {
+                tf("{n} below average", &[("n", &diff)])
+            };
+            Some((trend, tone, diff, (t.format)(avg), spoken))
+        }
+        _ => None,
+    };
+    let mut stat = Stat::new(&t.name, &value).bars(&t.weeks).caption(&caption);
+    if let Some((trend, tone, text, _, spoken)) = &moved {
+        stat = stat
+            .trend(*trend, text)
+            .trend_tone(*tone)
+            .trend_name(spoken);
+    }
+    let response = stat.show(ui);
+    if let Some((_, _, _, avg, _)) = moved {
+        response.tip(tf(
+            "against {avg} on average the weeks before",
+            &[("avg", &avg)],
+        ));
+    }
 }
 
 #[cfg(test)]

@@ -17,7 +17,7 @@ pub(super) fn body(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
             ui.horizontal(|ui| {
                 ui.label(muted(&theme, tf("Profile: {name}", &[("name", &profile)])));
                 ui.with_layout(egui::Layout::right_to_left(Align::Center), |ui| {
-                    ui.add(Chip::new(label, tone).glyph("●").pill());
+                    ui.add(bevel_widgets::kit::Badge::new(label, tone).dot().pill());
                 });
             });
             effort_blocks(ui, &theme, score, tone);

@@ -765,37 +765,21 @@ fn row(ui: &mut egui::Ui, theme: &Theme, line: &Line, several: bool) -> bool {
         .clicked()
 }
 
-/// Nothing to list: a quiet bell and why.
-fn empty(ui: &mut egui::Ui, theme: &Theme, nothing_at_all: bool) {
+/// Nothing to list: a quiet bell and why ([`bevel_widgets::kit::EmptyState`]).
+fn empty(ui: &mut egui::Ui, _theme: &Theme, nothing_at_all: bool) {
     ui.add_space(26.0);
-    ui.vertical_centered(|ui| {
-        let (rect, _) = ui.allocate_exact_size(Vec2::splat(52.0), Sense::hover());
-        ui.painter()
-            .circle_filled(rect.center(), 26.0, theme.palette.border_soft);
-        super::icons::paint(
-            ui.painter(),
-            egui::Rect::from_center_size(rect.center(), Vec2::splat(22.0)),
-            super::icons::Icon::Bell,
-            theme.palette.text_muted,
-        );
-        ui.add_space(10.0);
-        ui.label(
-            RichText::new(if nothing_at_all {
-                tl("You're all caught up")
-            } else {
-                tl("Nothing of this kind")
-            })
-            .font(fonts::semibold(theme.text_size + 1.0)),
-        );
-        ui.add_space(4.0);
-        ui.label(
-            muted(
-                theme,
-                tl("Merges, status changes and pipelines of every open project show up here."),
-            )
-            .size(theme.text_size - 1.0),
-        );
-    });
+    bevel_widgets::kit::EmptyState::new(if nothing_at_all {
+        tl("You're all caught up")
+    } else {
+        tl("Nothing of this kind")
+    })
+    .text(tl(
+        "Merges, status changes and pipelines of every open project show up here.",
+    ))
+    .icon(|painter, rect, color| {
+        super::icons::paint(painter, rect, super::icons::Icon::Bell, color)
+    })
+    .show(ui);
     ui.add_space(26.0);
 }
 

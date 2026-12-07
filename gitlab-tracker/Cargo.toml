@@ -117,10 +117,10 @@ egui_extras = { version = "0.37", optional = true, default-features = false }
 git-cliff-core = { version = "2.14", optional = true, default-features = false }
 # Same version as egui_commonmark: the description is rewritten before it is shown.
 pulldown-cmark = { version = "0.13", optional = true, default-features = false }
-bevel-i18n = { version = "0.1.1", optional = true }
-bevel-theme = { version = "0.1.1", optional = true, features = ["fonts"] }
-bevel-widgets = { version = "0.1.1", optional = true }
-bevel-window = { version = "0.1.1", optional = true, features = ["egui"] }
+bevel-i18n = { version = "0.1.2", optional = true }
+bevel-theme = { version = "0.1.2", optional = true, features = ["fonts"] }
+bevel-widgets = { version = "0.1.2", optional = true }
+bevel-window = { version = "0.1.2", optional = true, features = ["egui"] }
 
 # Releasing the console a Start-menu launch of the window opens (cli.rs).
 [target.'cfg(windows)'.dependencies]

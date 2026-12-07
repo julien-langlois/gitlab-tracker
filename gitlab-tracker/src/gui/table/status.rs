@@ -1,7 +1,6 @@
 //! The status strip under the toolbar: counts by status, legend, next-step chips.
 
 use super::*;
-use bevel_widgets::kit::paint::Crisp as _;
 
 /// The MRs of the list by status at a glance: a bar, a segment per status as
 /// wide as its share, over a legend with the counts. A click on either shows
@@ -116,8 +115,8 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
     }
 }
 
-/// A status of the legend: its dot, its name, its count; filled when `on`,
-/// faded when `dim` (another status is picked).
+/// A status of the legend under the bar: its dot, name and count, filled when
+/// it is the filter in use, dimmed when another one is ([`bevel_widgets::kit::LegendChip`]).
 pub(super) fn legend_item(
     ui: &mut Ui,
     theme: &Theme,
@@ -126,61 +125,17 @@ pub(super) fn legend_item(
     on: bool,
     dim: bool,
 ) -> egui::Response {
-    let tone = tones::status_tone(kind, &theme.tones);
-    let name_font = fonts::medium(theme.text_size - 1.5);
-    let count_font = fonts::semibold(theme.text_size - 1.5);
-    let text_color = if dim {
-        theme.palette.text_muted
-    } else {
-        theme.palette.text_secondary
-    };
-    let name = ui
-        .painter()
-        .layout_no_wrap(tl(kind.name()).to_string(), name_font, text_color);
-    let number = ui.painter().layout_no_wrap(
-        count.to_string(),
-        count_font,
-        if dim {
-            theme.palette.text_muted
-        } else {
-            theme.palette.text
-        },
-    );
-    let size = Vec2::new(
-        10.0 + 7.0 + 6.0 + name.size().x + 6.0 + number.size().x + 10.0,
-        24.0,
-    );
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let radius = CornerRadius::same(12);
-    if on {
-        ui.painter().crisp_frame(rect, radius, tone.bg, tone.fg);
-    } else if response.hovered() {
-        ui.painter().rect_filled(rect, radius, theme.palette.raised);
-    }
-    let swatch = tones::status_swatch(kind, &theme.tones);
-    let dot = if dim {
-        swatch.gamma_multiply(0.35)
-    } else {
-        swatch
-    };
-    let mut x = rect.left() + 10.0;
-    ui.painter()
-        .circle_filled(egui::pos2(x + 3.5, rect.center().y), 3.5, dot);
-    x += 13.0;
-    let name_width = name.size().x;
-    ui.painter().galley(
-        egui::pos2(x, rect.center().y - name.size().y / 2.0),
-        name,
-        text_color,
-    );
-    x += name_width + 6.0;
-    ui.painter().galley(
-        egui::pos2(x, rect.center().y - number.size().y / 2.0),
-        number,
-        theme.palette.text,
-    );
-    super::super::widgets::focus_ring(ui, theme, &response, 12);
-    response
+    let count = count.to_string();
+    ui.add(
+        bevel_widgets::kit::LegendChip::new(
+            tl(kind.name()),
+            &count,
+            tones::status_tone(kind, &theme.tones),
+        )
+        .dot_color(tones::status_swatch(kind, &theme.tones))
+        .selected(on)
+        .dimmed(dim),
+    )
 }
 
 /// The tone of a next-step bucket: mine in orange, the rest by stage.
@@ -259,77 +214,25 @@ pub(super) fn next_chips(g: &mut GuiApp, ui: &mut Ui) {
     }
 }
 
-/// A rounded chip with a dot, a name and a count; filled when `on`.
+/// A rounded chip with a dot, a name and a count; filled when `on`
+/// ([`bevel_widgets::kit::LegendChip`], outlined, the count in the tone).
 pub(super) fn pill(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     name: &str,
     count: usize,
     tone: Tone,
     on: bool,
     dim: bool,
 ) -> egui::Response {
-    let font = fonts::medium(theme.text_size - 1.5);
-    let text_color = if dim {
-        theme.palette.text_muted
-    } else {
-        theme.palette.text_secondary
-    };
-    let name_g = ui
-        .painter()
-        .layout_no_wrap(name.to_owned(), font.clone(), text_color);
-    let count_g = ui.painter().layout_no_wrap(
-        count.to_string(),
-        fonts::semibold(theme.text_size - 1.5),
-        if count > 0 && !dim {
-            tone.fg
-        } else {
-            theme.palette.text_muted
-        },
-    );
-    let size = Vec2::new(
-        10.0 + 13.0 + name_g.size().x + 6.0 + count_g.size().x + 10.0,
-        24.0,
-    );
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let radius = CornerRadius::same(12);
-    if on {
-        ui.painter().crisp_frame(rect, radius, tone.bg, tone.fg);
-    } else if response.hovered() {
-        ui.painter().rect_filled(rect, radius, theme.palette.raised);
-    } else {
-        ui.painter().crisp_frame(
-            rect,
-            radius,
-            egui::Color32::TRANSPARENT,
-            theme.palette.border_soft,
-        );
-    }
-    let mut x = rect.left() + 10.0;
-    ui.painter().circle_filled(
-        egui::pos2(x + 3.5, rect.center().y),
-        3.5,
-        if dim {
-            tone.fg.gamma_multiply(0.35)
-        } else {
-            tone.fg
-        },
-    );
-    x += 13.0;
-    let w = name_g.size().x;
-    ui.painter().galley(
-        egui::pos2(x, rect.center().y - name_g.size().y / 2.0),
-        name_g,
-        text_color,
-    );
-    x += w + 6.0;
-    ui.painter().galley(
-        egui::pos2(x, rect.center().y - count_g.size().y / 2.0),
-        count_g,
-        theme.palette.text,
-    );
-    super::super::widgets::focus_ring(ui, theme, &response, 12);
-    response
+    let count = count.to_string();
+    ui.add(
+        bevel_widgets::kit::LegendChip::new(name, &count, tone)
+            .selected(on)
+            .dimmed(dim)
+            .outlined()
+            .count_in_tone(),
+    )
 }
 
 /// "Conflict · 1 MR (14 %)" and what a click does, on a segment or a legend item.

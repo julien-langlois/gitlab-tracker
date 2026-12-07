@@ -321,7 +321,7 @@ pub(super) fn branch_cell(ui: &mut Ui, theme: &Theme, cell: BranchCell) {
 
 /// Paints a presence glyph (see `tones::presence`) as shapes centered on
 /// `center`: the font's glyphs sit off center, each by its own offset.
-pub(super) fn presence_glyph(
+pub(in crate::gui) fn presence_glyph(
     painter: &egui::Painter,
     center: egui::Pos2,
     glyph: &str,
@@ -553,7 +553,7 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
         Col::Ci => ci_cell(ui, theme, r.pipeline),
         Col::Effort => match r.effort {
             Some((label, tone)) => {
-                ui.add(Chip::new(label, tone).glyph("●").pill());
+                ui.add(bevel_widgets::kit::Badge::new(label, tone).dot().pill());
             }
             None => {
                 ui.label(muted(theme, "—"));
@@ -571,7 +571,7 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
             ui.label(RichText::new(r.threads.to_string()).color(color));
         }
         Col::Activity => {
-            ui.add(Chip::new(r.activity.0, r.activity.1).glyph("●"));
+            ui.add(bevel_widgets::kit::Badge::new(r.activity.0, r.activity.1).dot());
         }
         Col::Labels => {
             if r.labels.is_empty() {

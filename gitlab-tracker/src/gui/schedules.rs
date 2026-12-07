@@ -139,45 +139,24 @@ pub fn banner(
         ),
     };
     let mut open = None;
-    egui::Frame::new()
-        .fill(red.bg)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            red.fg.gamma_multiply(0.4),
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(egui::Margin::symmetric(16, 10))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 12.0;
-                let (icon, _) = ui.allocate_exact_size(Vec2::splat(20.0), Sense::hover());
-                icons::paint(ui.painter(), icon, Icon::Pulse, red.fg);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 2.0;
-                    ui.label(
-                        egui::RichText::new(&title)
-                            .font(fonts::semibold(theme.text_size))
-                            .color(red.fg),
-                    );
-                    ui.label(super::widgets::muted(theme, &detail));
-                });
-                if let Some(run) = s.runs.last().filter(|r| !r.web_url.is_empty()) {
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        if super::widgets::button(
-                            ui,
-                            theme,
-                            Some(Icon::ExternalLink),
-                            tl("Open the last run"),
-                            false,
-                        )
-                        .clicked()
-                        {
-                            open = Some(run.web_url.clone());
-                        }
-                    });
+    bevel_widgets::kit::Callout::new(&detail)
+        .title(&title)
+        .tone(red)
+        .icon(|painter, rect, color| icons::paint(painter, rect, Icon::Pulse, color))
+        .show_trailing(ui, |ui| {
+            if let Some(run) = s.runs.last().filter(|r| !r.web_url.is_empty()) {
+                if super::widgets::button(
+                    ui,
+                    theme,
+                    Some(Icon::ExternalLink),
+                    tl("Open the last run"),
+                    false,
+                )
+                .clicked()
+                {
+                    open = Some(run.web_url.clone());
                 }
-            });
+            }
         });
     open
 }

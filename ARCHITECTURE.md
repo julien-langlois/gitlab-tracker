@@ -156,9 +156,12 @@ no state of its own beyond what the views need (page, panels, text being edited)
   controls in `gui/widgets.rs` (button, switch, field, badge, chip, bar, avatar,
   spinner, key/value rows, card frame, rule) and the page-level segmented
   controls, stacked bars, legends, keycaps, section headers and the digest
-  callout are the kit's. Hand-drawn pieces remain only where the kit has no
-  equivalent (clickable legend chips with counts, banners with their own icon and
-  body, empty states with an icon, rich metric rows, charts).
+  callout are the kit's, and so are (bevel 0.1.2) the status legend chips, the
+  persona choice chips, the presence badges, the Cockpit's metric rows and KPI
+  tiles, Flow's trend tiles, the banners (setup, CI, schedules, refresh errors,
+  merged-list gap), the empty states and the setup fields. Hand-drawn pieces
+  remain for charts, the freeze banner (a whole-banner click and a side chip),
+  the tables and the page-specific cards.
 
 ---
 

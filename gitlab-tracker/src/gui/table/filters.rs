@@ -176,7 +176,6 @@ pub(super) fn removable_chip(ui: &mut Ui, theme: &Theme, text: &str, tone: Tone)
 
 /// No row to show: why, and the way back.
 pub(super) fn empty_state(g: &mut GuiApp, ui: &mut Ui) {
-    let theme = g.theme;
     let nothing_tracked = g.app.mrs.is_empty();
     let narrowed = g.app.focus.is_some()
         || g.app.status_pick.is_some()
@@ -185,52 +184,41 @@ pub(super) fn empty_state(g: &mut GuiApp, ui: &mut Ui) {
         || !g.app.input.trim().is_empty()
         || g.app.config.hide_merged;
     ui.add_space(72.0);
-    ui.vertical_centered(|ui| {
-        let (rect, _) = ui.allocate_exact_size(Vec2::splat(64.0), Sense::hover());
-        ui.painter()
-            .circle_filled(rect.center(), 32.0, theme.palette.raised);
-        let icon = if nothing_tracked {
-            Icon::MergeRequests
-        } else {
-            Icon::Search
-        };
-        icons::paint(
-            ui.painter(),
-            Rect::from_center_size(rect.center(), Vec2::splat(28.0)),
-            icon,
-            theme.palette.text_muted,
-        );
-        ui.add_space(14.0);
-        let (title, text) = if nothing_tracked {
-            (
-                tl("No merge request tracked yet"),
-                tl("Type an MR number in the search field and press Enter, or @ and a milestone to track all of its MRs."),
-            )
-        } else {
-            (
-                tl("No merge request matches"),
-                tl("The view, the search or the cockpit selection hides every tracked MR."),
-            )
-        };
-        ui.label(semibold(title, theme.text_size + 2.0));
-        ui.add_space(4.0);
-        ui.label(muted(&theme, text));
-        ui.add_space(16.0);
-        if nothing_tracked {
-            if button(ui, &theme, Some(Icon::Search), tl("Track an MR"), true).clicked() {
-                g.focus_search = true;
-            }
-        } else if narrowed
-            && button(ui, &theme, Some(Icon::Close), tl("Show every MR"), true).clicked()
-        {
-            for what in [Undo::Focus, Undo::View, Undo::Search] {
-                apply_undo(g, what);
-            }
-            if g.app.config.hide_merged {
-                apply_undo(g, Undo::HideMerged);
-            }
+    let icon = if nothing_tracked {
+        Icon::MergeRequests
+    } else {
+        Icon::Search
+    };
+    let (title, text, action) = if nothing_tracked {
+        (
+            tl("No merge request tracked yet"),
+            tl("Type an MR number in the search field and press Enter, or @ and a milestone to track all of its MRs."),
+            Some(tl("Track an MR")),
+        )
+    } else {
+        (
+            tl("No merge request matches"),
+            tl("The view, the search or the cockpit selection hides every tracked MR."),
+            narrowed.then(|| tl("Show every MR")),
+        )
+    };
+    let mut empty = bevel_widgets::kit::EmptyState::new(title)
+        .text(text)
+        .icon(|painter, rect, color| icons::paint(painter, rect, icon, color));
+    if let Some(action) = action {
+        empty = empty.action(action);
+    }
+    let clicked = empty.show(ui).is_some_and(|r| r.clicked());
+    if clicked && nothing_tracked {
+        g.focus_search = true;
+    } else if clicked {
+        for what in [Undo::Focus, Undo::View, Undo::Search] {
+            apply_undo(g, what);
         }
-    });
+        if g.app.config.hide_merged {
+            apply_undo(g, Undo::HideMerged);
+        }
+    }
 }
 
 /// The search field. It filters the table as you type; Enter on an MR number

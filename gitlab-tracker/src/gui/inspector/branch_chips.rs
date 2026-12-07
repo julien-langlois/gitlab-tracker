@@ -80,7 +80,7 @@ pub(in crate::gui) fn branches(
                     response.rich(Tip::new().mono(&row.branch));
                 }
                 ui.add_space(BRANCH_CHIP_GAP - 8.0);
-                ui.add(Chip::new(label, tone).glyph(glyph));
+                ui.add(presence_badge(glyph, label, tone));
                 detail_fits = detail_width <= ui.available_width();
                 if detail_fits && !detail.is_empty() {
                     ui.label(muted(&theme, detail.as_str()));
@@ -116,4 +116,16 @@ pub(in crate::gui) fn branches(
             }
         }
     });
+}
+
+/// A branch presence as a badge: its glyph (●, ○, ◐…) drawn as shapes, then its
+/// label, in its tone.
+pub(in crate::gui) fn presence_badge<'a>(
+    glyph: &'a str,
+    label: &'a str,
+    tone: bevel_theme::Tone,
+) -> bevel_widgets::kit::Badge<'a> {
+    bevel_widgets::kit::Badge::new(label, tone).icon(move |painter, rect, color| {
+        crate::gui::table::cells::presence_glyph(painter, rect.center(), glyph, color);
+    })
 }

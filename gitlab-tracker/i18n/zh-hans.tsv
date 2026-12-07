@@ -598,6 +598,8 @@ clipboard	Copied	已复制
 	4 weeks	4 周
 	Quarter	季度
 	against {avg} on average the weeks before	之前几周平均为 {avg}
+	{n} above average	比平均高 {n}
+	{n} below average	比平均低 {n}
 	{time} · usually {usual}	{time} · 通常 {usual}
 	Waiting on {who}: {what}	等待 {who}：{what}
 	Hi {who}, could you have a look at !{id} "{title}" when you can? (waiting for {time})	你好 {who}，方便时能看一下 !{id}「{title}」吗？（已等待 {time}）

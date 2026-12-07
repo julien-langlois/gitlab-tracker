@@ -598,6 +598,8 @@ clipboard	Copied	Copiado
 	4 weeks	4 semanas
 	Quarter	Trimestre
 	against {avg} on average the weeks before	frente a {avg} de media las semanas anteriores
+	{n} above average	{n} por encima de la media
+	{n} below average	{n} por debajo de la media
 	{time} · usually {usual}	{time} · normalmente {usual}
 	Waiting on {who}: {what}	Esperando a {who}: {what}
 	Hi {who}, could you have a look at !{id} "{title}" when you can? (waiting for {time})	Hola {who}, ¿podrías echar un vistazo a !{id} "{title}" cuando puedas? (esperando desde hace {time})

@@ -7,8 +7,7 @@
 //! so a banner says how many of the count it shows, while the list is still the
 //! one the count opened.
 
-use bevel_theme::fonts;
-use egui::{Align, CornerRadius, Layout, Margin, RichText, Ui};
+use egui::{Margin, Ui};
 
 use super::table::GroupBy;
 use super::{GuiApp, Page};
@@ -132,43 +131,29 @@ pub fn banner(g: &mut GuiApp, ui: &mut Ui) {
     }
     let theme = g.theme;
     let tone = theme.tones.blue;
-    let mut close = false;
-    egui::Frame::new()
-        .fill(tone.bg)
-        .corner_radius(CornerRadius::same(theme.radii.medium))
-        .inner_margin(Margin::symmetric(12, 8))
+    let title = tf(
+        "{label}: {shown} of the {counted} MRs are tracked here",
+        &[
+            ("label", &gap.label),
+            ("shown", &shown.to_string()),
+            ("counted", &gap.counted.to_string()),
+        ],
+    );
+    let text = tf(
+        "the stats count {n} more, not in your tracked MRs",
+        &[("n", &(gap.counted - shown).to_string())],
+    );
+    let close = egui::Frame::new()
         .outer_margin(Margin::symmetric(16, 6))
         .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                ui.label(RichText::new("ℹ").color(tone.fg));
-                ui.label(
-                    RichText::new(tf(
-                        "{label}: {shown} of the {counted} MRs are tracked here",
-                        &[
-                            ("label", &gap.label),
-                            ("shown", &shown.to_string()),
-                            ("counted", &gap.counted.to_string()),
-                        ],
-                    ))
-                    .font(fonts::semibold(theme.text_size))
-                    .color(tone.fg),
-                );
-                ui.add(
-                    egui::Label::new(super::widgets::muted(
-                        &theme,
-                        tf(
-                            "the stats count {n} more, not in your tracked MRs",
-                            &[("n", &(gap.counted - shown).to_string())],
-                        ),
-                    ))
-                    .truncate(),
-                );
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    close = crate::gui::widgets::close_button(ui, tl("Close")).clicked();
-                });
-            });
-        });
+            bevel_widgets::kit::Callout::new(&text)
+                .title(&title)
+                .tone(tone)
+                .dismissible_named(tl("Close"))
+                .show(ui)
+                .dismissed
+        })
+        .inner;
     if close {
         g.merged_gap = None;
     }

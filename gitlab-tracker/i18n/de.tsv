@@ -598,6 +598,8 @@ clipboard	Copied	Kopiert
 	4 weeks	4 Wochen
 	Quarter	Quartal
 	against {avg} on average the weeks before	gegenüber durchschnittlich {avg} in den Wochen davor
+	{n} above average	{n} über dem Durchschnitt
+	{n} below average	{n} unter dem Durchschnitt
 	{time} · usually {usual}	{time} · üblich {usual}
 	Waiting on {who}: {what}	Wartet auf {who}: {what}
 	Hi {who}, could you have a look at !{id} "{title}" when you can? (waiting for {time})	Hallo {who}, könntest du dir !{id} „{title}“ ansehen, wenn du Zeit hast? (wartet seit {time})
