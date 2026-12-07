@@ -19,7 +19,10 @@ pub(super) fn log_panel(
     let narrow = ui.available_width() < 480.0;
     egui::Frame::new()
         .fill(theme.palette.chrome)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

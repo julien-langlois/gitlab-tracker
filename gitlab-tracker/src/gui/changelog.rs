@@ -131,7 +131,7 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     }
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
         .corner_radius(egui::CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(20));
     let mut close = false;
@@ -209,7 +209,7 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
                             if done.markdown.is_empty() {
                                 ui.label(muted(&theme, tl("Nothing to put in it: no commit since the last release, or every one is skipped by the config.")));
                             } else {
-                                theme.card_frame().show(ui, |ui| {
+                                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                                     ui.set_width(ui.available_width());
                                     egui::ScrollArea::vertical()
                                         .max_height(ctx.content_rect().height() * 0.55)

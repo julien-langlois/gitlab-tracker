@@ -47,7 +47,10 @@ pub(super) fn group_with(
     ui.add_space(6.0);
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(14))
         .show(ui, |ui| {
@@ -70,7 +73,7 @@ pub(super) fn fold_row(ui: &mut Ui, theme: &Theme, title: &str, detail: &str, ic
         ui.painter().rect_filled(rect, radius, theme.palette.panel);
     }
     // Dashed outline: optional, not there yet.
-    let stroke = Stroke::new(
+    let stroke = egui::Stroke::new(
         1.0,
         if hovered {
             theme.palette.accent.gamma_multiply(0.6)
@@ -324,7 +327,10 @@ pub(super) fn banner(
 ) {
     egui::Frame::new()
         .fill(tone.bg)
-        .stroke(Stroke::new(1.0, tone.fg.gamma_multiply(0.35)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            tone.fg.gamma_multiply(0.35),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

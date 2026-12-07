@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet, HashSet};
 
 use bevel_theme::{fonts, Theme};
 use chrono::{DateTime, Duration, Local, Utc};
-use egui::{Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, Ui, Vec2};
+use egui::{Align2, Color32, CornerRadius, FontId, Rect, Sense, Ui, Vec2};
 
 use super::board::{self, Figure, GAP};
 use super::jump::{Entry, Jumps};

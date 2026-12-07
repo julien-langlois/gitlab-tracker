@@ -8,6 +8,7 @@ pub(super) const TITLE_BAR_HEIGHT: f32 = 40.0;
 pub(super) fn title_bar(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes, page: Page) {
     let theme = g.theme;
     egui::Panel::top("title_bar")
+        .show_separator_line(false)
         .exact_size(TITLE_BAR_HEIGHT)
         .frame(egui::Frame::new().fill(theme.palette.chrome))
         .show(ui, |ui| {

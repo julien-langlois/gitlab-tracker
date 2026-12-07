@@ -294,7 +294,10 @@ pub fn bar(
     let height = size + 13.0;
     egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(3))
         .show(ui, |ui| {

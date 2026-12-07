@@ -337,8 +337,7 @@ pub(super) fn kpi(
     caption_color: Color32,
     trend: Option<&Trend>,
 ) {
-    theme
-        .card_frame()
+    crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

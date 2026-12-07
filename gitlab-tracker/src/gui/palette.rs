@@ -2,7 +2,7 @@
 //! any tracked MR by typing part of its name.
 
 use bevel_theme::{fonts, Theme};
-use egui::{CornerRadius, Key, Margin, Modifiers, Sense, Stroke, Vec2};
+use egui::{CornerRadius, Key, Margin, Modifiers, Sense, Vec2};
 
 use super::icons::{self, Icon};
 use super::widgets::{field, muted, FieldLook};
@@ -299,7 +299,7 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
 
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(12));
     let modal = egui::Modal::new(egui::Id::unique("command_palette"))

@@ -79,7 +79,7 @@ fn summary(ui: &mut Ui, theme: &Theme, pipeline: &Pipeline, plan: &Plan) {
     let accent = theme.palette.accent;
     egui::Frame::new()
         .fill(accent.gamma_multiply(0.08))
-        .stroke(Stroke::new(1.0, accent.gamma_multiply(0.35)))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), accent.gamma_multiply(0.35)))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(14, 10))
         .show(ui, |ui| {
@@ -303,7 +303,10 @@ fn legend(ui: &mut Ui, theme: &Theme) {
 fn panel(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

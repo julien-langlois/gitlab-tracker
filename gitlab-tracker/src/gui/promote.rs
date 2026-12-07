@@ -124,7 +124,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         .auto_shrink(false)
         .show(ui, |ui| {
             // The ready MRs, as a table.
-            theme.card_frame().inner_margin(egui::Margin::ZERO).show(ui, |ui| {
+            crate::gui::widgets::card_frame(ui, &theme).inner_margin(egui::Margin::ZERO).show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 egui::Frame::new()
                     .inner_margin(egui::Margin::symmetric(16, 14))
@@ -195,7 +195,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             let side = (ui.available_width() * 0.4).clamp(380.0, 560.0);
             let commands_card = |ui: &mut Ui, copied: &mut Option<Copied>, action: &mut Option<Action>| {
                 let commands = commands(&picked, &from, &to);
-                theme.card_frame().show(ui, |ui| {
+                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.horizontal(|ui| {
                         ui.label(semibold(
@@ -240,7 +240,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                     ui.add_space(10.0);
                     egui::Frame::new()
                         .fill(theme.palette.content)
-                        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+                        .stroke(crate::gui::widgets::hairline(ui.ctx(), theme.palette.border_soft))
                         .corner_radius(CornerRadius::same(theme.radii.medium))
                         .inner_margin(egui::Margin::symmetric(12, 10))
                         .show(ui, |ui| {
@@ -266,7 +266,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 });
                 if !completed.is_empty() && !picked.is_empty() {
                     ui.add_space(16.0);
-                    theme.card_frame().show(ui, |ui| {
+                    crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                         ui.set_width(ui.available_width());
                         ui.spacing_mut().item_spacing.y = 6.0;
                         ui.label(semibold(
@@ -281,7 +281,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             };
             let side_cards = |ui: &mut Ui, show: &mut Option<String>, action: &mut Option<Action>| {
                 ui.spacing_mut().item_spacing.y = 16.0;
-                theme.card_frame().show(ui, |ui| {
+                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.spacing_mut().item_spacing.y = 8.0;
                     ui.label(semibold(
@@ -308,7 +308,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         ));
                     }
                 });
-                theme.card_frame().show(ui, |ui| {
+                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.spacing_mut().item_spacing.y = 8.0;
                     ui.label(semibold(
@@ -365,7 +365,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         *action = Some(Action::ShowOpen);
                     }
                 });
-                theme.card_frame().show(ui, |ui| {
+                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     ui.spacing_mut().item_spacing.y = 8.0;
                     ui.label(semibold(

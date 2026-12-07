@@ -343,7 +343,10 @@ fn lifecycle(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let tone = super::next::tone(&step, &theme);
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

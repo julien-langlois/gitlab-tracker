@@ -80,6 +80,7 @@ pub fn screen_with_jumps(
     let theme = g.theme;
     if let Some(width) = sizes.views {
         egui::Panel::left(egui::Id::unique((id, "nav")))
+            .show_separator_line(false)
             .exact_size(width)
             .resizable(false)
             .frame(theme.panel_frame())
@@ -102,6 +103,7 @@ pub fn screen_with_jumps(
     }
     if let Some(width) = sizes.inspector {
         egui::Panel::right(egui::Id::unique((id, "inspector")))
+            .show_separator_line(false)
             .exact_size(width)
             .resizable(false)
             .frame(theme.panel_frame())

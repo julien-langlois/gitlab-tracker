@@ -20,7 +20,7 @@ use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
 
 use bevel_theme::{Theme, Tone};
-use egui::{Align, CornerRadius, Layout, Margin, RichText, Stroke, Ui, Vec2};
+use egui::{Align, CornerRadius, Layout, Margin, RichText, Ui, Vec2};
 use zeroize::Zeroizing;
 
 use super::icons::Icon;

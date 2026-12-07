@@ -6,6 +6,7 @@ use bevel_widgets::kit::paint::Crisp as _;
 pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     egui::Panel::bottom("status_bar")
+        .show_separator_line(false)
         .exact_size(28.0)
         .frame(
             egui::Frame::new()

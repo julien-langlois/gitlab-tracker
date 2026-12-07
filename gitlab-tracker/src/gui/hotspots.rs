@@ -270,8 +270,7 @@ pub fn card(
         analyze(app, by_file, lockfiles, now)
     });
     let mut click = None;
-    theme
-        .card_frame()
+    crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(egui::Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

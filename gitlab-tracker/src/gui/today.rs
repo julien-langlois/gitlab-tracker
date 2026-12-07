@@ -195,7 +195,10 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 ui.spacing_mut().item_spacing = Vec2::new(8.0, 8.0);
                 for kind in empty {
                     egui::Frame::new()
-                        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+                        .stroke(crate::gui::widgets::hairline(
+                            ui.ctx(),
+                            theme.palette.border,
+                        ))
                         .corner_radius(CornerRadius::same(theme.radii.medium))
                         .inner_margin(egui::Margin::symmetric(12, 8))
                         .show(ui, |ui| {

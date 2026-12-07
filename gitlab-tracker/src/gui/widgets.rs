@@ -313,6 +313,23 @@ pub fn focus_ring(ui: &Ui, theme: &Theme, response: &egui::Response, radius: u8)
     }
 }
 
+/// A one-device-pixel stroke in `color`, for a frame's border: with the frame's rect
+/// on the pixel grid (egui rounds it), the border is one sharp pixel at any scale,
+/// where a 1-point stroke tints a second, paler pixel row at 125 % or 150 %.
+pub fn hairline(ctx: &egui::Context, color: Color32) -> Stroke {
+    Stroke::new(
+        bevel_widgets::kit::paint::hairline_width(ctx.pixels_per_point()),
+        color,
+    )
+}
+
+/// The theme's card frame with its border one device pixel wide (see [`hairline`]).
+pub fn card_frame(ui: &Ui, theme: &Theme) -> egui::Frame {
+    theme
+        .card_frame()
+        .stroke(hairline(ui.ctx(), theme.palette.border_soft))
+}
+
 /// A full-width soft line between sections.
 pub fn rule(ui: &mut Ui, theme: &Theme) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
@@ -422,7 +439,7 @@ pub fn field(
 
 /// A card on the content area, with a title.
 pub fn card(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
-    theme.card_frame().show(ui, |ui| {
+    crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.vertical(|ui| {
             ui.label(semibold(title, theme.text_size));
@@ -443,8 +460,7 @@ pub fn kpi(
     caption: &str,
     caption_color: Color32,
 ) {
-    theme
-        .card_frame()
+    crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

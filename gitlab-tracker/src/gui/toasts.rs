@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use bevel_theme::{fonts, Theme, Tone};
-use egui::{CornerRadius, Margin, RichText, Sense, Stroke, Vec2};
+use egui::{CornerRadius, Margin, RichText, Sense, Vec2};
 
 use super::tip::TipExt;
 use super::widgets::muted;
@@ -219,7 +219,10 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
                 let alpha = (left / FADE).clamp(0.0, 1.0) as f32;
                 let response = egui::Frame::new()
                     .fill(theme.palette.raised.gamma_multiply(alpha))
-                    .stroke(Stroke::new(1.0, theme.palette.border.gamma_multiply(alpha)))
+                    .stroke(crate::gui::widgets::hairline(
+                        ui.ctx(),
+                        theme.palette.border.gamma_multiply(alpha),
+                    ))
                     .corner_radius(CornerRadius::same(theme.radii.large))
                     .inner_margin(Margin {
                         left: 16,
@@ -377,7 +380,10 @@ pub fn panel(g: &mut GuiApp, button: &egui::Response) {
 
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            &button.ctx,
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .shadow(egui::Shadow {
             offset: [0, 10],

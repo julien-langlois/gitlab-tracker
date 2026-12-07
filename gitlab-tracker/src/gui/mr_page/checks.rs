@@ -431,9 +431,11 @@ pub(super) fn blockers(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&Pa
     } else {
         theme.tones.red.fg
     };
-    theme
-        .card_frame()
-        .stroke(egui::Stroke::new(1.0, stroke.gamma_multiply(0.45)))
+    crate::gui::widgets::card_frame(ui, &theme)
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            stroke.gamma_multiply(0.45),
+        ))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
@@ -600,7 +602,10 @@ pub(in crate::gui) fn command_box(ui: &mut Ui, theme: &Theme, command: &str) -> 
     ui.add_space(2.0);
     let response = egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.small))
         .inner_margin(Margin {
             left: 8,
@@ -705,7 +710,10 @@ pub(super) fn conflict_files(
             + ui.spacing().item_spacing.y;
         egui::Frame::new()
             .fill(theme.palette.raised)
-            .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+            .stroke(crate::gui::widgets::hairline(
+                ui.ctx(),
+                theme.palette.border_soft,
+            ))
             .corner_radius(CornerRadius::same(theme.radii.small))
             .inner_margin(Margin::symmetric(10, 6))
             .show(ui, |ui| {

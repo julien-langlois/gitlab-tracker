@@ -2,7 +2,7 @@
 //! drawn natively (KPI cards, bars, signals), and summary insights on the right.
 
 use bevel_theme::{Theme, Tone};
-use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
 use gitlab_tracker_stats::poisson::{AnomalySeverity, QueueStatus};
 use gitlab_tracker_stats::{CorrelationStrength, MetricPair, StatReport};
 
@@ -58,6 +58,7 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
     let theme = g.theme;
     if let Some(width) = sizes.views {
         egui::Panel::left("stats_nav")
+            .show_separator_line(false)
             .exact_size(width)
             .resizable(false)
             .frame(theme.panel_frame())
@@ -72,6 +73,7 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
     let report = g.app.stats_view.report.clone();
     if let (Some(width), Some(report)) = (sizes.inspector, report.as_ref()) {
         egui::Panel::right("stats_insights")
+            .show_separator_line(false)
             .exact_size(width)
             .resizable(false)
             .frame(theme.panel_frame())

@@ -84,7 +84,9 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
   tooltip, add `.show_tooltip_when_elided(false)`.
 - **Hairlines** (separators, 1-point rules and borders) through `Crisp::hairline_h/_v`
   and `Crisp::crisp_frame` (`bevel_widgets::kit::paint`), never `hline`/`vline`/
-  `rect_stroke` with a 1.0 stroke. Heavier accent rings (1.5–2 pt) stay strokes.
+  `rect_stroke` with a 1.0 stroke; an `egui::Frame` border through `widgets::hairline`
+  (`widgets::card_frame` for the theme's card). Panels: `.show_separator_line(false)`
+  and a hairline edge. Heavier accent rings (1.5–2 pt) stay strokes.
 - **Colours** from the theme (`gui/tones.rs`, `gui/colors.rs`), never hard-coded. Text
   and badges must read at **WCAG AA** in light and dark themes.
 - **Accessibility:** interactive widgets get an accessible name (screen readers name

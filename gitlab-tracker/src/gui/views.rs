@@ -5,7 +5,7 @@
 //! project (in memory only in the demo).
 
 use bevel_theme::{fonts, Theme};
-use egui::{Color32, CornerRadius, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Color32, CornerRadius, Margin, RichText, Sense, Ui, Vec2};
 
 use super::icons::Icon;
 use super::table::{self, GroupBy};
@@ -603,7 +603,7 @@ pub fn dialog(g: &mut GuiApp, ctx: &egui::Context) {
     let theme = g.theme;
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(18));
     let mut close = false;

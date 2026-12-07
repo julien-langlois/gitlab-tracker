@@ -19,7 +19,10 @@ pub(super) fn tile(ui: &mut Ui, theme: &Theme, kind: Kind, n: usize) -> bool {
     let tone = kind.tone(theme);
     let response = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(egui::Margin::symmetric(16, 10))
         .show(ui, |ui| {

@@ -69,7 +69,10 @@ pub(super) fn crumbs(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 pub(in crate::gui) fn key(ui: &mut Ui, theme: &Theme, text: &str) {
     egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(4))
         .inner_margin(Margin::symmetric(5, 0))
         .show(ui, |ui| {
@@ -166,7 +169,10 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 pub(super) fn branch_chip(ui: &mut Ui, theme: &Theme, name: &str, target: bool) {
     egui::Frame::new()
         .fill(theme.palette.input)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(5))
         .inner_margin(Margin::symmetric(7, 1))
         .show(ui, |ui| {

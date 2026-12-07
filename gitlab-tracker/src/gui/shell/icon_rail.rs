@@ -6,6 +6,7 @@ use bevel_widgets::kit::paint::Crisp as _;
 pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
     let theme = g.theme;
     egui::Panel::left("rail")
+        .show_separator_line(false)
         .exact_size(RAIL_WIDTH)
         .resizable(false)
         .frame(

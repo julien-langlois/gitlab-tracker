@@ -117,7 +117,10 @@ pub(super) fn preview(g: &GuiApp, ui: &mut Ui) {
     let shown = |col: &table::Col| !on_table || g.shown_columns.contains(col);
     egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(12, 12))
         .show(ui, |ui| {

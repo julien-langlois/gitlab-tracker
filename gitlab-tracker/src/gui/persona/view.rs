@@ -204,7 +204,7 @@ pub fn rail_preview(ui: &mut Ui, theme: &Theme, rail: &Rail) {
     let shown = pages.iter().filter(|k| rail.shows(k)).count();
     egui::Frame::new()
         .fill(p.panel)
-        .stroke(Stroke::new(1.0, p.border_soft))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border_soft))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(egui::Margin::symmetric(16, 14))
         .show(ui, |ui| {
@@ -311,10 +311,7 @@ fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) {
     let middle = at.y + galley.size().y / 2.0;
     painter.galley(at, galley, color);
     if !on {
-        painter.line_segment(
-            [egui::pos2(at.x, middle), egui::pos2(at.x + width, middle)],
-            Stroke::new(1.0, p.text_muted),
-        );
+        painter.hairline_h(egui::Rangef::new(at.x, at.x + width), middle, p.text_muted);
     }
 }
 

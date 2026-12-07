@@ -51,7 +51,7 @@ pub(super) fn tabs_card(
     tabs: [TabLine; 4],
 ) {
     let theme = g.theme;
-    theme.card_frame().show(ui, |ui| {
+    crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 4.0;
@@ -136,7 +136,10 @@ pub(super) fn description(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let mut toggle = false;
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
@@ -306,7 +309,10 @@ pub(super) fn thread_card(
     me: Option<&str>,
 ) {
     egui::Frame::new()
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

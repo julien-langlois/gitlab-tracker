@@ -267,7 +267,10 @@ pub(in crate::gui) fn red_banner(ui: &mut Ui, theme: &Theme, red: &RedBranch) ->
     let mut clicked = None;
     egui::Frame::new()
         .fill(tone.bg)
-        .stroke(Stroke::new(1.0, tone.fg.gamma_multiply(0.4)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            tone.fg.gamma_multiply(0.4),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(egui::Margin::symmetric(16, 10))
         .show(ui, |ui| {

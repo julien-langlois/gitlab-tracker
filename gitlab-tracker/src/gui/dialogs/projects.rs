@@ -112,7 +112,7 @@ pub(super) fn wizard(g: &mut GuiApp, ctx: &egui::Context) {
     };
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(1));
     let mut outcome = form.poll();

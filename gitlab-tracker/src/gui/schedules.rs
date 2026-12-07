@@ -8,7 +8,7 @@ use std::collections::HashMap;
 
 use bevel_theme::{fonts, Theme};
 use chrono::{DateTime, Utc};
-use egui::{Align2, Color32, CornerRadius, FontId, Rect, Sense, Stroke, Ui, Vec2};
+use egui::{Align2, Color32, CornerRadius, FontId, Rect, Sense, Ui, Vec2};
 
 use super::board::{self, paint_text};
 use super::icons::{self, Icon};
@@ -141,7 +141,10 @@ pub fn banner(
     let mut open = None;
     egui::Frame::new()
         .fill(red.bg)
-        .stroke(Stroke::new(1.0, red.fg.gamma_multiply(0.4)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            red.fg.gamma_multiply(0.4),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(egui::Margin::symmetric(16, 10))
         .show(ui, |ui| {

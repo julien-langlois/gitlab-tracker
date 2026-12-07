@@ -160,7 +160,7 @@ pub(super) fn insights_panel(ui: &mut Ui, theme: &Theme, report: &StatReport, ta
                             } else {
                                 theme.palette.content
                             })
-                            .stroke(Stroke::new(1.0, border))
+                            .stroke(crate::gui::widgets::hairline(ui.ctx(), border))
                             .corner_radius(CornerRadius::same(8))
                             .inner_margin(Margin::symmetric(12, 10))
                             .show(ui, |ui| {

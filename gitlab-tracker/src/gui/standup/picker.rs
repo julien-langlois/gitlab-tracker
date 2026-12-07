@@ -68,12 +68,10 @@ pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
             egui::Color32::TRANSPARENT,
             if open { p.accent } else { p.border },
         );
-        painter.line_segment(
-            [
-                egui::pos2(main_rect.right(), rect.top() + 6.0),
-                egui::pos2(main_rect.right(), rect.bottom() - 6.0),
-            ],
-            Stroke::new(1.0, p.border),
+        painter.hairline_v(
+            main_rect.right(),
+            egui::Rangef::new(rect.top() + 6.0, rect.bottom() - 6.0),
+            p.border,
         );
         let tint = |hovered: bool| if hovered { p.text } else { p.text_secondary };
         let icon_rect = Rect::from_center_size(
@@ -113,7 +111,7 @@ pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
     let mut copy = main.clicked();
     let frame = egui::Frame::new()
         .fill(p.raised)
-        .stroke(Stroke::new(1.0, p.border))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .shadow(egui::Shadow {
             offset: [0, 10],
@@ -310,12 +308,10 @@ pub(super) fn panel(
         body_height = left.height();
         // The line between the columns.
         let x = left.right();
-        ui.painter().line_segment(
-            [
-                egui::pos2(x, left.top()),
-                egui::pos2(x, left.top() + body_height),
-            ],
-            Stroke::new(1.0, p.border),
+        ui.painter().hairline_v(
+            x,
+            egui::Rangef::new(left.top(), left.top() + body_height),
+            p.border,
         );
         ui.allocate_ui_with_layout(
             Vec2::new(PANEL_WIDTH - LEFT_WIDTH, body_height),
@@ -509,7 +505,7 @@ pub(super) fn preview(
     ui.add_space(8.0);
     egui::Frame::new()
         .fill(p.content)
-        .stroke(Stroke::new(1.0, p.border_soft))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border_soft))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

@@ -62,7 +62,7 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     // A pixel of margin keeps the frame's border clear of the footer's fill.
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(1));
     let mut closed = false;
@@ -243,7 +243,10 @@ fn caption(ui: &mut Ui, theme: &Theme, text: &str) {
 fn card<R>(ui: &mut Ui, theme: &Theme, rows: impl FnOnce(&mut Ui) -> R) -> R {
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

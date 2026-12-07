@@ -147,10 +147,12 @@ no state of its own beyond what the views need (page, panels, text being edited)
   map the app's states and the TUI palette onto it.
 * **Hairlines.** Separators, rules and 1-point borders go through
   `bevel_widgets::kit::paint::Crisp` (`hairline_h`, `hairline_v`, and `crisp_frame`
-  for a fill with its border): one device pixel,
-  snapped to a pixel row, so they stay one sharp line at 125 % or 150 % instead of a
-  blurred pair. `Theme::apply` also installs the bevel kit (`bevel_widgets::kit`) that
-  the app's own widgets are moving onto.
+  for a fill with its border; `widgets::hairline` / `widgets::card_frame` for an
+  `egui::Frame`'s border): one device pixel, snapped to a pixel row, so they stay
+  one sharp line at 125 % or 150 % instead of a blurred pair. Panels turn egui's own
+  separator off (`show_separator_line(false)`) and draw their edge as a hairline, so
+  an edge is never two lines. `Theme::apply` also installs the bevel kit
+  (`bevel_widgets::kit`) that the app's own widgets are moving onto.
 
 ---
 

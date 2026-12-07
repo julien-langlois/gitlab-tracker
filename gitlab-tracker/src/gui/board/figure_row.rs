@@ -230,13 +230,8 @@ fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &str) 
                 .total_cmp(&(x(*b) - pointer.x).abs())
         });
         if let Some(i) = nearest {
-            ui.painter().line_segment(
-                [
-                    egui::pos2(x(i), line.top()),
-                    egui::pos2(x(i), line.bottom()),
-                ],
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_v(x(i), line.y_range(), theme.palette.border);
             if let Some(tip) = spark.tips.get(i) {
                 response.tip(tip);
             }

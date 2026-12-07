@@ -2,7 +2,7 @@
 //! take a value (label with suggestions, review effort, absent from branch…), the
 //! tracked branches and the "hide merged" switch.
 
-use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
 use gitlab_tracker_core::FilterDef;
 
 use super::icons::Icon;
@@ -107,6 +107,7 @@ impl Groups {
 pub fn panel(g: &mut GuiApp, ui: &mut Ui, width: f32) {
     let theme = g.theme;
     egui::Panel::left("views")
+        .show_separator_line(false)
         .exact_size(width)
         .resizable(false)
         .frame(theme.panel_frame())
@@ -119,8 +120,18 @@ pub fn panel(g: &mut GuiApp, ui: &mut Ui, width: f32) {
             ui.spacing_mut().item_spacing.y = 0.0;
             if g.app.tracker.is_some() {
                 egui::Panel::bottom("views_footer")
+                    .show_separator_line(false)
                     .frame(egui::Frame::new().inner_margin(Margin::symmetric(14, 10)))
-                    .show(ui, |ui| footer(g, ui));
+                    .show(ui, |ui| {
+                        // The footer's own top rule (egui's panel separator is off).
+                        let edge = ui.max_rect().expand2(egui::vec2(14.0, 10.0));
+                        ui.painter().hairline_h(
+                            edge.x_range(),
+                            edge.top(),
+                            theme.palette.border_soft,
+                        );
+                        footer(g, ui);
+                    });
             }
             egui::ScrollArea::vertical()
                 .auto_shrink(false)

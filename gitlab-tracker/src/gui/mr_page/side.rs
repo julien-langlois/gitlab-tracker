@@ -44,7 +44,10 @@ pub(super) fn tiles(
         let theme = g.theme;
         egui::Frame::new()
             .fill(theme.palette.panel)
-            .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+            .stroke(crate::gui::widgets::hairline(
+                ui.ctx(),
+                theme.palette.border_soft,
+            ))
             .corner_radius(CornerRadius::same(theme.radii.large))
             .inner_margin(Margin::symmetric(14, 10))
             .show(&mut tile_ui, |ui| {
@@ -503,7 +506,10 @@ pub(super) fn context(
 pub(super) fn side_card(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

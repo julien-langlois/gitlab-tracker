@@ -7,8 +7,8 @@
 use bevel_theme::{fonts, Theme, Tone};
 use egui::text::LayoutJob;
 use egui::{
-    Align, Color32, CornerRadius, FontId, Layout, Margin, Rect, RichText, Sense, Stroke,
-    TextFormat, Ui, Vec2,
+    Align, Color32, CornerRadius, FontId, Layout, Margin, Rect, RichText, Sense, TextFormat, Ui,
+    Vec2,
 };
 use serde::{Deserialize, Serialize};
 

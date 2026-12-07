@@ -39,6 +39,7 @@ use top::*;
 pub fn panel(g: &mut GuiApp, ui: &mut Ui, width: f32) {
     let theme = g.theme;
     egui::Panel::right("inspector")
+        .show_separator_line(false)
         .exact_size(width)
         .resizable(false)
         .frame(theme.panel_frame())
@@ -120,7 +121,10 @@ fn anchors(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         .show(ui, |ui| {
             egui::Frame::new()
                 .fill(theme.palette.content)
-                .stroke(Stroke::new(1.0, theme.palette.border_soft))
+                .stroke(crate::gui::widgets::hairline(
+                    ui.ctx(),
+                    theme.palette.border_soft,
+                ))
                 .corner_radius(egui::CornerRadius::same(theme.radii.large))
                 .inner_margin(Margin::same(3))
                 .show(ui, |ui| {

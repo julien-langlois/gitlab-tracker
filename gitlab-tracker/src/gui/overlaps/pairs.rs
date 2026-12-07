@@ -269,7 +269,10 @@ pub(super) fn pair_band(
     ui.add_space(GAP);
     egui::Frame::new()
         .fill(tone.bg.gamma_multiply(0.45))
-        .stroke(Stroke::new(1.0, tone.fg.gamma_multiply(0.45)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            tone.fg.gamma_multiply(0.45),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(egui::Margin::symmetric(16, 14))
         .show(ui, |ui| {

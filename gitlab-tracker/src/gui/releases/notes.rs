@@ -22,7 +22,10 @@ pub(super) fn notes_card(
         };
         egui::Frame::new()
             .fill(theme.palette.panel)
-            .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+            .stroke(crate::gui::widgets::hairline(
+                ui.ctx(),
+                theme.palette.border_soft,
+            ))
             .corner_radius(egui::CornerRadius::same(theme.radii.medium))
             .inner_margin(egui::Margin::same(12))
             .show(ui, |ui| {

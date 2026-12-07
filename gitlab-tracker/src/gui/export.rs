@@ -362,7 +362,10 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     let forced = false;
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .shadow(egui::Shadow {
             offset: [0, 10],
@@ -583,7 +586,10 @@ fn preview_box(ui: &mut Ui, theme: &Theme, text: &str) {
     let lines: Vec<&str> = text.lines().collect();
     egui::Frame::new()
         .fill(theme.palette.input)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(10, 8))
         .show(ui, |ui| {

@@ -2,6 +2,7 @@
 
 use super::*;
 use crate::gui::persona::Persona;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Opens the form in a window of its own, for the first project or the tokens
 /// `mode` asks for; `true` once saved, `false` when closed without.
@@ -119,8 +120,13 @@ impl eframe::App for Setup {
         // The dialogs' shell, on the whole window: header, the fields scrolling,
         // the footer and its buttons at the bottom.
         egui::Panel::bottom("setup_footer")
+            .show_separator_line(false)
             .frame(egui::Frame::new().fill(theme.palette.raised))
             .show(ui, |ui| {
+                // The footer's own top rule (egui's panel separator is off).
+                let edge = ui.max_rect();
+                ui.painter()
+                    .hairline_h(edge.x_range(), edge.top(), theme.palette.border_soft);
                 ui.spacing_mut().item_spacing.y = 0.0;
                 // The check's verdict stays in view, whatever the scroll.
                 if self.form.has_verdict() {
@@ -152,6 +158,10 @@ impl eframe::App for Setup {
         egui::CentralPanel::default()
             .frame(egui::Frame::new().fill(theme.palette.raised))
             .show(ui, |ui| {
+                // The footer's own top rule (egui's panel separator is off).
+                let edge = ui.max_rect();
+                ui.painter()
+                    .hairline_h(edge.x_range(), edge.top(), theme.palette.border_soft);
                 ui.spacing_mut().item_spacing.y = 0.0;
                 let (title, subtitle) = if matches!(self.form.mode, Mode::New) {
                     (

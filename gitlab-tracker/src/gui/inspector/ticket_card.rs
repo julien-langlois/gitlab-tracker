@@ -68,7 +68,10 @@ pub(in crate::gui) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 pub fn ticket_card(ui: &mut Ui, theme: &Theme, ticket: &gitlab_tracker_core::LinkedTicket) {
     egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(egui::CornerRadius::same(8))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

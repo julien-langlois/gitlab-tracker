@@ -83,7 +83,7 @@ fn customised(g: &mut GuiApp, ui: &mut Ui) {
     let mut reset = false;
     egui::Frame::new()
         .fill(tone.bg)
-        .stroke(Stroke::new(1.0, tone.fg.gamma_multiply(0.45)))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), tone.fg.gamma_multiply(0.45)))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 8))
         .show(ui, |ui| {

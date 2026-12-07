@@ -14,7 +14,10 @@ pub(super) fn threads(ui: &mut Ui, theme: &Theme, mr: &TrackedMr, me: Option<&st
         for thread in open {
             let response = egui::Frame::new()
                 .fill(theme.palette.content)
-                .stroke(Stroke::new(1.0, theme.palette.border_soft))
+                .stroke(crate::gui::widgets::hairline(
+                    ui.ctx(),
+                    theme.palette.border_soft,
+                ))
                 .corner_radius(egui::CornerRadius::same(theme.radii.medium))
                 .inner_margin(Margin::symmetric(10, 8))
                 .show(ui, |ui| {

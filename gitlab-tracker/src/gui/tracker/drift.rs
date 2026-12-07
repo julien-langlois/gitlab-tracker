@@ -160,11 +160,14 @@ pub(super) fn card(
     use super::super::tip::{Tip, TipExt};
     use super::super::widgets::{mono, muted, semibold};
     use crate::i18n::tl;
-    use egui::{CornerRadius, Margin, RichText, Sense, Stroke};
+    use egui::{CornerRadius, Margin, RichText, Sense};
     let mut clicked = None;
     egui::Frame::new()
         .fill(theme.palette.panel)
-        .stroke(Stroke::new(1.0, theme.tones.orange.fg.gamma_multiply(0.45)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.tones.orange.fg.gamma_multiply(0.45),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

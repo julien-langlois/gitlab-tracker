@@ -23,7 +23,10 @@ pub(super) fn snooze_menu(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> 
     )));
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .shadow(egui::Shadow {
             offset: [0, 10],
@@ -249,7 +252,7 @@ pub(super) fn snoozed_card<'a>(
     let id = egui::Id::unique("today-snoozed-open");
     let open = ui.data(|d| d.get_temp::<bool>(id)).unwrap_or(false);
     let mut click = None;
-    theme.card_frame().show(ui, |ui| {
+    crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         let (rect, response) = ui.allocate_exact_size(
             Vec2::new(ui.available_width(), theme.text_size + 6.0),

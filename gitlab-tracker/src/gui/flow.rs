@@ -4,7 +4,7 @@
 
 use bevel_theme::{fonts, Theme, Tone};
 use chrono::{DateTime, Utc};
-use egui::{CornerRadius, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{CornerRadius, Margin, RichText, Sense, Ui, Vec2};
 
 use super::tip::TipExt;
 use super::widgets::muted;
@@ -181,7 +181,7 @@ pub fn flow_card(ui: &mut Ui, theme: &Theme, app: &App) -> Option<(String, Strin
     let stages = stages_now(app);
     let slowest = bottleneck(&stages);
     let mut picked = None;
-    theme.card_frame().show(ui, |ui| {
+    crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal(|ui| {
             ui.label(
@@ -480,7 +480,10 @@ pub fn trends(app: &App, now: DateTime<Utc>, period: Period) -> Vec<Trend> {
 pub fn period_toggle(ui: &mut Ui, theme: &Theme, period: &mut Period) {
     egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(3))
         .show(ui, |ui| {
@@ -541,8 +544,7 @@ pub fn trend_tiles(ui: &mut Ui, theme: &Theme, trends: &[Trend]) {
         }
         ui.columns(per_row, |columns| {
             for (ui, t) in columns.iter_mut().zip(chunk) {
-                theme
-                    .card_frame()
+                crate::gui::widgets::card_frame(ui, theme)
                     .inner_margin(Margin::symmetric(16, 12))
                     .show(ui, |ui| {
                         ui.set_width(ui.available_width());

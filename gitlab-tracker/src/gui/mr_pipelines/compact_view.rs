@@ -24,7 +24,10 @@ pub fn compact(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 
     egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

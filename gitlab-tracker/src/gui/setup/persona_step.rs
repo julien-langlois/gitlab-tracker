@@ -31,6 +31,7 @@ pub fn rail_for(persona: Persona) -> Rail {
 pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOutcome {
     let mut outcome = StepOutcome::Stay;
     egui::Panel::bottom("persona_footer")
+        .show_separator_line(false)
         .frame(egui::Frame::new().fill(theme.palette.raised))
         .show(ui, |ui| {
             super::super::dialogs::footer(ui, theme, |ui| {

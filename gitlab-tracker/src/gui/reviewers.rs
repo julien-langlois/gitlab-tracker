@@ -90,7 +90,7 @@ pub fn card(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> bool {
     let state = work_out(g, mr, ui.ctx());
     let theme = g.theme;
     let mut copied: Option<String> = None;
-    theme.card_frame().show(ui, |ui| {
+    crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal_wrapped(|ui| {
             ui.label(semibold(tl("Who could review"), theme.text_size));
@@ -466,7 +466,10 @@ fn pair_row(
     };
     let mut clicked = false;
     egui::Frame::new()
-        .stroke(egui::Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(12, 6))
         .show(ui, |ui| {
@@ -572,7 +575,10 @@ fn lonely(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
         .fold(0.0, f32::max);
     egui::Frame::new()
         .fill(amber.bg)
-        .stroke(egui::Stroke::new(1.0, amber.fg.gamma_multiply(0.3)))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            amber.fg.gamma_multiply(0.3),
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::symmetric(12, 10))
         .show(ui, |ui| {

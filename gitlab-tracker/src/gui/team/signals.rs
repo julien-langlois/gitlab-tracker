@@ -123,7 +123,10 @@ pub(super) fn signals_card(
         {
             let frame = egui::Frame::new()
                 .fill(theme.palette.raised.gamma_multiply(0.7))
-                .stroke(egui::Stroke::new(1.0, theme.palette.border_soft))
+                .stroke(crate::gui::widgets::hairline(
+                    ui.ctx(),
+                    theme.palette.border_soft,
+                ))
                 .corner_radius(CornerRadius::same(theme.radii.medium))
                 .inner_margin(egui::Margin::symmetric(12, 9))
                 .show(ui, |ui| {

@@ -238,8 +238,7 @@ pub fn card(
     min_height: f32,
     body: impl FnOnce(&mut Ui),
 ) {
-    theme
-        .card_frame()
+    crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

@@ -215,7 +215,10 @@ pub(super) fn branch_route(ui: &mut Ui, theme: &Theme, source: &str, target: &st
     let arrow_width = 26.0;
     egui::Frame::new()
         .fill(theme.palette.content)
-        .stroke(Stroke::new(1.0, theme.palette.border_soft))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border_soft,
+        ))
         .corner_radius(egui::CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::same(6))
         .show(ui, |ui| {

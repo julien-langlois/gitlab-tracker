@@ -3,7 +3,7 @@
 
 use bevel_theme::{fonts, Theme};
 use chrono::{Datelike, Duration, NaiveDate, Weekday};
-use egui::{Color32, CornerRadius, Margin, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Color32, CornerRadius, Margin, RichText, Sense, Ui, Vec2};
 
 use super::icons::Icon;
 use super::tip::TipExt;
@@ -30,7 +30,10 @@ pub fn date_button(
     let mut picked = None;
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::same(10));
     egui::Popup::menu(&response)

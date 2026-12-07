@@ -3,7 +3,7 @@
 //! selects the MR, whose ticket the inspector shows.
 
 use bevel_theme::{fonts, Chip, Theme, Tone};
-use egui::{Align, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, CornerRadius, Layout, Margin, Rect, RichText, Sense, Ui, Vec2};
 use gitlab_tracker_core::LinkedTicket;
 
 use super::icons::{self, Icon};
@@ -456,7 +456,7 @@ fn board_card(
     };
     let response = egui::Frame::new()
         .fill(fill)
-        .stroke(Stroke::new(1.0, stroke))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), stroke))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .inner_margin(Margin::same(12))
         .show(ui, |ui| {
@@ -705,7 +705,7 @@ fn ticket_row(
     };
     let response = egui::Frame::new()
         .fill(fill)
-        .stroke(Stroke::new(1.0, stroke))
+        .stroke(crate::gui::widgets::hairline(ui.ctx(), stroke))
         .corner_radius(CornerRadius::same(theme.radii.large))
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {

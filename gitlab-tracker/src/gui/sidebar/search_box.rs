@@ -283,7 +283,10 @@ pub(super) fn suggestion_list(
     let mut picked = None;
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
-        .stroke(Stroke::new(1.0, theme.palette.border))
+        .stroke(crate::gui::widgets::hairline(
+            ui.ctx(),
+            theme.palette.border,
+        ))
         .corner_radius(CornerRadius::same(theme.radii.medium))
         .shadow(egui::Shadow {
             offset: [0, 6],
