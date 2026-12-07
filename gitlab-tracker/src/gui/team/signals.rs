@@ -1,6 +1,7 @@
 //! The Signals card: what stands out, in sentences — late reviews, an unbalanced load, someone free, the trend.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A line of the Signals card: its dot, its sentence, and the MR it names
 /// (id, title), shown on hover and opened on a click.
@@ -152,11 +153,11 @@ pub(super) fn signals_card(
                 .hint(tl("Open its page"))
                 .show(response);
             if response.hovered() {
-                ui.painter().rect_stroke(
+                ui.painter().crisp_frame(
                     rect,
                     CornerRadius::same(theme.radii.medium),
-                    egui::Stroke::new(1.0, theme.palette.text_muted),
-                    egui::StrokeKind::Inside,
+                    egui::Color32::TRANSPARENT,
+                    theme.palette.text_muted,
                 );
             }
             if response.clicked() {

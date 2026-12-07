@@ -223,19 +223,15 @@ pub fn flow_card(ui: &mut Ui, theme: &Theme, app: &App) -> Option<(String, Strin
                         theme.palette.content
                     };
                     let radius = CornerRadius::same(theme.radii.medium);
-                    ui.painter().rect_filled(rect, radius, fill);
-                    ui.painter().rect_stroke(
+                    ui.painter().crisp_frame(
                         rect,
                         radius,
-                        Stroke::new(
-                            1.0,
-                            if hot {
-                                tone.fg.gamma_multiply(0.5)
-                            } else {
-                                theme.palette.border_soft
-                            },
-                        ),
-                        egui::StrokeKind::Inside,
+                        fill,
+                        if hot {
+                            tone.fg.gamma_multiply(0.5)
+                        } else {
+                            theme.palette.border_soft
+                        },
                     );
                     let mut inner = ui.new_child(
                         egui::UiBuilder::new()

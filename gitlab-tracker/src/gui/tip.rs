@@ -500,13 +500,8 @@ fn key_cap(ui: &mut Ui, theme: &Theme, key: &str) {
     let size = Vec2::new((galley.size().x + 10.0).max(20.0), 20.0);
     let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
     let radius = CornerRadius::same(theme.radii.small);
-    ui.painter().rect_filled(rect, radius, theme.palette.panel);
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, theme.palette.border),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter()
+        .crisp_frame(rect, radius, theme.palette.panel, theme.palette.border);
     ui.painter().hline(
         rect.x_range().shrink(2.0),
         rect.bottom() - 1.0,

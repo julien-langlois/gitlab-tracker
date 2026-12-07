@@ -1,6 +1,7 @@
 //! One row and its cells: next step, CI, flow, branches, title, context menu.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A row; with the "Behind" count drawn as a link when the MR lacks commits.
 pub(super) fn row(
@@ -23,11 +24,11 @@ pub(super) fn row(
     };
     ui.painter().rect_filled(rect, radius, fill);
     if r.selected {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             rect,
             radius,
-            Stroke::new(1.0, theme.palette.accent),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme.palette.accent,
         );
     }
     // The status in the margin, to scan the list by color.
@@ -110,11 +111,11 @@ pub(super) fn row(
     }
     super::super::widgets::focus_ring(ui, theme, &response, theme.radii.medium);
     if r.marked && !r.selected {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             rect,
             radius,
-            Stroke::new(1.0, theme.palette.accent.gamma_multiply(0.5)),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme.palette.accent.gamma_multiply(0.5),
         );
     }
     response.context_menu(|ui| {

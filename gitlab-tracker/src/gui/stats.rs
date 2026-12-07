@@ -189,13 +189,8 @@ fn period_selector(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
     let radius = CornerRadius::same(theme.radii.medium);
-    ui.painter().rect_filled(rect, radius, theme.palette.input);
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, theme.palette.border),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter()
+        .crisp_frame(rect, radius, theme.palette.input, theme.palette.border);
     let inner = rect.shrink(2.0);
     let width = inner.width() / WINDOWS.len() as f32;
     for (i, (window, label)) in WINDOWS.into_iter().enumerate() {

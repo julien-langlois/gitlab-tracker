@@ -1,6 +1,7 @@
 //! The column picker: a live preview of the table's head, then the columns as cards.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a shared column shows, by its id.
 pub(super) fn column_detail(id: &str) -> &'static str {
@@ -171,13 +172,11 @@ pub(super) fn head(ui: &mut Ui, theme: &Theme, text: &str, kind: Head, min_width
             ui.painter().rect_filled(rect, radius, p.input);
         }
         Head::Shown => {
-            ui.painter()
-                .rect_filled(rect, radius, p.accent.gamma_multiply(0.14));
-            ui.painter().rect_stroke(
+            ui.painter().crisp_frame(
                 rect,
                 radius,
-                Stroke::new(1.0, p.accent.gamma_multiply(0.35)),
-                StrokeKind::Inside,
+                p.accent.gamma_multiply(0.14),
+                p.accent.gamma_multiply(0.35),
             );
         }
         Head::Hidden => {
@@ -267,7 +266,7 @@ pub(super) fn toggle_card(
             p.border
         };
         ui.painter()
-            .rect_stroke(rect, radius, Stroke::new(1.0, stroke), StrokeKind::Inside);
+            .crisp_frame(rect, radius, egui::Color32::TRANSPARENT, stroke);
         let text_width = rect.width() - 14.0 - 30.0 - 28.0;
         let title_color = if on { p.text } else { p.text_secondary };
         let galley = one_line(

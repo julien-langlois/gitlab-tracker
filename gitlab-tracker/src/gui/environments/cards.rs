@@ -1,6 +1,7 @@
 //! The branches as cards in flow order, after the open MRs' card; deploy freezes on them.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The branches as cards, in flow order, after a card for the open MRs; under
 /// each, what it has that the next one lacks.
@@ -70,19 +71,15 @@ pub(super) fn flow_strip(
 
 pub(super) fn card_ground(ui: &Ui, theme: &Theme, rect: Rect, accent: Color32, selected: bool) {
     let radius = CornerRadius::same(theme.radii.large);
-    ui.painter().rect(
+    ui.painter().crisp_frame(
         rect,
         radius,
         theme.palette.panel,
-        Stroke::new(
-            1.0,
-            if selected {
-                theme.palette.accent.gamma_multiply(0.8)
-            } else {
-                theme.palette.border_soft
-            },
-        ),
-        egui::StrokeKind::Inside,
+        if selected {
+            theme.palette.accent.gamma_multiply(0.8)
+        } else {
+            theme.palette.border_soft
+        },
     );
     let strip = Rect::from_min_size(
         rect.min + Vec2::new(1.0, 1.0),
@@ -226,12 +223,11 @@ pub(super) fn branch_card(
     if this_frozen.is_some() {
         card_ground(ui, theme, rect, blue.fg, selected);
         let radius = CornerRadius::same(theme.radii.large);
-        ui.painter().rect(
+        ui.painter().crisp_frame(
             rect.shrink(1.0),
             radius,
             blue.bg,
-            Stroke::new(1.0, blue.fg.gamma_multiply(0.35)),
-            egui::StrokeKind::Inside,
+            blue.fg.gamma_multiply(0.35),
         );
         let flake = Rect::from_center_size(
             rect.right_top() + Vec2::new(-30.0, 104.0),

@@ -11,6 +11,7 @@ use crate::gui::icons::{self, Icon};
 use crate::gui::tip::TipExt;
 use crate::gui::widgets::{focus_ring, switch_track};
 use crate::i18n::{tf, tl};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// `text` with `strong` in it set in the primary color and semibold, the rest
 /// in `color`: "Tech lead opens on **Today**."
@@ -73,13 +74,17 @@ pub fn persona_card(
         (p.panel, p.border)
     };
     let painter = ui.painter();
-    painter.rect_filled(rect, radius, fill);
-    painter.rect_stroke(
-        rect,
-        radius,
-        Stroke::new(if on { 1.5 } else { 1.0 }, stroke),
-        StrokeKind::Inside,
-    );
+    if on {
+        painter.rect(
+            rect,
+            radius,
+            fill,
+            Stroke::new(1.5, stroke),
+            StrokeKind::Inside,
+        );
+    } else {
+        painter.crisp_frame(rect, radius, fill, stroke);
+    }
     let inner = rect.shrink(16.0);
     let tile = Rect::from_min_size(inner.min, Vec2::splat(32.0));
     painter.rect_filled(
@@ -152,9 +157,7 @@ pub fn choice_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) -> egui::Re
         } else {
             (Color32::TRANSPARENT, p.border)
         };
-        ui.painter().rect_filled(rect, radius, fill);
-        ui.painter()
-            .rect_stroke(rect, radius, Stroke::new(1.0, stroke), StrokeKind::Inside);
+        ui.painter().crisp_frame(rect, radius, fill, stroke);
         ui.painter()
             .galley(rect.center() - galley.size() / 2.0, galley, color);
     }
@@ -181,9 +184,7 @@ pub fn pick_pill(ui: &mut Ui, theme: &Theme, text: &str, on: bool) -> egui::Resp
         } else {
             (Color32::TRANSPARENT, p.border)
         };
-        ui.painter().rect_filled(rect, radius, fill);
-        ui.painter()
-            .rect_stroke(rect, radius, Stroke::new(1.0, stroke), StrokeKind::Inside);
+        ui.painter().crisp_frame(rect, radius, fill, stroke);
         ui.painter()
             .galley(rect.center() - galley.size() / 2.0, galley, color);
     }
@@ -269,13 +270,7 @@ fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) {
     let radius = CornerRadius::same(12);
     let painter = ui.painter();
     if on {
-        painter.rect_filled(rect, radius, tone.bg);
-        painter.rect_stroke(
-            rect,
-            radius,
-            Stroke::new(1.0, tone.fg.gamma_multiply(0.45)),
-            StrokeKind::Inside,
-        );
+        painter.crisp_frame(rect, radius, tone.bg, tone.fg.gamma_multiply(0.45));
     } else {
         // Dashed: a page left out, still one Ctrl+K away.
         let points = [
@@ -433,13 +428,17 @@ pub fn radio_card(
         } else {
             (p.panel, p.border)
         };
-        painter.rect_filled(rect, radius, fill);
-        painter.rect_stroke(
-            rect,
-            radius,
-            Stroke::new(if on { 1.5 } else { 1.0 }, stroke),
-            StrokeKind::Inside,
-        );
+        if on {
+            painter.rect(
+                rect,
+                radius,
+                fill,
+                Stroke::new(1.5, stroke),
+                StrokeKind::Inside,
+            );
+        } else {
+            painter.crisp_frame(rect, radius, fill, stroke);
+        }
         let dot = egui::pos2(
             rect.left() + 16.0 + 8.0,
             rect.top() + 14.0 + title_galley.size().y / 2.0,

@@ -1,6 +1,7 @@
 //! The side cards: release notes of the selection, lines with how and when an MR got there, the share bar, id pills.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) enum Action {
     Copy,
@@ -171,17 +172,16 @@ pub(super) fn id_pill(
     );
     let size = Vec2::new(galley.size().x + 14.0, 22.0);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let stroke = if response.hovered() {
-        egui::Stroke::new(1.0, tone.fg)
+    let border = if response.hovered() {
+        tone.fg
     } else {
-        egui::Stroke::NONE
+        egui::Color32::TRANSPARENT
     };
-    ui.painter().rect(
+    ui.painter().crisp_frame(
         rect,
         CornerRadius::same(theme.radii.medium),
         tone.bg,
-        stroke,
-        egui::StrokeKind::Inside,
+        border,
     );
     ui.painter()
         .galley(rect.center() - galley.size() / 2.0, galley, tone.fg);

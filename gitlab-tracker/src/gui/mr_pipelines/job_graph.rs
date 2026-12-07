@@ -1,6 +1,7 @@
 //! The MR page's pipeline graph: the stages side by side, their jobs as boxes, a click showing a job's log.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The stages side by side, their jobs as boxes; a click on a job shows its log
 /// under the graph (the first failed job's at first).
@@ -156,17 +157,24 @@ pub(super) fn job_box(
     } else {
         theme.palette.input
     };
-    let stroke = if picked {
-        Stroke::new(1.5, theme.palette.accent)
-    } else if failed {
-        Stroke::new(1.0, theme.tones.red.fg.gamma_multiply(0.6))
-    } else {
-        Stroke::new(1.0, theme.palette.border_soft)
-    };
     let radius = CornerRadius::same((JOB_HEIGHT / 2.0) as u8);
-    ui.painter().rect_filled(rect, radius, fill);
-    ui.painter()
-        .rect_stroke(rect, radius, stroke, egui::StrokeKind::Inside);
+    if picked {
+        // The picked job keeps a heavier accent ring; the others a hairline.
+        ui.painter().rect(
+            rect,
+            radius,
+            fill,
+            Stroke::new(1.5, theme.palette.accent),
+            egui::StrokeKind::Inside,
+        );
+    } else {
+        let border = if failed {
+            theme.tones.red.fg.gamma_multiply(0.6)
+        } else {
+            theme.palette.border_soft
+        };
+        ui.painter().crisp_frame(rect, radius, fill, border);
+    }
     let glyph = egui::Rect::from_center_size(
         egui::pos2(rect.left() + 18.0, rect.center().y),
         Vec2::splat(16.0),

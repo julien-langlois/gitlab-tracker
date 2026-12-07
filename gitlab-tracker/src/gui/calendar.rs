@@ -7,6 +7,7 @@ use egui::{Color32, CornerRadius, Margin, RichText, Sense, Stroke, Ui, Vec2};
 
 use super::icons::Icon;
 use super::tip::TipExt;
+use bevel_widgets::kit::paint::Crisp as _;
 
 const CELL: Vec2 = Vec2::new(32.0, 26.0);
 
@@ -150,11 +151,11 @@ fn month(
                 };
                 ui.painter().rect_filled(rect.shrink(1.0), radius, fill);
                 if day == today && !chosen {
-                    ui.painter().rect_stroke(
+                    ui.painter().crisp_frame(
                         rect.shrink(1.0),
                         radius,
-                        Stroke::new(1.0, p.accent),
-                        egui::StrokeKind::Inside,
+                        egui::Color32::TRANSPARENT,
+                        p.accent,
                     );
                 }
                 let color = if chosen {

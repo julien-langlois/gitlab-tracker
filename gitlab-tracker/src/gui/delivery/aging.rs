@@ -80,12 +80,11 @@ pub(super) fn aging_card(
                 egui::pos2(left + 3.0, area.top()),
                 Vec2::new(col_w - 6.0, header_h),
             );
-            ui.painter().rect(
+            ui.painter().crisp_frame(
                 header,
                 CornerRadius::same(theme.radii.medium),
                 theme.palette.raised,
-                Stroke::new(1.0, theme.palette.border_soft),
-                egui::StrokeKind::Inside,
+                theme.palette.border_soft,
             );
             let n = d.open.iter().filter(|a| a.column == *column).count();
             let count = n.to_string();

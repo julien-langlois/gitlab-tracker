@@ -90,17 +90,16 @@ pub fn mr_pill(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> egui::Respo
     );
     let size = Vec2::new(galley.size().x + 12.0, 20.0);
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let stroke = if response.hovered() {
-        Stroke::new(1.0, theme.palette.text_muted)
+    let border = if response.hovered() {
+        theme.palette.text_muted
     } else {
-        Stroke::NONE
+        Color32::TRANSPARENT
     };
-    ui.painter().rect(
+    ui.painter().crisp_frame(
         rect,
         CornerRadius::same(theme.radii.small),
         theme.palette.raised,
-        stroke,
-        egui::StrokeKind::Inside,
+        border,
     );
     ui.painter().galley(
         rect.center() - galley.size() / 2.0,
@@ -209,12 +208,11 @@ pub fn row(ui: &mut Ui, theme: &Theme, height: f32, selected: bool) -> (Rect, eg
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::click());
     if selected {
-        ui.painter().rect(
+        ui.painter().crisp_frame(
             rect,
             CornerRadius::same(theme.radii.medium),
             theme.palette.selection,
-            Stroke::new(1.0, theme.palette.accent.gamma_multiply(0.6)),
-            egui::StrokeKind::Inside,
+            theme.palette.accent.gamma_multiply(0.6),
         );
     } else if response.hovered() {
         ui.painter().rect_filled(

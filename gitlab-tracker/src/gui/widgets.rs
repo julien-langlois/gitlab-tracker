@@ -137,14 +137,10 @@ pub fn button(
     primary: bool,
 ) -> egui::Response {
     let p = &theme.palette;
-    let (fill, stroke, color) = if primary {
-        (p.accent_fill, Stroke::NONE, Color32::WHITE)
+    let (fill, border, color) = if primary {
+        (p.accent_fill, Color32::TRANSPARENT, Color32::WHITE)
     } else {
-        (
-            Color32::TRANSPARENT,
-            Stroke::new(1.0, p.border),
-            p.text_secondary,
-        )
+        (Color32::TRANSPARENT, p.border, p.text_secondary)
     };
     let font = fonts::medium(theme.text_size - 0.5);
     let galley = ui
@@ -170,9 +166,7 @@ pub fn button(
             _ => fill,
         };
         let radius = CornerRadius::same(theme.radii.medium);
-        ui.painter().rect_filled(rect, radius, fill);
-        ui.painter()
-            .rect_stroke(rect, radius, stroke, egui::StrokeKind::Inside);
+        ui.painter().crisp_frame(rect, radius, fill, border);
         let mut x = rect.left() + padding;
         if let Some(icon) = icon {
             let icon_rect =
@@ -421,12 +415,8 @@ pub fn field(
     } else {
         theme.palette.border
     };
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, border),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter()
+        .crisp_frame(rect, radius, egui::Color32::TRANSPARENT, border);
     response
 }
 
@@ -516,17 +506,14 @@ pub fn switch_track(ui: &Ui, theme: &Theme, left_center: egui::Pos2, how_on: f32
     ui.painter().rect_filled(track, CornerRadius::same(9), fill);
     // Off, an outline: the track reads on any panel, not only its knob.
     if how_on < 1.0 {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             track,
             CornerRadius::same(9),
-            Stroke::new(
-                1.0,
-                theme
-                    .palette
-                    .text_muted
-                    .gamma_multiply(0.55 * (1.0 - how_on)),
-            ),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme
+                .palette
+                .text_muted
+                .gamma_multiply(0.55 * (1.0 - how_on)),
         );
     }
     let x = egui::lerp(track.left() + 8.5..=track.right() - 8.5, how_on);
@@ -560,13 +547,7 @@ pub fn pill_toggle(ui: &mut Ui, theme: &Theme, text: &str, tone: Tone, on: bool)
             (Color32::TRANSPARENT, theme.palette.border)
         };
         let radius = CornerRadius::same(13);
-        ui.painter().rect_filled(rect, radius, fill);
-        ui.painter().rect_stroke(
-            rect,
-            radius,
-            Stroke::new(1.0, stroke),
-            egui::StrokeKind::Inside,
-        );
+        ui.painter().crisp_frame(rect, radius, fill, stroke);
         ui.painter()
             .galley(rect.center() - galley.size() / 2.0, galley, color);
     }

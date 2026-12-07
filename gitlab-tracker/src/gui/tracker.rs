@@ -15,6 +15,7 @@ use super::widgets::{
 use super::{tones, GuiApp};
 use crate::actions::Action;
 use crate::i18n::{tf, tl, tn};
+use bevel_widgets::kit::paint::Crisp as _;
 
 mod drift;
 
@@ -287,13 +288,11 @@ fn quick_log(ui: &mut Ui, theme: &Theme, card: &egui::Response, right: f32) -> b
     } else {
         theme.palette.raised
     };
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(theme.radii.medium), fill);
-    ui.painter().rect_stroke(
+    ui.painter().crisp_frame(
         rect,
         CornerRadius::same(theme.radii.medium),
-        Stroke::new(1.0, theme.palette.border),
-        egui::StrokeKind::Inside,
+        fill,
+        theme.palette.border,
     );
     let tint = if response.hovered() {
         egui::Color32::WHITE
@@ -497,11 +496,11 @@ fn board_card(
         .interact(Sense::click())
         .on_hover_cursor(egui::CursorIcon::PointingHand);
     if response.hovered() && !selected {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             response.rect,
             CornerRadius::same(theme.radii.medium),
-            Stroke::new(1.0, theme.palette.border),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme.palette.border,
         );
     }
     (response, lines)
@@ -612,11 +611,11 @@ fn summary(
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                     .tip(tl("Click to list these MRs"));
                 if response.hovered() {
-                    ui.painter().rect_stroke(
+                    ui.painter().crisp_frame(
                         rect,
                         CornerRadius::same(theme.radii.large),
-                        Stroke::new(1.0, theme.palette.accent),
-                        egui::StrokeKind::Inside,
+                        egui::Color32::TRANSPARENT,
+                        theme.palette.accent,
                     );
                 }
                 if response.clicked() {
@@ -793,11 +792,11 @@ fn ticket_row(
         .interact(Sense::click())
         .on_hover_cursor(egui::CursorIcon::PointingHand);
     if response.hovered() && !selected {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             response.rect,
             CornerRadius::same(theme.radii.large),
-            Stroke::new(1.0, theme.palette.border),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme.palette.border,
         );
     }
     (response, avatar_rect, lines)

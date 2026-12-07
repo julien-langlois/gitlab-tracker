@@ -1,6 +1,7 @@
 //! The status strip under the toolbar: counts by status, legend, next-step chips.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The MRs of the list by status at a glance: a bar, a segment per status as
 /// wide as its share, over a legend with the counts. A click on either shows
@@ -152,13 +153,7 @@ pub(super) fn legend_item(
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     let radius = CornerRadius::same(12);
     if on {
-        ui.painter().rect_filled(rect, radius, tone.bg);
-        ui.painter().rect_stroke(
-            rect,
-            radius,
-            Stroke::new(1.0, tone.fg),
-            egui::StrokeKind::Inside,
-        );
+        ui.painter().crisp_frame(rect, radius, tone.bg, tone.fg);
     } else if response.hovered() {
         ui.painter().rect_filled(rect, radius, theme.palette.raised);
     }
@@ -299,21 +294,15 @@ pub(super) fn pill(
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     let radius = CornerRadius::same(12);
     if on {
-        ui.painter().rect_filled(rect, radius, tone.bg);
-        ui.painter().rect_stroke(
-            rect,
-            radius,
-            Stroke::new(1.0, tone.fg),
-            egui::StrokeKind::Inside,
-        );
+        ui.painter().crisp_frame(rect, radius, tone.bg, tone.fg);
     } else if response.hovered() {
         ui.painter().rect_filled(rect, radius, theme.palette.raised);
     } else {
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             rect,
             radius,
-            Stroke::new(1.0, theme.palette.border_soft),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            theme.palette.border_soft,
         );
     }
     let mut x = rect.left() + 10.0;

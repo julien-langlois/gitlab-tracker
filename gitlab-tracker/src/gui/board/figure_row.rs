@@ -71,12 +71,11 @@ pub fn figures_full(
                 egui::pos2(line.left() + i as f32 * (card_w + GAP), line.top()),
                 Vec2::new(card_w, height),
             );
-            ui.painter().rect(
+            ui.painter().crisp_frame(
                 rect,
                 CornerRadius::same(theme.radii.large),
                 theme.palette.panel,
-                Stroke::new(1.0, theme.palette.border_soft),
-                egui::StrokeKind::Inside,
+                theme.palette.border_soft,
             );
             let inner = rect.shrink2(Vec2::new(16.0, 0.0));
             paint_text(

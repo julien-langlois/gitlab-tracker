@@ -1,6 +1,7 @@
 //! The form's building blocks: groups, folded rows, inputs, token inputs, banners.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A group of fields: its caption over a card (`aside` muted at the caption's
 /// right end).
@@ -289,12 +290,8 @@ pub(super) fn input_only(
     } else {
         theme.palette.border
     };
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, border),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter()
+        .crisp_frame(rect, radius, egui::Color32::TRANSPARENT, border);
     response
 }
 

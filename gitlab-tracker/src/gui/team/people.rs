@@ -1,6 +1,7 @@
 //! The people table: columns, rows, who reviews whom per row.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The table's columns: their left edges, from the row's left, and the widths.
 pub(super) struct Cols {
@@ -374,11 +375,11 @@ pub(super) fn pair_cell(
                 .on_hover_cursor(egui::CursorIcon::PointingHand),
             );
         if response.hovered() {
-            ui.painter().rect_stroke(
+            ui.painter().crisp_frame(
                 whole,
                 CornerRadius::same(r),
-                egui::Stroke::new(1.0, theme.palette.text_muted),
-                egui::StrokeKind::Inside,
+                egui::Color32::TRANSPARENT,
+                theme.palette.text_muted,
             );
         }
         if response.clicked() {

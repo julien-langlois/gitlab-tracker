@@ -1,6 +1,7 @@
 //! The page's top: breadcrumbs, title, branch chips, facts and the "behind" popup.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Back to the list, where this MR is in it, and the keys to move.
 pub(super) fn crumbs(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
@@ -382,11 +383,11 @@ pub(super) fn facts(
                             .interact(Sense::click())
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
                         if response.hovered() {
-                            ui.painter().rect_stroke(
+                            ui.painter().crisp_frame(
                                 response.rect,
                                 CornerRadius::ZERO,
-                                egui::Stroke::new(1.0, t.amber.fg.gamma_multiply(0.5)),
-                                egui::StrokeKind::Inside,
+                                egui::Color32::TRANSPARENT,
+                                t.amber.fg.gamma_multiply(0.5),
                             );
                         }
                         if let Some(id) = behind_popup(g, &response, mr, data) {
@@ -399,11 +400,11 @@ pub(super) fn facts(
                             .interact(Sense::click())
                             .on_hover_cursor(egui::CursorIcon::PointingHand);
                         if response.hovered() {
-                            ui.painter().rect_stroke(
+                            ui.painter().crisp_frame(
                                 response.rect,
                                 CornerRadius::ZERO,
-                                egui::Stroke::new(1.0, theme.palette.accent.gamma_multiply(0.5)),
-                                egui::StrokeKind::Inside,
+                                egui::Color32::TRANSPARENT,
+                                theme.palette.accent.gamma_multiply(0.5),
                             );
                         }
                         if response.clicked() {

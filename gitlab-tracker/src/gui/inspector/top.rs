@@ -1,6 +1,7 @@
 //! The inspector's top: the MR's header, byline, branch route, ticket shortcut.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let theme = g.theme;
@@ -118,12 +119,11 @@ pub(super) fn ticket_shortcut(
     } else {
         egui::Color32::TRANSPARENT
     };
-    painter.rect(
+    painter.crisp_frame(
         rect,
         egui::CornerRadius::same(theme.radii.medium),
         fill,
-        Stroke::new(1.0, theme.palette.border),
-        egui::StrokeKind::Inside,
+        theme.palette.border,
     );
     let elided = |text: String, font: egui::FontId, color: egui::Color32, max: f32| {
         let mut job = egui::text::LayoutJob::simple_singleline(text, font, color);
@@ -242,12 +242,11 @@ pub(super) fn branch_route(ui: &mut Ui, theme: &Theme, source: &str, target: &st
                     egui::pos2(left, rect.top()),
                     Vec2::new(galley.size().x + 2.0 * pad, pill_height),
                 );
-                painter.rect(
+                painter.crisp_frame(
                     pill,
                     egui::CornerRadius::same(theme.radii.small),
                     fill,
-                    Stroke::new(1.0, stroke),
-                    egui::StrokeKind::Inside,
+                    stroke,
                 );
                 let text_pos =
                     egui::pos2(pill.left() + pad, pill.center().y - galley.size().y / 2.0);

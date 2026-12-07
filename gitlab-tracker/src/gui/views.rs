@@ -18,6 +18,7 @@ use crate::app::{SortColumn, SortOrder};
 use crate::i18n::{tc, tf, tl, tn};
 use crate::saved_views::{Filter, Filters, Keep, Order, SavedView, Snapshot};
 use crate::status::StatusKind;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Views reachable by a key, 1 to 9.
 const KEYS: usize = 9;
@@ -428,11 +429,11 @@ fn row(
     if index < KEYS {
         let key =
             egui::Rect::from_center_size(egui::pos2(rect.left() + 16.0, y), Vec2::new(16.0, 16.0));
-        ui.painter().rect_stroke(
+        ui.painter().crisp_frame(
             key,
             CornerRadius::same(3),
-            Stroke::new(1.0, p.border),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            p.border,
         );
         ui.painter().text(
             key.center(),

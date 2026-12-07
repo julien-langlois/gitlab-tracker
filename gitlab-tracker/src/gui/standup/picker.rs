@@ -1,6 +1,7 @@
 //! Today's "Copy my stand-up | ▾" button, its panel, and the preview as the chat will show it.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) const PANEL_WIDTH: f32 = 780.0;
 pub(super) const LEFT_WIDTH: f32 = 330.0;
@@ -61,11 +62,11 @@ pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
         };
         half(main_rect, true, main.hovered());
         half(chevron_rect, false, chevron.hovered() || open);
-        painter.rect_stroke(
+        painter.crisp_frame(
             rect,
             CornerRadius::same(r),
-            Stroke::new(1.0, if open { p.accent } else { p.border }),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            if open { p.accent } else { p.border },
         );
         painter.line_segment(
             [

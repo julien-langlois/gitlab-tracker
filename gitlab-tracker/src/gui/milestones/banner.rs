@@ -1,6 +1,7 @@
 //! The projection banner and the landing tiles.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn projection_banner(
     ui: &mut Ui,
@@ -148,12 +149,11 @@ pub(super) fn projection_banner(
         Sense::hover(),
     );
     let banner = Rect::from_min_size(row.min, Vec2::new(banner_w, banner_h));
-    ui.painter().rect(
+    ui.painter().crisp_frame(
         banner,
         CornerRadius::same(theme.radii.large),
         tone.bg.gamma_multiply(0.55),
-        Stroke::new(1.0, tone.fg.gamma_multiply(0.45)),
-        egui::StrokeKind::Inside,
+        tone.fg.gamma_multiply(0.45),
     );
     // The text block centered in the banner's height.
     let top = banner.top() + (banner_h - text_h) / 2.0;
@@ -220,12 +220,11 @@ pub(super) fn landing_tile(
             }
         }
     };
-    ui.painter().rect(
+    ui.painter().crisp_frame(
         rect,
         CornerRadius::same(theme.radii.large),
         tone.bg.gamma_multiply(0.7),
-        Stroke::new(1.0, tone.fg.gamma_multiply(0.5)),
-        egui::StrokeKind::Inside,
+        tone.fg.gamma_multiply(0.5),
     );
     let inner = rect.shrink2(Vec2::new(14.0, 0.0));
     // The figure and its caption, as a block centered in the tile.

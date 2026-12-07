@@ -109,15 +109,11 @@ pub fn banner(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::click());
     let painter = ui.painter();
-    painter.rect(
+    painter.crisp_frame(
         rect,
         CornerRadius::same(theme.radii.large),
         tone.bg,
-        Stroke::new(
-            1.0,
-            accent.gamma_multiply(if b.frozen { 0.45 } else { 0.25 }),
-        ),
-        egui::StrokeKind::Inside,
+        accent.gamma_multiply(if b.frozen { 0.45 } else { 0.25 }),
     );
     let icon = Rect::from_center_size(
         egui::pos2(rect.left() + 26.0, rect.center().y),

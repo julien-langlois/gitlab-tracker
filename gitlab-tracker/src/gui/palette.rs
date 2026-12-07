@@ -10,6 +10,7 @@ use super::{GuiApp, Page};
 use crate::actions::Action;
 use crate::app::InputMode;
 use crate::i18n::tl;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Results shown at once.
 const SHOWN: usize = 9;
@@ -463,11 +464,11 @@ fn row(
                 egui::Color32::TRANSPARENT
             },
         );
-        painter.rect_stroke(
+        painter.crisp_frame(
             button,
             CornerRadius::same(theme.radii.medium),
-            Stroke::new(1.0, stroke),
-            egui::StrokeKind::Inside,
+            egui::Color32::TRANSPARENT,
+            stroke,
         );
         painter.galley(
             button.center() - label.size() / 2.0,

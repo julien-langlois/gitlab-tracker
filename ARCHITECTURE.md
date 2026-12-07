@@ -146,7 +146,8 @@ no state of its own beyond what the views need (page, panels, text being edited)
 * **Theme.** Colours come from `bevel-theme`; `gui/tones.rs` and `gui/colors.rs`
   map the app's states and the TUI palette onto it.
 * **Hairlines.** Separators, rules and 1-point borders go through
-  `bevel_widgets::kit::paint::Crisp` (`hairline_h`, `hairline_v`): one device pixel,
+  `bevel_widgets::kit::paint::Crisp` (`hairline_h`, `hairline_v`, and `crisp_frame`
+  for a fill with its border): one device pixel,
   snapped to a pixel row, so they stay one sharp line at 125 % or 150 % instead of a
   blurred pair. `Theme::apply` also installs the bevel kit (`bevel_widgets::kit`) that
   the app's own widgets are moving onto.

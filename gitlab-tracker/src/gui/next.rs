@@ -10,6 +10,7 @@ use super::widgets::{button, muted};
 use crate::i18n::{tf, tl};
 use crate::models::TrackedMr;
 use crate::next_step::{days_text, first_name, Actor, NextStep, Todo};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a button of the card asked for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -113,13 +114,8 @@ fn secondary(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
     } else {
         theme.palette.panel
     };
-    ui.painter().rect_filled(rect, radius, fill);
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.0, theme.palette.border),
-        egui::StrokeKind::Inside,
-    );
+    ui.painter()
+        .crisp_frame(rect, radius, fill, theme.palette.border);
     ui.painter().galley(
         rect.center() - galley.size() / 2.0,
         galley,

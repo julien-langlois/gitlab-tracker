@@ -7,8 +7,8 @@
 
 use bevel_theme::Theme;
 use egui::{
-    Align, Color32, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, StrokeKind, Ui,
-    UiBuilder, Vec2,
+    Align, Color32, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, Ui, UiBuilder,
+    Vec2,
 };
 use gitlab_tracker_core::{ProjectSettingKind, ProjectSettingValue};
 
@@ -29,6 +29,7 @@ mod settings;
 mod settings_pages;
 mod settings_rows;
 
+use bevel_widgets::kit::paint::Crisp as _;
 use columns::*;
 use help::*;
 use projects::*;
@@ -150,13 +151,11 @@ pub(super) fn header(
                 ui.spacing_mut().item_spacing.x = 14.0;
                 let (tile, _) = ui.allocate_exact_size(Vec2::splat(40.0), Sense::hover());
                 let radius = CornerRadius::same(theme.radii.large);
-                ui.painter()
-                    .rect_filled(tile, radius, theme.palette.accent.gamma_multiply(0.14));
-                ui.painter().rect_stroke(
+                ui.painter().crisp_frame(
                     tile,
                     radius,
-                    Stroke::new(1.0, theme.palette.accent.gamma_multiply(0.3)),
-                    StrokeKind::Inside,
+                    theme.palette.accent.gamma_multiply(0.14),
+                    theme.palette.accent.gamma_multiply(0.3),
                 );
                 icons::paint(ui.painter(), tile.shrink(10.0), icon, theme.palette.accent);
                 let text_width = ui.available_width() - 44.0;

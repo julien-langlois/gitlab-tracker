@@ -9,13 +9,12 @@
 use std::ops::Range;
 
 use bevel_theme::Theme;
-use egui::{
-    Align2, Color32, CornerRadius, FontId, Sense, Shape, Stroke, StrokeKind, TextStyle, Ui, Vec2,
-};
+use egui::{Align2, Color32, CornerRadius, FontId, Sense, Shape, Stroke, TextStyle, Ui, Vec2};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 use pulldown_cmark::{Event, Options, Parser, Tag, TagEnd};
 
 use crate::models::TrackedMr;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The options `egui_commonmark` parses with: both passes must agree on what is code.
 const OPTIONS: Options = Options::ENABLE_TABLES
@@ -145,11 +144,11 @@ fn show_marker(ui: &mut Ui, theme: &Theme, marker: &Marker) {
                     Stroke::new(1.6, Color32::WHITE),
                 ));
             } else {
-                painter.rect_stroke(
+                painter.crisp_frame(
                     square,
                     radius,
-                    Stroke::new(1.0, theme.palette.text_muted),
-                    StrokeKind::Inside,
+                    egui::Color32::TRANSPARENT,
+                    theme.palette.text_muted,
                 );
             }
         }

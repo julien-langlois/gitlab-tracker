@@ -1,6 +1,7 @@
 //! The four tiles over the cards (blocked, my reviews, next release, oldest open MR) and the grid of cards.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Four tiles over the cards: blocked MRs, my reviews, the next release, the
 /// oldest open MR. Two per line on a narrow page.
@@ -154,11 +155,11 @@ pub(super) struct Tile {
 }
 
 pub(super) fn hover_ring(ui: &Ui, theme: &Theme, rect: egui::Rect) {
-    ui.painter().rect_stroke(
+    ui.painter().crisp_frame(
         rect,
         CornerRadius::same(theme.radii.large),
-        Stroke::new(1.0, theme.palette.accent),
-        egui::StrokeKind::Inside,
+        egui::Color32::TRANSPARENT,
+        theme.palette.accent,
     );
 }
 
