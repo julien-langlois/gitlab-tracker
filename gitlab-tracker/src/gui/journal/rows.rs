@@ -1,6 +1,7 @@
 //! The journal's rows: day headings, the line of what was already seen, one event per row.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn day_heading(ui: &mut Ui, theme: &Theme, label: &str, first: bool) {
     if !first {
@@ -16,10 +17,10 @@ pub(super) fn day_heading(ui: &mut Ui, theme: &Theme, label: &str, first: bool) 
         theme.palette.text_secondary,
         rect.width() * 0.6,
     );
-    ui.painter().hline(
-        (rect.left() + width + 16.0)..=rect.right(),
+    ui.painter().hairline_h(
+        egui::Rangef::new(rect.left() + width + 16.0, rect.right()),
         rect.center().y,
-        egui::Stroke::new(1.0, theme.palette.border_soft),
+        theme.palette.border_soft,
     );
 }
 
@@ -37,11 +38,17 @@ pub(super) fn seen_line(ui: &mut Ui, theme: &Theme) {
     );
     let w = galley.size().x;
     let cx = rect.center().x;
-    let line = egui::Stroke::new(1.0, color.gamma_multiply(0.5));
-    ui.painter()
-        .hline(rect.left()..=(cx - w / 2.0 - 10.0), rect.center().y, line);
-    ui.painter()
-        .hline((cx + w / 2.0 + 10.0)..=rect.right(), rect.center().y, line);
+    let line = color.gamma_multiply(0.5);
+    ui.painter().hairline_h(
+        egui::Rangef::new(rect.left(), cx - w / 2.0 - 10.0),
+        rect.center().y,
+        line,
+    );
+    ui.painter().hairline_h(
+        egui::Rangef::new(cx + w / 2.0 + 10.0, rect.right()),
+        rect.center().y,
+        line,
+    );
     ui.painter().galley(
         egui::pos2(cx - w / 2.0, rect.center().y - galley.size().y / 2.0),
         galley,

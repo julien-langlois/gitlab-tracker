@@ -1,6 +1,7 @@
 //! Open MRs by step and age against the usual time, and the most common paths.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The tone of an open MR's age against the usual time to merge.
 pub(super) fn age_tone(theme: &Theme, age: f64, p50: Option<f64>, p85: Option<f64>) -> Tone {
@@ -144,10 +145,10 @@ pub(super) fn aging_card(
         let mut age = 0.0;
         while age <= top_age {
             let y = y_of(age);
-            ui.painter().hline(
+            ui.painter().hairline_h(
                 plot.x_range(),
                 y,
-                Stroke::new(1.0, theme.palette.border_soft.gamma_multiply(0.7)),
+                theme.palette.border_soft.gamma_multiply(0.7),
             );
             board::paint_text(
                 ui,

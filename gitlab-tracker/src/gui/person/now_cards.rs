@@ -1,6 +1,7 @@
 //! What waits now: the figures against the team, what waits on them, twelve weeks of reviews and merges.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The figures: what waits now, and how they compare with the team.
 pub(super) fn figures(
@@ -171,9 +172,9 @@ pub(super) fn activity_card(ui: &mut Ui, theme: &Theme, profile: &Profile, now: 
         );
         let y = |v: f32| plot.bottom() - plot.height() * v / max;
         // The grid: zero, and the top value.
-        let grid = egui::Stroke::new(1.0, theme.palette.border_soft);
-        painter.hline(plot.x_range(), plot.bottom(), grid);
-        painter.hline(plot.x_range(), y(max), grid);
+        let grid = theme.palette.border_soft;
+        painter.hairline_h(plot.x_range(), plot.bottom(), grid);
+        painter.hairline_h(plot.x_range(), y(max), grid);
         let small = FontId::proportional(theme.text_size - 2.5);
         for v in [0.0, max] {
             painter.text(

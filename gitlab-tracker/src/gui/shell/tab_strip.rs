@@ -1,6 +1,7 @@
 //! The open projects as tabs, and the window's buttons.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a tab shows, read before drawing.
 pub(super) struct TabView {
@@ -92,11 +93,11 @@ pub(super) fn project_tabs(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         });
         let hovered = response.hovered();
         let painter = ui.painter();
-        let border = Stroke::new(1.0, theme.palette.border);
+        let border = theme.palette.border;
         let color = if view.active {
             painter.rect_filled(rect, 0.0, theme.palette.content);
-            painter.vline(rect.left() + 0.5, rect.y_range(), border);
-            painter.vline(rect.right() - 0.5, rect.y_range(), border);
+            painter.hairline_v(rect.left(), rect.y_range(), border);
+            painter.hairline_v(rect.right() - 0.5, rect.y_range(), border);
             theme.palette.text
         } else if hovered {
             painter.rect_filled(rect, 0.0, theme.palette.raised);

@@ -1,6 +1,7 @@
 //! The icon rail: its entries, their badges, captions on a tall window.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
     let theme = g.theme;
@@ -14,11 +15,8 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
         )
         .show(ui, |ui| {
             let edge = ui.max_rect().expand2(Vec2::new(6.0, 10.0));
-            ui.painter().vline(
-                edge.right() - 0.5,
-                edge.y_range(),
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_v(edge.right() - 0.5, edge.y_range(), theme.palette.border);
             ui.spacing_mut().item_spacing.y = 6.0;
             let count = |key: &str| g.members.get(key).map_or(0, Vec::len);
             let tones = &theme.tones;
@@ -181,10 +179,10 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                     if index == first_extra {
                         let (rect, _) =
                             ui.allocate_exact_size(Vec2::new(28.0, 3.0), Sense::hover());
-                        ui.painter().hline(
+                        ui.painter().hairline_h(
                             rect.x_range(),
                             rect.center().y,
-                            Stroke::new(1.0, theme.palette.border),
+                            theme.palette.border,
                         );
                     }
                     let label = (size == RailSize::Labeled).then_some(label);

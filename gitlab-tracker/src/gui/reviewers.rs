@@ -19,6 +19,7 @@ use super::GuiApp;
 use crate::i18n::{tf, tl, tn};
 use crate::models::{GitlabMrState, TrackedMr};
 use crate::owners::{Candidate, Declared, Source, Standing, Suggestions};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// People listed; the others are a click away.
 const SHOWN: usize = 5;
@@ -715,11 +716,8 @@ fn matrix(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
     let shown = if all { count } else { count.min(LONELY_SHOWN) };
     for f in &s.files[..shown] {
         let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 1.0), Sense::hover());
-        ui.painter().hline(
-            rect.x_range(),
-            rect.center().y,
-            egui::Stroke::new(1.0, theme.palette.border_soft),
-        );
+        ui.painter()
+            .hairline_h(rect.x_range(), rect.center().y, theme.palette.border_soft);
         ui.horizontal(|ui| {
             cell(ui, path_w, row_h, false, |ui| {
                 line(ui, mono(&f.path, theme.text_size - 1.5)).tip(&f.path);

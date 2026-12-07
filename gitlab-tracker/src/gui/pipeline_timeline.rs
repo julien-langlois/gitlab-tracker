@@ -15,6 +15,7 @@ use super::widgets::{mono, muted, semibold};
 use crate::critical_path::{Change, Plan};
 use crate::i18n::{tf, tl, tn};
 use crate::models::Pipeline;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The job names' column.
 const NAME_W: f32 = 170.0;
@@ -221,11 +222,7 @@ fn gantt(
             let x = |at: f64| left + (at * scale) as f32;
             // The grid behind.
             for tick in &ticks {
-                painter.vline(
-                    x(*tick),
-                    row.y_range(),
-                    Stroke::new(1.0, theme.palette.border_soft),
-                );
+                painter.hairline_v(x(*tick), row.y_range(), theme.palette.border_soft);
             }
             // The wait for a runner, dashed.
             let y = row.center().y;

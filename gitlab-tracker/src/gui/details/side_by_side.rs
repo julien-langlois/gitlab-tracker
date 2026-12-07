@@ -1,6 +1,7 @@
 //! A patch with the old file on the left and the new one on the right, lines numbered.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A row of a side-by-side patch: a hunk's header across both sides, or a line
 /// of the old file (number and text) beside one of the new file, either missing.
@@ -167,11 +168,8 @@ pub(super) fn split_patch(ui: &mut Ui, theme: &Theme, diff: &str, web_url: &str)
             }
             // The line between both sides.
             let frame = ui.min_rect();
-            ui.painter().vline(
-                frame.left() + half,
-                frame.y_range(),
-                egui::Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_v(frame.left() + half, frame.y_range(), theme.palette.border);
         });
     if rows.len() > PATCH_LINES {
         ui.horizontal(|ui| {

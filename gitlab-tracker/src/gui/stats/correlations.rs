@@ -1,6 +1,7 @@
 //! The Correlations tab: Spearman correlations between MR traits.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn correlations(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     card(ui, theme, tl("Spearman correlations"), |ui| {
@@ -50,7 +51,7 @@ pub(super) fn correlations(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 ui.painter()
                     .rect_filled(filled, CornerRadius::same(5), color);
                 ui.painter()
-                    .vline(mid, rect.y_range(), Stroke::new(1.0, theme.palette.border));
+                    .hairline_v(mid, rect.y_range(), theme.palette.border);
                 let text = format!("ρ = {:+.2} · {}", c.rho, strength(&c.interpretation));
                 let color = if significant {
                     theme.palette.text

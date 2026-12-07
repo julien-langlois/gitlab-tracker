@@ -1,6 +1,7 @@
 //! The counts of the day, and the rows: one MR on two lines, why it is here, since when it waits, the button that helps.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A count of one kind, in its tone.
 /// Lists the MRs I merged today on the merge requests page of the tab `tab`:
@@ -81,11 +82,8 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
         );
     }
     // A line between rows, as in the mockup's list.
-    ui.painter().hline(
-        rect.x_range(),
-        rect.top(),
-        egui::Stroke::new(1.0, theme.palette.border_soft),
-    );
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.top(), theme.palette.border_soft);
     let tone = item.kind.tone(theme);
     ui.painter().rect_filled(
         egui::Rect::from_min_size(rect.min + Vec2::new(0.0, 11.0), Vec2::new(3.0, 28.0)),

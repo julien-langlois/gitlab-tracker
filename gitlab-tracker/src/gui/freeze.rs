@@ -13,6 +13,7 @@ use crate::app::App;
 use crate::freeze::{left_text, moment_text, zoned_text, Freezes, Period, Source, Status};
 use crate::gitlab_detail::ProjectOverview;
 use crate::i18n::{tf, tl, tn};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// How soon a freeze to come gets its banner.
 const SOON_HOURS: i64 = 48;
@@ -445,11 +446,8 @@ fn period_row(ui: &mut Ui, theme: &Theme, p: &Period, now: DateTime<Utc>, last: 
         w * 0.38,
     );
     if !last {
-        ui.painter().hline(
-            rect.x_range(),
-            rect.bottom(),
-            Stroke::new(1.0, theme.palette.border_soft),
-        );
+        ui.painter()
+            .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
     }
     response.tip(tf(
         "Read in {zone}, with its daylight saving changes",

@@ -1,6 +1,7 @@
 //! The toolbar above the table: sort, search width, buttons that fold into a menu.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) const TOOLBAR_HEIGHT: f32 = 52.0;
 
@@ -10,11 +11,8 @@ pub(super) fn toolbar(g: &mut GuiApp, ui: &mut Ui, shown: usize, sizes: &Sizes) 
         Vec2::new(ui.available_width(), TOOLBAR_HEIGHT),
         Sense::hover(),
     );
-    ui.painter().hline(
-        bar.x_range(),
-        bar.bottom() - 0.5,
-        Stroke::new(1.0, theme.palette.border_soft),
-    );
+    ui.painter()
+        .hairline_h(bar.x_range(), bar.bottom() - 0.5, theme.palette.border_soft);
     let inner = bar.shrink2(Vec2::new(16.0, 0.0));
     let mut ui = ui.new_child(
         UiBuilder::new()

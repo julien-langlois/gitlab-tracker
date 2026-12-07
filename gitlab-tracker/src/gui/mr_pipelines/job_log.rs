@@ -1,6 +1,7 @@
 //! A job's log: a title bar (name, state, copy, GitLab) over the end of the log, numbered, failures in red.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The log of `job`: a title bar (its name, state, copy, GitLab) over the end
 /// of the log as in a terminal, numbered, the lines that tell what failed in red.
@@ -70,10 +71,10 @@ pub(super) fn log_panel(
                         });
                     });
                 });
-            ui.painter().hline(
+            ui.painter().hairline_h(
                 ui.max_rect().x_range(),
                 ui.cursor().min.y,
-                Stroke::new(1.0, theme.palette.border_soft),
+                theme.palette.border_soft,
             );
             egui::Frame::new()
                 .inner_margin(Margin::symmetric(0, 8))

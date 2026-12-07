@@ -20,6 +20,7 @@ use super::tip::{Tip, TipExt};
 use super::widgets::{focus_ring, muted, rule, semibold};
 use super::GuiApp;
 use crate::i18n::{tf, tl};
+use bevel_widgets::kit::paint::Crisp as _;
 
 mod figure_row;
 mod formats;
@@ -85,11 +86,8 @@ pub fn screen_with_jumps(
             .show(ui, |ui| {
                 ui.set_max_width(width);
                 let edge = ui.max_rect();
-                ui.painter().vline(
-                    edge.right() - 0.5,
-                    edge.y_range(),
-                    Stroke::new(1.0, theme.palette.border),
-                );
+                ui.painter()
+                    .hairline_v(edge.right() - 0.5, edge.y_range(), theme.palette.border);
                 egui::ScrollArea::vertical()
                     .id_salt((id, "nav_scroll"))
                     .max_width(ui.available_width())
@@ -110,11 +108,8 @@ pub fn screen_with_jumps(
             .show(ui, |ui| {
                 ui.set_max_width(width);
                 let edge = ui.max_rect();
-                ui.painter().vline(
-                    edge.left() + 0.5,
-                    edge.y_range(),
-                    Stroke::new(1.0, theme.palette.border),
-                );
+                ui.painter()
+                    .hairline_v(edge.left(), edge.y_range(), theme.palette.border);
                 egui::ScrollArea::vertical()
                     .id_salt((id, "inspector_scroll"))
                     .max_width(ui.available_width())

@@ -28,6 +28,7 @@ mod steps;
 mod ticket_card;
 mod top;
 
+use bevel_widgets::kit::paint::Crisp as _;
 pub(in crate::gui) use branch_chips::*;
 use review_card::*;
 pub(in crate::gui) use sections::*;
@@ -43,11 +44,8 @@ pub fn panel(g: &mut GuiApp, ui: &mut Ui, width: f32) {
         .frame(theme.panel_frame())
         .show(ui, |ui| {
             let edge = ui.max_rect();
-            ui.painter().vline(
-                edge.left() + 0.5,
-                edge.y_range(),
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_v(edge.left(), edge.y_range(), theme.palette.border);
             // Content wider than the panel would push the panel off the window:
             // keep it to the panel's width (long text wraps).
             ui.set_max_width(ui.available_width());

@@ -1,6 +1,7 @@
 //! The pipelines in the inspector, as narrow as it is: the latest as a card, its stages one under the other, the older ones as rows.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Older pipelines listed under the latest one in the inspector.
 pub(super) const OLDER_SHOWN: usize = 4;
@@ -92,10 +93,10 @@ pub fn compact(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
             if latest.jobs.is_empty() {
                 return;
             }
-            ui.painter().hline(
+            ui.painter().hairline_h(
                 ui.max_rect().x_range(),
                 ui.cursor().min.y,
-                Stroke::new(1.0, theme.palette.border),
+                theme.palette.border,
             );
             egui::Frame::new()
                 .inner_margin(Margin::symmetric(10, 10))

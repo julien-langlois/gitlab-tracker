@@ -12,6 +12,7 @@ use crate::app::App;
 use crate::i18n::{tf, tl, tn};
 use crate::models::{GitlabMrState, PipelineState};
 use crate::next_step::{self, days_text, median, Actor};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A stage of the flow: who the MRs wait on, and for a deployment where they
 /// are and where they go next.
@@ -619,10 +620,10 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
         if h > 0.0 {
             ui.painter().rect_filled(bar, CornerRadius::same(2), color);
         } else {
-            ui.painter().hline(
-                x..=x + bar_w,
+            ui.painter().hairline_h(
+                egui::Rangef::new(x, x + bar_w),
                 rect.bottom() - 0.5,
-                Stroke::new(1.0, theme.palette.border_soft),
+                theme.palette.border_soft,
             );
         }
     }

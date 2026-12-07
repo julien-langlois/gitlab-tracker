@@ -1,6 +1,7 @@
 //! The daily median duration of the pipelines, and the stages card.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The median duration of each day's pipelines, the period's median dashed.
 pub(super) fn durations_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
@@ -75,10 +76,10 @@ pub(super) fn durations_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
             let y = rect.bottom() - rect.height() * (median / top) as f32;
             let mut x = rect.left();
             while x < rect.right() {
-                ui.painter().hline(
-                    x..=(x + 5.0).min(rect.right()),
+                ui.painter().hairline_h(
+                    egui::Rangef::new(x, (x + 5.0).min(rect.right())),
                     y,
-                    Stroke::new(1.0, theme.tones.amber.fg),
+                    theme.tones.amber.fg,
                 );
                 x += 9.0;
             }

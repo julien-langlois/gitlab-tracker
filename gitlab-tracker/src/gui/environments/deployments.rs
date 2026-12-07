@@ -1,6 +1,7 @@
 //! The period's deployments, one lane per environment, and the MRs waiting longest for the next branch.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The deployments of the period, one lane per environment, dots by date.
 pub(super) fn deployments_card(
@@ -90,11 +91,8 @@ pub(super) fn deployments_card(
                 egui::pos2(line.left() + label_w, line.top()),
                 egui::pos2(line.left() + label_w + track_w, line.bottom()),
             );
-            ui.painter().hline(
-                track.x_range(),
-                track.center().y,
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_h(track.x_range(), track.center().y, theme.palette.border);
             let lane: Vec<&DeploymentRecord> = overview
                 .deployments
                 .iter()

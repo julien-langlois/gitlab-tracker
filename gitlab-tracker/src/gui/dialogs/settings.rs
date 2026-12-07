@@ -1,6 +1,7 @@
 //! The settings dialog: a tab per section, the search across them, each setting's control.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The settings, a tab per section on the left: the window's own first, then
 /// the project's. A search goes through every section at once.
@@ -17,10 +18,10 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
     let nav_rect = Rect::from_min_size(rect.min, Vec2::new(NAV_WIDTH, height));
     ui.painter().rect_filled(nav_rect, 0.0, theme.palette.panel);
-    ui.painter().vline(
+    ui.painter().hairline_v(
         nav_rect.right() - 0.5,
         nav_rect.y_range(),
-        Stroke::new(1.0, theme.palette.border_soft),
+        theme.palette.border_soft,
     );
     let mut nav_ui = ui.new_child(
         UiBuilder::new()

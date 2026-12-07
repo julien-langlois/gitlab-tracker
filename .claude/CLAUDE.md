@@ -82,6 +82,8 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
 - **Tooltips** only through `gui/tip.rs` (`response.tip(..)`, `response.rich(Tip::new()..)`,
   `widgets::icon_button_tip`), never `on_hover_text`. On a `.truncate()` label with our
   tooltip, add `.show_tooltip_when_elided(false)`.
+- **Hairlines** (separators, 1-point rules) through `Crisp::hairline_h/_v`
+  (`bevel_widgets::kit::paint`), never `hline`/`vline` with a 1.0 stroke.
 - **Colours** from the theme (`gui/tones.rs`, `gui/colors.rs`), never hard-coded. Text
   and badges must read at **WCAG AA** in light and dark themes.
 - **Accessibility:** interactive widgets get an accessible name (screen readers name

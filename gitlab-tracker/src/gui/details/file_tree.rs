@@ -1,6 +1,7 @@
 //! The files as a tree of folders, their widths, rows and totals.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Narrowest and widest the Changes tree goes beside its patch.
 pub(super) const TREE_MIN_WIDTH: f32 = 240.0;
@@ -160,10 +161,10 @@ pub(super) fn guides(ui: &Ui, theme: &Theme, depth: usize, top: f32, bottom: f32
     let left = ui.max_rect().left();
     for level in 0..depth {
         let x = left + level as f32 * TREE_INDENT + 10.0;
-        ui.painter().vline(
+        ui.painter().hairline_v(
             x,
             egui::Rangef::new(top, bottom),
-            egui::Stroke::new(1.0, theme.palette.text_muted.gamma_multiply(0.45)),
+            theme.palette.text_muted.gamma_multiply(0.45),
         );
     }
 }

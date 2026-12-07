@@ -24,6 +24,7 @@ mod filters;
 mod search_box;
 mod views;
 
+use bevel_widgets::kit::paint::Crisp as _;
 pub(in crate::gui) use branch_list::*;
 use filters::*;
 use search_box::*;
@@ -111,11 +112,8 @@ pub fn panel(g: &mut GuiApp, ui: &mut Ui, width: f32) {
         .frame(theme.panel_frame())
         .show(ui, |ui| {
             let edge = ui.max_rect();
-            ui.painter().vline(
-                edge.right() - 0.5,
-                edge.y_range(),
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_v(edge.right() - 0.5, edge.y_range(), theme.palette.border);
             // Content wider than the panel would push its neighbours: wrap instead.
             ui.set_max_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 0.0;

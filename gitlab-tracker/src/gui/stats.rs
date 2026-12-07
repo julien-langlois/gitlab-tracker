@@ -24,6 +24,7 @@ mod insights;
 mod overview;
 mod quality;
 
+use bevel_widgets::kit::paint::Crisp as _;
 use correlations::*;
 use figures::*;
 use flow_tab::*;
@@ -62,11 +63,8 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
             .frame(theme.panel_frame())
             .show(ui, |ui| {
                 let edge = ui.max_rect();
-                ui.painter().vline(
-                    edge.right() - 0.5,
-                    edge.y_range(),
-                    Stroke::new(1.0, theme.palette.border),
-                );
+                ui.painter()
+                    .hairline_v(edge.right() - 0.5, edge.y_range(), theme.palette.border);
                 ui.set_max_width(ui.available_width());
                 nav(g, ui);
             });
@@ -79,11 +77,8 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
             .frame(theme.panel_frame())
             .show(ui, |ui| {
                 let edge = ui.max_rect();
-                ui.painter().vline(
-                    edge.left() + 0.5,
-                    edge.y_range(),
-                    Stroke::new(1.0, theme.palette.border),
-                );
+                ui.painter()
+                    .hairline_v(edge.left(), edge.y_range(), theme.palette.border);
                 ui.set_max_width(ui.available_width());
                 insights_panel(ui, &theme, report, &mut g.app.stats_view.tab);
             });

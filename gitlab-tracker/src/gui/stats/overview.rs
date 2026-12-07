@@ -1,6 +1,7 @@
 //! The Overview tab: KPIs, MR sizes, the backlog.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The overview; returns the MRs a click on the size chart asked for (key, label).
 pub(super) fn overview(
@@ -231,11 +232,8 @@ pub(super) fn size_chart(
             Sense::hover(),
         );
         let chart = egui::Rect::from_min_size(rect.min, Vec2::new(rect.width(), height));
-        ui.painter().hline(
-            chart.x_range(),
-            chart.bottom(),
-            Stroke::new(1.0, theme.palette.border),
-        );
+        ui.painter()
+            .hairline_h(chart.x_range(), chart.bottom(), theme.palette.border);
         let max_time = buckets
             .iter()
             .filter_map(|b| b.cycle_time_median_hours)

@@ -1,6 +1,7 @@
 //! The ready MRs as a table: its columns, header and rows.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The ready table's columns, from the row's left edge: the box, the MR, the
 /// title (the rest), then fixed ones.
@@ -35,16 +36,8 @@ pub(super) fn columns(left: f32, width: f32) -> ([f32; 7], f32) {
 pub(super) fn ready_header(ui: &mut Ui, theme: &Theme, from: &str) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::hover());
     let painter = ui.painter();
-    painter.hline(
-        rect.x_range(),
-        rect.top(),
-        egui::Stroke::new(1.0, theme.palette.border_soft),
-    );
-    painter.hline(
-        rect.x_range(),
-        rect.bottom(),
-        egui::Stroke::new(1.0, theme.palette.border_soft),
-    );
+    painter.hairline_h(rect.x_range(), rect.top(), theme.palette.border_soft);
+    painter.hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
     let (xs, _) = columns(rect.left(), rect.width());
     let on = tf("On {branch} for", &[("branch", from)]);
     let names = [
@@ -92,11 +85,8 @@ pub(super) fn ready_row(
         ui.painter()
             .rect_filled(rect, CornerRadius::ZERO, theme.palette.raised);
     }
-    ui.painter().hline(
-        rect.x_range(),
-        rect.bottom(),
-        egui::Stroke::new(1.0, theme.palette.border_soft),
-    );
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
     let (xs, title_width) = columns(rect.left(), rect.width());
     let cell = |i: usize, w: f32| {
         egui::Rect::from_min_size(egui::pos2(xs[i], rect.top()), Vec2::new(w, rect.height()))

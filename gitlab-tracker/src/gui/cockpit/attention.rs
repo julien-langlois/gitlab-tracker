@@ -1,6 +1,7 @@
 //! Needs attention: the listed MRs that weigh most, in captioned columns, who each waits on.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// How much each counter weighs in the "Needs attention" ranking.
 pub(super) const URGENCY: &[(&str, u32)] = &[
@@ -160,11 +161,8 @@ pub(super) fn needs_attention(ui: &mut Ui, theme: &Theme, urgent: &[Urgent]) -> 
         cols.captions(ui, theme, head, &x);
         let (line, _) =
             ui.allocate_exact_size(Vec2::new(ui.available_width(), 5.0), Sense::hover());
-        ui.painter().hline(
-            line.x_range(),
-            line.top() + 1.0,
-            Stroke::new(1.0, theme.palette.border_soft),
-        );
+        ui.painter()
+            .hairline_h(line.x_range(), line.top() + 1.0, theme.palette.border_soft);
         for u in urgent {
             let (rect, response) =
                 ui.allocate_exact_size(Vec2::new(ui.available_width(), 36.0), Sense::click());

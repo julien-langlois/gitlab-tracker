@@ -1,6 +1,7 @@
 //! The panel beside the page: the burn-up chart and the release notes.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn inspector(
     g: &mut GuiApp,
@@ -155,11 +156,8 @@ pub(super) fn burn_up(
     for k in 0..=3 {
         let n = top * k as f32 / 3.0;
         let y = y_of(n);
-        ui.painter().hline(
-            plot.x_range(),
-            y,
-            Stroke::new(1.0, theme.palette.border_soft),
-        );
+        ui.painter()
+            .hairline_h(plot.x_range(), y, theme.palette.border_soft);
         board::paint_text(
             ui,
             egui::pos2(rect.left(), y),
@@ -219,11 +217,8 @@ pub(super) fn burn_up(
     // Today and the due date; a label too close to another is left out.
     let today_x = x_of(today);
     let due_x = m.due.filter(|d| *d >= start && *d <= end).map(x_of);
-    ui.painter().vline(
-        today_x,
-        plot.y_range(),
-        Stroke::new(1.0, theme.palette.border),
-    );
+    ui.painter()
+        .hairline_v(today_x, plot.y_range(), theme.palette.border);
     let small = FontId::proportional(theme.text_size - 3.0);
     let start_w = board::paint_text(
         ui,

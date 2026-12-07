@@ -1,6 +1,7 @@
 //! The Commits tab: authors, signatures, presence on each branch.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The MR's commits, and where each one is.
 pub(super) fn commits(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
@@ -214,11 +215,8 @@ pub(super) fn commits(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                             .rich(Tip::new().mono(b).chip(format!("{glyph} {label}"), tone));
                     });
                 }
-                ui.painter().hline(
-                    rect.x_range(),
-                    rect.bottom(),
-                    egui::Stroke::new(1.0, theme.palette.border_soft),
-                );
+                ui.painter()
+                    .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
             }
         });
     ui.add_space(10.0);

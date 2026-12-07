@@ -1,6 +1,7 @@
 //! The status bar at the bottom: auto-polling, the request estimates.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
@@ -13,11 +14,8 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
         )
         .show(ui, |ui| {
             let bar = ui.max_rect().expand2(Vec2::new(14.0, 0.0));
-            ui.painter().hline(
-                bar.x_range(),
-                bar.top() + 0.5,
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_h(bar.x_range(), bar.top(), theme.palette.border);
             ui.horizontal_centered(|ui| {
                 if let Some(flash) = &g.app.flash {
                     let color = if flash.is_error {

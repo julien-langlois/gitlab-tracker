@@ -17,6 +17,7 @@ use super::toasts::{Kind, Toasts};
 use crate::gitlab_detail::{ScheduleRecord, ScheduleRun, SCHEDULE_RUNS};
 use crate::i18n::{tc, tf, tl, tn};
 use crate::models::PipelineState;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Failed runs in a row that make a banner.
 const STREAK: usize = 2;
@@ -367,11 +368,8 @@ fn header(ui: &mut Ui, theme: &Theme, cols: &[f32; 5]) {
         }
         x += w + 12.0;
     }
-    ui.painter().hline(
-        rect.x_range(),
-        rect.bottom(),
-        Stroke::new(1.0, theme.palette.border_soft),
-    );
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
 }
 
 fn run_color(theme: &Theme, run: Option<&ScheduleRun>) -> Color32 {
@@ -582,11 +580,8 @@ fn row(
         }
     }
     if !last {
-        ui.painter().hline(
-            rect.x_range(),
-            rect.bottom(),
-            Stroke::new(1.0, theme.palette.border_soft),
-        );
+        ui.painter()
+            .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border_soft);
     }
     open
 }

@@ -14,6 +14,7 @@ use egui::{Align, Color32, CornerRadius, Margin, Rect, Sense, Stroke, Ui, Vec2};
 use super::icons::{self, Icon};
 use super::tip::TipExt;
 use crate::i18n::tl;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The anchor at the top of the page.
 pub const TOP: &str = "top";
@@ -361,10 +362,10 @@ pub fn bar(
                                 ui.add_space(4.0);
                                 let (rect, _) =
                                     ui.allocate_exact_size(Vec2::new(1.0, height), Sense::hover());
-                                ui.painter().vline(
+                                ui.painter().hairline_v(
                                     rect.center().x,
                                     rect.y_range().shrink(5.0),
-                                    Stroke::new(1.0, theme.palette.border),
+                                    theme.palette.border,
                                 );
                                 ui.add_space(4.0);
                             }

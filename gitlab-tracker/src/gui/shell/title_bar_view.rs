@@ -1,6 +1,7 @@
 //! The title bar: the update pill, the bell, fetch errors, its buttons.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) const TITLE_BAR_HEIGHT: f32 = 40.0;
 
@@ -11,11 +12,8 @@ pub(super) fn title_bar(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes, page: Page) 
         .frame(egui::Frame::new().fill(theme.palette.chrome))
         .show(ui, |ui| {
             let bar = ui.max_rect();
-            ui.painter().hline(
-                bar.x_range(),
-                bar.bottom() - 0.5,
-                Stroke::new(1.0, theme.palette.border),
-            );
+            ui.painter()
+                .hairline_h(bar.x_range(), bar.bottom() - 0.5, theme.palette.border);
             // Before the controls, so they sit on top and take their own clicks.
             bevel_window::title_bar::empty_area(ui, bar);
             ui.spacing_mut().item_spacing.x = 0.0;

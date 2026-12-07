@@ -13,6 +13,7 @@ use egui::{Color32, CornerRadius, FontId, Margin, Response, RichText, Stroke, Ui
 
 use super::icons::Icon;
 use super::widgets::{avatar, split_person};
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// Widest a tooltip grows before its text wraps.
 const MAX_WIDTH: f32 = 320.0;
@@ -225,10 +226,10 @@ impl Tip {
                         let width = ui.min_rect().width().max(120.0);
                         let (rect, _) =
                             ui.allocate_exact_size(Vec2::new(width, 1.0), egui::Sense::hover());
-                        ui.painter().hline(
+                        ui.painter().hairline_h(
                             rect.x_range(),
                             rect.center().y,
-                            Stroke::new(1.0, theme.palette.border_soft),
+                            theme.palette.border_soft,
                         );
                     }
                     ui.label(

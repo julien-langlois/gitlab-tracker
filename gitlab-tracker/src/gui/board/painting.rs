@@ -231,11 +231,8 @@ pub fn row(ui: &mut Ui, theme: &Theme, height: f32, selected: bool) -> (Rect, eg
 
 /// A soft line across `rect`'s top.
 pub fn row_rule(ui: &Ui, theme: &Theme, rect: Rect) {
-    ui.painter().hline(
-        rect.x_range(),
-        rect.top() + 0.5,
-        Stroke::new(1.0, theme.palette.border_soft),
-    );
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.top(), theme.palette.border_soft);
 }
 
 /// A child ui laid out left to right inside `rect`, its labels not selectable:

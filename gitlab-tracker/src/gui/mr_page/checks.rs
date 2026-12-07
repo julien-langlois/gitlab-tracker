@@ -1,6 +1,7 @@
 //! Why it cannot merge: merge checks, signatures, blockers, commands, conflicting files.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// A merge check: met, failed, or a warning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -842,8 +843,7 @@ pub(super) fn tree_row(
     );
     for level in 0..depth {
         let x = response.rect.left() - indent + level as f32 * TREE_INDENT + 4.0;
-        ui.painter()
-            .vline(x, y, egui::Stroke::new(1.0, theme.palette.border));
+        ui.painter().hairline_v(x, y, theme.palette.border);
     }
     response
 }

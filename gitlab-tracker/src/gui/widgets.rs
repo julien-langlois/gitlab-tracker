@@ -7,6 +7,7 @@ use egui::{Color32, CornerRadius, FontId, Margin, Rect, RichText, Sense, Stroke,
 use super::icons::{self, Icon};
 use super::tip::TipExt;
 use crate::app::App;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The most time between the two clicks of a double click, in seconds. egui's
 /// own 0.3 s is shorter than the desktops' (GNOME and Windows take 0.4–0.5 s).
@@ -322,7 +323,7 @@ pub fn focus_ring(ui: &Ui, theme: &Theme, response: &egui::Response, radius: u8)
 pub fn rule(ui: &mut Ui, theme: &Theme) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
     ui.painter()
-        .rect_filled(rect, 0.0, theme.palette.border_soft);
+        .hairline_h(rect.x_range(), rect.top(), theme.palette.border_soft);
 }
 
 /// Caption / value rows, captions in a fixed column, as in the inspector's Review

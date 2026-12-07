@@ -1,6 +1,7 @@
 //! The page's building blocks: number formats, meters, trends against the period before, figure rows, bars, KPIs.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// `count` equal columns `GAP` apart, each drawn by `cell(ui, index)`.
 pub(super) fn columns(ui: &mut Ui, count: usize, mut cell: impl FnMut(&mut Ui, usize)) {
@@ -208,8 +209,7 @@ pub(super) fn figures(ui: &mut Ui, theme: &Theme, rows: Vec<Figure<'_>>) {
             if i > 0 {
                 let x = ui.max_rect().x_range();
                 let y = ui.cursor().top();
-                ui.painter()
-                    .hline(x, y, Stroke::new(1.0, theme.palette.border_soft));
+                ui.painter().hairline_h(x, y, theme.palette.border_soft);
             }
             let flag = row
                 .severity

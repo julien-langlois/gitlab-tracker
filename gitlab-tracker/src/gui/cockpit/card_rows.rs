@@ -1,6 +1,7 @@
 //! A card's lines, their trends, a release's block and bar, what each counter means.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// One line of a card. In the Flow card (`history`), the figures without a key
 /// come from the stats' history, not the listed MRs: a clock says so.
@@ -194,11 +195,8 @@ pub(super) fn release_block(
             .on_hover_cursor(egui::CursorIcon::PointingHand)
             .tip(tl("List its MRs"));
         if response.hovered() {
-            ui.painter().hline(
-                response.rect.x_range(),
-                response.rect.bottom(),
-                Stroke::new(1.0, color),
-            );
+            ui.painter()
+                .hairline_h(response.rect.x_range(), response.rect.bottom(), color);
         }
         if response.clicked() {
             pick = Some(Pick::Release(r.title.clone()));
@@ -269,10 +267,10 @@ pub(super) fn release_block(
                     .on_hover_cursor(egui::CursorIcon::PointingHand)
                     .tip(tl("Click to list them"));
                 if response.hovered() {
-                    ui.painter().hline(
+                    ui.painter().hairline_h(
                         response.rect.x_range(),
                         response.rect.bottom(),
-                        Stroke::new(1.0, tone.fg),
+                        tone.fg,
                     );
                 }
                 if response.clicked() {

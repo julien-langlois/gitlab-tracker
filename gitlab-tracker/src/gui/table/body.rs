@@ -1,6 +1,7 @@
 //! The table itself: header, groups, rows in view, the behind popups.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a click in the table asked for, applied once the table is drawn.
 pub(super) enum RowAction {
@@ -238,10 +239,10 @@ pub(super) fn header(
     sort_by: &mut Option<SortColumn>,
 ) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(grid.width, 34.0), Sense::hover());
-    ui.painter().hline(
+    ui.painter().hairline_h(
         rect.x_range(),
         rect.bottom() - 0.5,
-        Stroke::new(1.0, theme.palette.border_soft),
+        theme.palette.border_soft,
     );
     for &(cell, x, w) in &grid.cells {
         let cell_rect = grid.rect(rect, x, w);
@@ -348,10 +349,10 @@ pub(super) fn group_heading(
             theme.palette.border_soft.gamma_multiply(0.6),
         );
     }
-    ui.painter().hline(
+    ui.painter().hairline_h(
         band.x_range(),
         band.bottom() - 0.5,
-        Stroke::new(1.0, theme.palette.border_soft),
+        theme.palette.border_soft,
     );
     let y = band.center().y;
     let chevron = if folded { "▸" } else { "▾" };

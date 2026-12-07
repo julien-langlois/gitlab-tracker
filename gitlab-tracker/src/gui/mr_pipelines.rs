@@ -18,6 +18,7 @@ mod compact_view;
 mod job_graph;
 mod job_log;
 
+use bevel_widgets::kit::paint::Crisp as _;
 pub use compact_view::*;
 use job_graph::*;
 use job_log::*;
@@ -173,11 +174,8 @@ fn card(
             }
             if open && !pipeline.jobs.is_empty() {
                 let rule = ui.cursor().min.y;
-                ui.painter().hline(
-                    ui.max_rect().x_range(),
-                    rule,
-                    Stroke::new(1.0, theme.palette.border_soft),
-                );
+                ui.painter()
+                    .hairline_h(ui.max_rect().x_range(), rule, theme.palette.border_soft);
                 egui::Frame::new()
                     .inner_margin(Margin {
                         left: 16,
