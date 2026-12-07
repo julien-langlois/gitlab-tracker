@@ -578,8 +578,8 @@ fn header(ui: &mut Ui, theme: &Theme, n: usize) {
 }
 
 /// A small heading in capitals, as the notifications' days.
-fn caption(ui: &mut Ui, theme: &Theme, text: &str) {
-    ui.label(muted(theme, text.to_uppercase()).size(theme.text_size - 2.5));
+fn caption(ui: &mut Ui, _theme: &Theme, text: &str) {
+    ui.add(bevel_widgets::kit::SectionHeader::new(&text.to_uppercase()));
 }
 
 /// The first lines of the export, in a box, as they will be pasted.

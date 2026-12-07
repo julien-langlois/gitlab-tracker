@@ -70,8 +70,10 @@ pub(super) fn tiles(
     }
 }
 
-pub(super) fn tile_title(ui: &mut Ui, theme: &Theme, title: &str) {
-    ui.label(muted(theme, title.to_uppercase()).size(theme.text_size - 2.5));
+pub(super) fn tile_title(ui: &mut Ui, _theme: &Theme, title: &str) {
+    ui.add(bevel_widgets::kit::SectionHeader::new(
+        &title.to_uppercase(),
+    ));
     ui.add_space(6.0);
 }
 

@@ -200,55 +200,18 @@ pub fn nav_check(
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// A segmented control as wide as the panel; the segment clicked, if any.
+/// A segmented control ([`bevel_widgets::kit::Segmented`]); the segment
+/// clicked (or picked with the arrow keys), if any.
 pub fn segmented(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     id: &str,
     labels: &[&str],
     selected: usize,
 ) -> Option<usize> {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
-    let radius = CornerRadius::same(theme.radii.medium);
-    ui.painter()
-        .crisp_frame(rect, radius, theme.palette.input, theme.palette.border);
-    let inner = rect.shrink(2.0);
-    let width = inner.width() / labels.len().max(1) as f32;
-    let mut clicked = None;
-    for (i, label) in labels.iter().enumerate() {
-        let segment = Rect::from_min_size(
-            egui::pos2(inner.left() + i as f32 * width, inner.top()),
-            Vec2::new(width, inner.height()),
-        );
-        let response = ui.interact(segment, ui.scope_id().with((id, i)), Sense::click());
-        let on = i == selected;
-        if on {
-            ui.painter()
-                .rect_filled(segment, CornerRadius::same(4), theme.palette.raised);
-        }
-        let color = if on || response.hovered() {
-            theme.palette.text
-        } else {
-            theme.palette.text_muted
-        };
-        let galley = one_line(
-            ui,
-            label,
-            FontId::proportional(theme.text_size - 1.0),
-            color,
-            segment.width() - 6.0,
-        );
-        ui.painter()
-            .galley(segment.center() - galley.size() / 2.0, galley, color);
-        if response
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .clicked()
-            && !on
-        {
-            clicked = Some(i);
-        }
-    }
-    clicked
+    let mut picked = selected;
+    ui.add(bevel_widgets::kit::Segmented::new(&mut picked, labels).id_salt(id));
+    (picked != selected).then_some(picked)
 }
 
 /// A switch on its own line of the side panel, its label cut to the panel's

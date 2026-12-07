@@ -318,7 +318,7 @@ pub fn card(
                         .zip(row.buckets)
                         .map(|(b, n)| (n as f32, bucket_color(*b, theme)))
                         .collect();
-                    board::paint_stacked_bar(ui, theme, bar, &parts, 1.0);
+                    board::put_stacked_bar(ui, theme, bar, &parts, 1.0);
                 }
                 let hover = Bucket::ALL
                     .iter()

@@ -151,8 +151,14 @@ no state of its own beyond what the views need (page, panels, text being edited)
   `egui::Frame`'s border): one device pixel, snapped to a pixel row, so they stay
   one sharp line at 125 % or 150 % instead of a blurred pair. Panels turn egui's own
   separator off (`show_separator_line(false)`) and draw their edge as a hairline, so
-  an edge is never two lines. `Theme::apply` also installs the bevel kit
-  (`bevel_widgets::kit`) that the app's own widgets are moving onto.
+  an edge is never two lines.
+* **The bevel kit.** `Theme::apply` installs `bevel_widgets::kit`; the shared
+  controls in `gui/widgets.rs` (button, switch, field, badge, chip, bar, avatar,
+  spinner, key/value rows, card frame, rule) and the page-level segmented
+  controls, stacked bars, legends, keycaps, section headers and the digest
+  callout are the kit's. Hand-drawn pieces remain only where the kit has no
+  equivalent (clickable legend chips with counts, banners with their own icon and
+  body, empty states with an icon, rich metric rows, charts).
 
 ---
 

@@ -66,18 +66,8 @@ pub(super) fn crumbs(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 }
 
 /// A key's cap, as the shortcuts show it.
-pub(in crate::gui) fn key(ui: &mut Ui, theme: &Theme, text: &str) {
-    egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(4))
-        .inner_margin(Margin::symmetric(5, 0))
-        .show(ui, |ui| {
-            ui.label(mono(text, theme.text_size - 2.0).color(theme.palette.text_secondary));
-        });
+pub(in crate::gui) fn key(ui: &mut Ui, _theme: &Theme, text: &str) {
+    ui.add(bevel_widgets::kit::Keycap::new(text));
 }
 
 pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {

@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 use bevel_theme::{fonts, Chip, Theme, Tone};
-use egui::{Align, Color32, CornerRadius, Layout, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Align, Color32, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
 use super::tip::{Tip, TipExt};
 use super::widgets::{
@@ -172,28 +172,13 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
 
 /// What changed while the app was closed, from the startup load. Returns
 /// whether it was closed.
-fn since_last_session(ui: &mut Ui, theme: &Theme, digest: &str) -> bool {
-    let mut closed = false;
-    egui::Frame::new()
-        .fill(theme.tones.blue.bg)
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(egui::Margin::symmetric(16, 12))
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 10.0;
-                // The digest names itself ("Since last session: …").
-                ui.label(RichText::new("ℹ").color(theme.tones.blue.fg));
-                ui.add(egui::Label::new(RichText::new(digest).color(theme.palette.text)).wrap());
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    closed = ui
-                        .add(egui::Button::new(muted(theme, "✕")).frame(false))
-                        .tip(tl("Close"))
-                        .clicked();
-                });
-            });
-        });
-    closed
+fn since_last_session(ui: &mut Ui, _theme: &Theme, digest: &str) -> bool {
+    // The digest names itself ("Since last session: …").
+    bevel_widgets::kit::Callout::new(digest)
+        .status(bevel_widgets::kit::Status::Info)
+        .dismissible_named(tl("Close"))
+        .show(ui)
+        .dismissed
 }
 
 #[cfg(test)]

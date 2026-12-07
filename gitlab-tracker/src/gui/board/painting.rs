@@ -1,6 +1,7 @@
 //! Painted text, tags, MR pills, chips, stacked bars, legends, rows.
 
 use super::*;
+use bevel_widgets::kit;
 
 /// `text` on one line, cut with an ellipsis to `max_width`.
 pub fn one_line(ui: &Ui, text: &str, font: FontId, color: Color32, max_width: f32) -> Arc<Galley> {
@@ -110,96 +111,34 @@ pub fn mr_pill(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> egui::Respo
     response.rich(Tip::new().mr(id, title))
 }
 
-/// A chip of `text` in `tone`, the size of the table's chips.
-pub fn chip(ui: &mut Ui, theme: &Theme, text: &str, tone: Tone) -> egui::Response {
-    ui.add(Chip::new(text, tone).font(fonts::medium(theme.text_size - 2.5)))
+/// A chip of `text` in `tone`, the size of the table's chips ([`kit::Badge`]).
+pub fn chip(ui: &mut Ui, _theme: &Theme, text: &str, tone: Tone) -> egui::Response {
+    ui.add(kit::Badge::new(text, tone))
 }
 
-/// A bar split in `parts` (value, color), each segment as wide as its share,
-/// `gap` points apart; the empty track when every value is zero.
-pub fn stacked_bar(ui: &mut Ui, theme: &Theme, parts: &[(f32, Color32)], height: f32, gap: f32) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
-    paint_stacked_bar(ui, theme, rect, parts, gap);
+/// A bar split in `parts` (value, color), each segment as wide as its share
+/// ([`kit::StackedBar`]); the empty track when every value is zero. `gap`
+/// zero: the segments touch, else one device pixel apart.
+pub fn stacked_bar(ui: &mut Ui, _theme: &Theme, parts: &[(f32, Color32)], height: f32, gap: f32) {
+    let bar = kit::StackedBar::new(parts).height(height);
+    ui.add(if gap > 0.0 { bar } else { bar.no_gap() });
 }
 
 /// [`stacked_bar`] in a given rect.
-pub fn paint_stacked_bar(ui: &Ui, theme: &Theme, rect: Rect, parts: &[(f32, Color32)], gap: f32) {
-    let radius = CornerRadius::same((rect.height() / 2.0).min(255.0) as u8);
-    let total: f32 = parts.iter().map(|p| p.0.max(0.0)).sum();
-    if total <= 0.0 {
-        ui.painter()
-            .rect_filled(rect, radius, theme.palette.border_soft);
-        return;
-    }
-    let shown: Vec<&(f32, Color32)> = parts.iter().filter(|p| p.0 > 0.0).collect();
-    let room = rect.width() - gap * (shown.len() as f32 - 1.0).max(0.0);
-    let mut x = rect.left();
-    for (i, (value, color)) in shown.iter().enumerate() {
-        let w = if i + 1 == shown.len() {
-            rect.right() - x
-        } else {
-            (room * value / total).max(3.0)
-        };
-        let seg = Rect::from_min_size(egui::pos2(x, rect.top()), Vec2::new(w, rect.height()));
-        ui.painter().rect_filled(seg, radius, *color);
-        x += w + gap;
-    }
+pub fn put_stacked_bar(ui: &mut Ui, theme: &Theme, rect: Rect, parts: &[(f32, Color32)], gap: f32) {
+    ui.scope_builder(egui::UiBuilder::new().max_rect(rect), |ui| {
+        stacked_bar(ui, theme, parts, rect.height(), gap);
+    });
 }
 
-/// A line of colored dots and their captions, wrapping.
-pub fn legend(ui: &mut Ui, theme: &Theme, items: &[(Color32, String)]) {
-    // Measured and placed by hand: nested horizontal groups in a wrapping
-    // layout would widen the panel instead of wrapping.
-    let width = ui.available_width();
-    let font = FontId::proportional(theme.text_size - 1.5);
-    let line_height = 18.0;
-    let galleys: Vec<(Color32, Arc<Galley>)> = items
-        .iter()
-        .map(|(color, text)| {
-            (
-                *color,
-                one_line(
-                    ui,
-                    text,
-                    font.clone(),
-                    theme.palette.text_secondary,
-                    width - 14.0,
-                ),
-            )
-        })
-        .collect();
-    // Lines first, to allocate the height.
-    let mut lines = 1;
-    let mut x = 0.0;
-    for (_, galley) in &galleys {
-        let w = 14.0 + galley.size().x;
-        if x > 0.0 && x + w > width {
-            lines += 1;
-            x = 0.0;
+/// A line of colored dots and their captions ([`kit::LegendItem`]), wrapping.
+pub fn legend(ui: &mut Ui, _theme: &Theme, items: &[(Color32, String)]) {
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(14.0, 4.0);
+        for (color, text) in items {
+            ui.add(kit::LegendItem::new(*color, text));
         }
-        x += w + 14.0;
-    }
-    let (rect, _) = ui.allocate_exact_size(
-        Vec2::new(width, lines as f32 * line_height + (lines - 1) as f32 * 4.0),
-        Sense::hover(),
-    );
-    let (mut x, mut y) = (rect.left(), rect.top());
-    for (color, galley) in galleys {
-        let w = 14.0 + galley.size().x;
-        if x > rect.left() && x + w > rect.right() {
-            x = rect.left();
-            y += line_height + 4.0;
-        }
-        let cy = y + line_height / 2.0;
-        ui.painter()
-            .circle_filled(egui::pos2(x + 4.0, cy), 4.0, color);
-        ui.painter().galley(
-            egui::pos2(x + 14.0, cy - galley.size().y / 2.0),
-            galley,
-            theme.palette.text_secondary,
-        );
-        x += w + 14.0;
-    }
+    });
 }
 
 /// A row of a list: the full width, `height` tall, filled when hovered or

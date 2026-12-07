@@ -183,19 +183,12 @@ pub fn flow_card(ui: &mut Ui, theme: &Theme, app: &App) -> Option<(String, Strin
     let mut picked = None;
     crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.label(
-                RichText::new(tl("Delivery flow · where MRs wait").to_uppercase())
-                    .font(fonts::semibold(theme.text_size - 2.5))
-                    .color(theme.palette.text_muted),
-            );
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.label(
-                    muted(theme, tl("Count now · median time spent in the stage"))
-                        .size(theme.text_size - 1.5),
-                );
-            });
-        });
+        ui.add(
+            bevel_widgets::kit::SectionHeader::new(
+                &tl("Delivery flow · where MRs wait").to_uppercase(),
+            )
+            .hint(tl("Count now · median time spent in the stage")),
+        );
         ui.add_space(12.0);
         let per_row = if ui.available_width() < 760.0 {
             2
@@ -476,58 +469,16 @@ pub fn trends(app: &App, now: DateTime<Utc>, period: Period) -> Vec<Trend> {
     ]
 }
 
-/// "4 weeks | Quarter": the period the trends compare with.
-pub fn period_toggle(ui: &mut Ui, theme: &Theme, period: &mut Period) {
-    egui::Frame::new()
-        .fill(theme.palette.content)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(3))
-        .show(ui, |ui| {
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 2.0;
-                let mut items = [
-                    (Period::Month, tl("4 weeks")),
-                    (Period::Quarter, tl("Quarter")),
-                ];
-                // In a right-to-left bar the first drawn is the rightmost.
-                if ui.layout().prefer_right_to_left() {
-                    items.reverse();
-                }
-                for (p, name) in items {
-                    let on = *period == p;
-                    let galley = ui.painter().layout_no_wrap(
-                        name.to_owned(),
-                        fonts::medium(theme.text_size - 1.5),
-                        theme.palette.text,
-                    );
-                    let (rect, response) = ui
-                        .allocate_exact_size(galley.size() + Vec2::new(20.0, 10.0), Sense::click());
-                    let radius = CornerRadius::same(theme.radii.medium);
-                    let color = if on {
-                        ui.painter()
-                            .rect_filled(rect, radius, theme.palette.selection);
-                        theme.palette.text
-                    } else if response.hovered() {
-                        ui.painter().rect_filled(rect, radius, theme.palette.raised);
-                        theme.palette.text
-                    } else {
-                        theme.palette.text_secondary
-                    };
-                    ui.painter()
-                        .galley(rect.center() - galley.size() / 2.0, galley, color);
-                    if response
-                        .on_hover_cursor(egui::CursorIcon::PointingHand)
-                        .clicked()
-                    {
-                        *period = p;
-                    }
-                }
-            });
-        });
+/// "4 weeks | Quarter": the period the trends compare with
+/// ([`bevel_widgets::kit::Segmented`]).
+pub fn period_toggle(ui: &mut Ui, _theme: &Theme, period: &mut Period) {
+    const PERIODS: [Period; 2] = [Period::Month, Period::Quarter];
+    let names = [tl("4 weeks"), tl("Quarter")];
+    let mut picked = PERIODS.iter().position(|p| p == period).unwrap_or(0);
+    ui.add(bevel_widgets::kit::Segmented::new(&mut picked, &names).id_salt("flow_period"));
+    if let Some(p) = PERIODS.get(picked) {
+        *period = *p;
+    }
 }
 
 /// The trends in a row of tiles: this week's value, the change against the

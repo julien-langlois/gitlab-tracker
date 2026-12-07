@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use bevel_theme::{fonts, Chip, Theme, Tone};
+use bevel_theme::{fonts, Theme, Tone};
 use chrono::{DateTime, Utc};
 use egui::{
     Align, Align2, Color32, CornerRadius, FontId, Galley, Layout, Margin, Rect, Sense, Stroke, Ui,

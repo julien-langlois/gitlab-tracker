@@ -283,35 +283,17 @@ pub(super) fn release_block(
     pick
 }
 
-/// One bar split by `parts`, in their tones; an empty track without MRs.
-pub(super) fn stacked_bar(ui: &mut Ui, theme: &Theme, parts: &[(&str, usize, Tone)]) {
-    let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 8.0), Sense::hover());
-    let radius = CornerRadius::same(4);
-    ui.painter()
-        .rect_filled(rect, radius, theme.palette.border_soft);
-    let total: usize = parts.iter().map(|p| p.1).sum();
-    if total == 0 {
-        return;
-    }
-    let mut x = rect.left();
-    let painter = ui.painter().with_clip_rect(rect);
-    for (_, count, tone) in parts {
-        if *count == 0 {
-            continue;
-        }
-        let w = rect.width() * *count as f32 / total as f32;
-        let part =
-            egui::Rect::from_min_size(egui::pos2(x, rect.top()), Vec2::new(w, rect.height()));
-        painter.rect_filled(part, CornerRadius::ZERO, tone.fg);
-        x += w;
-    }
-    // Rounded ends over the square parts.
-    ui.painter().rect_stroke(
-        rect,
-        radius,
-        Stroke::new(1.5, theme.palette.panel),
-        egui::StrokeKind::Outside,
+/// One bar split by `parts`, in their tones ([`bevel_widgets::kit::StackedBar`]);
+/// an empty track without MRs.
+pub(super) fn stacked_bar(ui: &mut Ui, _theme: &Theme, parts: &[(&str, usize, Tone)]) {
+    let shares: Vec<(f32, egui::Color32)> = parts
+        .iter()
+        .map(|(_, count, tone)| (*count as f32, tone.fg))
+        .collect();
+    let response = ui.add(
+        bevel_widgets::kit::StackedBar::new(&shares)
+            .height(8.0)
+            .no_gap(),
     );
     let tip = parts.iter().fold(Tip::new(), |tip, (name, count, tone)| {
         tip.dot(tone.fg, format!("{} · {count}", tl(name)))

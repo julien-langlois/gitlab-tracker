@@ -128,18 +128,14 @@ pub(super) fn settings_nav(g: &mut GuiApp, ui: &mut Ui, sections: &[Section], qu
             }
             ui.horizontal(|ui| {
                 ui.add_space(10.0);
-                ui.label(
-                    semibold(
-                        tl(if window {
-                            "This window"
-                        } else {
-                            "This project"
-                        })
-                        .to_uppercase(),
-                        theme.text_size - 3.0,
-                    )
-                    .color(theme.palette.text_muted),
-                );
+                ui.add(bevel_widgets::kit::SectionHeader::new(
+                    &tl(if window {
+                        "This window"
+                    } else {
+                        "This project"
+                    })
+                    .to_uppercase(),
+                ));
             });
             ui.add_space(4.0);
         }

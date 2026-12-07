@@ -1,7 +1,6 @@
 //! The keyboard shortcuts dialog: each section a card of keycaps and what they do.
 
 use super::*;
-use bevel_widgets::kit::paint::Crisp as _;
 
 /// The window's shortcuts: the TUI's, minus those for moving the focus.
 pub(super) const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
@@ -81,27 +80,7 @@ pub(super) fn keys(ui: &mut Ui, theme: &Theme, keys: &str) {
             ui.label(muted(theme, tl(token)));
             continue;
         }
-        let galley = ui.painter().layout_no_wrap(
-            token.to_string(),
-            egui::FontId::monospace(theme.text_size - 1.5),
-            theme.palette.text,
-        );
-        let size = Vec2::new((galley.size().x + 12.0).max(22.0), 22.0);
-        let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-        let radius = CornerRadius::same(theme.radii.small);
-        ui.painter()
-            .crisp_frame(rect, radius, theme.palette.panel, theme.palette.border);
-        // The cap's lower edge, a little thicker.
-        ui.painter().hline(
-            rect.x_range().shrink(2.0),
-            rect.bottom() - 1.0,
-            Stroke::new(1.5, theme.palette.border),
-        );
-        ui.painter().galley(
-            rect.center() - galley.size() / 2.0,
-            galley,
-            theme.palette.text,
-        );
+        ui.add(bevel_widgets::kit::Keycap::new(token));
     }
 }
 

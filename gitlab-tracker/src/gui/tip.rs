@@ -9,7 +9,7 @@
 //! ```
 
 use bevel_theme::{fonts, Chip, Theme, Tone};
-use egui::{Color32, CornerRadius, FontId, Margin, Response, RichText, Stroke, Ui, Vec2};
+use egui::{Color32, CornerRadius, FontId, Margin, Response, RichText, Ui, Vec2};
 
 use super::icons::Icon;
 use super::widgets::{avatar, split_person};
@@ -490,28 +490,9 @@ fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
     }
 }
 
-/// A key's cap, as the shortcuts dialog draws it.
-fn key_cap(ui: &mut Ui, theme: &Theme, key: &str) {
-    let galley = ui.painter().layout_no_wrap(
-        key.to_string(),
-        FontId::monospace(theme.text_size - 2.0),
-        theme.palette.text,
-    );
-    let size = Vec2::new((galley.size().x + 10.0).max(20.0), 20.0);
-    let (rect, _) = ui.allocate_exact_size(size, egui::Sense::hover());
-    let radius = CornerRadius::same(theme.radii.small);
-    ui.painter()
-        .crisp_frame(rect, radius, theme.palette.panel, theme.palette.border);
-    ui.painter().hline(
-        rect.x_range().shrink(2.0),
-        rect.bottom() - 1.0,
-        Stroke::new(1.5, theme.palette.border),
-    );
-    ui.painter().galley(
-        rect.center() - galley.size() / 2.0,
-        galley,
-        theme.palette.text,
-    );
+/// A key's cap, as the shortcuts dialog draws it ([`bevel_widgets::kit::Keycap`]).
+fn key_cap(ui: &mut Ui, _theme: &Theme, key: &str) {
+    ui.add(bevel_widgets::kit::Keycap::new(key));
 }
 
 #[cfg(test)]

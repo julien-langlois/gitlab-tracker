@@ -335,7 +335,7 @@ pub(super) fn paths_card(
                         .iter()
                         .map(|s| (stages[*s as usize].unwrap_or(0.0) as f32, s.tone(theme).fg))
                         .collect();
-                    board::paint_stacked_bar(ui, theme, bar, &parts, 1.0);
+                    board::put_stacked_bar(ui, theme, bar, &parts, 1.0);
                 }
                 if response.clicked() {
                     *picked = Some(path.id.clone());

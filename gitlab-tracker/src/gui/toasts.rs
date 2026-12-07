@@ -571,7 +571,7 @@ fn link(ui: &mut egui::Ui, theme: &Theme, text: &str) -> egui::Response {
 
 fn day_heading(
     ui: &mut egui::Ui,
-    theme: &Theme,
+    _theme: &Theme,
     date: chrono::NaiveDate,
     today: chrono::NaiveDate,
 ) {
@@ -590,7 +590,7 @@ fn day_heading(
             bottom: 4,
         })
         .show(ui, |ui| {
-            ui.label(muted(theme, text.to_uppercase()).size(theme.text_size - 2.5));
+            ui.add(bevel_widgets::kit::SectionHeader::new(&text.to_uppercase()));
         });
 }
 
