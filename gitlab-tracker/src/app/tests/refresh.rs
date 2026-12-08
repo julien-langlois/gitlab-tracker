@@ -229,6 +229,61 @@ async fn a_sentinel_report_rereads_only_the_changed_mrs() {
     assert_eq!(app.sentinel.since, now - OVERLAP);
 }
 #[tokio::test]
+async fn a_sentinel_signal_on_an_mr_being_read_waits_for_the_next_check() {
+    use crate::sentinel::{EventNote, ProjectEvent, SentinelReport};
+    let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    app.pending_initial_fetches.clear();
+    app.pending_refresh_fetches = HashSet::from(["2".to_string()]);
+    for mr in &mut app.mrs {
+        mr.status = MrStatus::MergedIn(Default::default());
+    }
+    let now = chrono::Utc::now();
+    let report = |events| SentinelReport {
+        local_now: now,
+        server_now: Some(now),
+        truncated: false,
+        mrs: Vec::new(),
+        pipelines: Vec::new(),
+        events,
+        milestones: Vec::new(),
+    };
+    let comment = ProjectEvent {
+        id: 1,
+        action_name: "commented on".into(),
+        target_type: Some("DiffNote".into()),
+        target_iid: None,
+        created_at: Some(now.to_rfc3339()),
+        note: Some(EventNote {
+            noteable_type: Some("MergeRequest".into()),
+            noteable_iid: Some(2),
+        }),
+        push_data: None,
+    };
+    let blocked = Arc::new(Semaphore::new(0));
+    let check = |app: &mut App, events| {
+        app.sentinel.in_flight = true;
+        app.apply_event(
+            AppEvent::SentinelChecked(Some(Box::new(report(events)))),
+            blocked.clone(),
+            &tx,
+            &mut HashMap::new(),
+        );
+    };
+    // A comment on MR 2 while a read of it runs, which may predate it.
+    check(&mut app, vec![comment]);
+    assert!(app.sentinel.deferred["2"].review);
+
+    // That read is back; the next check, which sees nothing new, reads it.
+    app.pending_refresh_fetches.clear();
+    check(&mut app, Vec::new());
+    assert_eq!(
+        app.pending_refresh_fetches,
+        HashSet::from(["2".to_string()])
+    );
+    assert!(app.sentinel.deferred.is_empty());
+}
+#[tokio::test]
 async fn a_truncated_sentinel_check_runs_the_full_refresh_at_the_next_tick() {
     use crate::sentinel::{ListedMr, SentinelReport};
     let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;

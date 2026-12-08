@@ -52,6 +52,9 @@ pub struct SentinelState {
     pub in_flight: bool,
     /// Events the last check saw, skipped when the overlap shows them again.
     pub seen_events: HashSet<u64>,
+    /// MRs a check wanted to read again while they were being read already:
+    /// that read may predate the change, so the next check reads them.
+    pub deferred: BTreeMap<String, Force>,
 }
 
 impl SentinelState {
@@ -61,6 +64,7 @@ impl SentinelState {
             skew: TimeDelta::zero(),
             in_flight: false,
             seen_events: HashSet::new(),
+            deferred: BTreeMap::new(),
         }
     }
 
@@ -349,6 +353,12 @@ pub struct Force {
 }
 
 impl Force {
+    /// Both signals together.
+    pub fn merge(&mut self, other: Force) {
+        self.review |= other.review;
+        self.pipelines |= other.pipelines;
+    }
+
     pub fn policy(self) -> CachePolicy {
         if self.review || self.pipelines {
             CachePolicy::Signals {

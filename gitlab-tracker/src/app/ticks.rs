@@ -212,7 +212,7 @@ impl App {
             return false;
         };
         let persist = self.on_milestones_changed(std::mem::take(&mut report.milestones));
-        let plan = crate::sentinel::plan(
+        let mut plan = crate::sentinel::plan(
             &report,
             &self.mrs,
             &self.dismissed_mr_ids,
@@ -229,6 +229,10 @@ impl App {
             self.time_left = 0;
             return persist;
         }
+        // What earlier checks saw while those MRs were being read.
+        for (id, force) in std::mem::take(&mut self.sentinel.deferred) {
+            plan.refresh.entry(id).or_default().merge(force);
+        }
 
         let ctx = self.fetch_context();
         let mut batch = Vec::new();
@@ -237,10 +241,16 @@ impl App {
             let Some(force) = plan.refresh.get(&mr.id) else {
                 continue;
             };
-            // Already being read (a refresh started since the check): skip.
+            // Already being read: that read may have started before the change
+            // (and keeps its caches), so the next check reads it again.
             if self.pending_refresh_fetches.contains(&mr.id)
                 || self.pending_initial_fetches.contains(&mr.id)
             {
+                self.sentinel
+                    .deferred
+                    .entry(mr.id.clone())
+                    .or_default()
+                    .merge(*force);
                 continue;
             }
             let mut cached = mr.begin_fetch();
