@@ -141,6 +141,8 @@ impl AppEvent {
                 | AppEvent::MrRemovedById(_)
                 | AppEvent::MrLoaded(_)
                 | AppEvent::SignaturesChecked { .. }
+                // Saved with the MR: a restart shows it without asking the tracker.
+                | AppEvent::TrackerTicketLoaded { .. }
         )
     }
 }

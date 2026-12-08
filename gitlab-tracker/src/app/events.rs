@@ -70,8 +70,8 @@ impl App {
                     }
 
                     mr.linked_ticket = Some(*ticket);
+                    return needs_persist;
                 }
-                // Ticket data is display-only — no state persist needed.
                 false
             }
 

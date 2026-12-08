@@ -459,7 +459,7 @@ mod tests {
         mr.linked_ticket = Some(ticket("7"));
         app.mrs.push(mr);
         let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
-        let apply = |app: &mut App, ticket: LinkedTicket| {
+        let apply = |app: &mut App, ticket: LinkedTicket| -> bool {
             app.apply_event(
                 AppEvent::TrackerTicketLoaded {
                     mr_id: "1".into(),
@@ -468,18 +468,18 @@ mod tests {
                 Arc::new(Semaphore::new(1)),
                 &tx,
                 &mut HashMap::new(),
-            );
+            )
         };
         let linked = |app: &App| app.mrs[0].linked_ticket.clone().unwrap();
 
         // The cycle's bulk read of the MR's former ticket comes back last.
-        apply(&mut app, ticket("42"));
+        assert!(!apply(&mut app, ticket("42")), "nothing to save");
         assert_eq!(linked(&app).id, "7");
 
         // A newer read of its ticket is taken.
         let mut closed = ticket("007");
         closed.status = "Closed".into();
-        apply(&mut app, closed);
+        assert!(apply(&mut app, closed), "saved with the MR");
         assert_eq!(linked(&app).status, "Closed");
     }
 
