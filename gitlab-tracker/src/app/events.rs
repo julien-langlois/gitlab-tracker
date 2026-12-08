@@ -392,6 +392,10 @@ impl App {
                     if self.mrs.iter().any(|m| m.id == mr_id) {
                         continue;
                     }
+                    // Tracking a milestone asks for all its MRs, those stopped
+                    // before included, as adding one by hand does: they no
+                    // longer count as stopped.
+                    self.dismissed_mr_ids.remove(&mr_id);
                     self.mrs.push(TrackedMr::placeholder(
                         mr_id.clone(),
                         format!("Loading… ({})", milestone_title),
@@ -462,9 +466,11 @@ impl App {
                 let ctx = self.fetch_context();
                 let mut added = 0u32;
                 for mr_id in mr_ids {
-                    // Guard against races: the MR may have been added between the
-                    // discovery fetch and this event being processed.
-                    if self.mrs.iter().any(|m| m.id == mr_id) {
+                    // Guard against races: the MR may have been added, or stopped
+                    // being tracked, between the discovery fetch and this event.
+                    if self.mrs.iter().any(|m| m.id == mr_id)
+                        || self.dismissed_mr_ids.contains(&mr_id)
+                    {
                         continue;
                     }
                     self.mrs.push(TrackedMr::placeholder(

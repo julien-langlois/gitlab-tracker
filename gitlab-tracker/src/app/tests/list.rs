@@ -437,3 +437,36 @@ fn a_username_read_in_the_background_fills_the_me_views_without_replacing_one_se
     apply(&mut app, "someone_else");
     assert_eq!(app.config.gitlab_username.as_deref(), Some("jane"));
 }
+
+#[tokio::test]
+async fn discovery_does_not_bring_back_an_mr_stopped_meanwhile() {
+    let mut app = test_app();
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let blocked = Arc::new(Semaphore::new(0));
+    // Stopped after the discovery poll started (it was not known as stopped then).
+    app.dismissed_mr_ids.insert("7".into());
+    app.apply_event(
+        AppEvent::NewMrsDiscovered {
+            mr_ids: vec!["7".into(), "8".into()],
+            next_anchor: "2026-12-01T10:00:00Z".into(),
+        },
+        blocked.clone(),
+        &tx,
+        &mut HashMap::new(),
+    );
+    let ids: Vec<&str> = app.mrs.iter().map(|m| m.id.as_str()).collect();
+    assert_eq!(ids, ["8"]);
+
+    // Tracking its milestone is asking for it again.
+    app.apply_event(
+        AppEvent::MilestoneMrsLoaded {
+            milestone_title: "v2".into(),
+            mr_ids: vec!["7".into()],
+        },
+        blocked,
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(app.mrs.iter().any(|m| m.id == "7"));
+    assert!(!app.dismissed_mr_ids.contains("7"));
+}
