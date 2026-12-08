@@ -581,10 +581,12 @@ async fn run_checklist(
     // Every MR first, then the branch scans their branch status calls for.
     let mut scans_spawned = false;
     loop {
-        let loading = app
-            .mrs
-            .iter()
-            .any(|mr| mr.status == models::MrStatus::Loading);
+        let loading = !app.pending_initial_fetches.is_empty()
+            || !app.pending_refresh_fetches.is_empty()
+            || app
+                .mrs
+                .iter()
+                .any(|mr| mr.status == models::MrStatus::Loading);
         if !loading && !scans_spawned {
             app.spawn_branch_scans(&api_semaphore, &tx);
             scans_spawned = true;

@@ -284,6 +284,35 @@ async fn a_sentinel_signal_on_an_mr_being_read_waits_for_the_next_check() {
     assert!(app.sentinel.deferred.is_empty());
 }
 #[tokio::test]
+async fn an_mr_keeps_its_branches_on_screen_while_a_refresh_reads_it() {
+    let mut app = app_with_mrs(&[("a", "None")]).await;
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    app.pending_initial_fetches.clear();
+    app.pending_refresh_fetches.clear();
+    app.branches = vec!["main".into(), "release".into()];
+    let mr = &mut app.mrs[0];
+    mr.state = GitlabMrState::Merged;
+    mr.sha = Some("abc".into());
+    mr.status = MrStatus::MergedIn(HashSet::from(["main".to_string()]));
+    app.just_added_branches.insert("release".into());
+
+    // Not on `release` yet: the cycle reads it again.
+    app.time_left = 0;
+    app.on_tick(&Arc::new(Semaphore::new(0)), &tx);
+    assert!(app.pending_refresh_fetches.contains("1"));
+    let mr = app.mrs[0].clone();
+    assert_eq!(
+        app.branch_presence(&mr, "main"),
+        Some(BranchPresence::Present)
+    );
+    assert!(app
+        .branch_presence(&mr, "release")
+        .is_some_and(BranchPresence::is_missing));
+    // A branch just added waits for that read before its arrivals count.
+    app.release_added_branches();
+    assert!(app.just_added_branches.contains("release"));
+}
+#[tokio::test]
 async fn a_truncated_sentinel_check_runs_the_full_refresh_at_the_next_tick() {
     use crate::sentinel::{ListedMr, SentinelReport};
     let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;

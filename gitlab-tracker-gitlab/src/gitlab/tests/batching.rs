@@ -450,10 +450,15 @@ async fn a_failed_refs_read_keeps_the_branches_the_mr_was_on() {
     mr.data.state = GitlabMrState::Merged;
     mr.data.sha = Some("abc".into());
 
-    // The MR shows as being read, its cache still knows where it was.
+    // While it is read again, the MR and its cache still know where it was.
     let cached = mr.begin_fetch();
-    assert_eq!(mr.status, crate::models::MrStatus::Loading);
+    assert_eq!(mr.status, crate::models::MrStatus::MergedIn(both.clone()));
     assert_eq!(cached.branches, both);
+    // A failed read has nothing to show meanwhile.
+    let mut failed = crate::models::TrackedMr::placeholder("8".into(), "t".into(), None);
+    failed.status = crate::models::MrStatus::Error("HTTP 502".into());
+    failed.begin_fetch();
+    assert_eq!(failed.status, crate::models::MrStatus::Loading);
 
     let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
     spawn_mr_fetches(

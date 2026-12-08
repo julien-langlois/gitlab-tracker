@@ -13,7 +13,7 @@ use tokio::sync::{mpsc::UnboundedSender, Semaphore};
 use crate::app::{App, InputMode, LogTimeField, LogTimeForm};
 use crate::gitlab::{spawn_milestone_mrs_fetch, spawn_mr_fetch, CachePolicy};
 use crate::i18n::tl;
-use crate::models::{AppEvent, MrStatus};
+use crate::models::AppEvent;
 use crate::storage::{
     save_branch_flow_async, save_branches_async, save_hide_merged_async,
     save_project_settings_async, save_visible_columns_async, ProjectEntry, StateFile, StateWriter,
@@ -480,18 +480,19 @@ async fn submit_input(
         // Branches live in projects.toml — persist there, not in tracker_state.json.
         save_branches_async(&app.branches, &app.base_url, &app.project_id).await;
 
+        // Every MR is read again for the new branch, even one being read: that
+        // read did not look for it.
         let ctx = app.fetch_context();
         for mr in &mut app.mrs {
-            if mr.status != MrStatus::Loading {
-                let cached = mr.begin_fetch();
-                spawn_mr_fetch(
-                    ctx.clone(),
-                    mr.id.clone(),
-                    cached,
-                    api_semaphore.clone(),
-                    tx.clone(),
-                );
-            }
+            let cached = mr.begin_fetch();
+            app.pending_refresh_fetches.insert(mr.id.clone());
+            spawn_mr_fetch(
+                ctx.clone(),
+                mr.id.clone(),
+                cached,
+                api_semaphore.clone(),
+                tx.clone(),
+            );
         }
     }
 }

@@ -162,15 +162,20 @@ impl From<&crate::models::TrackedMr> for CachedMrData {
 }
 
 impl crate::models::TrackedMr {
-    /// Marks the MR as being read again and returns its cache for the fetch.
+    /// Returns the MR's cache for a read again (the caller counts it as being
+    /// read, in the app's pending fetches).
     ///
-    /// The snapshot is taken first: a `Loading` MR has no branches any more, and
-    /// the fetch needs those it was found on to fall back on when `/refs` fails
-    /// (otherwise a transient error would make it leave its branches, and the
-    /// next read would announce it arriving there again).
+    /// A loaded MR keeps its status meanwhile: its branches stay on screen and
+    /// in the filters instead of blinking out at every refresh, and the fetch
+    /// falls back on them when `/refs` fails (otherwise a transient error would
+    /// make it leave its branches, and the next read would announce it arriving
+    /// there again). Only an MR with nothing to show (a failed read) turns
+    /// `Loading`.
     pub fn begin_fetch(&mut self) -> CachedMrData {
         let cached = CachedMrData::from(&*self);
-        self.status = crate::models::MrStatus::Loading;
+        if !matches!(self.status, crate::models::MrStatus::MergedIn(_)) {
+            self.status = crate::models::MrStatus::Loading;
+        }
         cached
     }
 }

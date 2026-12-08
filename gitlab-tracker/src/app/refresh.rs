@@ -215,7 +215,7 @@ impl App {
             data.milestone = crate::models::without_sentinel(data.milestone);
             let mut mr = TrackedMr {
                 id: saved.id,
-                // As saved; MRs read again turn `Loading` below (`begin_fetch`).
+                // As saved: shown while it is read again (see `begin_fetch`).
                 status: MrStatus::MergedIn(saved.found_branches.clone()),
                 // Not persisted — re-fetched live on startup.
                 mergeability: MergeabilityStatus::Unknown,

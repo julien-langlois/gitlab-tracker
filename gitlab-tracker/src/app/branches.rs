@@ -142,10 +142,12 @@ impl App {
         behind
     }
 
-    /// Once no MR is loading any more, every MR has been fetched since the last
-    /// branch was added: its arrivals are real again.
+    /// Once no MR is being read any more, every MR has been fetched since the
+    /// last branch was added: its arrivals are real again.
     pub(super) fn release_added_branches(&mut self) {
         if !self.just_added_branches.is_empty()
+            && self.pending_initial_fetches.is_empty()
+            && self.pending_refresh_fetches.is_empty()
             && !self.mrs.iter().any(|mr| mr.status == MrStatus::Loading)
         {
             self.just_added_branches.clear();
