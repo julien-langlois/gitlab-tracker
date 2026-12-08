@@ -494,6 +494,7 @@ async fn a_re_dated_milestone_reaches_its_mrs() {
         title: title.into(),
         due_date: Some(due.into()),
         description: Some("Cyber 01/12".into()),
+        state: None,
     };
 
     let persist = app.apply_event(
@@ -533,6 +534,7 @@ async fn a_sentinel_check_carries_a_re_dated_milestone() {
         title: title.into(),
         due_date: Some(due.into()),
         description: None,
+        state: None,
     };
     app.milestones = vec![known("3.6.0", "2026-11-19"), known("3.7.0", "2027-01-12")];
     let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
@@ -570,4 +572,25 @@ async fn a_sentinel_check_carries_a_re_dated_milestone() {
             ("3.7.0", Some("2027-01-12")),
         ]
     );
+
+    // 3.7.0 closed since: it leaves the list, as the next full read would say.
+    let mut closed = known("3.7.0", "2027-01-12");
+    closed.state = Some("closed".into());
+    app.sentinel.in_flight = true;
+    app.apply_event(
+        AppEvent::SentinelChecked(Some(Box::new(SentinelReport {
+            local_now: now,
+            server_now: Some(now),
+            truncated: false,
+            mrs: Vec::new(),
+            pipelines: Vec::new(),
+            events: Vec::new(),
+            milestones: vec![closed],
+        }))),
+        Arc::new(Semaphore::new(0)),
+        &tx,
+        &mut HashMap::new(),
+    );
+    let titles: Vec<&str> = app.milestones.iter().map(|m| m.title.as_str()).collect();
+    assert_eq!(titles, ["3.5.1", "3.6.0"]);
 }

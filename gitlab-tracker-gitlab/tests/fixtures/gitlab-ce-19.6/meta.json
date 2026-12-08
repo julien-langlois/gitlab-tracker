@@ -1,5 +1,5 @@
 {
-  "instance": "GitLab CE 19.6.1 (gitlab/gitlab-ce:latest), seeded by scripts/record-gitlab-ce.sh",
+  "instance": "GitLab CE 19.6.1 (gitlab/gitlab-ce:19.6.1-ce.0), seeded by scripts/record-gitlab-ce.sh",
   "recorded_on": "2026-12-08",
   "project_id": "1",
   "mrs": [

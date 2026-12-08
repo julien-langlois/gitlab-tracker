@@ -8,8 +8,8 @@
 //! * `events` — comments and approvals (which may leave `updated_at` as it was)
 //!   and pushes on any branch: a tracked branch (branch scan) or the target of
 //!   open MRs (mergeability, commits behind);
-//! * `milestones?updated_after=` — a milestone re-dated or re-described leaves
-//!   its MRs as they were.
+//! * `milestones?updated_after=` — a milestone re-dated, re-described or closed
+//!   leaves its MRs as they were.
 //!
 //! What none of them reports (a resolved thread, a mergeability GitLab recomputes
 //! on its own…) is left to the full cycle and to
@@ -144,7 +144,7 @@ pub struct SentinelReport {
     pub pipelines: Vec<ListedPipeline>,
     /// Events created after `since`, oldest last.
     pub events: Vec<ProjectEvent>,
-    /// Active milestones changed after `since` (due date, description…).
+    /// Milestones changed after `since` (due date, description, closed…).
     pub milestones: Vec<GitLabMilestone>,
 }
 
@@ -216,9 +216,10 @@ async fn check(ctx: &FetchContext, since: DateTime<Utc>) -> Option<SentinelRepor
         Err(ReadError::Failed) => return None,
     };
     // Optional too: the milestones only carry their dates to the Plan page.
+    // Every state: a milestone closed since leaves the list of active ones.
     let milestones = match read_pages::<GitLabMilestone>(
         ctx,
-        &format!("{base}/milestones?state=active&updated_after={after}"),
+        &format!("{base}/milestones?updated_after={after}"),
         |_| false,
     )
     .await

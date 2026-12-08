@@ -538,14 +538,20 @@ impl App {
     }
 
     /// Takes in the milestones a sentinel check saw changed: each replaces the
-    /// one of the same title, or joins the list (created since). Returns
-    /// whether an MR changed, as [`Self::on_milestones_loaded`].
+    /// one of the same title, or joins the list (created since); a closed one
+    /// leaves it, as the full list of active milestones would. Returns whether
+    /// an MR changed, as [`Self::on_milestones_loaded`].
     pub(super) fn on_milestones_changed(&mut self, changed: Vec<GitLabMilestone>) -> bool {
         let carried = self.carry_milestones(&changed);
         for m in changed {
-            match self.milestones.iter_mut().find(|k| k.title == m.title) {
-                Some(known) => *known = m,
-                None => self.milestones.push(m),
+            let known = self.milestones.iter().position(|k| k.title == m.title);
+            match (known, m.is_closed()) {
+                (Some(i), true) => {
+                    self.milestones.remove(i);
+                }
+                (None, true) => {}
+                (Some(i), false) => self.milestones[i] = m,
+                (None, false) => self.milestones.push(m),
             }
         }
         self.milestones.sort_by(|a, b| a.title.cmp(&b.title));

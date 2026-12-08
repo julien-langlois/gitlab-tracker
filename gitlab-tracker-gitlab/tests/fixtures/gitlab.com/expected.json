@@ -2,8 +2,8 @@
   "branches": {
     "main": {
       "cherry_picked_from": 0,
-      "commits": 54,
-      "fingerprints": 54
+      "commits": 36,
+      "fingerprints": 36
     }
   },
   "discovered": 30,
@@ -16,174 +16,174 @@
       ],
       "data": {
         "approved_by": [
-          "user-15",
-          "user-4"
+          "user-2",
+          "user-9"
         ],
         "approvers": [
-          "User 15 (@user-15)",
-          "User 4 (@user-4)"
+          "User 2 (@user-2)",
+          "User 9 (@user-9)"
         ],
-        "assignee": "User 16 (@user-16)",
-        "author": "User 16 (@user-16)",
+        "assignee": "User 12 (@user-12)",
+        "author": "User 12 (@user-12)",
         "auto_merge": true,
         "commits": [
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794037633,
               "title": "fix(config): skip local config when git rev-parse fails"
             },
             "sha": "2619169398bbc886415300e82307a6825574dfa2"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794390274,
               "title": "fix(config): guard config edit -l and update godoc"
             },
             "sha": "948a25630177f580f3c992509fc4758c0343305d"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794390330,
               "title": "fix(config): use slices.Concat and check GitDir success in Write"
             },
             "sha": "8a93db7d3ae031e8dd77bfc7cacc9c9afb3ae896"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794390808,
               "title": "fix(config): add missing errors import"
             },
             "sha": "0ab19ae08a8cb85142e1ba6e52e613a8908faf71"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794391871,
               "title": "fix(config): correct import order for gci linter"
             },
             "sha": "1f39ab1bbca25efb1a082c2e349e648f2d84afe2"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794392515,
               "title": "fix(config): remove trailing whitespace"
             },
             "sha": "e98214baf6d97ad6900db46967a37737c803e34b"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794506679,
               "title": "fix(config): add test for config edit --local error path"
             },
             "sha": "258d35efb726cbb0c00535d47b1693c5eeda3acb"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794507086,
               "title": "fix(config): use cmdtest in config edit --local test"
             },
             "sha": "dfc2cf9be15f3527f1e81ef4889715876b5c8425"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794507787,
               "title": "fix(config): remove t.Parallel from test"
             },
             "sha": "df0d32b1bd15324f7d5e3549bdcb19a8baf0e076"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794551120,
               "title": "fix(config): document nil and empty returns in LocalConfigDir/File godoc"
             },
             "sha": "0b5d79250910124cc125392afb5194bec09f12e3"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794554676,
               "title": "fix(config): restore comment separator in LocalConfigDir"
             },
             "sha": "44120a6da54fa03b67d33301b892af69f53bcd21"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794572029,
               "title": "fix(config): log the swallowed git rev-parse errors"
             },
             "sha": "75380a7da1e38e1593f96aa56bfafc217131763f"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794572856,
               "title": "fix(config): correct import order for gci linter"
             },
             "sha": "95f3d50ace831613d0bb3db6e0a469f76787faf0"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1794836726,
               "title": "fix(config): move debug log to rev-parse failure path"
             },
             "sha": "2ff6b838d7814d2211966ee13adceea59e57f7d4"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1795081433,
               "title": "fix(config): make rev-parse log neutral and test config loading"
             },
             "sha": "49697ce36e106fd8b5e34a6effc2210d4a78a4c9"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1795082670,
               "title": "fix(config): add an empty config dir so ParseDefaultConfig doesn't fail on missing global config"
             },
             "sha": "83e81f57ed7a580e4bd7462798cab17e5c6712a7"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1795083724,
               "title": "fix(config): check for a specific bug error in test"
             },
             "sha": "05a4920867c42f2fde53032dfcc62438846fa018"
           },
           {
-            "author_name": "User 17",
+            "author_name": "User 13",
             "fingerprint": {
-              "author_email": "user-17@example.com",
+              "author_email": "user-13@example.com",
               "authored_at": 1795084711,
               "title": "fix(config): create config file in test to verify loading succeeds"
             },
@@ -326,12 +326,12 @@
           "workflow::ready for review"
         ],
         "landed_fingerprint": {
-          "author_email": "user-21@example.com",
+          "author_email": "user-17@example.com",
           "authored_at": 1795411086,
           "title": "Merge branch '8690-local-config-skip-on-rev-parse-failure' into 'main"
         },
         "merged_at": "2026-11-23T05:18:07.549Z",
-        "merged_by": "User 15 (@user-15)",
+        "merged_by": "User 9 (@user-9)",
         "milestone": "19.7",
         "milestone_description": "",
         "milestone_due_date": "2026-12-11",
@@ -992,8 +992,8 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
-          "User 15 (@user-15)",
-          "User 4 (@user-4)"
+          "User 2 (@user-2)",
+          "User 9 (@user-9)"
         ],
         "sha": "a0ee4239c9319c78fd2c41d0aaf617a379017565",
         "source_branch": "8690-local-config-skip-on-rev-parse-failure",
@@ -1013,48 +1013,48 @@
       ],
       "data": {
         "approved_by": [
-          "user-18",
-          "user-4"
+          "user-14",
+          "user-2"
         ],
         "approvers": [
-          "User 18 (@user-18)",
-          "User 4 (@user-4)"
+          "User 14 (@user-14)",
+          "User 2 (@user-2)"
         ],
-        "assignee": "User 19 (@user-19)",
-        "author": "User 19 (@user-19)",
+        "assignee": "User 8 (@user-8)",
+        "author": "User 8 (@user-8)",
         "auto_merge": true,
         "commits": [
           {
-            "author_name": "User 20",
+            "author_name": "User 15",
             "fingerprint": {
-              "author_email": "user-20@example.com",
+              "author_email": "user-15@example.com",
               "authored_at": 1795015811,
               "title": "fix(df): trust the user's JVM truststore in the job-level proxy"
             },
             "sha": "5d6f8634138fced7b52c572015d661540235b841"
           },
           {
-            "author_name": "User 20",
+            "author_name": "User 15",
             "fingerprint": {
-              "author_email": "user-20@example.com",
+              "author_email": "user-15@example.com",
               "authored_at": 1795440827,
               "title": "refactor(df): remove the comments this change added"
             },
             "sha": "65ae86c93174c4bef56f575ddb5e295f1fa269e3"
           },
           {
-            "author_name": "User 20",
+            "author_name": "User 15",
             "fingerprint": {
-              "author_email": "user-20@example.com",
+              "author_email": "user-15@example.com",
               "authored_at": 1795450241,
               "title": "test(df): run Serve with the project's .mvn config"
             },
             "sha": "7816452932b580789c2416a0109f14e0384aa9bd"
           },
           {
-            "author_name": "User 20",
+            "author_name": "User 15",
             "fingerprint": {
-              "author_email": "user-20@example.com",
+              "author_email": "user-15@example.com",
               "authored_at": 1795505837,
               "title": "fix(df): warn when a truststore option replaces the job proxy's"
             },
@@ -1260,12 +1260,12 @@
           "type::bug"
         ],
         "landed_fingerprint": {
-          "author_email": "user-20@example.com",
+          "author_email": "user-15@example.com",
           "authored_at": 1795583947,
           "title": "Merge branch 'df-job-proxy-jvm-trust' into 'main"
         },
         "merged_at": "2026-11-25T05:19:08.214Z",
-        "merged_by": "User 19 (@user-19)",
+        "merged_by": "User 8 (@user-8)",
         "milestone": null,
         "milestone_description": null,
         "milestone_due_date": null,
@@ -2146,8 +2146,8 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
-          "User 18 (@user-18)",
-          "User 4 (@user-4)"
+          "User 14 (@user-14)",
+          "User 2 (@user-2)"
         ],
         "sha": "f39e26185ce6d239ead293e0249debd30c80261c",
         "source_branch": "df-job-proxy-jvm-trust",
@@ -2167,30 +2167,30 @@
       ],
       "data": {
         "approved_by": [
-          "user-4",
-          "user-6"
+          "user-16",
+          "user-2"
         ],
         "approvers": [
-          "User 4 (@user-4)",
-          "User 6 (@user-6)"
+          "User 16 (@user-16)",
+          "User 2 (@user-2)"
         ],
-        "assignee": "User 15 (@user-15)",
-        "author": "User 15 (@user-15)",
+        "assignee": "User 9 (@user-9)",
+        "author": "User 9 (@user-9)",
         "auto_merge": true,
         "commits": [
           {
-            "author_name": "User 21",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-21@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795051592,
               "title": "fix(mr note): keep positional argument order in help usage"
             },
             "sha": "d0be20ad8c7046bd45b98d1afb6a51e5347edddf"
           },
           {
-            "author_name": "User 21",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-21@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795401710,
               "title": "test(mr note): assert help keeps merge request before ID"
             },
@@ -2386,12 +2386,12 @@
           "type::bug"
         ],
         "landed_fingerprint": {
-          "author_email": "user-62@example.com",
+          "author_email": "user-60@example.com",
           "authored_at": 1795441087,
           "title": "Merge branch 'jmc-fang-usage-arg-order' into 'main"
         },
         "merged_at": "2026-11-23T13:38:09.251Z",
-        "merged_by": "User 6 (@user-6)",
+        "merged_by": "User 16 (@user-16)",
         "milestone": null,
         "milestone_description": null,
         "milestone_due_date": null,
@@ -2970,8 +2970,8 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
-          "User 4 (@user-4)",
-          "User 6 (@user-6)"
+          "User 16 (@user-16)",
+          "User 2 (@user-2)"
         ],
         "sha": "13dd661da0a5d40364b42bad39af78686deaa073",
         "source_branch": "jmc-fang-usage-arg-order",
@@ -2989,20 +2989,20 @@
       "branches": [],
       "data": {
         "approved_by": [
-          "user-22",
-          "user-4"
+          "user-18",
+          "user-2"
         ],
         "approvers": [
-          "User 22 (@user-22)",
-          "User 4 (@user-4)"
+          "User 18 (@user-18)",
+          "User 2 (@user-2)"
         ],
-        "assignee": "User 23 (@user-23)",
-        "author": "User 23 (@user-23)",
+        "assignee": "User 19 (@user-19)",
+        "author": "User 19 (@user-19)",
         "commits": [
           {
-            "author_name": "User 24",
+            "author_name": "User 20",
             "fingerprint": {
-              "author_email": "user-24@example.com",
+              "author_email": "user-20@example.com",
               "authored_at": 1795440449,
               "title": "fix(mr): find merge request by upstream branch name"
             },
@@ -3472,9 +3472,9 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
-          "User 15 (@user-15)",
-          "User 22 (@user-22)",
-          "User 4 (@user-4)"
+          "User 18 (@user-18)",
+          "User 2 (@user-2)",
+          "User 9 (@user-9)"
         ],
         "sha": null,
         "source_branch": "8794-fallback-to-origin-when-branch-has-been-renamed",
@@ -3490,9 +3490,9 @@
     }
   },
   "sentinel": {
-    "events": 89,
-    "mrs": 92,
-    "pipelines": 418,
+    "events": 84,
+    "mrs": 85,
+    "pipelines": 425,
     "truncated": false
   }
 }

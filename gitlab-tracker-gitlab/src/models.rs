@@ -30,6 +30,16 @@ pub struct GitLabMilestone {
     pub due_date: Option<String>,
     /// Free-text description of the milestone, or `None` when not set.
     pub description: Option<String>,
+    /// `active` or `closed` (`None`: not given).
+    #[serde(default)]
+    pub state: Option<String>,
+}
+
+impl GitLabMilestone {
+    /// Closed on GitLab: no longer one to plan with.
+    pub fn is_closed(&self) -> bool {
+        self.state.as_deref() == Some("closed")
+    }
 }
 
 /// A single commit as returned by
