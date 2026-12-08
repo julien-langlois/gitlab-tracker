@@ -33,11 +33,13 @@ mod first_run;
 mod form;
 mod persona_step;
 mod submit;
+mod sync_step;
 mod verify;
 
 pub use first_run::*;
 use form::*;
 use persona_step::*;
+use sync_step::*;
 pub use verify::*;
 
 /// What the form asks for.

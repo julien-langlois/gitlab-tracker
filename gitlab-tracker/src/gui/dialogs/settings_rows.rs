@@ -34,6 +34,8 @@ pub(super) enum Row {
     RailPages,
     /// The page the window opens on (Settings › Startup).
     Start,
+    /// Track every MR open on GitLab, once (Settings › Sync).
+    OpenMrs,
     /// A project setting, by its index in the settings editor.
     Item(usize),
 }
@@ -59,11 +61,16 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
         if GUI_HIDDEN_SETTINGS.contains(&item.def.id) {
             continue;
         }
+        let mut rows = vec![Row::Item(i)];
+        // Under the automatic tracking of new MRs: the ones open now, once.
+        if item.def.id == DISCOVER_SETTING {
+            rows.push(Row::OpenMrs);
+        }
         match sections.iter_mut().find(|s| s.key == item.def.section) {
-            Some(section) => section.rows.push(Row::Item(i)),
+            Some(section) => section.rows.extend(rows),
             None => sections.push(Section {
                 key: item.def.section,
-                rows: vec![Row::Item(i)],
+                rows,
             }),
         }
     }
@@ -73,6 +80,7 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
         "Pages",
         "Startup",
         "Core",
+        "Sync",
         "Signed commits",
         "Delivery",
         "Releases",
@@ -101,6 +109,7 @@ pub(super) fn section_icon(key: &str) -> Icon {
         "Pages" => Icon::Columns,
         "Startup" => Icon::Flag,
         "Core" => Icon::Home,
+        "Sync" => Icon::Refresh,
         "Signed commits" => Icon::Shield,
         "Delivery" => Icon::Gauge,
         "Releases" => Icon::Tag,
@@ -117,7 +126,8 @@ pub(super) fn section_about(key: &str) -> Option<&str> {
         "Interface" => "This window's look. Not part of the project's settings.",
         "Pages" => "The pages of the left rail. A hidden page stays reachable with Ctrl+K and from the links of the other pages. For every project.",
         "Startup" => "The page the window opens on, and a project opened in a new tab. For every project.",
-        "Core" => "What the project tracks, and how often it refreshes.",
+        "Core" => "The project's name, merged MRs, activity and review reminders.",
+        "Sync" => "How merge requests come in, and how often GitLab is read.",
         "Signed commits" => "Warn about the commits of the open MRs that are not signed.",
         "Delivery" => "Hotfixes and deploy freezes.",
         "Releases" => "The draft release notes.",
@@ -132,6 +142,13 @@ pub(super) const PERSONA_HELP: &str =
 pub(super) const PAGES_HELP: &str = "Show or hide each page of the left rail.";
 pub(super) const START_HELP: &str =
     "The page the window opens on: your persona's, always the same one, or where you left off.";
+
+/// The automatic tracking of new MRs: a choice between two ways in the window.
+pub(super) const DISCOVER_SETTING: &str = "core.discover_new_mrs";
+pub(super) const DISCOVER_LABEL: &str = "New merge requests";
+pub(super) const OPEN_MRS_LABEL: &str = "Open merge requests";
+pub(super) const OPEN_MRS_HELP: &str = "Track every MR open on GitLab, once, now: those you \
+     removed come back too. Nothing is added later by this.";
 
 pub(super) const UPDATE_CHECK_HELP: &str =
     "Once a day, look on GitHub for a newer release and say so in \
@@ -152,9 +169,15 @@ pub(super) fn row_text(g: &GuiApp, row: Row) -> (&'static str, &'static str) {
         Row::Persona => (tl("Persona"), tl(PERSONA_HELP)),
         Row::RailPages => (tl("Pages"), tl(PAGES_HELP)),
         Row::Start => (tl("Opens on"), tl(START_HELP)),
+        Row::OpenMrs => (tl(OPEN_MRS_LABEL), tl(OPEN_MRS_HELP)),
         Row::Item(i) => {
             let def = &g.app.settings_editor.items[i].def;
-            (tl(def.label), tl(def.help))
+            let label = if def.id == DISCOVER_SETTING {
+                DISCOVER_LABEL
+            } else {
+                def.label
+            };
+            (tl(label), tl(def.help))
         }
     }
 }
@@ -174,6 +197,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
         Row::Persona => ["Persona", PERSONA_HELP],
         Row::RailPages => ["Pages", PAGES_HELP],
         Row::Start => ["Opens on", START_HELP],
+        Row::OpenMrs => [OPEN_MRS_LABEL, OPEN_MRS_HELP],
     };
     [label, help, english[0], english[1]]
         .iter()
@@ -184,7 +208,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
 pub(super) fn row_modified(g: &GuiApp, row: Row) -> bool {
     match row {
         Row::Language => g.language_draft != g.language,
-        Row::Theme | Row::UpdateCheck => false,
+        Row::Theme | Row::UpdateCheck | Row::OpenMrs => false,
         Row::Persona => g.rail_draft.persona != g.rail.persona,
         Row::RailPages => {
             g.rail_draft.added != g.rail.added || g.rail_draft.removed != g.rail.removed

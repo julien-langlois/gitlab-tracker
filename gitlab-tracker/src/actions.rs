@@ -11,7 +11,7 @@ use std::sync::Arc;
 use tokio::sync::{mpsc::UnboundedSender, Semaphore};
 
 use crate::app::{App, InputMode, LogTimeField, LogTimeForm};
-use crate::gitlab::{spawn_milestone_mrs_fetch, spawn_mr_fetch, CachePolicy};
+use crate::gitlab::{spawn_milestone_mrs_fetch, spawn_mr_fetch, spawn_open_mrs_fetch, CachePolicy};
 use crate::i18n::tl;
 use crate::models::AppEvent;
 use crate::storage::{
@@ -28,6 +28,13 @@ pub enum Action {
     SubmitInput(String),
     /// Tracks every MR of a milestone (by title).
     TrackMilestone(String),
+    /// Tracks every MR open on GitLab, those stopped before included
+    /// (Settings › Sync, and the first run's "Everything open").
+    #[cfg_attr(
+        not(feature = "gui"),
+        allow(dead_code, reason = "only the window offers it")
+    )]
+    TrackOpenMrs,
     /// Refetches every tracked MR and its tracker ticket, bypassing the caches.
     Refresh,
     /// Opens the selected MR in the default browser.
@@ -156,6 +163,17 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
             // not the numeric milestone ID, for the `milestone` query parameter.
             if !app.read_only {
                 spawn_milestone_mrs_fetch(app.fetch_context(), title, tx.clone());
+            }
+        }
+
+        Action::TrackOpenMrs => {
+            if app.read_only {
+                // The demo has no GitLab to ask; it tracks all of its MRs.
+                app.flash(tl("Every open MR is already tracked"), false);
+            } else if !app.open_mrs_reading {
+                // One read at a time.
+                app.open_mrs_reading = true;
+                spawn_open_mrs_fetch(app.fetch_context(), tx.clone());
             }
         }
 

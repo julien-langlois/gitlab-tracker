@@ -13,7 +13,8 @@ pub enum StepOutcome {
     Stay,
     /// Back to the project, saved already.
     Back,
-    /// The rail of this persona, and the window.
+    /// The next step (the rail of this persona is kept); on the last step,
+    /// the window.
     Open,
 }
 
@@ -38,7 +39,7 @@ pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOut
                 ui.label(muted(theme, tl("For every project of this machine.")));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
-                    if button(ui, theme, None, tl("Open the window"), true).clicked() {
+                    if button(ui, theme, None, tl("Next"), true).clicked() {
                         outcome = StepOutcome::Open;
                     }
                     if button(ui, theme, None, tl("Back"), false).clicked() {
@@ -61,7 +62,7 @@ pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOut
         .show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 6.0;
             ui.label(
-                semibold(tl("Step 2 of 2 · Your window").to_uppercase(), theme.text_size - 3.0)
+                semibold(tl("Step 2 of 3 · Your window").to_uppercase(), theme.text_size - 3.0)
                     .color(theme.palette.text_muted),
             );
             ui.label(semibold(tl("Who are you?"), theme.text_size + 7.0));

@@ -202,6 +202,24 @@ pub fn nav_check(
 
 /// A segmented control ([`bevel_widgets::kit::Segmented`]); the segment
 /// clicked (or picked with the arrow keys), if any.
+/// The width [`segmented`] takes with `labels`, to plan a row before drawing
+/// it (the kit's segments: 12 points each side of a label, a 3-point inset).
+pub fn segmented_width(ui: &Ui, labels: &[&str]) -> f32 {
+    let kit = bevel_widgets::kit::Kit::for_ui(ui);
+    let font = kit.medium_font(-0.5);
+    let text: f32 = labels
+        .iter()
+        .map(|l| {
+            ui.painter()
+                .layout_no_wrap((*l).to_owned(), font.clone(), egui::Color32::PLACEHOLDER)
+                .size()
+                .x
+                + 24.0
+        })
+        .sum();
+    text + 6.0
+}
+
 pub fn segmented(
     ui: &mut Ui,
     _theme: &Theme,

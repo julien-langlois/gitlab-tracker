@@ -58,3 +58,53 @@ fn gitlab_fills_what_was_left_empty() {
     assert_eq!(entry.tracker.unwrap().url, "https://redmine.io");
     assert!(!entry.active);
 }
+
+/// The first run's third step draws in each of its ways, a card click picks
+/// one, and "Everything open" keeps the new ones coming unless switched off.
+#[test]
+fn the_sync_step_picks_how_mrs_come_in() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{by, Queryable};
+    let mut step = SyncStep::default();
+    step.open = OpenCount::Known(420);
+    assert!(step.discover_new_mrs(), "automatic by default");
+    let theme = Theme::dark();
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(PERSONA_STEP_SIZE[0], PERSONA_STEP_SIZE[1]))
+        .with_context_setup(move |ctx| {
+            bevel_theme::fonts::install(ctx);
+            theme.apply(ctx);
+        })
+        .build_ui_state(
+            move |ui, step: &mut SyncStep| {
+                sync_step(ui, &theme, step, "Orbit API");
+            },
+            step,
+        );
+    harness.run();
+    harness
+        .get(
+            by().role(Role::RadioButton)
+                .label(crate::i18n::tl("Everything open")),
+        )
+        .click();
+    harness.run();
+    assert_eq!(harness.state().intake, Intake::EveryOpen);
+    assert!(harness.state().discover_new_mrs());
+    harness
+        .get(
+            by().role(Role::Switch)
+                .label(crate::i18n::tl("Keep adding new ones as they are opened")),
+        )
+        .click();
+    harness.run();
+    assert!(!harness.state().discover_new_mrs());
+    harness
+        .get(
+            by().role(Role::RadioButton)
+                .label(crate::i18n::tl("By hand")),
+        )
+        .click();
+    harness.run();
+    assert!(!harness.state().discover_new_mrs());
+}

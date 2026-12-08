@@ -64,6 +64,45 @@ pub fn persona_card(
     if !ui.is_rect_visible(rect) {
         return response;
     }
+    let inner = choice_card_base(ui, theme, rect, &response, on, Icon::People);
+    let p = &theme.palette;
+    let painter = ui.painter();
+    let tile_bottom = inner.top() + 32.0;
+    let name = painter.layout(
+        persona.label().to_string(),
+        fonts::semibold(theme.text_size),
+        p.text,
+        inner.width(),
+    );
+    let name_top = tile_bottom + 12.0;
+    let name_height = name.size().y;
+    painter.galley(egui::pos2(inner.left(), name_top), name, p.text);
+    let blurb = painter.layout(
+        persona.blurb().to_string(),
+        egui::FontId::proportional(theme.text_size - 1.5),
+        p.text_secondary,
+        inner.width(),
+    );
+    painter.galley(
+        egui::pos2(inner.left(), name_top + name_height + 6.0),
+        blurb,
+        p.text_secondary,
+    );
+    focus_ring(ui, theme, &response, theme.radii.large);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// A selectable card's ground on the first launch: its frame (an accent ring
+/// when `on`), `icon` on a tile at the top left, the check at the top right
+/// when `on`. The rect left inside the card's padding.
+pub fn choice_card_base(
+    ui: &Ui,
+    theme: &Theme,
+    rect: Rect,
+    response: &egui::Response,
+    on: bool,
+    icon: Icon,
+) -> Rect {
     let p = &theme.palette;
     let radius = CornerRadius::same(theme.radii.large);
     let (fill, stroke) = if on {
@@ -95,7 +134,7 @@ pub fn persona_card(
     icons::paint(
         painter,
         tile.shrink(7.0),
-        Icon::People,
+        icon,
         if on { p.accent } else { p.text_secondary },
     );
     // The check, top right, on the one picked.
@@ -111,28 +150,7 @@ pub fn persona_card(
             Stroke::new(1.8, Color32::WHITE),
         );
     }
-    let name = painter.layout(
-        persona.label().to_string(),
-        fonts::semibold(theme.text_size),
-        p.text,
-        inner.width(),
-    );
-    let name_top = tile.bottom() + 12.0;
-    let name_height = name.size().y;
-    painter.galley(egui::pos2(inner.left(), name_top), name, p.text);
-    let blurb = painter.layout(
-        persona.blurb().to_string(),
-        egui::FontId::proportional(theme.text_size - 1.5),
-        p.text_secondary,
-        inner.width(),
-    );
-    painter.galley(
-        egui::pos2(inner.left(), name_top + name_height + 6.0),
-        blurb,
-        p.text_secondary,
-    );
-    focus_ring(ui, theme, &response, theme.radii.large);
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    inner
 }
 
 /// A persona in Settings › Pages: a chip of a radio group ([`bevel_widgets::kit::ChoiceChip`]).

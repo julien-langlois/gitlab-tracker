@@ -140,15 +140,18 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
         }
         Icon::Refresh => {
             let center = p(12.0, 12.0);
-            let points: Vec<Pos2> = (0..=20)
+            // Clockwise from the right, around to the top right, where the
+            // arc runs into the arrowhead's corner (as Lucide's rotate-cw).
+            let mut points: Vec<Pos2> = (0..=24)
                 .map(|i| {
-                    let t = -0.3 + (i as f32 / 20.0) * 5.2;
+                    let t = (i as f32 / 24.0) * 5.55;
                     center + egui::vec2(t.cos(), t.sin()) * 7.5 * scale
                 })
                 .collect();
+            points.push(p(19.5, 8.7));
             painter.add(Shape::line(points, stroke));
             painter.add(Shape::line(
-                vec![p(19.5, 4.5), p(19.5, 10.5), p(13.5, 10.5)],
+                vec![p(19.5, 4.5), p(19.5, 8.7), p(15.3, 8.7)],
                 stroke,
             ));
         }

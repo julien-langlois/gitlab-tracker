@@ -610,6 +610,8 @@ pub struct App {
     /// Discovery must ignore these ids so auto-polling does not immediately
     /// re-add items the user explicitly cleaned from the dashboard.
     pub dismissed_mr_ids: HashSet<String>,
+    /// "Track every open MR" is reading GitLab's list: its button waits.
+    pub open_mrs_reading: bool,
 }
 
 /// Duration (in seconds) of the green highlight fade after a MR is updated.
@@ -745,6 +747,7 @@ impl App {
             discovery_enabled: false,
             discovery_started_at: None,
             dismissed_mr_ids: HashSet::new(),
+            open_mrs_reading: false,
         }
     }
 }

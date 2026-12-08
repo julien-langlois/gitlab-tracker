@@ -164,3 +164,28 @@ async fn a_guarded_read_that_panics_comes_back_as_none() {
     let crashed: Option<u8> = guarded(async { panic!("a bug in a read") }).await;
     assert_eq!(crashed, None);
 }
+
+#[tokio::test]
+async fn the_open_mrs_are_read_with_the_opened_filter() {
+    let (url, seen) = fake_gitlab(|path, _| {
+        if path.contains("/merge_requests?state=opened") {
+            r#"[{"iid": 12}, {"iid": 7}]"#.to_string()
+        } else {
+            NOT_FOUND.to_string()
+        }
+    })
+    .await;
+    let ids = super::fetch_open_mr_ids(&ctx(&url)).await;
+    assert_eq!(ids, Some(vec!["12".to_string(), "7".to_string()]));
+    assert!(seen
+        .lock()
+        .unwrap()
+        .iter()
+        .all(|p| p.contains("state=opened")));
+}
+
+#[tokio::test]
+async fn a_failed_read_of_the_open_mrs_is_no_list() {
+    let (url, _) = fake_gitlab(|_, _| SERVER_ERROR.to_string()).await;
+    assert_eq!(super::fetch_open_mr_ids(&ctx(&url)).await, None);
+}

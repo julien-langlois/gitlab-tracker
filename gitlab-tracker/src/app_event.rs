@@ -34,6 +34,9 @@ pub enum AppEvent {
         milestone_title: String,
         mr_ids: Vec<String>,
     },
+    /// The IIDs of every MR open on the project, for "Track every open MR"
+    /// (`None`: GitLab could not be read).
+    OpenMrsLoaded(Option<Vec<String>>),
     /// Fired when a tracker plugin has resolved the ticket linked to a MR.
     /// Emitted by any active tracker provider (Redmine, Jira, Trello, …).
     /// `ticket` is boxed to keep the enum variant size in check (Clippy `large_enum_variant`).
@@ -182,6 +185,7 @@ impl From<gitlab_tracker_gitlab::GitlabEvent> for AppEvent {
                 mr_ids,
                 next_anchor,
             },
+            G::OpenMrsLoaded(mr_ids) => AppEvent::OpenMrsLoaded(mr_ids),
             G::SentinelChecked(report) => AppEvent::SentinelChecked(report),
             G::SettledMrsChanged(ids) => AppEvent::SettledMrsChanged(ids),
             G::SignaturesChecked { mr_id, data } => AppEvent::SignaturesChecked { mr_id, data },

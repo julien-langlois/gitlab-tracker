@@ -271,6 +271,16 @@ pub(super) async fn update_project_entry(
     true
 }
 
+/// Saves whether the project tracks its new MRs as they are opened (the first
+/// run's choice, Settings › Sync later).
+#[cfg(feature = "gui")]
+pub async fn save_discover_new_mrs_async(on: bool, gitlab_url: &str, project_id: &str) {
+    update_project_entry(gitlab_url, project_id, |entry| {
+        entry.discover_new_mrs = Some(on);
+    })
+    .await;
+}
+
 /// Persists the "hide merged MRs" toggle of the current project into `projects.toml`.
 pub async fn save_hide_merged_async(hide: bool, gitlab_url: &str, project_id: &str) {
     update_project_entry(gitlab_url, project_id, |entry| {

@@ -470,3 +470,53 @@ async fn discovery_does_not_bring_back_an_mr_stopped_meanwhile() {
     assert!(app.mrs.iter().any(|m| m.id == "7"));
     assert!(!app.dismissed_mr_ids.contains("7"));
 }
+
+#[tokio::test]
+async fn tracking_every_open_mr_adds_the_others_and_brings_back_those_removed() {
+    let mut app = test_app();
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let blocked = Arc::new(Semaphore::new(0));
+    app.mrs
+        .push(TrackedMr::placeholder("3".into(), "Loading…".into(), None));
+    app.dismissed_mr_ids.insert("7".into());
+    app.open_mrs_reading = true;
+    let persist = app.apply_event(
+        AppEvent::OpenMrsLoaded(Some(vec!["3".into(), "7".into(), "9".into()])),
+        blocked.clone(),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(persist, "the MRs added are saved");
+    let ids: Vec<&str> = app.mrs.iter().map(|m| m.id.as_str()).collect();
+    assert_eq!(ids, ["3", "7", "9"]);
+    assert!(!app.dismissed_mr_ids.contains("7"));
+    assert!(!app.open_mrs_reading, "the button is free again");
+    assert!(app.flash.as_ref().is_some_and(|f| !f.is_error));
+
+    // Nothing new: said so, nothing saved.
+    let persist = app.apply_event(
+        AppEvent::OpenMrsLoaded(Some(vec!["9".into()])),
+        blocked,
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(!persist);
+    assert_eq!(app.mrs.len(), 3);
+}
+
+#[tokio::test]
+async fn a_failed_read_of_the_open_mrs_says_so_and_frees_the_button() {
+    let mut app = test_app();
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    app.open_mrs_reading = true;
+    let persist = app.apply_event(
+        AppEvent::OpenMrsLoaded(None),
+        Arc::new(Semaphore::new(0)),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(!persist);
+    assert!(app.mrs.is_empty());
+    assert!(!app.open_mrs_reading);
+    assert!(app.flash.as_ref().is_some_and(|f| f.is_error));
+}

@@ -356,3 +356,34 @@ async fn a_persona_shapes_the_rail_and_its_pages_change_from_the_settings_and_ct
         assert!(harness.state().rail.shows("overlaps"));
     });
 }
+
+/// Settings › Sync: the way new MRs come in as two choices, and "Track every
+/// open MR" asking GitLab at once (the demo answers with its own open MRs).
+#[tokio::test(flavor = "multi_thread")]
+async fn settings_sync_picks_how_mrs_come_in_and_tracks_the_open_ones() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.app.input_mode = crate::app::InputMode::Settings;
+            g.settings_tab = "Sync".into();
+        }
+        harness.run_steps(4);
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Track every open MR")),
+            )
+            .click();
+        harness.run_steps(6);
+        let flash = harness.state().app.flash.as_ref().map(|f| f.text.clone());
+        assert_eq!(
+            flash.as_deref(),
+            Some(crate::i18n::tl("Every open MR is already tracked"))
+        );
+    });
+}

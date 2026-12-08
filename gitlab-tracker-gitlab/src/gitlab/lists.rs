@@ -1,4 +1,5 @@
-//! Project lists: milestones, labels, MRs of a milestone, discovery of new MRs.
+//! Project lists: milestones, labels, MRs of a milestone, the open MRs, discovery
+//! of new MRs.
 
 use super::*;
 
@@ -111,6 +112,32 @@ pub async fn fetch_recent_mr_ids(ctx: &FetchContext, created_after: &str) -> Opt
     );
     let mrs = get_all_pages::<MrIid>(ctx, &url).await?;
     Some(mrs.into_iter().map(|mr| mr.iid.to_string()).collect())
+}
+
+/// Fetches the IIDs of every MR open on the project right now, all pages.
+///
+/// The same list endpoint as the discovery poll, filtered on `state=opened`: no
+/// other token permission. `None` when any page fails, so a partial list is
+/// never taken for the whole one.
+pub async fn fetch_open_mr_ids(ctx: &FetchContext) -> Option<Vec<String>> {
+    let url = format!(
+        "{}/api/v4/projects/{}/merge_requests?state=opened",
+        ctx.base_url, ctx.project_id
+    );
+    let mrs = get_all_pages::<MrIid>(ctx, &url).await?;
+    Some(mrs.into_iter().map(|mr| mr.iid.to_string()).collect())
+}
+
+/// Spawns a task reading the IIDs of every open MR, sent as
+/// [`GitlabEvent::OpenMrsLoaded`] (`None` when the read failed).
+pub fn spawn_open_mrs_fetch<E: From<GitlabEvent> + Send + 'static>(
+    ctx: FetchContext,
+    tx: tokio::sync::mpsc::UnboundedSender<E>,
+) {
+    tokio::spawn(async move {
+        let mr_ids = fetch_open_mr_ids(&ctx).await;
+        crate::events::emit(&tx, GitlabEvent::OpenMrsLoaded(mr_ids));
+    });
 }
 
 /// Safety margin applied when advancing the discovery anchor, absorbing clock

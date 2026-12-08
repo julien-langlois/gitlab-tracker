@@ -397,8 +397,8 @@ clipboard	Copied	已复制
 	weeks	周
 	Show cockpit	显示驾驶舱
 	Display the operational cockpit pane when enough vertical space is available.	垂直空间足够时显示驾驶舱面板。
-	Discover new MRs	发现新 MR
-	Automatically add newly created MRs during refresh cycles.	刷新时自动添加新创建的 MR。
+	Track new MRs automatically	自动跟踪新 MR
+	Automatic: every MR opened on GitLab from now on is tracked on its own; the ones already open stay out. By hand: add them with !42 or @milestone in the search field.	自动：从现在起在 GitLab 上打开的每个 MR 都会自动跟踪；已打开的不包括在内。手动：在搜索框中输入 !42 或 @里程碑 添加。
 	Hide merged MRs from the table; they stay tracked. Also toggled with [m].	在表格中隐藏已合并的 MR；它们仍会被跟踪。也可按 [m] 切换。
 	Refresh interval	刷新间隔
 	Seconds between automatic GitLab refresh cycles.	两次自动刷新 GitLab 之间的秒数。
@@ -2131,7 +2131,7 @@ rail	Releases	发布
 	Applied at once, as with the title bar's button.	立即生效，与标题栏按钮相同。
 	What the merge request table shows	合并请求表格显示的内容
 	This window's look. Not part of the project's settings.	此窗口的外观，不属于项目设置。
-	What the project tracks, and how often it refreshes.	项目跟踪的内容及刷新频率。
+	The project's name, merged MRs, activity and review reminders.	项目名称、已合并的 MR、活动和评审提醒。
 	Warn about the commits of the open MRs that are not signed.	提醒未签名的开放 MR 提交。
 	Hotfixes and deploy freezes.	热修复与部署冻结。
 	The draft release notes.	发布说明草稿。
@@ -2416,7 +2416,7 @@ saved view	Restore	恢复
 	For every project of this machine.	适用于本机上的所有项目。
 	Open the window	打开窗口
 	Back	返回
-	Step 2 of 2 · Your window	第 2 步，共 2 步 · 你的窗口
+	Step 2 of 3 · Your window	第 2 步，共 3 步 · 你的窗口
 	Who are you?	你的角色是？
 	The left rail shows the pages for your role. Every page stays one click away, and you can change this any time in Settings › Pages.	左侧栏显示与你的角色相关的页面。所有页面都一键可达，可随时在“设置 › 页面”中更改。
 	Saved in projects.toml.	已保存到 projects.toml。
@@ -2491,3 +2491,54 @@ date	Dec	12月
 @plural	too few to tell ({n} case)|too few to tell ({n} cases)	太少，无法判断（{n} 个案例）
 	{branch} turned red since !{id} arrived	自 !{id} 到达后 {branch} 变红
 	{branch} turned red	{branch} 变红了
+	Sync	同步
+	How merge requests come in, and how often GitLab is read.	合并请求如何进入，以及多久读取一次 GitLab。
+	New merge requests	新的合并请求
+	Open merge requests	打开的合并请求
+	Track every MR open on GitLab, once, now: those you removed come back too. Nothing is added later by this.	立即一次性跟踪 GitLab 上所有打开的 MR：你移除的也会回来。之后不会因此再添加。
+	Automatic	自动
+	By hand	手动
+	Reading GitLab…	正在读取 GitLab…
+	Track every open MR	跟踪所有打开的 MR
+	GitLab's open MRs could not be read: try again later	无法读取 GitLab 上打开的 MR：请稍后重试
+	Every open MR is already tracked	所有打开的 MR 都已在跟踪
+@plural	{n} open MR added|{n} open MRs added	已添加 {n} 个打开的 MR
+	Everything open	所有打开的
+	Every MR opened on GitLab from now on is tracked on its own. The ones already open stay out until you add them.	从现在起在 GitLab 上打开的每个 MR 都会自动跟踪。已打开的在你添加之前不包括在内。
+	Nothing is added for you. Type an MR number in the search field, or @ and a milestone to track all of its MRs.	不会为你自动添加。在搜索框中输入 MR 编号，或输入 @ 和里程碑以跟踪其所有 MR。
+@plural	{n} MR open today is tracked as the window opens. A clean start for a team board.|{n} MRs open today are tracked as the window opens. A clean start for a team board.	今天打开的 {n} 个 MR 会在窗口打开时开始跟踪。团队看板的干净起点。
+	Every MR open today is tracked as the window opens. A clean start for a team board.	今天打开的每个 MR 都会在窗口打开时开始跟踪。团队看板的干净起点。
+	For this project. Each project has its own.	仅针对此项目。每个项目各自设置。
+	Step 3 of 3 · Your merge requests	第 3 步，共 3 步 · 你的合并请求
+	How should merge requests come in?	合并请求应如何进入？
+	For {project}. Only what you track is refreshed, notified and counted. You can change this any time in Settings › Sync.	针对 {project}。只有你跟踪的内容才会刷新、通知和统计。你可以随时在 设置 › 同步 中更改。
+	Recommended	推荐
+flow	Tracker	Tracker
+flow	now	现在
+key	Enter	回车
+	all open	全部打开的
+	From now on	从现在起
+	New MRs	新 MR
+	Added as they are opened, within a sentinel check	打开时即添加，在一次哨兵检查内
+	Already open	已打开
+@plural	{n} stays out: add it any time|{n} stay out: add them any time	{n} 个不包括在内：随时可添加
+	They stay out: add them any time	它们不包括在内：随时可添加
+	GitLab calls	GitLab 调用
+	One light list when something new shows up	出现新内容时读取一次轻量列表
+	Only what you choose	只有你选择的
+	Add one	添加一个
+	!42 then Enter in the search field	在搜索框输入 !42 后按回车
+	A milestone	一个里程碑
+	@ and its name tracks all of its MRs	输入 @ 和名称即可跟踪其所有 MR
+	None until you add a first MR	在你添加第一个 MR 之前没有
+	A full board from the start	从一开始就是完整的看板
+	First read	首次读取
+	Every open MR	每个打开的 MR
+	Then	之后
+	New MRs added as they are opened	新 MR 打开时即添加
+	Only what you add	只有你添加的
+	Token	令牌
+	Same rights as now, nothing more	与现在相同的权限，不多不少
+	Counting the open MRs…	正在统计打开的 MR…
+	Keep adding new ones as they are opened	继续在新 MR 打开时添加
+@plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} 个 MR：首次读取需要几分钟；期间窗口仍可使用。

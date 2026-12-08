@@ -16,7 +16,7 @@ use super::board::one_line;
 use super::icons::{self, Icon};
 use super::table;
 use super::tip::TipExt;
-use super::widgets::{button, focus_ring, muted, primary_button, rule, semibold, switch};
+use super::widgets::{button, focus_ring, muted, primary_button, rule, semibold, spinner, switch};
 use super::GuiApp;
 use crate::actions::Action;
 use crate::app::{InputMode, LogTimeForm};

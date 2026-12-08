@@ -397,8 +397,8 @@ clipboard	Copied	Copié
 	weeks	semaines
 	Show cockpit	Afficher le cockpit
 	Display the operational cockpit pane when enough vertical space is available.	Afficher le panneau cockpit quand la hauteur le permet.
-	Discover new MRs	Découvrir les nouvelles MR
-	Automatically add newly created MRs during refresh cycles.	Ajouter automatiquement les MR créées depuis le dernier rafraîchissement.
+	Track new MRs automatically	Suivre automatiquement les nouvelles MR
+	Automatic: every MR opened on GitLab from now on is tracked on its own; the ones already open stay out. By hand: add them with !42 or @milestone in the search field.	Automatique : chaque MR ouverte sur GitLab à partir de maintenant est suivie d'elle-même ; celles déjà ouvertes restent à l'écart. À la main : ajoutez-les avec !42 ou @jalon dans le champ de recherche.
 	Hide merged MRs from the table; they stay tracked. Also toggled with [m].	Masquer les MR fusionnées du tableau ; elles restent suivies. Aussi avec [m].
 	Refresh interval	Intervalle de rafraîchissement
 	Seconds between automatic GitLab refresh cycles.	Secondes entre deux rafraîchissements automatiques depuis GitLab.
@@ -2131,7 +2131,7 @@ rail	Releases	Releases
 	Applied at once, as with the title bar's button.	Appliqué tout de suite, comme avec le bouton de la barre de titre.
 	What the merge request table shows	Ce qu'affiche le tableau des merge requests
 	This window's look. Not part of the project's settings.	L'apparence de cette fenêtre. Ne fait pas partie des réglages du projet.
-	What the project tracks, and how often it refreshes.	Ce que le projet suit, et à quelle fréquence il se rafraîchit.
+	The project's name, merged MRs, activity and review reminders.	Le nom du projet, les MR fusionnées, l'activité et les rappels de relecture.
 	Warn about the commits of the open MRs that are not signed.	Signale les commits non signés des MR ouvertes.
 	Hotfixes and deploy freezes.	Hotfixes et gels de déploiement.
 	The draft release notes.	Le brouillon des notes de version.
@@ -2416,7 +2416,7 @@ saved view	Restore	Rétablir
 	For every project of this machine.	Pour tous les projets de cette machine.
 	Open the window	Ouvrir la fenêtre
 	Back	Retour
-	Step 2 of 2 · Your window	Étape 2 sur 2 · Votre fenêtre
+	Step 2 of 3 · Your window	Étape 2 sur 3 · Votre fenêtre
 	Who are you?	Qui êtes-vous ?
 	The left rail shows the pages for your role. Every page stays one click away, and you can change this any time in Settings › Pages.	La barre de gauche affiche les pages de votre rôle. Toutes les pages restent à un clic, et vous pouvez changer cela à tout moment dans Réglages › Pages.
 	Saved in projects.toml.	Enregistré dans projects.toml.
@@ -2491,3 +2491,54 @@ date	Dec	déc.
 @plural	too few to tell ({n} case)|too few to tell ({n} cases)	trop peu pour conclure ({n} cas)|trop peu pour conclure ({n} cas)
 	{branch} turned red since !{id} arrived	{branch} est passée au rouge depuis l’arrivée de !{id}
 	{branch} turned red	{branch} est passée au rouge
+	Sync	Synchronisation
+	How merge requests come in, and how often GitLab is read.	Comment les merge requests arrivent, et à quelle fréquence GitLab est lu.
+	New merge requests	Nouvelles merge requests
+	Open merge requests	Merge requests ouvertes
+	Track every MR open on GitLab, once, now: those you removed come back too. Nothing is added later by this.	Suivre une fois, maintenant, chaque MR ouverte sur GitLab : celles que vous avez retirées reviennent aussi. Rien n'est ajouté plus tard par ceci.
+	Automatic	Automatique
+	By hand	À la main
+	Reading GitLab…	Lecture de GitLab…
+	Track every open MR	Suivre toutes les MR ouvertes
+	GitLab's open MRs could not be read: try again later	Les MR ouvertes de GitLab n'ont pas pu être lues : réessayez plus tard
+	Every open MR is already tracked	Toutes les MR ouvertes sont déjà suivies
+@plural	{n} open MR added|{n} open MRs added	{n} MR ouverte ajoutée|{n} MR ouvertes ajoutées
+	Everything open	Tout ce qui est ouvert
+	Every MR opened on GitLab from now on is tracked on its own. The ones already open stay out until you add them.	Chaque MR ouverte sur GitLab à partir de maintenant est suivie d'elle-même. Celles déjà ouvertes restent à l'écart jusqu'à ce que vous les ajoutiez.
+	Nothing is added for you. Type an MR number in the search field, or @ and a milestone to track all of its MRs.	Rien n'est ajouté pour vous. Saisissez un numéro de MR dans le champ de recherche, ou @ et un jalon pour suivre toutes ses MR.
+@plural	{n} MR open today is tracked as the window opens. A clean start for a team board.|{n} MRs open today are tracked as the window opens. A clean start for a team board.	{n} MR ouverte aujourd'hui est suivie dès l'ouverture de la fenêtre. Un départ net pour un tableau d'équipe.|{n} MR ouvertes aujourd'hui sont suivies dès l'ouverture de la fenêtre. Un départ net pour un tableau d'équipe.
+	Every MR open today is tracked as the window opens. A clean start for a team board.	Chaque MR ouverte aujourd'hui est suivie dès l'ouverture de la fenêtre. Un départ net pour un tableau d'équipe.
+	For this project. Each project has its own.	Pour ce projet. Chaque projet a le sien.
+	Step 3 of 3 · Your merge requests	Étape 3 sur 3 · Vos merge requests
+	How should merge requests come in?	Comment les merge requests doivent-elles arriver ?
+	For {project}. Only what you track is refreshed, notified and counted. You can change this any time in Settings › Sync.	Pour {project}. Seul ce que vous suivez est rafraîchi, notifié et compté. Vous pouvez le changer à tout moment dans Réglages › Synchronisation.
+	Recommended	Recommandé
+flow	Tracker	Tracker
+flow	now	maintenant
+key	Enter	Entrée
+	all open	toutes ouvertes
+	From now on	À partir de maintenant
+	New MRs	Nouvelles MR
+	Added as they are opened, within a sentinel check	Ajoutées dès leur ouverture, en une vérification de la sentinelle
+	Already open	Déjà ouvertes
+@plural	{n} stays out: add it any time|{n} stay out: add them any time	{n} reste à l'écart : ajoutez-la à tout moment|{n} restent à l'écart : ajoutez-les à tout moment
+	They stay out: add them any time	Elles restent à l'écart : ajoutez-les à tout moment
+	GitLab calls	Appels à GitLab
+	One light list when something new shows up	Une liste légère quand quelque chose de nouveau apparaît
+	Only what you choose	Seulement ce que vous choisissez
+	Add one	En ajouter une
+	!42 then Enter in the search field	!42 puis Entrée dans le champ de recherche
+	A milestone	Un jalon
+	@ and its name tracks all of its MRs	@ et son nom suit toutes ses MR
+	None until you add a first MR	Aucun avant que vous ajoutiez une première MR
+	A full board from the start	Un tableau complet dès le départ
+	First read	Première lecture
+	Every open MR	Chaque MR ouverte
+	Then	Ensuite
+	New MRs added as they are opened	Nouvelles MR ajoutées dès leur ouverture
+	Only what you add	Seulement ce que vous ajoutez
+	Token	Jeton
+	Same rights as now, nothing more	Les mêmes droits qu'aujourd'hui, rien de plus
+	Counting the open MRs…	Décompte des MR ouvertes…
+	Keep adding new ones as they are opened	Continuer d'ajouter les nouvelles dès leur ouverture
+@plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} MR : la première lecture prend quelques minutes ; la fenêtre reste utilisable pendant ce temps.|{n} MR : la première lecture prend quelques minutes ; la fenêtre reste utilisable pendant ce temps.

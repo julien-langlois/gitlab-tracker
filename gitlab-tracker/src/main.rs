@@ -679,14 +679,20 @@ async fn main() -> anyhow::Result<()> {
         return demo::run_demo_mode(global_config).await;
     }
 
-    // The window asks for the first project itself, rather than the terminal.
+    // The window asks for the first project itself, rather than the terminal,
+    // then how its MRs come in.
+    #[cfg(feature = "gui")]
+    let mut track_open_mrs = false;
     #[cfg(feature = "gui")]
     if matches!(args.command, Some(cli::Command::Gui))
         && args.project.is_none()
         && storage::needs_first_project().await
-        && !gui::first_run().await.map_err(window_failed)?
     {
-        return Ok(());
+        let end = gui::first_run().await.map_err(window_failed)?;
+        if !end.saved {
+            return Ok(());
+        }
+        track_open_mrs = end.track_open_mrs;
     }
 
     // Resolve the selected project from CLI flags, projects.toml, env vars, or prompt.
@@ -706,7 +712,7 @@ async fn main() -> anyhow::Result<()> {
     }
     #[cfg(feature = "gui")]
     if matches!(args.command, Some(cli::Command::Gui)) {
-        return gui::run(global_config, project)
+        return gui::run(global_config, project, track_open_mrs)
             .await
             .map_err(window_failed);
     }

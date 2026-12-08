@@ -99,12 +99,13 @@ release_soon_days = 7            # Soon release-risk window in days
 release_soon_remaining = 5       # Remaining MR threshold for soon release risk
 max_release_summaries = 3        # Maximum releases shown in the cockpit
 
-# Automatically discover and track all newly created MRs at each refresh cycle.
-# This includes MRs already merged between two cycles, so stats coverage remains
-# complete. Independent of the stats feature — useful for any reviewer who wants
-# the tool to self-populate. When stats are also enabled, discovered MRs are
-# snapshotted automatically for team-wide throughput and cycle-time coverage.
-# Default: false.
+# Automatically discover and track all newly created MRs at each refresh cycle
+# (and when the sentinel sees an MR it does not know). MRs created before it was
+# turned on are never added: "Track every open MR" in Settings › Sync does that,
+# once. This includes MRs already merged between two cycles, so stats coverage
+# remains complete. When stats are also enabled, discovered MRs are snapshotted
+# automatically for team-wide throughput and cycle-time coverage. Chosen at the
+# window's first launch; editable in Settings › Sync. Default: false.
 discover_new_mrs = true
 
 # Tech-stack calibration for the review-difficulty score.
@@ -272,7 +273,7 @@ Which token to create: [GitLab token](gitlab-token.md).
 
 ## .env file
 
-No file is needed to start: on first launch, the desktop window opens a setup window, and the terminal UI prompts for the values below, then saves them to `projects.toml`.
+No file is needed to start: on first launch, the desktop window opens a setup window (the project, your persona, then [how its MRs come in](desktop-window.md#how-merge-requests-come-in)), and the terminal UI prompts for the values below, then saves them to `projects.toml`.
 
 ```text
  ┌──────────────────────────────────────────────────────────┐

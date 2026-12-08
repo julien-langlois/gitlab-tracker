@@ -8,6 +8,7 @@ projects.
 - [Install and run](#install-and-run)
 - [Projects in tabs](#projects-in-tabs)
 - [Your rail: personas and the start page](#your-rail-personas-and-the-start-page)
+- [How merge requests come in](#how-merge-requests-come-in)
 - [Merge requests](#merge-requests)
 - [MR page](#mr-page)
 - [Today](#today)
@@ -94,7 +95,7 @@ light check of what changed, every 2 minutes, see [sentinel](how-it-works.md#sen
 and the **next refresh** (a dot: the full read, green, amber under a minute, red
 under 30 s). The ring turns into a spinner while a check runs. Each countdown
 keeps a fixed width, so the line does not move as the seconds tick. Both
-intervals are in **Settings › General**; a sentinel at `0` hides its countdown.
+intervals are in **Settings › Sync**; a sentinel at `0` hides its countdown.
 
 ![Title bar countdowns](assets/desktop/sentinel-countdowns.png)
 
@@ -147,6 +148,28 @@ with the window's preferences. Its tooltip says what it counts. In `Ctrl+K`, a h
 show it in the rail again.
 
 ![A Release manager's rail, and Overlaps found with Ctrl+K](assets/desktop/persona-rail-palette.png)
+
+## How merge requests come in
+
+The first launch then asks how the project's MRs should come in. Only what is
+tracked is refreshed, notified and counted, so the choice shapes everything else:
+
+| Choice | What happens |
+| :--- | :--- |
+| **Automatic** (recommended) | Every MR opened on GitLab from now on is tracked on its own, within a [sentinel](how-it-works.md#sentinel) check. The ones already open stay out until you add them. |
+| **By hand** | Nothing is added for you: type `!42` in the search field, or `@` and a milestone to track all of its MRs. |
+| **Everything open** | Every MR open today is tracked as the window opens (the step says how many), and by default the new ones after it. |
+
+![First launch: three ways for merge requests to come in](assets/desktop/sync-first-run.png)
+
+**Settings › Sync** changes it later, per project: *New merge requests*
+(Automatic or By hand, the `discover_new_mrs` key) and *Track every open MR*,
+which reads GitLab's open MRs once, at once (not on Save), and tracks those that
+are not, the ones you removed included. The sentinel and refresh intervals sit
+there too. None of this needs more token rights: it is the same MR list GitLab
+already gives.
+
+![Settings › Sync: how new MRs come in, every open MR, the intervals](assets/desktop/settings-sync.png)
 
 ## Merge requests
 
@@ -623,7 +646,8 @@ previous value on hover); the legend gives both periods' dates.
 **Settings** (`,`, or the gear at the bottom of the rail) has a tab per section
 on the left: the window's own (language, theme, [pages and start
 page](#your-rail-personas-and-the-start-page)) first, then the project's
-(general, signed commits, delivery, releases, stats). The search above the tabs
+(general, [sync](#how-merge-requests-come-in), signed commits, delivery,
+releases, stats). The search above the tabs
 goes through every section's names and help at once, each tab counting what it
 found. A dot marks what changed and is not saved yet, on the row and on its tab,
 and the footer counts it; Save writes the project's to `projects.toml`, Cancel

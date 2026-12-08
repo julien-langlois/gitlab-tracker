@@ -40,6 +40,8 @@ pub enum GitlabEvent {
         mr_ids: Vec<String>,
         next_anchor: String,
     },
+    /// The IIDs of every MR open on the project (`None`: the read failed).
+    OpenMrsLoaded(Option<Vec<String>>),
     /// A sentinel check came back (`None`: a read failed), see [`crate::sentinel`].
     SentinelChecked(Option<Box<crate::sentinel::SentinelReport>>),
     /// Settled MRs (merged on every tracked branch, left out of refresh cycles)

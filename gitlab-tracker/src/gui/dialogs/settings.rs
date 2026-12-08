@@ -369,8 +369,9 @@ pub(super) fn setting(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                     return;
                 }
                 ui.horizontal_top(|ui| {
-                    ui.spacing_mut().item_spacing.x = 20.0;
-                    text(ui, ui.available_width() - control_width(g, row) - 20.0);
+                    ui.spacing_mut().item_spacing.x = CONTROL_GAP;
+                    let room = control_width(g, ui, row);
+                    text(ui, ui.available_width() - room - CONTROL_GAP);
                     // Last, once the text set the row's height: centered on it.
                     let height = ui.min_rect().height();
                     ui.allocate_ui_with_layout(
@@ -383,9 +384,22 @@ pub(super) fn setting(g: &mut GuiApp, ui: &mut Ui, row: Row) {
         });
 }
 
+/// The room between a row's help and its control.
+const CONTROL_GAP: f32 = 28.0;
+
+/// The labels of the choice between the two ways new MRs come in.
+fn discover_labels() -> [&'static str; 2] {
+    [tl("Automatic"), tl("By hand")]
+}
+
 /// The room a row's control takes on its right: the help runs up to it.
-pub(super) fn control_width(g: &GuiApp, row: Row) -> f32 {
+/// Measured where the text depends on the language (a French label is longer).
+pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
+    let theme = g.theme;
     match row {
+        Row::Item(i) if g.app.settings_editor.items[i].def.id == DISCOVER_SETTING => {
+            super::super::board::segmented_width(ui, &discover_labels())
+        }
         Row::Item(i) => match g.app.settings_editor.items[i].def.kind {
             ProjectSettingKind::Bool => 40.0,
             ProjectSettingKind::U64 { .. } => 110.0,
@@ -393,6 +407,13 @@ pub(super) fn control_width(g: &GuiApp, row: Row) -> f32 {
         },
         Row::Language | Row::Theme => CONTROL_WIDTH,
         Row::UpdateCheck => 40.0,
+        Row::OpenMrs => super::super::widgets::button_width_for(
+            ui,
+            &theme,
+            true,
+            tl("Track every open MR"),
+            false,
+        ),
         // Drawn by their own pages (see `settings_pages`).
         Row::Persona | Row::RailPages | Row::Start => 0.0,
     }
@@ -431,6 +452,29 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                 },
             );
         }
+        Row::OpenMrs => open_mrs_control(g, ui),
+        Row::Item(i) if g.app.settings_editor.items[i].def.id == DISCOVER_SETTING => {
+            if let ProjectSettingValue::Bool(on) = &mut g.app.settings_editor.items[i].value {
+                let labels = discover_labels();
+                let width = super::super::board::segmented_width(ui, &labels);
+                ui.allocate_ui_with_layout(
+                    Vec2::new(width, 28.0),
+                    Layout::right_to_left(Align::Center),
+                    |ui| {
+                        let selected = usize::from(!*on);
+                        if let Some(i) = super::super::board::segmented(
+                            ui,
+                            &theme,
+                            "settings_discover",
+                            &labels,
+                            selected,
+                        ) {
+                            *on = i == 0;
+                        }
+                    },
+                );
+            }
+        }
         Row::Item(i) => {
             let item = &mut g.app.settings_editor.items[i];
             match (&item.def.kind, &mut item.value) {
@@ -468,6 +512,27 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                 }
             }
         }
+    }
+}
+
+/// "Track every open MR": how many are tracked, and the button reading the
+/// others from GitLab (at once, not on Save; a spinner while it reads).
+pub(super) fn open_mrs_control(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    if g.app.open_mrs_reading {
+        spinner(ui, 12.0, theme.palette.accent);
+        ui.label(muted(&theme, tl("Reading GitLab…")));
+        return;
+    }
+    let response = button(
+        ui,
+        &theme,
+        Some(Icon::Refresh),
+        tl("Track every open MR"),
+        false,
+    );
+    if response.clicked() {
+        g.pending.push(Action::TrackOpenMrs);
     }
 }
 

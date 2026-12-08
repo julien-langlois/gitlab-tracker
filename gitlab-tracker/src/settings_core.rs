@@ -113,10 +113,12 @@ fn show_cockpit_setting() -> ProjectSettingDef {
 fn discover_new_mrs_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "core.discover_new_mrs",
-        section: "Core",
-        label: "Discover new MRs",
-        help: "Automatically add newly created MRs during refresh cycles.",
-        priority: 20,
+        section: "Sync",
+        label: "Track new MRs automatically",
+        help: "Automatic: every MR opened on GitLab from now on is tracked on its own; \
+               the ones already open stay out. By hand: add them with !42 or @milestone \
+               in the search field.",
+        priority: 100,
         kind: ProjectSettingKind::Bool,
         default_value: ProjectSettingValue::Bool(false),
         read: |project| read_bool(project, "discover_new_mrs", false),
@@ -141,10 +143,10 @@ fn hide_merged_setting() -> ProjectSettingDef {
 fn refresh_interval_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "core.refresh_interval_secs",
-        section: "Core",
+        section: "Sync",
         label: "Refresh interval",
         help: "Seconds between automatic GitLab refresh cycles.",
-        priority: 30,
+        priority: 120,
         kind: ProjectSettingKind::U64 { min: 30, step: 30 },
         default_value: ProjectSettingValue::U64(900),
         read: |project| read_u64(project, "refresh_interval_secs", 900),
@@ -155,11 +157,11 @@ fn refresh_interval_setting() -> ProjectSettingDef {
 fn sentinel_interval_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "core.sentinel_interval_secs",
-        section: "Core",
+        section: "Sync",
         label: "Sentinel interval",
         help: "Seconds between two light checks of what changed on GitLab (MRs, pipelines, \
                comments, approvals, pushes); only what changed is read again. 0 = off.",
-        priority: 31,
+        priority: 110,
         kind: ProjectSettingKind::U64 { min: 0, step: 30 },
         default_value: ProjectSettingValue::U64(crate::config::DEFAULT_SENTINEL_INTERVAL_SECS),
         read: |project| {

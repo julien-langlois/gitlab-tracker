@@ -384,42 +384,33 @@ impl App {
                 milestone_title,
                 mr_ids,
             } => {
-                let ctx = self.fetch_context();
-                let mut added = 0u32;
-
-                for mr_id in mr_ids {
-                    // Skip MRs already tracked to avoid duplicates.
-                    if self.mrs.iter().any(|m| m.id == mr_id) {
-                        continue;
-                    }
-                    // Tracking a milestone asks for all its MRs, those stopped
-                    // before included, as adding one by hand does: they no
-                    // longer count as stopped.
-                    self.dismissed_mr_ids.remove(&mr_id);
-                    self.mrs.push(TrackedMr::placeholder(
-                        mr_id.clone(),
-                        format!("Loading… ({})", milestone_title),
-                        Some(milestone_title.clone()),
-                    ));
-                    spawn_mr_fetch(
-                        ctx.clone(),
-                        mr_id,
-                        CachedMrData::default(),
-                        semaphore.clone(),
-                        tx.clone(),
-                    );
-                    added += 1;
-                }
-
+                let loading = format!("Loading… ({milestone_title})");
+                let added =
+                    self.track_listed(mr_ids, &loading, Some(&milestone_title), &semaphore, tx);
                 if added > 0 {
-                    // Recompute the estimate now that new MRs have been added to the list.
-                    self.recompute_api_call_estimate();
                     self.table_state.select(Some(0));
                     self.selection_moved = true;
-                    true
-                } else {
-                    false
                 }
+                added > 0
+            }
+
+            AppEvent::OpenMrsLoaded(mr_ids) => {
+                self.open_mrs_reading = false;
+                let Some(mr_ids) = mr_ids else {
+                    self.flash(
+                        tl("GitLab's open MRs could not be read: try again later"),
+                        true,
+                    );
+                    return false;
+                };
+                let added = self.track_listed(mr_ids, "Loading…", None, &semaphore, tx);
+                let text = if added == 0 {
+                    tl("Every open MR is already tracked").to_string()
+                } else {
+                    tn(u64::from(added), "{n} open MR added", "{n} open MRs added")
+                };
+                self.flash(text, false);
+                added > 0
             }
 
             AppEvent::SignaturesChecked { mr_id, data } => {
@@ -576,5 +567,47 @@ impl App {
             }
         }
         changed
+    }
+}
+
+impl App {
+    /// Tracks the MRs of a list GitLab gave (a milestone's, the open ones) that
+    /// are not tracked yet, and reads them. Asking for a list asks for all of
+    /// it, as adding an MR by hand does: those stopped before no longer count
+    /// as stopped. How many were added.
+    fn track_listed(
+        &mut self,
+        mr_ids: Vec<String>,
+        loading: &str,
+        milestone: Option<&str>,
+        semaphore: &Arc<Semaphore>,
+        tx: &UnboundedSender<AppEvent>,
+    ) -> u32 {
+        let ctx = self.fetch_context();
+        let mut added = 0u32;
+        for mr_id in mr_ids {
+            if self.mrs.iter().any(|m| m.id == mr_id) {
+                continue;
+            }
+            self.dismissed_mr_ids.remove(&mr_id);
+            self.mrs.push(TrackedMr::placeholder(
+                mr_id.clone(),
+                loading.to_string(),
+                milestone.map(str::to_string),
+            ));
+            spawn_mr_fetch(
+                ctx.clone(),
+                mr_id,
+                CachedMrData::default(),
+                semaphore.clone(),
+                tx.clone(),
+            );
+            added += 1;
+        }
+        if added > 0 {
+            // The estimate counts the MRs just added.
+            self.recompute_api_call_estimate();
+        }
+        added
     }
 }

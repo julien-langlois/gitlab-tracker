@@ -20,7 +20,13 @@ pub enum WindowError {
     Session(#[from] crate::SessionError),
 }
 
-pub async fn run(global_config: AppConfig, project: ProjectEntry) -> Result<(), WindowError> {
+/// `track_open_mrs`: the first run asked for every open MR, read as the window
+/// opens.
+pub async fn run(
+    global_config: AppConfig,
+    project: ProjectEntry,
+    track_open_mrs: bool,
+) -> Result<(), WindowError> {
     gitlab_tracker_core::secrets::set_interactive(false);
     install_language().await;
     let probe = project.clone();
@@ -29,7 +35,7 @@ pub async fn run(global_config: AppConfig, project: ProjectEntry) -> Result<(), 
         .unwrap_or(None);
     if let Some(mode) = missing {
         let needs_gitlab = matches!(mode, setup::Mode::Tokens { gitlab: true, .. });
-        if !setup::run(Some(mode)).await? && needs_gitlab {
+        if !setup::run(Some(mode)).await?.saved && needs_gitlab {
             return Ok(());
         }
     }
@@ -39,8 +45,12 @@ pub async fn run(global_config: AppConfig, project: ProjectEntry) -> Result<(), 
         stats_db: crate::open_stats_db().await,
     };
     let probe = project.clone();
-    let session = build_session(&global_config, project, &shared).await?;
+    let mut session = build_session(&global_config, project, &shared).await?;
     read_username(&probe, session.tx.clone());
+    if track_open_mrs {
+        session.app.open_mrs_reading = true;
+        crate::gitlab::spawn_open_mrs_fetch(session.app.fetch_context(), session.tx.clone());
+    }
     open_window(Launch {
         session,
         more: Vec::new(),
@@ -175,9 +185,9 @@ pub(super) fn demo_session(mut app: App) -> Session {
     }
 }
 
-/// With no project configured: asks for the first one in a window. `false`
-/// when it was closed without one.
-pub async fn first_run() -> Result<bool, WindowError> {
+/// With no project configured: asks for the first one in a window, then how
+/// its MRs come in. `saved` false when it was closed without one.
+pub async fn first_run() -> Result<setup::SetupEnd, WindowError> {
     setup::run(None).await
 }
 
