@@ -29,7 +29,9 @@ impl App {
         semaphore: &Arc<Semaphore>,
         tx: &UnboundedSender<AppEvent>,
     ) {
-        self.spawn_branch_scans(semaphore, tx);
+        if std::mem::take(&mut self.scans_due) {
+            self.spawn_branch_scans(semaphore, tx);
+        }
         self.spawn_signature_checks(semaphore, tx);
         if initial_sync {
             let baseline = std::mem::take(&mut self.startup_baseline);
@@ -151,6 +153,7 @@ impl App {
         if let Some(provider) = self.tracker.as_ref().map(Arc::clone) {
             spawn_tickets_fetch(provider, ticket_links, tx);
         }
+        self.scans_due = true;
         self.start_refresh_cycle("auto");
 
         false
@@ -270,6 +273,7 @@ impl App {
         );
         let scan_now = plan.scan_branches && batch.is_empty() && self.pending_branch_scans == 0;
         if !batch.is_empty() {
+            self.scans_due |= plan.scan_branches;
             crate::gitlab::spawn_mr_fetches(ctx.clone(), batch, semaphore.clone(), tx.clone());
             if self.refresh_cycle.is_none() {
                 self.start_refresh_cycle("sentinel");

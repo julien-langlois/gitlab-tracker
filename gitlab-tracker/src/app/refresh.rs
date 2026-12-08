@@ -252,6 +252,7 @@ impl App {
             self.mrs.push(mr);
         }
         crate::gitlab::spawn_settled_check(ctx.clone(), settled, semaphore.clone(), tx.clone());
+        self.scans_due = !batch.is_empty();
         crate::gitlab::spawn_mr_fetches(ctx, batch, semaphore, tx);
 
         if !self.mrs.is_empty() {

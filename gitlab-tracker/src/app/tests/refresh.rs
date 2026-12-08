@@ -313,6 +313,57 @@ async fn an_mr_keeps_its_branches_on_screen_while_a_refresh_reads_it() {
     assert!(app.just_added_branches.contains("release"));
 }
 #[tokio::test]
+async fn only_reads_that_call_for_it_scan_the_branches_once_back() {
+    use crate::sentinel::{ListedMr, SentinelReport};
+    let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let blocked = Arc::new(Semaphore::new(0));
+    app.pending_initial_fetches.clear();
+    app.pending_refresh_fetches.clear();
+    app.scans_due = false;
+    app.branches = vec!["main".into()];
+    for mr in &mut app.mrs {
+        mr.updated_at = Some("2026-11-23T09:00:00Z".into());
+        mr.created_at = Some("2026-11-20T09:00:00Z".into());
+        // Not on `main` yet: a branch scan would look for its copies.
+        mr.status = MrStatus::MergedIn(Default::default());
+    }
+
+    // The sentinel reads an MR that was commented on: no scan once it is back.
+    let now = chrono::Utc::now();
+    app.sentinel.in_flight = true;
+    app.apply_event(
+        AppEvent::SentinelChecked(Some(Box::new(SentinelReport {
+            local_now: now,
+            server_now: Some(now),
+            truncated: false,
+            mrs: vec![ListedMr {
+                iid: 2,
+                updated_at: Some("2026-11-23T10:00:00Z".into()),
+            }],
+            pipelines: Vec::new(),
+            events: Vec::new(),
+            milestones: Vec::new(),
+        }))),
+        blocked.clone(),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(app.pending_refresh_fetches.contains("2"));
+    assert!(!app.scans_due);
+    app.on_fetches_settled(false, &blocked, &tx);
+    assert_eq!(app.pending_branch_scans, 0);
+
+    // A refresh cycle does scan them.
+    app.pending_refresh_fetches.clear();
+    app.time_left = 0;
+    app.on_tick(&blocked, &tx);
+    assert!(app.scans_due);
+    app.on_fetches_settled(false, &blocked, &tx);
+    assert_eq!(app.pending_branch_scans, 1);
+    assert!(!app.scans_due);
+}
+#[tokio::test]
 async fn a_truncated_sentinel_check_runs_the_full_refresh_at_the_next_tick() {
     use crate::sentinel::{ListedMr, SentinelReport};
     let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;

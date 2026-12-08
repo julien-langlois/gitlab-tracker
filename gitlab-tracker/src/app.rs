@@ -518,6 +518,10 @@ pub struct App {
     review_reminders: HashMap<String, mr_changes::ReviewReminded>,
     /// Branch scans spawned and not answered yet.
     pub pending_branch_scans: usize,
+    /// The MRs being read call for the branch scans once they are back: a
+    /// refresh, the startup load, a branch added. A sentinel check only when it
+    /// saw a push on a tracked branch, not for a comment or a pipeline.
+    pub scans_due: bool,
     /// MRs whose commit signatures are being checked (`SignaturesChecked`).
     pub signature_checks: HashSet<String>,
     /// Set by `MrLoaded`; consumed once per event drain by [`App::flush_pending_sort`].
@@ -714,6 +718,7 @@ impl App {
             branch_commits: HashMap::new(),
             branch_scan_scopes: HashMap::new(),
             pending_branch_scans: 0,
+            scans_due: false,
             signature_checks: HashSet::new(),
             just_added_branches: HashSet::new(),
             review_reminders: HashMap::new(),

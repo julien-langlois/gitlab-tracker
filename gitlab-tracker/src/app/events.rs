@@ -508,6 +508,9 @@ impl App {
                     mrs = batch.len(),
                     "Settled MRs changed on GitLab — refreshing"
                 );
+                if !batch.is_empty() {
+                    self.scans_due = true;
+                }
                 crate::gitlab::spawn_mr_fetches(ctx, batch, semaphore.clone(), tx.clone());
                 false
             }

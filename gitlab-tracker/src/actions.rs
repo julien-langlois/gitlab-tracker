@@ -376,6 +376,7 @@ fn refresh(app: &mut App, api_semaphore: &Arc<Semaphore>, tx: &UnboundedSender<A
     if let Some(provider) = app.tracker.as_ref().map(Arc::clone) {
         crate::app::spawn_tickets_fetch(provider, ticket_links, tx);
     }
+    app.scans_due = true;
     app.start_refresh_cycle("manual");
 }
 
@@ -487,7 +488,8 @@ async fn submit_input(
         save_branches_async(&app.branches, &app.base_url, &app.project_id).await;
 
         // Every MR is read again for the new branch, even one being read: that
-        // read did not look for it.
+        // read did not look for it. Then the new branch is scanned.
+        app.scans_due = !app.mrs.is_empty();
         let ctx = app.fetch_context();
         for mr in &mut app.mrs {
             let cached = mr.begin_fetch();
