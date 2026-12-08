@@ -36,7 +36,13 @@ pub(super) async fn fetch_and_report<E: From<GitlabEvent> + Send + 'static>(
     semaphore: Arc<Semaphore>,
     tx: tokio::sync::mpsc::UnboundedSender<E>,
 ) {
-    match fetch_gitlab_data(&ctx, &mr_id, cached, prefetched, &semaphore, tx.clone()).await {
+    let read = {
+        let (id, tx) = (mr_id.clone(), tx.clone());
+        async move { fetch_gitlab_data(&ctx, &id, cached, prefetched, &semaphore, tx).await }
+    };
+    // Whatever happens, the MR gets its event: the app counts it as being read
+    // until then.
+    match guarded(read).await.unwrap_or(Err(GitlabError::Internal)) {
         Ok(data) => {
             crate::events::emit(&tx, GitlabEvent::MrLoaded(Box::new(data)));
         }
@@ -109,8 +115,18 @@ pub fn spawn_mr_fetches<E: From<GitlabEvent> + Send + 'static>(
         return;
     }
     tokio::spawn(async move {
-        let ids: Vec<&str> = mrs.iter().map(|(id, _)| id.as_str()).collect();
-        let mut listed = list_mrs(&ctx, &ids, &semaphore).await;
+        // The shared reads are guarded: should one stop on an internal error, each
+        // MR reads everything on its own and still gets its event.
+        let ids: Vec<String> = mrs.iter().map(|(id, _)| id.clone()).collect();
+        let mut listed = guarded({
+            let (ctx, semaphore) = (ctx.clone(), semaphore.clone());
+            async move {
+                let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+                list_mrs(&ctx, &ids, &semaphore).await
+            }
+        })
+        .await
+        .unwrap_or_default();
         let due: Vec<String> = mrs
             .iter()
             .filter(|(id, cached)| listed.get(id).is_some_and(|mr| pipelines_due(cached, mr)))
@@ -119,7 +135,12 @@ pub fn spawn_mr_fetches<E: From<GitlabEvent> + Send + 'static>(
         let mut pipelines = if due.is_empty() {
             HashMap::new()
         } else {
-            crate::gitlab_graphql::mr_pipelines(&ctx, &due, &semaphore).await
+            let (ctx, semaphore) = (ctx.clone(), semaphore.clone());
+            guarded(
+                async move { crate::gitlab_graphql::mr_pipelines(&ctx, &due, &semaphore).await },
+            )
+            .await
+            .unwrap_or_default()
         };
         for (id, cached) in mrs {
             let prefetched = Prefetched {

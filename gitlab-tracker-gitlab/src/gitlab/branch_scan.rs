@@ -154,16 +154,25 @@ pub fn spawn_branch_commits_fetch<E: From<GitlabEvent> + Send + 'static>(
     tokio::spawn(async move {
         let _permit = semaphore.acquire().await;
         let url = branch_scan_url(&ctx, &branch, &scan);
-        let commits = get_all_pages::<CommitJson>(&ctx, &url).await;
+        // Guarded: the scan is counted as running until its event comes back.
+        let read = guarded(async move {
+            let commits = get_all_pages::<CommitJson>(&ctx, &url).await?;
+            let head = commits.first().map(|c| c.id.clone());
+            Some((index_branch_commits(&commits), head))
+        })
+        .await
+        .flatten();
         // The branch tip comes first; an empty range leaves the head where it was.
-        let head = match &commits {
-            Some(list) => list.first().map(|c| c.id.clone()).or(match &scan {
-                BranchScan::Range { .. } => previous_head,
-                BranchScan::Full { .. } => None,
-            }),
-            None => previous_head,
+        let (commits, head) = match read {
+            Some((index, head)) => (
+                Some(index),
+                head.or(match &scan {
+                    BranchScan::Range { .. } => previous_head,
+                    BranchScan::Full { .. } => None,
+                }),
+            ),
+            None => (None, previous_head),
         };
-        let commits = commits.map(|list| index_branch_commits(&list));
         crate::events::emit(
             &tx,
             GitlabEvent::BranchCommitsLoaded {

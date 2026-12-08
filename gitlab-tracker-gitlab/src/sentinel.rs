@@ -155,7 +155,10 @@ pub fn spawn_check<E: From<GitlabEvent> + Send + 'static>(
             let Ok(_permit) = semaphore.acquire().await else {
                 return;
             };
-            check(&ctx, since).await
+            // Guarded: no new check starts while this one counts as in flight.
+            crate::gitlab::guarded(async move { check(&ctx, since).await })
+                .await
+                .flatten()
         };
         if report.is_none() {
             tracing::warn!("Sentinel check failed — the next one reads from the same point");

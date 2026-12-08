@@ -11,13 +11,19 @@ const SUFFIX: &str = ".txt";
 const SEEN: &str = "crash-seen";
 const ISSUES: &str = "https://github.com/julien-langlois/gitlab-tracker/issues/new";
 
-/// Installs the panic hook: restore the terminal, write the report, log it, then
-/// the default hook (message on stderr).
+/// Installs the panic hook: write the report and log it. On the main thread,
+/// whose panic ends the program, it also restores the terminal and runs the
+/// default hook (message on stderr). A background task's panic leaves the app
+/// running (the read it was doing reports an error): the terminal stays as the
+/// app draws it, and the next launch points at the report.
 pub fn install() {
     let default_panic = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
-        crate::utils::restore_terminal();
         let thread = std::thread::current();
+        let fatal = thread.name() == Some("main");
+        if fatal {
+            crate::utils::restore_terminal();
+        }
         let report = report(
             thread.name().unwrap_or("unnamed"),
             &message(info.payload()),
@@ -26,6 +32,9 @@ pub fn install() {
         );
         let written = crate::storage::get_save_dir().and_then(|dir| write(&dir, &report));
         tracing::error!(report = ?written, "panic: {}", message(info.payload()));
+        if !fatal {
+            return;
+        }
         default_panic(info);
         if let Some(path) = written {
             eprintln!(

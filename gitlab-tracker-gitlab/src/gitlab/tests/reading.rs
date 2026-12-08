@@ -158,3 +158,9 @@ fn discovery_anchor_advances_but_never_moves_back() {
         "garbage"
     );
 }
+#[tokio::test]
+async fn a_guarded_read_that_panics_comes_back_as_none() {
+    assert_eq!(guarded(async { 7 }).await, Some(7));
+    let crashed: Option<u8> = guarded(async { panic!("a bug in a read") }).await;
+    assert_eq!(crashed, None);
+}

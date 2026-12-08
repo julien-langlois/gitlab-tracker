@@ -51,6 +51,25 @@ pub enum GitlabError {
     /// The concurrency limiter was closed (app shutting down).
     #[error("fetch cancelled: concurrency limiter was closed")]
     Cancelled,
+    /// The read stopped on an internal error (a crash report was written).
+    #[error("internal error while reading the MR")]
+    Internal,
+}
+
+/// Runs `work` as a task of its own and waits for it: a panic in it comes back
+/// as `None` instead of ending the calling task silently. Use it where an event
+/// must follow whatever happens (an MR still "being read", a check "in flight"
+/// would otherwise wait forever and hold every later refresh back).
+pub async fn guarded<T: Send + 'static>(
+    work: impl std::future::Future<Output = T> + Send + 'static,
+) -> Option<T> {
+    match tokio::spawn(work).await {
+        Ok(value) => Some(value),
+        Err(error) => {
+            tracing::error!(error = %error, "Background read stopped on an internal error");
+            None
+        }
+    }
 }
 
 pub const MAX_CONCURRENT_REQUESTS: usize = 3;

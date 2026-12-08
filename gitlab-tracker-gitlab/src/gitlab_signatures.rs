@@ -74,7 +74,11 @@ pub fn spawn_signature_check<E: From<GitlabEvent> + Send + 'static>(
     tokio::spawn(async move {
         let _permit = semaphore.acquire().await;
         let mr_id = request.mr_id.clone();
-        let data = check(&ctx, request).await;
+        // Guarded: the MR is not checked again until this check reports back.
+        let known = request.data.clone();
+        let data = crate::gitlab::guarded(async move { check(&ctx, request).await })
+            .await
+            .unwrap_or(known);
         crate::events::emit(
             &tx,
             GitlabEvent::SignaturesChecked {
