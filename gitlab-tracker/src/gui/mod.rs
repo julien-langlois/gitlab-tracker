@@ -70,7 +70,6 @@ mod widgets;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use anyhow::Context;
 use tokio::sync::{mpsc::UnboundedReceiver, mpsc::UnboundedSender, Semaphore};
 
 use crate::actions::{dispatch, Action, ActionContext};

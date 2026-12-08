@@ -254,11 +254,30 @@ struct Session {
 /// Loads `project` on top of `global_config` (config.json + defaults): settings,
 /// token (keyring or prompt — the terminal must be in cooked mode), tracker,
 /// saved state, then spawns the startup fetches and the tick timer.
+/// The window's error for `main`: eframe's is not `Send`, which `anyhow` needs,
+/// so its message is taken here, at the very end.
+#[cfg(feature = "gui")]
+fn window_failed(error: gui::WindowError) -> anyhow::Error {
+    anyhow::anyhow!("{error}")
+}
+
+/// Why a project's session could not be set up (the window shows it on the tab).
+#[derive(Debug, thiserror::Error)]
+pub(crate) enum SessionError {
+    #[error("GitLab token lookup task failed: {0}")]
+    TokenTask(tokio::task::JoinError),
+    #[error("A GitLab Personal Access Token is required (GITLAB_TOKEN, OS keyring or prompt)")]
+    NoToken,
+    #[cfg(feature = "redmine")]
+    #[error("Redmine setup task failed: {0}")]
+    TrackerTask(tokio::task::JoinError),
+}
+
 async fn build_session(
     global_config: &config::AppConfig,
     project: ProjectEntry,
     shared: &Shared,
-) -> anyhow::Result<Session> {
+) -> Result<Session, SessionError> {
     let mut config = global_config.clone();
     apply_project_overrides(&mut config, &project);
     // GITLAB_TRACKER_* variables win over projects.toml too.
@@ -303,8 +322,8 @@ async fn build_session(
         get_or_prompt_token(&token_url)
     })
     .await
-    .context("GitLab token lookup task failed")?
-    .context("A GitLab Personal Access Token is required (GITLAB_TOKEN, OS keyring or prompt)")?;
+    .map_err(SessionError::TokenTask)?
+    .ok_or(SessionError::NoToken)?;
     let token = Arc::new(token);
 
     // ── Optional tracker integration ──────────────────────────────────────────
@@ -344,7 +363,7 @@ async fn build_session(
                     gitlab_tracker_redmine::RedmineProvider::from_tracker_section(&url, extra)
                 })
                 .await
-                .context("Redmine setup task failed")?;
+                .map_err(SessionError::TrackerTask)?;
                 match setup {
                     Ok(provider) => {
                         let provider = Arc::new(provider);
@@ -655,7 +674,7 @@ async fn main() -> anyhow::Result<()> {
     if args.demo {
         #[cfg(feature = "gui")]
         if matches!(args.command, Some(cli::Command::Gui)) {
-            return gui::run_demo(global_config).await;
+            return gui::run_demo(global_config).await.map_err(window_failed);
         }
         return demo::run_demo_mode(global_config).await;
     }
@@ -665,7 +684,7 @@ async fn main() -> anyhow::Result<()> {
     if matches!(args.command, Some(cli::Command::Gui))
         && args.project.is_none()
         && storage::needs_first_project().await
-        && !gui::first_run().await?
+        && !gui::first_run().await.map_err(window_failed)?
     {
         return Ok(());
     }
@@ -687,7 +706,9 @@ async fn main() -> anyhow::Result<()> {
     }
     #[cfg(feature = "gui")]
     if matches!(args.command, Some(cli::Command::Gui)) {
-        return gui::run(global_config, project).await;
+        return gui::run(global_config, project)
+            .await
+            .map_err(window_failed);
     }
     if cli::run_command(args.command.as_ref(), &project, args.project.is_some()).await? {
         return Ok(());

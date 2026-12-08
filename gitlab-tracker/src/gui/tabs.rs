@@ -435,7 +435,7 @@ impl GuiApp {
                     slot.state = SlotState::Closed;
                     self.app.flash(
                         format!(
-                            "✘ {}: {e:#}",
+                            "✘ {}: {e}",
                             tf("Could not open {project}", &[("project", &slot.name)])
                         ),
                         true,

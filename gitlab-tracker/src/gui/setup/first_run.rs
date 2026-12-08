@@ -6,7 +6,7 @@ use bevel_widgets::kit::paint::Crisp as _;
 
 /// Opens the form in a window of its own, for the first project or the tokens
 /// `mode` asks for; `true` once saved, `false` when closed without.
-pub async fn run(mode: Option<Mode>) -> anyhow::Result<bool> {
+pub async fn run(mode: Option<Mode>) -> Result<bool, crate::gui::WindowError> {
     let saved = Arc::new(Mutex::new(false));
     let done = saved.clone();
     let height = if mode.is_some() { 420.0 } else { 760.0 };
@@ -60,7 +60,7 @@ pub async fn run(mode: Option<Mode>) -> anyhow::Result<bool> {
             }),
         )
     })
-    .map_err(|e| anyhow::anyhow!("{e}"))?;
+    .map_err(crate::gui::WindowError::Window)?;
     let saved = *saved
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner);

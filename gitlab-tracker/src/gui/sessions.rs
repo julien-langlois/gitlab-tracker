@@ -124,7 +124,7 @@ pub(super) async fn load_project(
     project: ProjectEntry,
     shared: &Shared,
     skip_redmine: bool,
-) -> anyhow::Result<Loaded> {
+) -> Result<Loaded, crate::SessionError> {
     let probe = project.clone();
     let missing = tokio::task::spawn_blocking(move || setup::missing_tokens(&probe))
         .await
@@ -270,7 +270,7 @@ pub(super) enum SlotState {
     Parked(Box<Tab>),
     /// Loading; shown once ready when `show`.
     Loading {
-        rx: std::sync::mpsc::Receiver<anyhow::Result<Loaded>>,
+        rx: std::sync::mpsc::Receiver<Result<Loaded, crate::SessionError>>,
         show: bool,
     },
     /// Failed to load: dropped at the end of the frame.

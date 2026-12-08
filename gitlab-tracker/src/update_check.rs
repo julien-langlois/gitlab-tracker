@@ -83,7 +83,7 @@ pub async fn newer_release() -> Option<Release> {
 }
 
 /// The latest release on GitHub; `None` when there is none yet.
-async fn fetch() -> anyhow::Result<Option<Release>> {
+async fn fetch() -> Result<Option<Release>, reqwest::Error> {
     #[derive(Deserialize)]
     struct Answer {
         tag_name: String,

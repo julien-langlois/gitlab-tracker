@@ -9,7 +9,18 @@ pub(super) const TITLEBAR_PREFIX: bevel_window::Prefix =
 /// Loads `project` like the TUI does, then opens the window and runs until it is
 /// closed. The window never prompts in the terminal: a missing token is asked in
 /// a window first.
-pub async fn run(global_config: AppConfig, project: ProjectEntry) -> anyhow::Result<()> {
+/// Why the window could not run.
+#[derive(Debug, thiserror::Error)]
+pub enum WindowError {
+    /// The window (or the form's) could not open, or failed while open.
+    #[error("The GUI window failed: {0}")]
+    Window(eframe::Error),
+    /// The project's session could not be set up.
+    #[error(transparent)]
+    Session(#[from] crate::SessionError),
+}
+
+pub async fn run(global_config: AppConfig, project: ProjectEntry) -> Result<(), WindowError> {
     gitlab_tracker_core::secrets::set_interactive(false);
     install_language().await;
     let probe = project.clone();
@@ -120,7 +131,7 @@ pub(super) fn seed_demo_bell(toasts: &mut toasts::Toasts, app: &App, tones: &bev
 
 /// The window on the demo project (`gitlab-tracker --demo gui`): mock data,
 /// no token, no network and no disk writes.
-pub async fn run_demo(global_config: AppConfig) -> anyhow::Result<()> {
+pub async fn run_demo(global_config: AppConfig) -> Result<(), WindowError> {
     install_language().await;
     let first = crate::demo::demo_app(global_config.clone()).await;
     let session = demo_session(first);
@@ -166,7 +177,7 @@ pub(super) fn demo_session(mut app: App) -> Session {
 
 /// With no project configured: asks for the first one in a window. `false`
 /// when it was closed without one.
-pub async fn first_run() -> anyhow::Result<bool> {
+pub async fn first_run() -> Result<bool, WindowError> {
     setup::run(None).await
 }
 
@@ -182,7 +193,7 @@ pub(super) struct Launch {
 }
 
 /// Opens the window and runs until it is closed.
-pub(super) fn open_window(launch: Launch) -> anyhow::Result<()> {
+pub(super) fn open_window(launch: Launch) -> Result<(), WindowError> {
     let choice = bevel_window::Choice::probe(TITLEBAR_PREFIX);
     // Borderless on Linux, as VS Code: the window draws its own title bar and
     // buttons whatever the desktop offers, so a slow or skipped Wayland probe
@@ -230,8 +241,7 @@ pub(super) fn open_window(launch: Launch) -> anyhow::Result<()> {
             Box::new(move |cc| Ok(Box::new(GuiApp::new(cc, launch, frame)))),
         )
     })
-    .map_err(|e| anyhow::anyhow!("{e}"))
-    .context("The GUI window failed")
+    .map_err(WindowError::Window)
 }
 
 /// The symbols the window draws that Inter lacks (▸ ▾ ✕ ✎ ≡ ◉ ◌ ℹ…), from
