@@ -2,6 +2,7 @@ mod actions;
 mod app;
 mod app_event;
 mod branch_flow;
+mod build_info;
 #[cfg(feature = "gui")]
 mod changelog;
 mod cli;
@@ -631,7 +632,7 @@ async fn open_stats_db() -> Option<Arc<gitlab_tracker_stats::SqliteStatsDb>> {
     // sqlx SqliteConnectOptions accepts either a plain path or a `sqlite:<path>` URI.
     // We pass the plain absolute path — `create_if_missing(true)` handles file creation.
     let path = storage::get_save_dir()
-        .map(|d| d.join("stats.db"))
+        .map(|d| d.join(gitlab_tracker_stats::db::DB_FILE))
         .and_then(|p| p.to_str().map(|s| s.to_string()))?;
     match gitlab_tracker_stats::SqliteStatsDb::open(&path).await {
         Ok(db) => Some(Arc::new(db)),

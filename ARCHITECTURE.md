@@ -224,8 +224,11 @@ a new major adds its fixture and retires the oldest one.
 
 ```text
 gitlab-tracker/                  # Binary crate — desktop window, terminal UI, event loop
+├── build.rs             # Build facts (GT_* env): commit, tag and commits since it, uncommitted changes
+│                        # (git, else crates.io's .cargo_vcs_info.json), target, rustc, egui/bevel versions
 └── src/
     ├── main.rs          # Entry point: logging, config, project, token, provider wiring, event loop
+    ├── build_info.rs    # This build: release / local (`0.6.0-dev · sha`) / source; Settings › About, crash reports
     ├── cli.rs           # clap arguments (--demo, --project) and subcommands (tracker-statuses)
     ├── app.rs           # App state and its types (UiLayout, filters, panes); behaviour in app/
     ├── app/

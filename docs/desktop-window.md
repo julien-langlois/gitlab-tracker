@@ -666,6 +666,21 @@ the release's page. Nothing is downloaded or installed: updating stays yours.
 Settings › Interface › *New versions* turns the check off. The demo shows the
 case with a made-up next version.
 
+**About**, at the foot of the settings' tabs, shows the version under its name:
+`0.6.0` for a release, `0.6.0-dev · e07eeac` for a build from a checkout after
+that release (the last release, then the commit), with a `*` when the checkout
+had uncommitted changes. Its page tells the build (commit and commits since the
+last release, date, profile, target, Rust version, optional parts built in or
+not), what the window runs on (system, Wayland or X11, the OpenGL renderer,
+language) and the local data (settings folder, with a button to open it, the
+size and schema of `tracker.db` and `stats.db`, crash reports). *Copy details*
+puts it all on the clipboard as a Markdown table, ready to paste in an issue:
+the home folder is written `~`, and it never holds a token, a GitLab address, a
+project or a person's name. *Changelog* and *Report an issue* open GitHub in the
+browser.
+
+![Settings › About: the version and commit, Copy details, the build](assets/desktop/settings-about.png)
+
 **Columns** (`C`, or *Columns…* in the table) previews the table's head as it is
 drawn now: the columns picked in the accent, those the window has no room for
 dashed. Below, a card per column to switch on or off: first those shared with

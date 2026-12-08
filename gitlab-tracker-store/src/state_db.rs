@@ -64,6 +64,9 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0002_project_history.sql"),
 ];
 
+/// The schema this version writes: the number of its migrations.
+pub const SCHEMA_VERSION: usize = MIGRATIONS.len();
+
 /// One MR to save, as the app holds it.
 #[derive(Debug, Clone)]
 pub struct MrRow {

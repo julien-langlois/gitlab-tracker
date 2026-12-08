@@ -64,6 +64,12 @@ pub enum Icon {
     Tag,
     /// A snowflake: a deploy freeze.
     Snowflake,
+    /// An "i" in a circle: Settings › About.
+    Info,
+    /// A page with lines and a folded corner: the changelog.
+    Document,
+    /// A bug: report an issue.
+    Bug,
 }
 
 /// Paints `icon` centered in `rect`.
@@ -568,6 +574,53 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                 vec![p(6.0, wing), p(12.0, to), p(18.0, wing)],
                 stroke,
             ));
+        }
+        Icon::Info => {
+            circle(p(12.0, 12.0), 9.0);
+            line(p(12.0, 11.0), p(12.0, 16.5));
+            painter.circle_filled(p(12.0, 7.8), 1.1 * scale, color);
+        }
+        Icon::Document => {
+            painter.add(Shape::closed_line(
+                vec![
+                    p(14.0, 3.0),
+                    p(6.5, 3.0),
+                    p(5.0, 4.5),
+                    p(5.0, 19.5),
+                    p(6.5, 21.0),
+                    p(17.5, 21.0),
+                    p(19.0, 19.5),
+                    p(19.0, 8.0),
+                ],
+                stroke,
+            ));
+            painter.add(Shape::line(
+                vec![p(14.0, 3.0), p(14.0, 8.0), p(19.0, 8.0)],
+                stroke,
+            ));
+            line(p(9.0, 13.0), p(15.0, 13.0));
+            line(p(9.0, 17.0), p(13.0, 17.0));
+        }
+        Icon::Bug => {
+            // The body, rounded at both ends; the head's arc above it.
+            painter.rect_stroke(
+                Rect::from_min_max(p(7.0, 8.0), p(17.0, 20.5)),
+                5.0 * scale,
+                stroke,
+                egui::StrokeKind::Middle,
+            );
+            painter.add(Shape::line(
+                arc(p(12.0, 8.0), 3.0, 3.0, 180.0, 360.0, scale),
+                stroke,
+            ));
+            line(p(12.0, 11.5), p(12.0, 20.5));
+            // Three legs a side.
+            line(p(7.0, 13.0), p(3.0, 13.0));
+            line(p(17.0, 13.0), p(21.0, 13.0));
+            line(p(7.5, 17.5), p(4.0, 19.5));
+            line(p(16.5, 17.5), p(20.0, 19.5));
+            line(p(8.0, 9.5), p(5.0, 6.5));
+            line(p(16.0, 9.5), p(19.0, 6.5));
         }
     }
 }

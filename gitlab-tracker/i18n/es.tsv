@@ -2543,3 +2543,39 @@ key	Enter	Intro
 	Keep adding new ones as they are opened	Seguir añadiendo las nuevas al abrirse
 @plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} MR: la primera lectura tarda unos minutos; mientras tanto la ventana se puede usar.|{n} MR: la primera lectura tarda unos minutos; mientras tanto la ventana se puede usar.
 	weekend	fin de semana
+	About	Acerca de
+	This build of gitlab-tracker, what it was built with, and where it keeps its data.	Esta compilación de gitlab-tracker, con qué se compiló y dónde guarda sus datos.
+	Release	Versión publicada
+	Local build	Compilación local
+	Source build	Compilación desde el código
+@plural	{n} commit after {tag}|{n} commits after {tag}	{n} commit después de {tag}|{n} commits después de {tag}
+	Commit unknown	Commit desconocido
+	uncommitted changes	cambios sin confirmar
+	built {date}	compilado el {date}
+	Copy details	Copiar detalles
+	Report an issue	Informar de un problema
+	Copies this page as Markdown for an issue. It never holds a token, a GitLab address or a project name.	Copia esta página en Markdown para una incidencia. Nunca contiene un token, una dirección de GitLab ni un nombre de proyecto.
+	Details copied	Detalles copiados
+	Build	Compilación
+	Built	Compilado
+	Profile	Perfil
+	Rust	Rust
+	{feature} · not built in	{feature} · no incluido
+	This build was compiled without it.	Esta compilación se hizo sin ella.
+	Running on	Se ejecuta en
+	System	Sistema
+	Display	Pantalla
+	Renderer	Renderizador
+	Local data	Datos locales
+	Reading…	Leyendo…
+	Open folder	Abrir carpeta
+	schema {schema} · {size}	esquema {schema} · {size}
+	schema {schema} · not created yet	esquema {schema} · aún no creado
+@plural	{n} report|{n} reports	{n} informe|{n} informes
+	Crash reports	Informes de fallos
+	MIT licence	Licencia MIT
+file size unit	B	B
+file size unit	kB	kB
+file size unit	MB	MB
+file size unit	GB	GB
+file size unit	TB	TB

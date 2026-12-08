@@ -387,3 +387,40 @@ async fn settings_sync_picks_how_mrs_come_in_and_tracks_the_open_ones() {
         );
     });
 }
+
+/// Settings › About: reached from its entry at the foot of the settings' side,
+/// drawn in both themes; "Copy details" says it copied.
+#[tokio::test(flavor = "multi_thread")]
+async fn settings_about_shows_the_build_and_copies_the_details() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.app.input_mode = crate::app::InputMode::Settings;
+            g.settings_tab = "Sync".into();
+        }
+        harness.run_steps(4);
+        harness
+            .get(by().label(crate::i18n::tl("About")).role(Role::Tab))
+            .click();
+        harness.run_steps(6);
+        assert_eq!(harness.state().settings_tab, dialogs::about::ABOUT);
+        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+            harness.state_mut().set_theme(theme);
+            harness.run_steps(4);
+        }
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Copy details")),
+            )
+            .click();
+        harness.run_steps(4);
+        let flash = harness.state().app.flash.as_ref().map(|f| f.text.clone());
+        assert_eq!(flash.as_deref(), Some(crate::i18n::tl("Details copied")));
+    });
+}

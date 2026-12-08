@@ -9,7 +9,7 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     ui.spacing_mut().item_spacing.y = 0.0;
     let sections = sections(g);
-    if !sections.iter().any(|s| s.key == g.settings_tab) {
+    if g.settings_tab != ABOUT && !sections.iter().any(|s| s.key == g.settings_tab) {
         g.settings_tab = sections[0].key.to_string();
     }
     let query = g.settings_search.trim().to_lowercase();
@@ -49,7 +49,9 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
                 })
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
-                    if query.is_empty() {
+                    if query.is_empty() && g.settings_tab == ABOUT {
+                        about_page(g, ui);
+                    } else if query.is_empty() {
                         settings_page(g, ui, &sections);
                     } else {
                         settings_found(g, ui, &sections, &query);
@@ -82,6 +84,7 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
                 g.save_language();
                 g.save_rail();
                 g.settings_search.clear();
+                g.about.forget();
                 g.app.input_mode = InputMode::Normal;
             }
             if button(ui, &theme, None, tl("Cancel"), false).clicked() {
@@ -235,6 +238,21 @@ pub(super) fn settings_nav(g: &mut GuiApp, ui: &mut Ui, sections: &[Section], qu
             picked = Some(section.key);
         }
         ui.add_space(2.0);
+    }
+    // At the foot, under a rule: About, the version below it.
+    let build = crate::build_info::Build::current();
+    let entry = 44.0 + 9.0;
+    ui.add_space((ui.available_height() - entry).max(8.0));
+    let (rule, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+    ui.painter().hairline_h(
+        rule.x_range().expand(10.0),
+        rule.center().y,
+        theme.palette.border_soft,
+    );
+    ui.add_space(8.0);
+    if about_entry(g, ui, &build) {
+        picked = Some(ABOUT);
+        g.about.forget();
     }
     if let Some(key) = picked {
         g.settings_tab = key.to_string();

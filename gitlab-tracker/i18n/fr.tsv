@@ -2543,3 +2543,39 @@ key	Enter	Entrée
 	Keep adding new ones as they are opened	Continuer d'ajouter les nouvelles dès leur ouverture
 @plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} MR : la première lecture prend quelques minutes ; la fenêtre reste utilisable pendant ce temps.|{n} MR : la première lecture prend quelques minutes ; la fenêtre reste utilisable pendant ce temps.
 	weekend	week-end
+	About	À propos
+	This build of gitlab-tracker, what it was built with, and where it keeps its data.	Cette version de gitlab-tracker, ce avec quoi elle a été compilée et où elle range ses données.
+	Release	Version publiée
+	Local build	Compilation locale
+	Source build	Compilation depuis les sources
+@plural	{n} commit after {tag}|{n} commits after {tag}	{n} commit après {tag}|{n} commits après {tag}
+	Commit unknown	Commit inconnu
+	uncommitted changes	modifications non commitées
+	built {date}	compilée le {date}
+	Copy details	Copier les détails
+	Report an issue	Signaler un problème
+	Copies this page as Markdown for an issue. It never holds a token, a GitLab address or a project name.	Copie cette page en Markdown pour un ticket. Elle ne contient jamais de jeton, d'adresse GitLab ni de nom de projet.
+	Details copied	Détails copiés
+	Build	Compilation
+	Built	Compilée
+	Profile	Profil
+	Rust	Rust
+	{feature} · not built in	{feature} · non incluse
+	This build was compiled without it.	Cette version a été compilée sans elle.
+	Running on	Tourne sur
+	System	Système
+	Display	Affichage
+	Renderer	Rendu
+	Local data	Données locales
+	Reading…	Lecture…
+	Open folder	Ouvrir le dossier
+	schema {schema} · {size}	schéma {schema} · {size}
+	schema {schema} · not created yet	schéma {schema} · pas encore créé
+@plural	{n} report|{n} reports	{n} rapport|{n} rapports
+	Crash reports	Rapports de plantage
+	MIT licence	Licence MIT
+file size unit	B	o
+file size unit	kB	ko
+file size unit	MB	Mo
+file size unit	GB	Go
+file size unit	TB	To

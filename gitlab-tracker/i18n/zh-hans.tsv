@@ -2543,3 +2543,39 @@ key	Enter	回车
 	Keep adding new ones as they are opened	继续在新 MR 打开时添加
 @plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} 个 MR：首次读取需要几分钟；期间窗口仍可使用。
 	weekend	周末
+	About	关于
+	This build of gitlab-tracker, what it was built with, and where it keeps its data.	此 gitlab-tracker 构建：构建所用的工具，以及数据存放的位置。
+	Release	正式版
+	Local build	本地构建
+	Source build	源码构建
+@plural	{n} commit after {tag}|{n} commits after {tag}	{tag} 之后 {n} 个提交
+	Commit unknown	提交未知
+	uncommitted changes	未提交的更改
+	built {date}	构建于 {date}
+	Copy details	复制详情
+	Report an issue	报告问题
+	Copies this page as Markdown for an issue. It never holds a token, a GitLab address or a project name.	将此页面复制为 Markdown，用于提交问题。其中绝不包含令牌、GitLab 地址或项目名称。
+	Details copied	详情已复制
+	Build	构建
+	Built	构建时间
+	Profile	配置
+	Rust	Rust
+	{feature} · not built in	{feature} · 未包含
+	This build was compiled without it.	此构建未包含该功能。
+	Running on	运行环境
+	System	系统
+	Display	显示
+	Renderer	渲染器
+	Local data	本地数据
+	Reading…	正在读取…
+	Open folder	打开文件夹
+	schema {schema} · {size}	架构 {schema} · {size}
+	schema {schema} · not created yet	架构 {schema} · 尚未创建
+@plural	{n} report|{n} reports	{n} 份报告
+	Crash reports	崩溃报告
+	MIT licence	MIT 许可证
+file size unit	B	B
+file size unit	kB	kB
+file size unit	MB	MB
+file size unit	GB	GB
+file size unit	TB	TB

@@ -209,6 +209,43 @@ fn kit_button(icon: Option<Icon>, text: &str, primary: bool) -> kit::Button<'_> 
     }
 }
 
+/// A secondary button that opens a page in the browser: its icon, its text,
+/// then a small arrow out of a box, so it reads as leaving the window.
+pub fn link_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {
+    const ICON: f32 = 14.0;
+    const ARROW: f32 = 10.0;
+    const GAP: f32 = 6.0;
+    let font = kit::Kit::for_ui(ui).medium_font(-0.5);
+    let galley = ui
+        .painter()
+        .layout_no_wrap(text.to_owned(), font, Color32::PLACEHOLDER);
+    let group = ICON + GAP + galley.size().x + GAP + ARROW;
+    // The kit draws the frame, the states and the accessible name; the whole
+    // row is painted as its "icon", centered where the kit puts it.
+    let button = kit::Button::new("")
+        .variant(kit::Variant::Secondary)
+        .name(text)
+        .min_width(group + 24.0)
+        .icon(move |painter, rect, tint| {
+            let left = rect.center().x - group / 2.0;
+            let y = rect.center().y;
+            let side = |x: f32, size: f32| {
+                Rect::from_min_size(egui::pos2(x, y - size / 2.0), egui::vec2(size, size))
+            };
+            icons::paint(painter, side(left, ICON), icon, tint);
+            let x = left + ICON + GAP;
+            let width = galley.size().x;
+            painter.galley(egui::pos2(x, y - galley.size().y / 2.0), galley, tint);
+            icons::paint(
+                painter,
+                side(x + width + GAP, ARROW),
+                Icon::ExternalLink,
+                tint.gamma_multiply(0.75),
+            );
+        });
+    ui.add(button)
+}
+
 /// The width [`button`] takes for `text` (empty: the icon alone), to plan a
 /// row before drawing it.
 pub fn button_width_for(ui: &Ui, _theme: &Theme, icon: bool, text: &str, primary: bool) -> f32 {

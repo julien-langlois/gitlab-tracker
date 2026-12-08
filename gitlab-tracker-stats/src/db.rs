@@ -29,6 +29,12 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0004_deployments.sql"),
 ];
 
+/// The schema this version writes: the number of its migrations.
+pub const SCHEMA_VERSION: usize = MIGRATIONS.len();
+
+/// The statistics' file, in the config directory.
+pub const DB_FILE: &str = "stats.db";
+
 mod deployments;
 pub use deployments::Deployment;
 

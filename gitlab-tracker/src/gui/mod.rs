@@ -264,6 +264,8 @@ struct GuiApp {
     /// The settings dialog's tab (a section's name) and its search.
     settings_tab: String,
     settings_search: String,
+    /// Settings › About: the renderer, the local data once read.
+    about: dialogs::about::State,
     /// The table's optional columns drawn last frame, once fitted to the window:
     /// the column picker's preview.
     shown_columns: Vec<table::Col>,
@@ -437,6 +439,7 @@ impl GuiApp {
             flow_cells: true,
             settings_tab: String::new(),
             settings_search: String::new(),
+            about: dialogs::about::State::new(cc.gl.as_deref()),
             shown_columns: Vec::new(),
             promote_skipped: HashSet::new(),
             inspector_tab: InspectorSection::Review,

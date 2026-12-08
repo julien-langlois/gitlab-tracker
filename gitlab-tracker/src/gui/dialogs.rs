@@ -20,8 +20,9 @@ use super::widgets::{button, focus_ring, muted, primary_button, rule, semibold, 
 use super::GuiApp;
 use crate::actions::Action;
 use crate::app::{InputMode, LogTimeForm};
-use crate::i18n::{tf, tl, tn};
+use crate::i18n::{tc, tf, tl, tn};
 
+pub(super) mod about;
 mod columns;
 mod help;
 mod projects;
@@ -29,6 +30,7 @@ mod settings;
 mod settings_pages;
 mod settings_rows;
 
+use about::*;
 use bevel_widgets::kit::paint::Crisp as _;
 use columns::*;
 use help::*;
@@ -120,6 +122,7 @@ fn close(g: &mut GuiApp) {
             g.language_draft = g.language.clone();
             g.rail_draft = g.rail.clone();
             g.settings_search.clear();
+            g.about.forget();
         }
         InputMode::ColumnPicker => save_columns(g),
         InputMode::LogTime => g.app.log_time_form = LogTimeForm::default(),

@@ -9,7 +9,7 @@ const PREFIX: &str = "crash-";
 const SUFFIX: &str = ".txt";
 /// The newest report already announced, so each one is announced once.
 const SEEN: &str = "crash-seen";
-const ISSUES: &str = "https://github.com/julien-langlois/gitlab-tracker/issues/new";
+pub const ISSUES: &str = "https://github.com/julien-langlois/gitlab-tracker/issues/new";
 
 /// Installs the panic hook: write the report and log it. On the main thread,
 /// whose panic ends the program, it also restores the terminal and runs the
@@ -62,12 +62,17 @@ fn report(thread: &str, message: &str, location: Option<&str>, backtrace: &str) 
          location: {location}\n\
          message: {message}\n\n\
          backtrace:\n{backtrace}\n",
-        version = env!("CARGO_PKG_VERSION"),
+        version = crate::build_info::Build::current().long_label(),
         os = std::env::consts::OS,
         arch = std::env::consts::ARCH,
         time = chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
         location = location.unwrap_or("unknown"),
     )
+}
+
+/// Whether a file of the config directory is a crash report, by its name.
+pub fn is_report(name: &str) -> bool {
+    name.starts_with(PREFIX) && name.ends_with(SUFFIX)
 }
 
 /// Writes `report` in `dir`; `None` when it cannot (the panic still goes to stderr).
@@ -87,7 +92,7 @@ pub fn take_unseen(dir: &Path) -> Option<PathBuf> {
         .ok()?
         .filter_map(Result::ok)
         .map(|e| e.file_name().to_string_lossy().into_owned())
-        .filter(|n| n.starts_with(PREFIX) && n.ends_with(SUFFIX))
+        .filter(|n| is_report(n))
         .max()?;
     let seen = std::fs::read_to_string(dir.join(SEEN)).unwrap_or_default();
     if seen.trim() >= newest.as_str() {
