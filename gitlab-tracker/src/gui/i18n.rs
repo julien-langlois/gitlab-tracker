@@ -50,8 +50,19 @@ pub fn install() {
 pub fn set_language(language: Option<&str>) {
     let lang = language
         .and_then(|code| I18N.from_code(code))
-        .unwrap_or_else(|| I18N.system_lang());
+        .unwrap_or_else(system_lang);
     *CURRENT.write().unwrap_or_else(PoisonError::into_inner) = lang;
+}
+
+/// The system's language; English under test, so that a test reads the same
+/// on every machine (the language is global: a window built by one test would
+/// translate the text another one checks).
+fn system_lang() -> Lang {
+    if cfg!(test) {
+        Lang::EN
+    } else {
+        I18N.system_lang()
+    }
 }
 
 /// The languages to choose from: (code, name in itself), English first.
@@ -64,7 +75,7 @@ pub fn languages() -> Vec<(&'static str, &'static str)> {
 
 /// The name of the language the system asks for, as [`languages`] writes it.
 pub fn system_language_name() -> &'static str {
-    I18N.name(I18N.system_lang())
+    I18N.name(system_lang())
 }
 
 #[cfg(test)]
