@@ -161,6 +161,20 @@ impl From<&crate::models::TrackedMr> for CachedMrData {
     }
 }
 
+impl crate::models::TrackedMr {
+    /// Marks the MR as being read again and returns its cache for the fetch.
+    ///
+    /// The snapshot is taken first: a `Loading` MR has no branches any more, and
+    /// the fetch needs those it was found on to fall back on when `/refs` fails
+    /// (otherwise a transient error would make it leave its branches, and the
+    /// next read would announce it arriving there again).
+    pub fn begin_fetch(&mut self) -> CachedMrData {
+        let cached = CachedMrData::from(&*self);
+        self.status = crate::models::MrStatus::Loading;
+        cached
+    }
+}
+
 impl CountApiCalls for crate::models::TrackedMr {
     fn estimate(
         &self,

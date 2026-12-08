@@ -17,9 +17,12 @@ fn ctx(base_url: &str) -> FetchContext {
 
 /// What a route returns for a 404.
 pub const NOT_FOUND: &str = "<404>";
+/// What a route returns for a 500.
+pub const SERVER_ERROR: &str = "<500>";
 
 /// A stand-in GitLab answering every request through `route(path, body)`, and
-/// recording the paths it was asked for. A [`NOT_FOUND`] body answers 404.
+/// recording the paths it was asked for. A [`NOT_FOUND`] body answers 404, a
+/// [`SERVER_ERROR`] one 500.
 pub async fn fake_gitlab(
     route: fn(&str, &str) -> String,
 ) -> (String, Arc<std::sync::Mutex<Vec<String>>>) {
@@ -64,10 +67,10 @@ pub async fn fake_gitlab(
                 let request = String::from_utf8_lossy(&raw[head_end..]).to_string();
                 let body = route(&path, &request);
                 log.lock().unwrap().push(path);
-                let (status, body) = if body == NOT_FOUND {
-                    ("404 Not Found", "{}".to_string())
-                } else {
-                    ("200 OK", body)
+                let (status, body) = match body.as_str() {
+                    NOT_FOUND => ("404 Not Found", "{}".to_string()),
+                    SERVER_ERROR => ("500 Internal Server Error", "{}".to_string()),
+                    _ => ("200 OK", body),
                 };
                 let response = format!(
                     "HTTP/1.1 {status}\r\ncontent-type: application/json\r\n\

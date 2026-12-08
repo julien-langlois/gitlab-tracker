@@ -483,8 +483,7 @@ impl App {
                     {
                         continue;
                     }
-                    mr.status = MrStatus::Loading;
-                    batch.push((mr.id.clone(), CachedMrData::from(&*mr)));
+                    batch.push((mr.id.clone(), mr.begin_fetch()));
                     self.pending_refresh_fetches.insert(mr.id.clone());
                 }
                 tracing::info!(

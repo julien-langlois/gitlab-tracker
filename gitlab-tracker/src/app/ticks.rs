@@ -133,8 +133,7 @@ impl App {
                 }
             }
 
-            mr.status = MrStatus::Loading;
-            batch.push((mr.id.clone(), CachedMrData::from(&*mr)));
+            batch.push((mr.id.clone(), mr.begin_fetch()));
             // Track pending auto-refresh fetches to drive the spinner.
             self.pending_refresh_fetches.insert(mr.id.clone());
 
@@ -239,8 +238,7 @@ impl App {
             {
                 continue;
             }
-            mr.status = MrStatus::Loading;
-            let mut cached = CachedMrData::from(&*mr);
+            let mut cached = mr.begin_fetch();
             cached.cache_policy = force.policy();
             batch.push((mr.id.clone(), cached));
             self.pending_refresh_fetches.insert(mr.id.clone());

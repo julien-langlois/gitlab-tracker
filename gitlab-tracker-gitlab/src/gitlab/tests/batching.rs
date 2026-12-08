@@ -419,3 +419,58 @@ async fn an_mr_missing_from_the_list_reads_its_own_page() {
         "{seen:#?}"
     );
 }
+#[tokio::test]
+async fn a_failed_refs_read_keeps_the_branches_the_mr_was_on() {
+    fn route(path: &str, _body: &str) -> String {
+        let p = path.split('?').next().unwrap();
+        let mr = serde_json::json!({
+            "iid": 7, "title": "t", "state": "merged", "merge_commit_sha": "abc",
+            "target_branch": "main", "detailed_merge_status": "not_open"
+        });
+        if p.ends_with("/merge_requests") {
+            serde_json::json!([mr]).to_string()
+        } else if p.ends_with("/merge_requests/7") {
+            mr.to_string()
+        } else if p.ends_with("/refs") {
+            SERVER_ERROR.into()
+        } else if p.ends_with("/changes") {
+            r#"{"changes": []}"#.into()
+        } else {
+            "[]".into()
+        }
+    }
+    let (url, _seen) = fake_gitlab(route).await;
+    let ctx = FetchContext {
+        branches: vec!["main".into(), "release".into()],
+        ..ctx(&url)
+    };
+    let both: HashSet<String> = HashSet::from(["main".into(), "release".into()]);
+    let mut mr = crate::models::TrackedMr::placeholder("7".into(), "t".into(), None);
+    mr.status = crate::models::MrStatus::MergedIn(both.clone());
+    mr.data.state = GitlabMrState::Merged;
+    mr.data.sha = Some("abc".into());
+
+    // The MR shows as being read, its cache still knows where it was.
+    let cached = mr.begin_fetch();
+    assert_eq!(mr.status, crate::models::MrStatus::Loading);
+    assert_eq!(cached.branches, both);
+
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    spawn_mr_fetches(
+        ctx,
+        vec![("7".into(), cached)],
+        Arc::new(Semaphore::new(1)),
+        tx,
+    );
+    loop {
+        let event = tokio::time::timeout(std::time::Duration::from_secs(5), rx.recv())
+            .await
+            .expect("the MR is loaded")
+            .unwrap();
+        if let GitlabEvent::MrLoaded(data) = event {
+            // `/refs` failed: the MR stays on its branches.
+            assert_eq!(data.branches, both);
+            break;
+        }
+    }
+}

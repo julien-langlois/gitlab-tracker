@@ -11,7 +11,7 @@ use std::sync::Arc;
 use tokio::sync::{mpsc::UnboundedSender, Semaphore};
 
 use crate::app::{App, InputMode, LogTimeField, LogTimeForm};
-use crate::gitlab::{spawn_milestone_mrs_fetch, spawn_mr_fetch, CachePolicy, CachedMrData};
+use crate::gitlab::{spawn_milestone_mrs_fetch, spawn_mr_fetch, CachePolicy};
 use crate::i18n::tl;
 use crate::models::{AppEvent, MrStatus};
 use crate::storage::{
@@ -348,8 +348,7 @@ fn refresh(app: &mut App, api_semaphore: &Arc<Semaphore>, tx: &UnboundedSender<A
     let mut ticket_links = Vec::new();
     let mut batch = Vec::new();
     for mr in &mut app.mrs {
-        mr.status = MrStatus::Loading;
-        let mut cached = CachedMrData::from(&*mr);
+        let mut cached = mr.begin_fetch();
         // Force a full re-sync on manual refresh: bypass all cache guards
         // so the user always gets an up-to-date snapshot, even for
         // already-merged MRs whose caches would otherwise be permanent.
@@ -484,8 +483,7 @@ async fn submit_input(
         let ctx = app.fetch_context();
         for mr in &mut app.mrs {
             if mr.status != MrStatus::Loading {
-                mr.status = MrStatus::Loading;
-                let cached = CachedMrData::from(&*mr);
+                let cached = mr.begin_fetch();
                 spawn_mr_fetch(
                     ctx.clone(),
                     mr.id.clone(),

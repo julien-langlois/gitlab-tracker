@@ -203,24 +203,20 @@ impl App {
         let mut settled = Vec::new();
 
         for saved in saved_mrs {
-            let initial_status = if !saved.found_branches.is_empty()
+            let fully_merged = !saved.found_branches.is_empty()
                 && self
                     .branches
                     .iter()
-                    .all(|b| saved.found_branches.contains(b))
-            {
-                MrStatus::MergedIn(saved.found_branches.clone())
-            } else {
-                MrStatus::Loading
-            };
+                    .all(|b| saved.found_branches.contains(b));
 
             let mut data = saved.data;
             // State files written before `Option` was used stored display sentinels.
             data.assignee = crate::models::without_sentinel(data.assignee);
             data.milestone = crate::models::without_sentinel(data.milestone);
-            let mr = TrackedMr {
+            let mut mr = TrackedMr {
                 id: saved.id,
-                status: initial_status,
+                // As saved; MRs read again turn `Loading` below (`begin_fetch`).
+                status: MrStatus::MergedIn(saved.found_branches.clone()),
                 // Not persisted — re-fetched live on startup.
                 mergeability: MergeabilityStatus::Unknown,
                 recently_updated: false,
@@ -231,11 +227,12 @@ impl App {
                 data,
             };
 
-            if mr.status == MrStatus::Loading {
+            if !fully_merged {
                 // Same cache hints as a refresh cycle: unchanged pipelines, diff stats
                 // and notes are reused; the persisted state keeps the notes cache of
-                // already-merged MRs valid.
-                let cached = CachedMrData::from(&mr);
+                // already-merged MRs valid, and the branches found so far are kept
+                // should `/refs` fail.
+                let cached = mr.begin_fetch();
                 // Count each pending fetch so we can suppress change notifications
                 // until the initial sync is complete (avoids spurious toasts on launch).
                 self.pending_initial_fetches.insert(mr.id.clone());
