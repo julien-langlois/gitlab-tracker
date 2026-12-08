@@ -2,11 +2,11 @@
   "branches": {
     "main": {
       "cherry_picked_from": 0,
-      "commits": 13,
-      "fingerprints": 13
+      "commits": 54,
+      "fingerprints": 54
     }
   },
-  "discovered": 16,
+  "discovered": 30,
   "labels": [],
   "milestones": [],
   "mrs": {
@@ -16,174 +16,174 @@
       ],
       "data": {
         "approved_by": [
-          "user-17",
+          "user-15",
           "user-4"
         ],
         "approvers": [
-          "User 17 (@user-17)",
+          "User 15 (@user-15)",
           "User 4 (@user-4)"
         ],
-        "assignee": "User 18 (@user-18)",
-        "author": "User 18 (@user-18)",
+        "assignee": "User 16 (@user-16)",
+        "author": "User 16 (@user-16)",
         "auto_merge": true,
         "commits": [
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794037633,
               "title": "fix(config): skip local config when git rev-parse fails"
             },
             "sha": "2619169398bbc886415300e82307a6825574dfa2"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794390274,
               "title": "fix(config): guard config edit -l and update godoc"
             },
             "sha": "948a25630177f580f3c992509fc4758c0343305d"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794390330,
               "title": "fix(config): use slices.Concat and check GitDir success in Write"
             },
             "sha": "8a93db7d3ae031e8dd77bfc7cacc9c9afb3ae896"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794390808,
               "title": "fix(config): add missing errors import"
             },
             "sha": "0ab19ae08a8cb85142e1ba6e52e613a8908faf71"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794391871,
               "title": "fix(config): correct import order for gci linter"
             },
             "sha": "1f39ab1bbca25efb1a082c2e349e648f2d84afe2"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794392515,
               "title": "fix(config): remove trailing whitespace"
             },
             "sha": "e98214baf6d97ad6900db46967a37737c803e34b"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794506679,
               "title": "fix(config): add test for config edit --local error path"
             },
             "sha": "258d35efb726cbb0c00535d47b1693c5eeda3acb"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794507086,
               "title": "fix(config): use cmdtest in config edit --local test"
             },
             "sha": "dfc2cf9be15f3527f1e81ef4889715876b5c8425"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794507787,
               "title": "fix(config): remove t.Parallel from test"
             },
             "sha": "df0d32b1bd15324f7d5e3549bdcb19a8baf0e076"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794551120,
               "title": "fix(config): document nil and empty returns in LocalConfigDir/File godoc"
             },
             "sha": "0b5d79250910124cc125392afb5194bec09f12e3"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794554676,
               "title": "fix(config): restore comment separator in LocalConfigDir"
             },
             "sha": "44120a6da54fa03b67d33301b892af69f53bcd21"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794572029,
               "title": "fix(config): log the swallowed git rev-parse errors"
             },
             "sha": "75380a7da1e38e1593f96aa56bfafc217131763f"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794572856,
               "title": "fix(config): correct import order for gci linter"
             },
             "sha": "95f3d50ace831613d0bb3db6e0a469f76787faf0"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1794836726,
               "title": "fix(config): move debug log to rev-parse failure path"
             },
             "sha": "2ff6b838d7814d2211966ee13adceea59e57f7d4"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795081433,
               "title": "fix(config): make rev-parse log neutral and test config loading"
             },
             "sha": "49697ce36e106fd8b5e34a6effc2210d4a78a4c9"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795082670,
               "title": "fix(config): add an empty config dir so ParseDefaultConfig doesn't fail on missing global config"
             },
             "sha": "83e81f57ed7a580e4bd7462798cab17e5c6712a7"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795083724,
               "title": "fix(config): check for a specific bug error in test"
             },
             "sha": "05a4920867c42f2fde53032dfcc62438846fa018"
           },
           {
-            "author_name": "User 19",
+            "author_name": "User 17",
             "fingerprint": {
-              "author_email": "user-19@example.com",
+              "author_email": "user-17@example.com",
               "authored_at": 1795084711,
               "title": "fix(config): create config file in test to verify loading succeeds"
             },
@@ -331,7 +331,7 @@
           "title": "Merge branch '8690-local-config-skip-on-rev-parse-failure' into 'main"
         },
         "merged_at": "2026-11-23T05:18:07.549Z",
-        "merged_by": "User 17 (@user-17)",
+        "merged_by": "User 15 (@user-15)",
         "milestone": "19.7",
         "milestone_description": "",
         "milestone_due_date": "2026-12-11",
@@ -992,7 +992,7 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
-          "User 17 (@user-17)",
+          "User 15 (@user-15)",
           "User 4 (@user-4)"
         ],
         "sha": "a0ee4239c9319c78fd2c41d0aaf617a379017565",
@@ -1008,12 +1008,21 @@
       "mergeability": "NotOpen"
     },
     "4488": {
-      "branches": [],
+      "branches": [
+        "main"
+      ],
       "data": {
-        "approved_by": [],
-        "approvers": [],
-        "assignee": "User 8 (@user-8)",
-        "author": "User 8 (@user-8)",
+        "approved_by": [
+          "user-18",
+          "user-4"
+        ],
+        "approvers": [
+          "User 18 (@user-18)",
+          "User 4 (@user-4)"
+        ],
+        "assignee": "User 19 (@user-19)",
+        "author": "User 19 (@user-19)",
+        "auto_merge": true,
         "commits": [
           {
             "author_name": "User 20",
@@ -1032,14 +1041,32 @@
               "title": "refactor(df): remove the comments this change added"
             },
             "sha": "65ae86c93174c4bef56f575ddb5e295f1fa269e3"
+          },
+          {
+            "author_name": "User 20",
+            "fingerprint": {
+              "author_email": "user-20@example.com",
+              "authored_at": 1795450241,
+              "title": "test(df): run Serve with the project's .mvn config"
+            },
+            "sha": "7816452932b580789c2416a0109f14e0384aa9bd"
+          },
+          {
+            "author_name": "User 20",
+            "fingerprint": {
+              "author_email": "user-20@example.com",
+              "authored_at": 1795505837,
+              "title": "fix(df): warn when a truststore option replaces the job proxy's"
+            },
+            "sha": "8370e8f31469bac1c490e917eb14d5a0d8f311f2"
           }
         ],
         "created_at": "2026-11-18T15:40:12.675Z",
         "description": "Text written by a person, replaced by the recorder.",
         "diff_stats": {
-          "additions": 273,
-          "commits_behind": 2,
-          "commits_count": 2,
+          "additions": 337,
+          "commits_behind": null,
+          "commits_count": 4,
           "deletions": 36,
           "files": [
             {
@@ -1099,7 +1126,24 @@
               "path": "internal/dependencyfirewall/pm/pm.go"
             },
             {
-              "added": 198,
+              "added": 2,
+              "deleted": 0,
+              "deleted_file": false,
+              "hunks": [
+                [
+                  145,
+                  150
+                ],
+                [
+                  16,
+                  21
+                ]
+              ],
+              "new_file": false,
+              "path": "internal/commands/df/jobproxy/start/start.go"
+            },
+            {
+              "added": 213,
               "deleted": 0,
               "deleted_file": false,
               "hunks": [
@@ -1110,23 +1154,6 @@
               ],
               "new_file": true,
               "path": "internal/dependencyfirewall/session/serve_test.go"
-            },
-            {
-              "added": 22,
-              "deleted": 4,
-              "deleted_file": false,
-              "hunks": [
-                [
-                  28,
-                  40
-                ],
-                [
-                  3,
-                  9
-                ]
-              ],
-              "new_file": false,
-              "path": "internal/dependencyfirewall/pm/upstreamtrust.go"
             },
             {
               "added": 23,
@@ -1152,6 +1179,40 @@
               ],
               "new_file": false,
               "path": "internal/dependencyfirewall/pm/jvmupstreamtrust.go"
+            },
+            {
+              "added": 30,
+              "deleted": 4,
+              "deleted_file": false,
+              "hunks": [
+                [
+                  28,
+                  40
+                ],
+                [
+                  3,
+                  9
+                ]
+              ],
+              "new_file": false,
+              "path": "internal/dependencyfirewall/pm/upstreamtrust.go"
+            },
+            {
+              "added": 39,
+              "deleted": 0,
+              "deleted_file": false,
+              "hunks": [
+                [
+                  10,
+                  15
+                ],
+                [
+                  188,
+                  190
+                ]
+              ],
+              "new_file": false,
+              "path": "internal/dependencyfirewall/pm/upstreamtrust_test.go"
             },
             {
               "added": 7,
@@ -1180,7 +1241,7 @@
               "path": "internal/dependencyfirewall/pm/maven.go"
             }
           ],
-          "files_changed": 9,
+          "files_changed": 11,
           "files_listed": true
         },
         "labels": [
@@ -1190,11 +1251,21 @@
           "devops::security platform",
           "group::dependency firewall",
           "section::sec",
+          "test-code-risk::high",
+          "test-docs-risk::low",
+          "test-gitlab-bot::category::project-rules",
+          "test-gitlab-bot::manual-approve",
+          "test-gitlab-bot::risk::high",
+          "test-specs-risk::low",
           "type::bug"
         ],
-        "landed_fingerprint": null,
-        "merged_at": null,
-        "merged_by": null,
+        "landed_fingerprint": {
+          "author_email": "user-20@example.com",
+          "authored_at": 1795583947,
+          "title": "Merge branch 'df-job-proxy-jvm-trust' into 'main"
+        },
+        "merged_at": "2026-11-25T05:19:08.214Z",
+        "merged_by": "User 19 (@user-19)",
         "milestone": null,
         "milestone_description": null,
         "milestone_due_date": null,
@@ -1722,24 +1793,373 @@
             "sha": "61013ce6281219be7b96ad96cd64a442677e0791",
             "status": "success",
             "updated_at": "2026-11-23T13:48:45Z"
+          },
+          {
+            "created_at": "2026-11-23T16:11:39Z",
+            "id": 3104126630,
+            "jobs": [
+              {
+                "duration": 11.0,
+                "id": 18288791154,
+                "name": "secret_detection",
+                "needs": [],
+                "queued_duration": 0.217003,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 159.0,
+                "id": 18288791161,
+                "name": "check_docs_update",
+                "needs": [],
+                "queued_duration": 0.258778,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 166.0,
+                "id": 18288791167,
+                "name": "tests:integration",
+                "needs": [],
+                "queued_duration": 0.191878,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 17.0,
+                "id": 18288791162,
+                "name": "check_docs_markdown",
+                "needs": [],
+                "queued_duration": 0.170096,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 18.0,
+                "id": 18288791156,
+                "name": "dependency-scanning-profile-0",
+                "queued_duration": 0.261625,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 18.0,
+                "id": 18288791160,
+                "name": "check_args",
+                "needs": [],
+                "queued_duration": 0.307333,
+                "stage": "checks",
+                "status": "failed"
+              },
+              {
+                "duration": 219.0,
+                "id": 18288791153,
+                "name": "gitlab-advanced-sast",
+                "needs": [],
+                "queued_duration": 0.142775,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 22.0,
+                "id": 18288791163,
+                "name": "docs hugo_build",
+                "needs": [],
+                "queued_duration": 0.125864,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 237.0,
+                "id": 18288791165,
+                "name": "lint",
+                "needs": [],
+                "queued_duration": 0.266711,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 25.0,
+                "id": 18288791158,
+                "name": "lint_commit",
+                "needs": [],
+                "queued_duration": 0.289468,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": 48.0,
+                "id": 18288791168,
+                "name": "tests:coverage",
+                "needs": [
+                  "tests:integration",
+                  "tests:unit"
+                ],
+                "queued_duration": 0.22786,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 57.0,
+                "id": 18288791157,
+                "name": "check_go_generated_code",
+                "needs": [],
+                "queued_duration": 0.349754,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": 57.0,
+                "id": 18288791164,
+                "name": "lint:comments",
+                "needs": [],
+                "queued_duration": 0.133172,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 604.0,
+                "id": 18288791166,
+                "name": "tests:unit",
+                "needs": [],
+                "queued_duration": 0.204153,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 9.0,
+                "id": 18288791159,
+                "name": "check_embed",
+                "needs": [],
+                "queued_duration": 0.235096,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": null,
+                "id": 18288791155,
+                "name": "govulncheck",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "application-security-testing",
+                "status": "manual"
+              },
+              {
+                "duration": null,
+                "id": 18288791169,
+                "name": "review-docs-deploy",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "review",
+                "status": "manual"
+              },
+              {
+                "duration": null,
+                "id": 18288791170,
+                "name": "review-docs-cleanup",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "review",
+                "status": "manual"
+              }
+            ],
+            "needs_read": true,
+            "sha": "9f2d31d2405eb46af318118d831d4f55760a669f",
+            "status": "failed",
+            "updated_at": "2026-11-23T16:22:37Z"
+          },
+          {
+            "created_at": "2026-11-25T05:02:15Z",
+            "id": 3111884396,
+            "jobs": [
+              {
+                "duration": 102.0,
+                "id": 18346256366,
+                "name": "tests:integration",
+                "needs": [],
+                "queued_duration": 0.291349,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 11.0,
+                "id": 18346256353,
+                "name": "secret_detection",
+                "needs": [],
+                "queued_duration": 0.48245,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 11.0,
+                "id": 18346256358,
+                "name": "check_embed",
+                "needs": [],
+                "queued_duration": 0.449567,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": 111.0,
+                "id": 18346256364,
+                "name": "lint",
+                "needs": [],
+                "queued_duration": 0.240883,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 17.0,
+                "id": 18346256355,
+                "name": "dependency-scanning-profile-0",
+                "queued_duration": 0.445632,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 19.0,
+                "id": 18346256361,
+                "name": "check_docs_markdown",
+                "needs": [],
+                "queued_duration": 0.29091,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 219.0,
+                "id": 18346256352,
+                "name": "gitlab-advanced-sast",
+                "needs": [],
+                "queued_duration": 0.479403,
+                "stage": "application-security-testing",
+                "status": "success"
+              },
+              {
+                "duration": 23.0,
+                "id": 18346256362,
+                "name": "docs hugo_build",
+                "needs": [],
+                "queued_duration": 0.280826,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 28.0,
+                "id": 18346256357,
+                "name": "lint_commit",
+                "needs": [],
+                "queued_duration": 0.424076,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": 28.0,
+                "id": 18346256363,
+                "name": "lint:comments",
+                "needs": [],
+                "queued_duration": 0.278543,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 330.0,
+                "id": 18346256365,
+                "name": "tests:unit",
+                "needs": [],
+                "queued_duration": 0.223151,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 43.0,
+                "id": 18346256367,
+                "name": "tests:coverage",
+                "needs": [
+                  "tests:integration",
+                  "tests:unit"
+                ],
+                "queued_duration": 0.362744,
+                "stage": "test",
+                "status": "success"
+              },
+              {
+                "duration": 55.0,
+                "id": 18346256356,
+                "name": "check_go_generated_code",
+                "needs": [],
+                "queued_duration": 0.438428,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": 82.0,
+                "id": 18346256360,
+                "name": "check_docs_update",
+                "needs": [],
+                "queued_duration": 0.322371,
+                "stage": "documentation",
+                "status": "success"
+              },
+              {
+                "duration": 9.0,
+                "id": 18346256359,
+                "name": "check_args",
+                "needs": [],
+                "queued_duration": 0.384755,
+                "stage": "checks",
+                "status": "success"
+              },
+              {
+                "duration": null,
+                "id": 18346256354,
+                "name": "govulncheck",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "application-security-testing",
+                "status": "manual"
+              },
+              {
+                "duration": null,
+                "id": 18346256368,
+                "name": "review-docs-deploy",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "review",
+                "status": "manual"
+              },
+              {
+                "duration": null,
+                "id": 18346256369,
+                "name": "review-docs-cleanup",
+                "needs": [],
+                "queued_duration": null,
+                "stage": "review",
+                "status": "manual"
+              }
+            ],
+            "needs_read": true,
+            "sha": "d1efd78dd40e06910723b65e6cf513add45393ec",
+            "status": "success",
+            "updated_at": "2026-11-25T05:08:34Z"
           }
         ],
         "review": null,
         "review_read_at": null,
         "reviewers": [
+          "User 18 (@user-18)",
           "User 4 (@user-4)"
         ],
-        "sha": null,
+        "sha": "f39e26185ce6d239ead293e0249debd30c80261c",
         "source_branch": "df-job-proxy-jvm-trust",
-        "state": "opened",
+        "state": "merged",
         "target_branch": "main",
         "threads": [],
-        "title": "Draft: fix(df): trust the user's JVM truststore in the job-level proxy",
-        "updated_at": "2026-11-23T13:47:41.559Z",
+        "title": "fix(df): trust the user's JVM truststore in the job-level proxy",
+        "updated_at": "2026-11-25T05:19:08.034Z",
         "user_notes_count": 0,
         "web_url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4488"
       },
-      "mergeability": "Draft"
+      "mergeability": "NotOpen"
     },
     "4493": {
       "branches": [
@@ -1748,14 +2168,14 @@
       "data": {
         "approved_by": [
           "user-4",
-          "user-9"
+          "user-6"
         ],
         "approvers": [
           "User 4 (@user-4)",
-          "User 9 (@user-9)"
+          "User 6 (@user-6)"
         ],
-        "assignee": "User 17 (@user-17)",
-        "author": "User 17 (@user-17)",
+        "assignee": "User 15 (@user-15)",
+        "author": "User 15 (@user-15)",
         "auto_merge": true,
         "commits": [
           {
@@ -1966,12 +2386,12 @@
           "type::bug"
         ],
         "landed_fingerprint": {
-          "author_email": "user-50@example.com",
+          "author_email": "user-62@example.com",
           "authored_at": 1795441087,
           "title": "Merge branch 'jmc-fang-usage-arg-order' into 'main"
         },
         "merged_at": "2026-11-23T13:38:09.251Z",
-        "merged_by": "User 9 (@user-9)",
+        "merged_by": "User 6 (@user-6)",
         "milestone": null,
         "milestone_description": null,
         "milestone_due_date": null,
@@ -2551,7 +2971,7 @@
         "review_read_at": null,
         "reviewers": [
           "User 4 (@user-4)",
-          "User 9 (@user-9)"
+          "User 6 (@user-6)"
         ],
         "sha": "13dd661da0a5d40364b42bad39af78686deaa073",
         "source_branch": "jmc-fang-usage-arg-order",
@@ -2569,18 +2989,20 @@
       "branches": [],
       "data": {
         "approved_by": [
+          "user-22",
           "user-4"
         ],
         "approvers": [
+          "User 22 (@user-22)",
           "User 4 (@user-4)"
         ],
-        "assignee": "User 6 (@user-6)",
-        "author": "User 6 (@user-6)",
+        "assignee": "User 23 (@user-23)",
+        "author": "User 23 (@user-23)",
         "commits": [
           {
-            "author_name": "User 22",
+            "author_name": "User 24",
             "fingerprint": {
-              "author_email": "user-22@example.com",
+              "author_email": "user-24@example.com",
               "authored_at": 1795440449,
               "title": "fix(mr): find merge request by upstream branch name"
             },
@@ -2591,7 +3013,7 @@
         "description": "Text written by a person, replaced by the recorder.",
         "diff_stats": {
           "additions": 315,
-          "commits_behind": 2,
+          "commits_behind": null,
           "commits_count": 1,
           "deletions": 16,
           "files": [
@@ -2767,7 +3189,14 @@
         "labels": [
           "1st contribution",
           "Community contribution",
+          "automation:ml",
+          "backend",
+          "bug::functional",
+          "devops::ai coding",
+          "group::code review",
           "linked-issue",
+          "section::ai",
+          "type::bug",
           "workflow::ready for review"
         ],
         "landed_fingerprint": null,
@@ -3043,6 +3472,8 @@
         "review": null,
         "review_read_at": null,
         "reviewers": [
+          "User 15 (@user-15)",
+          "User 22 (@user-22)",
           "User 4 (@user-4)"
         ],
         "sha": null,
@@ -3051,17 +3482,17 @@
         "target_branch": "main",
         "threads": [],
         "title": "fix(mr): find merge request by upstream branch name",
-        "updated_at": "2026-11-23T14:06:46.011Z",
+        "updated_at": "2026-12-01T13:11:11.494Z",
         "user_notes_count": 0,
         "web_url": "https://gitlab.com/gitlab-org/cli/-/merge_requests/4533"
       },
-      "mergeability": "DiscussionsNotResolved"
+      "mergeability": "SyncFailed"
     }
   },
   "sentinel": {
-    "events": 92,
-    "mrs": 66,
-    "pipelines": 108,
+    "events": 89,
+    "mrs": 92,
+    "pipelines": 418,
     "truncated": false
   }
 }

@@ -12,15 +12,16 @@ pub(super) struct MrIid {
 ///
 /// Uses `state=active` which returns both currently active and upcoming milestones.
 /// Results are sorted by title for display in the autocomplete widget.
-/// Returns an empty vec on any error — milestones are best-effort.
-pub async fn fetch_milestones(ctx: &FetchContext) -> Vec<GitLabMilestone> {
+/// Returns `None` when the read fails — milestones are best-effort, and the
+/// caller keeps the list it already has.
+pub async fn fetch_milestones(ctx: &FetchContext) -> Option<Vec<GitLabMilestone>> {
     let url = format!(
         "{}/api/v4/projects/{}/milestones?state=active",
         ctx.base_url, ctx.project_id
     );
-    let mut milestones: Vec<GitLabMilestone> = get_all_pages(ctx, &url).await.unwrap_or_default();
+    let mut milestones: Vec<GitLabMilestone> = get_all_pages(ctx, &url).await?;
     milestones.sort_by(|a, b| a.title.cmp(&b.title));
-    milestones
+    Some(milestones)
 }
 
 /// Fetches all labels for the project from the GitLab API, including their colours.
@@ -47,13 +48,18 @@ pub fn spawn_gitlab_labels_fetch<E: From<GitlabEvent> + Send + 'static>(
 }
 
 /// Spawns an async task that fetches all open milestones and sends them via `tx`.
+/// Nothing is sent when the read fails, so a network hiccup never empties the list.
 pub fn spawn_milestones_fetch<E: From<GitlabEvent> + Send + 'static>(
     ctx: FetchContext,
     tx: tokio::sync::mpsc::UnboundedSender<E>,
 ) {
     tokio::spawn(async move {
-        let milestones = fetch_milestones(&ctx).await;
-        crate::events::emit(&tx, GitlabEvent::MilestonesLoaded(milestones));
+        match fetch_milestones(&ctx).await {
+            Some(milestones) => {
+                crate::events::emit(&tx, GitlabEvent::MilestonesLoaded(milestones));
+            }
+            None => tracing::warn!("Milestones could not be read — keeping the previous list"),
+        }
     });
 }
 

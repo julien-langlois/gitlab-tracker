@@ -43,13 +43,13 @@
             "author_name": "User 2",
             "fingerprint": {
               "author_email": "user-2@example.com",
-              "authored_at": 1795527561,
+              "authored_at": 1796716529,
               "title": "fix: the login keeps the session"
             },
-            "sha": "50b64db39bb111d9327c7620c7de51e9befb6945"
+            "sha": "24b05577204fad7c5875377fc9fa0f12afcb3a95"
           }
         ],
-        "created_at": "2026-11-24T13:39:21.696Z",
+        "created_at": "2026-12-08T07:55:29.869Z",
         "description": "",
         "diff_stats": {
           "additions": 1,
@@ -79,18 +79,18 @@
         ],
         "landed_fingerprint": {
           "author_email": "user-2@example.com",
-          "authored_at": 1795527569,
+          "authored_at": 1796716537,
           "title": "Merge branch 'fix-login' into 'main"
         },
-        "merged_at": "2026-11-24T13:39:29.294Z",
+        "merged_at": "2026-12-08T07:55:37.959Z",
         "merged_by": "User 1 (@user-1)",
         "milestone": "v1.0",
         "milestone_description": null,
-        "milestone_due_date": "2026-12-08",
+        "milestone_due_date": "2026-12-22",
         "milestone_events": [
           {
             "added": true,
-            "at": "2026-11-24T13:39:21.736Z",
+            "at": "2026-12-08T07:55:29.919Z",
             "by": "User 1 (@user-1)",
             "milestone": "v1.0"
           }
@@ -98,14 +98,14 @@
         "notes_seen": 0,
         "pipelines": [
           {
-            "created_at": "2026-11-24T13:39:24Z",
+            "created_at": "2026-12-08T07:55:34Z",
             "id": 5,
             "jobs": [
               {
                 "duration": 0.0,
                 "id": 9,
                 "name": "unit",
-                "queued_duration": 19.356598,
+                "queued_duration": 16.802629,
                 "stage": "test",
                 "status": "failed"
               },
@@ -119,9 +119,9 @@
               }
             ],
             "needs_read": true,
-            "sha": "50b64db39bb111d9327c7620c7de51e9befb6945",
+            "sha": "24b05577204fad7c5875377fc9fa0f12afcb3a95",
             "status": "failed",
-            "updated_at": "2026-11-24T13:39:49Z"
+            "updated_at": "2026-12-08T07:55:57Z"
           }
         ],
         "review": {
@@ -141,13 +141,13 @@
         },
         "review_read_at": "<read>",
         "reviewers": [],
-        "sha": "c757898171c46700347463228f8e1dfa28c16b17",
+        "sha": "ba14568a316e13b5407dc7c141301d8c6f4a8540",
         "source_branch": "fix-login",
         "state": "merged",
         "target_branch": "main",
         "threads": [],
         "title": "fix: the login keeps the session",
-        "updated_at": "2026-11-24T13:39:29.281Z",
+        "updated_at": "2026-12-08T07:55:37.942Z",
         "user_notes_count": 0,
         "web_url": "http://gitlab/root/tracked/-/merge_requests/1"
       },
@@ -165,13 +165,13 @@
             "author_name": "User 2",
             "fingerprint": {
               "author_email": "user-2@example.com",
-              "authored_at": 1795527562,
+              "authored_at": 1796716530,
               "title": "feat: export the board"
             },
-            "sha": "f1f49b69cfd71eacf6a9d19bdc0c4b6011f3e43b"
+            "sha": "5af7e3661a4bb09005df81285f008fcc31f2c8ee"
           }
         ],
-        "created_at": "2026-11-24T13:39:22.630Z",
+        "created_at": "2026-12-08T07:55:31.009Z",
         "description": "",
         "diff_stats": {
           "additions": 1,
@@ -204,11 +204,11 @@
         "merged_by": null,
         "milestone": "v1.0",
         "milestone_description": null,
-        "milestone_due_date": "2026-12-08",
+        "milestone_due_date": "2026-12-22",
         "milestone_events": [
           {
             "added": true,
-            "at": "2026-11-24T13:39:22.651Z",
+            "at": "2026-12-08T07:55:31.037Z",
             "by": "User 1 (@user-1)",
             "milestone": "v1.0"
           }
@@ -216,14 +216,14 @@
         "notes_seen": 1,
         "pipelines": [
           {
-            "created_at": "2026-11-24T13:39:27Z",
+            "created_at": "2026-12-08T07:55:36Z",
             "id": 7,
             "jobs": [
               {
                 "duration": 0.0,
                 "id": 13,
                 "name": "unit",
-                "queued_duration": 20.153044,
+                "queued_duration": 18.438792,
                 "stage": "test",
                 "status": "success"
               },
@@ -231,15 +231,15 @@
                 "duration": 0.0,
                 "id": 14,
                 "name": "build",
-                "queued_duration": 2.340093,
+                "queued_duration": 2.147858,
                 "stage": "build",
                 "status": "success"
               }
             ],
             "needs_read": true,
-            "sha": "f1f49b69cfd71eacf6a9d19bdc0c4b6011f3e43b",
+            "sha": "5af7e3661a4bb09005df81285f008fcc31f2c8ee",
             "status": "success",
-            "updated_at": "2026-11-24T13:39:54Z"
+            "updated_at": "2026-12-08T07:56:03Z"
           }
         ],
         "review": {
@@ -249,7 +249,7 @@
           "first_review_at": null,
           "first_review_requested_at": null,
           "last_activity_by": {
-            "user-1": "2026-11-24T13:39:29.897Z"
+            "user-1": "2026-12-08T07:55:39.163Z"
           },
           "last_push_at": null,
           "last_push_by": {},
@@ -268,16 +268,16 @@
         "threads": [
           {
             "author": "user-1",
-            "created_at": "2026-11-24T13:39:29.897Z",
+            "created_at": "2026-12-08T07:55:39.163Z",
             "excerpt": "Text written by a person, replaced by the recorder.",
-            "last_note_at": "2026-11-24T13:39:29.897Z",
+            "last_note_at": "2026-12-08T07:55:39.163Z",
             "note_id": 6,
             "notes": 1,
             "resolved": false
           }
         ],
         "title": "feat: export the board",
-        "updated_at": "2026-11-24T13:39:24.130Z",
+        "updated_at": "2026-12-08T07:55:33.139Z",
         "user_notes_count": 1,
         "web_url": "http://gitlab/root/tracked/-/merge_requests/2"
       },
@@ -295,13 +295,13 @@
             "author_name": "User 2",
             "fingerprint": {
               "author_email": "user-2@example.com",
-              "authored_at": 1795527563,
+              "authored_at": 1796716531,
               "title": "Draft: search by label"
             },
-            "sha": "c2a39066f6fe522399828be5937205963fe4c029"
+            "sha": "f763a460bf2b5f4b763e00723cc25bed60705921"
           }
         ],
-        "created_at": "2026-11-24T13:39:23.366Z",
+        "created_at": "2026-12-08T07:55:31.929Z",
         "description": "",
         "diff_stats": {
           "additions": 1,
@@ -334,11 +334,11 @@
         "merged_by": null,
         "milestone": "v1.0",
         "milestone_description": null,
-        "milestone_due_date": "2026-12-08",
+        "milestone_due_date": "2026-12-22",
         "milestone_events": [
           {
             "added": true,
-            "at": "2026-11-24T13:39:23.382Z",
+            "at": "2026-12-08T07:55:31.961Z",
             "by": "User 1 (@user-1)",
             "milestone": "v1.0"
           }
@@ -346,14 +346,14 @@
         "notes_seen": 0,
         "pipelines": [
           {
-            "created_at": "2026-11-24T13:39:30Z",
+            "created_at": "2026-12-08T07:55:38Z",
             "id": 9,
             "jobs": [
               {
                 "duration": 0.0,
                 "id": 17,
                 "name": "unit",
-                "queued_duration": 23.675719,
+                "queued_duration": 22.360212,
                 "stage": "test",
                 "status": "success"
               },
@@ -361,15 +361,15 @@
                 "duration": 0.0,
                 "id": 18,
                 "name": "build",
-                "queued_duration": 2.284204,
+                "queued_duration": 0.557262,
                 "stage": "build",
                 "status": "success"
               }
             ],
             "needs_read": true,
-            "sha": "c2a39066f6fe522399828be5937205963fe4c029",
+            "sha": "f763a460bf2b5f4b763e00723cc25bed60705921",
             "status": "success",
-            "updated_at": "2026-11-24T13:40:01Z"
+            "updated_at": "2026-12-08T07:56:09Z"
           }
         ],
         "review": {
@@ -395,7 +395,7 @@
         "target_branch": "main",
         "threads": [],
         "title": "Draft: search by label",
-        "updated_at": "2026-11-24T13:39:27.383Z",
+        "updated_at": "2026-12-08T07:55:35.067Z",
         "user_notes_count": 0,
         "web_url": "http://gitlab/root/tracked/-/merge_requests/3"
       },

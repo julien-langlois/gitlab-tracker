@@ -64,9 +64,10 @@ A full refresh reads every tracked MR, every `refresh_interval_secs` (15 min by 
 | `merge_requests?updated_after=…` | New MRs, pushes on an MR's branch, title, description, labels, assignee, reviewers, milestone, draft, merged / closed / reopened |
 | `pipelines?updated_after=…` | A pipeline that starts, ends or is retried (it does not touch its MR's `updated_at`) |
 | `events` | Comments and approvals (their discussions and approvers are read again), pushes on a tracked branch (branch scan) or on the target of open MRs (mergeability, commits behind) |
+| `milestones?updated_after=…` | An active milestone re-dated or re-described (its MRs do not change): the Plan page, the inspector and Today show the new due date |
 
 * **Linked tickets** (Redmine…) are read again only for the MRs the sentinel reads again; a ticket that changes on its own waits for the next full refresh.
-* **Not seen by the sentinel**, left to the full refresh and to the hourly review read: a thread resolved or reopened, a mergeability GitLab recomputes on its own, a milestone's dates, a deleted MR, freeze periods, releases.
+* **Not seen by the sentinel**, left to the full refresh and to the hourly review read: a thread resolved or reopened, a mergeability GitLab recomputes on its own, a closed milestone's dates, a deleted MR, freeze periods, releases.
 * **Clock:** the sentinel follows the GitLab server's clock (its `Date` header), with a 30-second overlap; what it already saw is skipped.
 * **Gaps:** after a sleep or a network outage longer than 15 minutes, or when more changed than a check reads (500 per list), a full refresh runs instead of catching up.
 * **Restart:** the sentinel starts from the launch, its watermark is not saved: the startup load reads every tracked MR again, and the review of every open MR last read over an hour ago.

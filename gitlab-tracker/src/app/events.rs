@@ -360,10 +360,7 @@ impl App {
                 false
             }
 
-            AppEvent::MilestonesLoaded(milestones) => {
-                self.milestones = milestones;
-                false
-            }
+            AppEvent::MilestonesLoaded(milestones) => self.on_milestones_loaded(milestones),
 
             AppEvent::MilestoneMrsLoaded {
                 milestone_title,
@@ -498,12 +495,54 @@ impl App {
                 false
             }
 
-            AppEvent::SentinelChecked(report) => {
-                self.on_sentinel_checked(report, &semaphore, tx);
-                false
-            }
+            AppEvent::SentinelChecked(report) => self.on_sentinel_checked(report, &semaphore, tx),
 
             AppEvent::Tick => self.on_tick(&semaphore, tx),
         }
+    }
+
+    /// Takes in the active milestones GitLab lists, and carries their due date
+    /// and description over to the MRs that belong to them: GitLab does not
+    /// touch an MR when its milestone is re-dated, so the MR's own copy would
+    /// otherwise stay stale. Returns whether an MR changed (state to persist).
+    pub(super) fn on_milestones_loaded(&mut self, milestones: Vec<GitLabMilestone>) -> bool {
+        let changed = self.carry_milestones(&milestones);
+        self.milestones = milestones;
+        changed
+    }
+
+    /// Takes in the milestones a sentinel check saw changed: each replaces the
+    /// one of the same title, or joins the list (created since). Returns
+    /// whether an MR changed, as [`Self::on_milestones_loaded`].
+    pub(super) fn on_milestones_changed(&mut self, changed: Vec<GitLabMilestone>) -> bool {
+        let carried = self.carry_milestones(&changed);
+        for m in changed {
+            match self.milestones.iter_mut().find(|k| k.title == m.title) {
+                Some(known) => *known = m,
+                None => self.milestones.push(m),
+            }
+        }
+        self.milestones.sort_by(|a, b| a.title.cmp(&b.title));
+        carried
+    }
+
+    /// Copies the due date and description of `milestones` to the MRs of
+    /// those milestones; returns whether one changed.
+    fn carry_milestones(&mut self, milestones: &[GitLabMilestone]) -> bool {
+        let mut changed = false;
+        for mr in &mut self.mrs {
+            let Some(title) = mr.milestone.as_deref() else {
+                continue;
+            };
+            let Some(m) = milestones.iter().find(|m| m.title == title) else {
+                continue;
+            };
+            if mr.milestone_due_date != m.due_date || mr.milestone_description != m.description {
+                mr.milestone_due_date = m.due_date.clone();
+                mr.milestone_description = m.description.clone();
+                changed = true;
+            }
+        }
+        changed
     }
 }

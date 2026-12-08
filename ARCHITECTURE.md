@@ -181,9 +181,12 @@ What keeps the request count low (details, figures and the GraphQL roadmap in
 * **Incremental branch scans.** `gitlab::plan_branch_scan` reads `<old head>..<branch>`
   and `BranchCommits::absorb` merges it; a full scan rebuilds the index daily.
 * **Sentinel.** Between two cycles, `sentinel::spawn_check` reads what changed
-  since a watermark (server clock, 30 s overlap) in 3 requests; `sentinel::plan`
+  since a watermark (server clock, 30 s overlap) in 4 requests; `sentinel::plan`
   picks the MRs to read again (with `CachePolicy::Signals` for a comment, an
-  approval or a pipeline), the branch scans and the discovery poll. See
+  approval or a pipeline), the branch scans and the discovery poll. Milestones
+  changed since are merged into `App::milestones`, their due date carried to
+  their MRs (a re-dated milestone does not touch them), as the full cycle does
+  with the whole list. See
   [`docs/how-it-works.md`](docs/how-it-works.md#sentinel).
 * **Tracker bulk reads.** A cycle hands every linked ticket to
   `TrackerProvider::fetch_tickets` at once (`app::spawn_tickets_fetch`).

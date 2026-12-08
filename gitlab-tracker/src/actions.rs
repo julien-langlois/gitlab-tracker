@@ -365,6 +365,8 @@ fn refresh(app: &mut App, api_semaphore: &Arc<Semaphore>, tx: &UnboundedSender<A
             ticket_links.push((ticket.id.clone(), mr.id.clone()));
         }
     }
+    // A milestone's due date can move without any of its MRs changing.
+    crate::gitlab::spawn_milestones_fetch(ctx.clone(), tx.clone());
     crate::gitlab::spawn_mr_fetches(ctx, batch, api_semaphore.clone(), tx.clone());
     if let Some(provider) = app.tracker.as_ref().map(Arc::clone) {
         crate::app::spawn_tickets_fetch(provider, ticket_links, tx);

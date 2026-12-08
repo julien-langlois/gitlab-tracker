@@ -444,6 +444,7 @@ async fn scenario(url: &str, token: &str, meta: &Meta) -> Value {
         .collect();
     let milestones: Vec<String> = gitlab::fetch_milestones(&ctx)
         .await
+        .unwrap_or_default()
         .into_iter()
         .map(|m| m.title)
         .collect();

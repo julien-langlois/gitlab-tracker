@@ -146,6 +146,8 @@ impl App {
             }
         }
         crate::gitlab::spawn_settled_check(ctx.clone(), settled, semaphore.clone(), tx.clone());
+        // A milestone's due date can move without any of its MRs changing.
+        crate::gitlab::spawn_milestones_fetch(ctx.clone(), tx.clone());
         crate::gitlab::spawn_mr_fetches(ctx, batch, semaphore.clone(), tx.clone());
         if let Some(provider) = self.tracker.as_ref().map(Arc::clone) {
             spawn_tickets_fetch(provider, ticket_links, tx);
@@ -198,17 +200,19 @@ impl App {
     }
 
     /// Reads again what a sentinel check found changed: the MRs (with their
-    /// linked tickets), the branch scans, the discovery poll.
+    /// linked tickets), the branch scans, the discovery poll; takes in the
+    /// milestones it saw changed. Returns whether state must be persisted.
     pub(super) fn on_sentinel_checked(
         &mut self,
         report: Option<Box<crate::sentinel::SentinelReport>>,
         semaphore: &Arc<Semaphore>,
         tx: &UnboundedSender<AppEvent>,
-    ) {
+    ) -> bool {
         self.sentinel.in_flight = false;
-        let Some(report) = report else {
-            return;
+        let Some(mut report) = report else {
+            return false;
         };
+        let persist = self.on_milestones_changed(std::mem::take(&mut report.milestones));
         let plan = crate::sentinel::plan(
             &report,
             &self.mrs,
@@ -270,5 +274,6 @@ impl App {
         if plan.untracked && self.discovery_enabled {
             self.spawn_discovery(ctx, tx);
         }
+        persist
     }
 }

@@ -201,6 +201,7 @@ async fn a_sentinel_report_rereads_only_the_changed_mrs() {
         ],
         pipelines: Vec::new(),
         events: Vec::new(),
+        milestones: Vec::new(),
     };
     app.apply_event(
         AppEvent::SentinelChecked(Some(Box::new(report))),
@@ -294,4 +295,94 @@ async fn the_request_counter_shows_what_bulk_reads_save() {
     assert_eq!(app.saved_tracker_calls, 1);
     assert_eq!(saved_percent(2, 1), 33);
     assert_eq!(saved_percent(0, 0), 0);
+}
+
+#[tokio::test]
+async fn a_re_dated_milestone_reaches_its_mrs() {
+    // GitLab leaves an MR untouched when its milestone's due date moves: the
+    // milestones list is the only place the new date shows up.
+    let mut app = app_with_mrs(&[("a", "3.6.0"), ("b", "3.7.0"), ("c", "None")]).await;
+    app.mrs[0].milestone_due_date = Some("2026-11-19".into());
+    app.mrs[1].milestone_due_date = Some("2026-12-31".into());
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let milestone = |title: &str, due: &str| GitLabMilestone {
+        title: title.into(),
+        due_date: Some(due.into()),
+        description: Some("Cyber 01/12".into()),
+    };
+
+    let persist = app.apply_event(
+        AppEvent::MilestonesLoaded(vec![milestone("3.6.0", "2026-12-15")]),
+        Arc::new(Semaphore::new(1)),
+        &tx,
+        &mut HashMap::new(),
+    );
+
+    assert!(persist);
+    assert_eq!(app.mrs[0].milestone_due_date.as_deref(), Some("2026-12-15"));
+    assert_eq!(
+        app.mrs[0].milestone_description.as_deref(),
+        Some("Cyber 01/12")
+    );
+    // Not in the list (closed, or the read missed it): left as it was.
+    assert_eq!(app.mrs[1].milestone_due_date.as_deref(), Some("2026-12-31"));
+    assert_eq!(app.mrs[2].milestone_due_date, None);
+    assert_eq!(app.milestones.len(), 1);
+
+    // The same list again changes nothing: nothing to persist.
+    let persist = app.apply_event(
+        AppEvent::MilestonesLoaded(vec![milestone("3.6.0", "2026-12-15")]),
+        Arc::new(Semaphore::new(1)),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(!persist);
+}
+
+#[tokio::test]
+async fn a_sentinel_check_carries_a_re_dated_milestone() {
+    use crate::sentinel::SentinelReport;
+    let mut app = app_with_mrs(&[("a", "3.6.0")]).await;
+    app.mrs[0].milestone_due_date = Some("2026-11-19".into());
+    let known = |title: &str, due: &str| GitLabMilestone {
+        title: title.into(),
+        due_date: Some(due.into()),
+        description: None,
+    };
+    app.milestones = vec![known("3.6.0", "2026-11-19"), known("3.7.0", "2027-01-12")];
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let now = chrono::Utc::now();
+    let report = SentinelReport {
+        local_now: now,
+        server_now: Some(now),
+        truncated: false,
+        mrs: Vec::new(),
+        pipelines: Vec::new(),
+        events: Vec::new(),
+        // Only what changed: 3.6.0 re-dated, 3.5.1 created since.
+        milestones: vec![known("3.6.0", "2026-12-15"), known("3.5.1", "2026-12-10")],
+    };
+
+    let persist = app.apply_event(
+        AppEvent::SentinelChecked(Some(Box::new(report))),
+        Arc::new(Semaphore::new(0)),
+        &tx,
+        &mut HashMap::new(),
+    );
+
+    assert!(persist);
+    assert_eq!(app.mrs[0].milestone_due_date.as_deref(), Some("2026-12-15"));
+    let listed: Vec<(&str, Option<&str>)> = app
+        .milestones
+        .iter()
+        .map(|m| (m.title.as_str(), m.due_date.as_deref()))
+        .collect();
+    assert_eq!(
+        listed,
+        [
+            ("3.5.1", Some("2026-12-10")),
+            ("3.6.0", Some("2026-12-15")),
+            ("3.7.0", Some("2027-01-12")),
+        ]
+    );
 }

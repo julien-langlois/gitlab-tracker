@@ -1,6 +1,6 @@
 {
   "instance": "GitLab CE 19.6.1 (gitlab/gitlab-ce:latest), seeded by scripts/record-gitlab-ce.sh",
-  "recorded_on": "2026-11-24",
+  "recorded_on": "2026-12-08",
   "project_id": "1",
   "mrs": [
     "1",
@@ -12,5 +12,5 @@
     "staging",
     "production"
   ],
-  "since": "2026-11-21T00:00:00Z"
+  "since": "2026-12-05T00:00:00Z"
 }

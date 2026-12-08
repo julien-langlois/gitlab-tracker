@@ -7,10 +7,12 @@
 //!   its MR's `updated_at`;
 //! * `events` — comments and approvals (which may leave `updated_at` as it was)
 //!   and pushes on any branch: a tracked branch (branch scan) or the target of
-//!   open MRs (mergeability, commits behind).
+//!   open MRs (mergeability, commits behind);
+//! * `milestones?updated_after=` — a milestone re-dated or re-described leaves
+//!   its MRs as they were.
 //!
 //! What none of them reports (a resolved thread, a mergeability GitLab recomputes
-//! on its own, a milestone's dates…) is left to the full cycle and to
+//! on its own…) is left to the full cycle and to
 //! `gitlab::REVIEW_MAX_AGE`, as before.
 //!
 //! The watermark follows the GitLab server's clock (its `Date` header), with an
@@ -19,7 +21,7 @@
 
 use crate::events::GitlabEvent;
 use crate::gitlab::{http_client, CachePolicy, FetchContext};
-use crate::models::{GitlabMrState, TrackedMr};
+use crate::models::{GitLabMilestone, GitlabMrState, TrackedMr};
 use chrono::{DateTime, TimeDelta, Utc};
 use gitlab_tracker_core::pacing::SendPaced;
 use serde::Deserialize;
@@ -134,6 +136,8 @@ pub struct SentinelReport {
     pub pipelines: Vec<ListedPipeline>,
     /// Events created after `since`, oldest last.
     pub events: Vec<ProjectEvent>,
+    /// Active milestones changed after `since` (due date, description…).
+    pub milestones: Vec<GitLabMilestone>,
 }
 
 // ── Reading ────────────────────────────────────────────────────────────────
@@ -200,11 +204,26 @@ async fn check(ctx: &FetchContext, since: DateTime<Utc>) -> Option<SentinelRepor
         }
         Err(ReadError::Failed) => return None,
     };
+    // Optional too: the milestones only carry their dates to the Plan page.
+    let milestones = match read_pages::<GitLabMilestone>(
+        ctx,
+        &format!("{base}/milestones?state=active&updated_after={after}"),
+        |_| false,
+    )
+    .await
+    {
+        Ok(pages) => pages,
+        Err(ReadError::Denied) => {
+            tracing::warn!("Sentinel: milestones not readable — skipped");
+            Pages::default()
+        }
+        Err(ReadError::Failed) => return None,
+    };
 
     Some(SentinelReport {
         local_now,
         server_now: mrs.date,
-        truncated: mrs.truncated || pipelines.truncated || events.truncated,
+        truncated: mrs.truncated || pipelines.truncated || events.truncated || milestones.truncated,
         mrs: mrs.items,
         pipelines: pipelines.items,
         events: events
@@ -212,6 +231,7 @@ async fn check(ctx: &FetchContext, since: DateTime<Utc>) -> Option<SentinelRepor
             .into_iter()
             .filter(|e| event_after(e, since))
             .collect(),
+        milestones: milestones.items,
     })
 }
 
@@ -442,6 +462,7 @@ mod tests {
             mrs: Vec::new(),
             pipelines: Vec::new(),
             events: Vec::new(),
+            milestones: Vec::new(),
         }
     }
 

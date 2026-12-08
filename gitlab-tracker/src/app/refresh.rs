@@ -97,8 +97,8 @@ impl App {
     /// # Breakdown
     /// For each MR that is *not* fully frozen (merged into all branches with a known SHA):
     ///   - GitLab calls: `TrackedMr::estimate()` (mirrors the fetch logic), plus once per
-    ///     cycle the list reads (`MRS_PER_LIST` MRs each), the branch scans and the
-    ///     discovery poll. The pipelines due count one GraphQL query per batch
+    ///     cycle the list reads (`MRS_PER_LIST` MRs each), the branch scans, the
+    ///     discovery poll and the milestones list. The pipelines due count one GraphQL query per batch
     ///     (`gitlab_graphql::queries_for`) instead of their REST reads.
     ///   - Tracker calls: `estimate_calls_for_tickets()` over the distinct linked tickets
     ///     (read in bulk). New MRs (no linked ticket yet) cost 0 tracker calls — the
@@ -154,8 +154,9 @@ impl App {
         gitlab_total += lists;
         gitlab_saved = gitlab_saved.saturating_sub(lists);
         // After the cycle: one scan per branch some MR is missing from (a single
-        // page once the scan is incremental), and the discovery poll.
-        gitlab_total += self.branches_to_scan() + usize::from(self.discovery_enabled);
+        // page once the scan is incremental), the discovery poll and the
+        // milestones list (their due dates move without the MRs changing).
+        gitlab_total += self.branches_to_scan() + usize::from(self.discovery_enabled) + 1;
 
         let (tracker_total, tracker_saved) = match &self.tracker {
             Some(provider) => {
