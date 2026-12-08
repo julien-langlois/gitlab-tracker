@@ -337,6 +337,12 @@ fn refresh(app: &mut App, api_semaphore: &Arc<Semaphore>, tx: &UnboundedSender<A
         return;
     }
     app.time_entries.clear();
+    // Everything is read again, caches aside: the sentinel need not look at
+    // what changed before (an automatic cycle keeps its caches, and counts on
+    // the sentinel for what moves without touching them).
+    let now = app.sentinel.server_now(chrono::Utc::now());
+    app.sentinel.since = app.sentinel.since.max(now - crate::sentinel::OVERLAP);
+    app.sentinel.deferred.clear();
     let ctx = app.fetch_context();
 
     // Run the discovery poller on manual refresh as well, so a manual refresh
@@ -494,5 +500,24 @@ async fn submit_input(
                 tx.clone(),
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn a_manual_refresh_moves_the_sentinel_past_what_it_reads_again() {
+        let mut app = crate::app::tests::test_app();
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let now = chrono::Utc::now();
+        app.sentinel.since = now - chrono::TimeDelta::minutes(5);
+        app.sentinel
+            .deferred
+            .insert("1".into(), crate::sentinel::Force::default());
+        refresh(&mut app, &Arc::new(Semaphore::new(0)), &tx);
+        assert!(app.sentinel.since >= now - crate::sentinel::OVERLAP);
+        assert!(app.sentinel.deferred.is_empty());
     }
 }
