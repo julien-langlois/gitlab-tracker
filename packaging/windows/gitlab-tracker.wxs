@@ -5,12 +5,20 @@
     wix build packaging/windows/gitlab-tracker.wxs -arch x64 -d Version=1.2.3 \
       -d Binary=path\to\gitlab-tracker.exe -d Root=. -o gitlab-tracker.msi
 
-  Installs gitlab-tracker.exe in Program Files, adds it to PATH (the terminal UI
-  and the subcommands from any shell) and a Start menu entry opening the window,
+  Installs gitlab-tracker.exe, adds it to PATH (the terminal UI and the
+  subcommands from any shell) and a Start menu entry opening the window,
   with the README and the licences (THIRD-PARTY-LICENSES.html: run
   `cargo about generate` first, as release.yml does).
   A newer version replaces an older one in place; the configuration and the
   keyring entries, which live outside the install folder, are kept.
+
+  For the current user by default, without administrator rights (many company
+  machines refuse them): %LOCALAPPDATA%\Programs\GitLab Tracker, the user's PATH.
+  For every user, from an administrator's shell:
+    msiexec /i gitlab-tracker-<version>.msi ALLUSERS=1
+  → Program Files, the system's PATH. Versions up to 0.6 installed for every
+  user only: an install for the current user does not replace them (uninstall
+  the old one first, or keep ALLUSERS=1).
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <!-- UpgradeCode: never change it, or a new version installs beside the old one. -->
@@ -19,7 +27,7 @@
       Manufacturer="Julien Langlois"
       Version="$(var.Version)"
       UpgradeCode="80d1cd34-a46f-4669-bbe3-91a412046200"
-      Scope="perMachine"
+      Scope="perUserOrMachine"
       Compressed="yes">
     <MajorUpgrade DowngradeErrorMessage="A newer version of GitLab Tracker is already installed." />
     <MediaTemplate EmbedCab="yes" />
@@ -43,14 +51,21 @@
               WorkingDirectory="INSTALLFOLDER"
               Icon="AppIcon"
               Advertise="no" />
-          <Environment
-              Id="Path"
-              Name="PATH"
-              Value="[INSTALLFOLDER]"
-              Part="last"
-              Action="set"
-              System="yes"
-              Permanent="no" />
+        </Component>
+        <!-- On PATH: the system's for every user, the user's otherwise (no
+             administrator rights needed). After the install folder is resolved,
+             ALLUSERS is 1 for every user and empty for the current one. -->
+        <Component Id="PathMachine" Condition="ALLUSERS=1">
+          <RegistryValue Root="HKMU" Key="Software\GitLab Tracker" Name="PathMachine"
+              Type="integer" Value="1" KeyPath="yes" />
+          <Environment Id="PathMachine" Name="PATH" Value="[INSTALLFOLDER]" Part="last"
+              Action="set" System="yes" Permanent="no" />
+        </Component>
+        <Component Id="PathUser" Condition="NOT ALLUSERS=1">
+          <RegistryValue Root="HKMU" Key="Software\GitLab Tracker" Name="PathUser"
+              Type="integer" Value="1" KeyPath="yes" />
+          <Environment Id="PathUser" Name="PATH" Value="[INSTALLFOLDER]" Part="last"
+              Action="set" System="no" Permanent="no" />
         </Component>
         <Component Id="Docs">
           <File Id="Readme" Source="$(var.Root)\README.md" KeyPath="yes" />
@@ -62,6 +77,8 @@
 
     <Feature Id="Main">
       <ComponentRef Id="Binary" />
+      <ComponentRef Id="PathMachine" />
+      <ComponentRef Id="PathUser" />
       <ComponentRef Id="Docs" />
     </Feature>
   </Package>

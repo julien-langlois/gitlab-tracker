@@ -48,6 +48,13 @@ the first launch. Allow it once:
 - **either, from a terminal:**
   `xattr -d com.apple.quarantine "/Applications/GitLab Tracker.app"`.
 
+The Windows `.msi` installs for your user, without administrator rights, in
+`%LOCALAPPDATA%\Programs\GitLab Tracker`. To install for every user of the
+machine instead, run from an administrator's shell
+`msiexec /i gitlab-tracker-<version>.msi ALLUSERS=1`. A version up to 0.6 was
+installed for every user: uninstall it first (Settings → Apps), or upgrade it with
+`ALLUSERS=1`, or both stay installed.
+
 Windows SmartScreen may warn about an unknown publisher: **More info → Run
 anyway**. Both warnings come back with each new version until the builds are
 signed.
