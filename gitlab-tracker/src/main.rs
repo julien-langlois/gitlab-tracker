@@ -259,6 +259,7 @@ struct Session {
 /// so its message is taken here, at the very end.
 #[cfg(feature = "gui")]
 fn window_failed(error: gui::WindowError) -> anyhow::Error {
+    error.report();
     anyhow::anyhow!("{error}")
 }
 

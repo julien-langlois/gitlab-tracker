@@ -20,6 +20,45 @@ pub enum WindowError {
     Session(#[from] crate::SessionError),
 }
 
+impl WindowError {
+    /// Says why the window did not open where it can be read: logged, and, for
+    /// a launch from the desktop (no terminal for the error to go to), in a
+    /// message box. Without it, a machine whose graphics driver offers no
+    /// OpenGL 2 (a virtual machine, a remote desktop) saw nothing happen.
+    pub fn report(&self) {
+        tracing::error!(error = %self, "the window could not open");
+        let Self::Window(error) = self else {
+            return;
+        };
+        if std::io::IsTerminal::is_terminal(&std::io::stderr()) {
+            return;
+        }
+        super::i18n::install();
+        let language = futures::executor::block_on(crate::storage::load_projects_toml()).language;
+        super::i18n::set_language(language.as_deref());
+        let logs = crate::storage::get_save_dir()
+            .map_or_else(|| "?".to_string(), |d| d.display().to_string());
+        rfd::MessageDialog::new()
+            .set_level(rfd::MessageLevel::Error)
+            .set_title(crate::i18n::tl("GitLab Tracker could not open its window"))
+            .set_description(failure_text(&error.to_string(), &logs))
+            .set_buttons(rfd::MessageButtons::Ok)
+            .show();
+    }
+}
+
+/// The message box's text: what usually explains it, what to do, then the
+/// cause and where the logs are.
+fn failure_text(error: &str, logs: &str) -> String {
+    use crate::i18n::{tf, tl};
+    format!(
+        "{}\n\n{}\n{}",
+        tl("The window needs a graphics driver with OpenGL 2.0 or newer, which a virtual machine, a remote desktop or an old driver may not offer. Update the graphics driver, or run gitlab-tracker in a terminal for the terminal UI."),
+        tf("Error: {error}", &[("error", error)]),
+        tf("Logs: {logs}", &[("logs", logs)]),
+    )
+}
+
 /// `track_open_mrs`: the first run asked for every open MR, read as the window
 /// opens.
 pub async fn run(
@@ -283,4 +322,21 @@ pub(super) fn install_symbol_font(ctx: &egui::Context) {
 pub(super) fn window_icon() -> Arc<egui::IconData> {
     let png = include_bytes!("../../assets/window-icon.png");
     Arc::new(eframe::icon_data::from_png_bytes(png).expect("the bundled icon is a valid PNG"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_failure_says_what_to_do_then_the_cause_and_the_logs() {
+        let text = failure_text("no OpenGL context", "/home/x/.config/gitlab-tracker");
+        let (advice, rest) = text.split_once("\n\n").unwrap();
+        assert!(advice.contains("OpenGL 2.0"));
+        assert!(advice.contains("terminal UI"));
+        assert_eq!(
+            rest,
+            "Error: no OpenGL context\nLogs: /home/x/.config/gitlab-tracker"
+        );
+    }
 }

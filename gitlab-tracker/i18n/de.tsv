@@ -2579,3 +2579,7 @@ file size unit	kB	kB
 file size unit	MB	MB
 file size unit	GB	GB
 file size unit	TB	TB
+	The window needs a graphics driver with OpenGL 2.0 or newer, which a virtual machine, a remote desktop or an old driver may not offer. Update the graphics driver, or run gitlab-tracker in a terminal for the terminal UI.	Das Fenster braucht einen Grafiktreiber mit OpenGL 2.0 oder neuer, den eine virtuelle Maschine, ein Remote-Desktop oder ein alter Treiber womöglich nicht bietet. Aktualisieren Sie den Grafiktreiber oder starten Sie gitlab-tracker in einem Terminal für die Terminal-Oberfläche.
+	GitLab Tracker could not open its window	GitLab Tracker konnte sein Fenster nicht öffnen
+	Error: {error}	Fehler: {error}
+	Logs: {logs}	Protokolle: {logs}
