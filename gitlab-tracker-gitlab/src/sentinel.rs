@@ -246,6 +246,16 @@ fn event_after(event: &ProjectEvent, since: DateTime<Utc>) -> bool {
         .is_some_and(|at| at > since)
 }
 
+/// Whether two GitLab times are the same second. REST gives milliseconds
+/// (`…:46.318Z`), GraphQL does not (`…:46Z`): the text alone never matches
+/// for a pipeline read over GraphQL. Unreadable times are compared as text.
+fn same_second(a: Option<&str>, b: Option<&str>) -> bool {
+    match (a.and_then(parse_time), b.and_then(parse_time)) {
+        (Some(a), Some(b)) => a.timestamp() == b.timestamp(),
+        _ => a == b,
+    }
+}
+
 fn parse_time(text: &str) -> Option<DateTime<Utc>> {
     DateTime::parse_from_rfc3339(text)
         .ok()
@@ -389,10 +399,10 @@ pub fn plan(
         let Some(mr) = pipeline_mr(pipeline, mrs) else {
             continue;
         };
-        let known_state = mr
-            .pipelines
-            .iter()
-            .any(|p| p.id == pipeline.id && p.updated_at == pipeline.updated_at);
+        let known_state = mr.pipelines.iter().any(|p| {
+            p.id == pipeline.id
+                && same_second(p.updated_at.as_deref(), pipeline.updated_at.as_deref())
+        });
         if !known_state {
             plan.refresh.entry(mr.id.clone()).or_default().pipelines = true;
         }
@@ -557,6 +567,32 @@ mod tests {
                 pipelines: true
             }
         );
+    }
+
+    #[test]
+    fn a_pipeline_read_over_graphql_is_known_despite_its_shorter_time() {
+        let mut list = mrs();
+        list[0].data.pipelines = vec![Pipeline {
+            id: 10,
+            // GraphQL: whole seconds.
+            updated_at: Some("2026-12-07T16:00:46Z".into()),
+            ..Pipeline::default()
+        }];
+        let mut r = report();
+        r.pipelines = vec![ListedPipeline {
+            id: 10,
+            git_ref: Some("refs/merge-requests/1/head".into()),
+            // REST: milliseconds, same moment.
+            updated_at: Some("2026-12-07T16:00:46.318Z".into()),
+        }];
+        assert_eq!(
+            plan(&r, &list, &HashSet::new(), &[], &HashSet::new()),
+            SentinelPlan::default()
+        );
+        // A later second is a new state.
+        r.pipelines[0].updated_at = Some("2026-12-07T16:00:47.002Z".into());
+        assert!(plan(&r, &list, &HashSet::new(), &[], &HashSet::new()).refresh["1"].pipelines);
+        assert!(same_second(None, None));
     }
 
     #[test]
