@@ -2542,3 +2542,4 @@ key	Enter	Enter
 	Counting the open MRs…	Offene MRs werden gezählt…
 	Keep adding new ones as they are opened	Neue weiterhin beim Öffnen hinzufügen
 @plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} MR: Das erste Lesen dauert einige Minuten; das Fenster ist währenddessen nutzbar.|{n} MRs: Das erste Lesen dauert einige Minuten; das Fenster ist währenddessen nutzbar.
+	weekend	Wochenende

@@ -1,6 +1,7 @@
 //! The period's events as stacked bars by kind: by hour over a day, by day over a week or a month.
 
 use super::*;
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The events of the period, filters applied, as stacked bars by kind: one
 /// bar an hour over 24 h, one a day over 7 or 30 days.
@@ -89,8 +90,10 @@ pub(super) fn activity_card(
                 .rich(tip);
         }
         // The labels: as many as fit, evenly spread, the last one always.
-        let (labels, _) =
-            ui.allocate_exact_size(Vec2::new(ui.available_width(), 16.0), Sense::hover());
+        let (labels, _) = ui.allocate_exact_size(
+            Vec2::new(ui.available_width(), LABELS_HEIGHT),
+            Sense::hover(),
+        );
         let font = FontId::proportional(theme.text_size - 2.5);
         let label = |i: usize| -> String {
             if hourly {
@@ -135,6 +138,9 @@ pub(super) fn activity_card(
                 theme.palette.text_muted,
             );
         }
+        if !hourly {
+            weekend_brackets(ui, theme, &buckets, labels.left(), w, gap);
+        }
         ui.add_space(8.0);
         let legend: Vec<(Color32, String)> = Kind::ALL
             .iter()
@@ -142,6 +148,87 @@ pub(super) fn activity_card(
             .collect();
         board::legend(ui, theme, &legend);
     });
+}
+
+/// Height of the line of labels under the bars.
+const LABELS_HEIGHT: f32 = 16.0;
+
+/// Height of the line under the dates where the weekends are bracketed.
+const WEEKEND_HEIGHT: f32 = 22.0;
+
+/// Under the dates, a bracket joins each weekend's days, "weekend" under it
+/// when it fits: a landmark of the calendar, never a warning (some teams work
+/// then), and the bars stay as they are.
+fn weekend_brackets(
+    ui: &mut Ui,
+    theme: &Theme,
+    buckets: &[chrono::DateTime<Local>],
+    left: f32,
+    w: f32,
+    gap: f32,
+) {
+    let (row, _) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width(), WEEKEND_HEIGHT),
+        Sense::hover(),
+    );
+    let days: Vec<chrono::Weekday> = buckets.iter().map(|b| b.weekday()).collect();
+    let painter = ui.painter();
+    let color = theme.palette.border;
+    let font = FontId::proportional(theme.text_size - 3.0);
+    // Each bracket's ends; the caption may be wider than its bracket (two
+    // days over 30 are narrow) as long as it keeps clear of the next one.
+    let spans: Vec<(f32, f32)> = weekend_runs(&days)
+        .into_iter()
+        .map(|(first, last)| {
+            (
+                (left + first as f32 * (w + gap) + 2.0).round(),
+                (left + last as f32 * (w + gap) + w - 2.0).round(),
+            )
+        })
+        .collect();
+    let text = tl("weekend");
+    for (i, &(x1, x2)) in spans.iter().enumerate() {
+        if x2 - x1 < 4.0 {
+            continue;
+        }
+        let y = row.top() + 6.0;
+        painter.hairline_v(x1, egui::Rangef::new(row.top() + 2.0, y), color);
+        painter.hairline_v(x2, egui::Rangef::new(row.top() + 2.0, y), color);
+        painter.hairline_h(egui::Rangef::new(x1, x2), y, color);
+        let galley =
+            painter.layout_no_wrap(text.to_string(), font.clone(), theme.palette.text_muted);
+        let width = galley.size().x;
+        let center = ((x1 + x2) / 2.0).clamp(row.left() + width / 2.0, row.right() - width / 2.0);
+        let clear = |other: Option<&(f32, f32)>| {
+            other.is_none_or(|(a, b)| ((a + b) / 2.0 - center).abs() >= width + 12.0)
+        };
+        let next = spans.get(i + 1);
+        let previous = i.checked_sub(1).and_then(|j| spans.get(j));
+        if clear(next) && clear(previous) {
+            painter.galley(
+                egui::pos2(center - width / 2.0, y + 3.0),
+                galley,
+                theme.palette.text_muted,
+            );
+        }
+    }
+}
+
+/// The runs of consecutive Saturdays and Sundays among `days`, as (first,
+/// last) indexes: a weekend cut by the period's start or end is a run too.
+fn weekend_runs(days: &[chrono::Weekday]) -> Vec<(usize, usize)> {
+    use chrono::Weekday::{Sat, Sun};
+    let mut runs: Vec<(usize, usize)> = Vec::new();
+    for (i, day) in days.iter().enumerate() {
+        if !matches!(day, Sat | Sun) {
+            continue;
+        }
+        match runs.last_mut() {
+            Some((_, last)) if *last + 1 == i => *last = i,
+            _ => runs.push((i, i)),
+        }
+    }
+    runs
 }
 
 /// The bars' starts (local), oldest first: an hour each over 24 h, a day each
@@ -171,6 +258,16 @@ fn buckets(now: DateTime<Utc>, days: i64) -> Vec<chrono::DateTime<Local>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn weekends_are_runs_of_their_days_even_cut_by_the_period() {
+        use chrono::Weekday::*;
+        assert_eq!(
+            weekend_runs(&[Sun, Mon, Tue, Wed, Thu, Fri, Sat, Sun, Mon]),
+            [(0, 0), (6, 7)]
+        );
+        assert!(weekend_runs(&[Mon, Tue, Wed]).is_empty());
+    }
 
     #[test]
     fn the_bars_start_no_later_than_the_period() {

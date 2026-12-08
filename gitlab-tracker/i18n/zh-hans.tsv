@@ -2542,3 +2542,4 @@ key	Enter	回车
 	Counting the open MRs…	正在统计打开的 MR…
 	Keep adding new ones as they are opened	继续在新 MR 打开时添加
 @plural	{n} MR: the first read takes a few minutes; the window is usable meanwhile.|{n} MRs: the first read takes a few minutes; the window is usable meanwhile.	{n} 个 MR：首次读取需要几分钟；期间窗口仍可使用。
+	weekend	周末

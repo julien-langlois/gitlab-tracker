@@ -550,6 +550,8 @@ review asked, approved, threads, pipelines, merged, arrived on a branch (and
 how). Rebuilt from what the MRs already carry, so it has a past from the first
 launch; filters by type, tab, period, "only what concerns me", and "only my
 flagged MRs" (the MRs starred in the table with Space; greyed while none is).
+In *Activity by day*, a bracket under the dates marks each weekend: a landmark
+of the calendar only, nothing is counted or flagged (some teams work then).
 
 ![Journal: what happened on the MRs, by day](assets/desktop/journal.png)
 
