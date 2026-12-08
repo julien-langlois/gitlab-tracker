@@ -88,13 +88,37 @@ pub(crate) fn distinct_tickets(links: &[(String, String)]) -> Vec<String> {
         .collect()
 }
 
+/// A ticket id without its leading zeros: `042` and `42` are the same ticket.
+fn ticket_key(id: &str) -> &str {
+    id.trim_start_matches('0')
+}
+
+/// Whether the ids `a` and `b` name the same ticket.
+pub(super) fn same_ticket(a: &str, b: &str) -> bool {
+    ticket_key(a) == ticket_key(b)
+}
+
+/// The changes worth a notification when `new` replaces `old` as an MR's
+/// ticket: only between two reads of the same ticket (an MR that now points at
+/// another ticket has nothing to compare), and none during the startup load.
+pub(super) fn ticket_changes(
+    old: Option<&LinkedTicket>,
+    new: &LinkedTicket,
+    notify_allowed: bool,
+) -> Vec<gitlab_tracker_core::TicketChange> {
+    match old {
+        Some(old) if notify_allowed && same_ticket(&old.id, &new.id) => old.diff(new),
+        _ => Vec::new(),
+    }
+}
+
 /// Each fetched ticket with every MR linked to it (ids compared without leading
 /// zeros: `#042` and `42` are the same ticket).
 fn pair_tickets(
     tickets: Vec<gitlab_tracker_core::LinkedTicket>,
     links: &[(String, String)],
 ) -> Vec<(gitlab_tracker_core::LinkedTicket, String)> {
-    let norm = |id: &str| id.trim_start_matches('0').to_string();
+    let norm = |id: &str| ticket_key(id).to_string();
     let by_id: HashMap<String, gitlab_tracker_core::LinkedTicket> =
         tickets.into_iter().map(|t| (norm(&t.id), t)).collect();
     links
@@ -388,6 +412,75 @@ mod tests {
         );
         let expected = [("1", "42"), ("3", "42")].map(|(m, t)| (m.to_string(), t.to_string()));
         assert_eq!(loaded, expected);
+    }
+
+    #[test]
+    fn only_two_reads_of_the_same_ticket_are_compared() {
+        let mut closed = ticket("42");
+        closed.status = "Closed".into();
+        let changes = |old: &LinkedTicket, allowed| {
+            ticket_changes(Some(old), &closed, allowed)
+                .into_iter()
+                .map(|c| c.field)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(changes(&ticket("042"), true), ["status"]);
+        // The MR now points at another ticket: nothing changed on either.
+        assert!(changes(&ticket("7"), true).is_empty());
+        // The startup load is quiet.
+        assert!(changes(&ticket("42"), false).is_empty());
+        assert!(ticket_changes(None, &closed, true).is_empty());
+    }
+
+    /// A tracker whose MRs name their ticket as `#<id>` in the title.
+    struct TitleTracker;
+
+    #[async_trait::async_trait]
+    impl TrackerProvider for TitleTracker {
+        fn name(&self) -> &'static str {
+            "Title"
+        }
+        fn detect_ticket_id(&self, title: &str, _: &str) -> Option<String> {
+            title.split_once('#').map(|(_, id)| id.to_string())
+        }
+        async fn fetch_ticket(&self, id: &str) -> Result<LinkedTicket, TrackerError> {
+            Err(TrackerError::NotFound(id.into()))
+        }
+        fn ticket_url(&self, id: &str) -> String {
+            id.into()
+        }
+    }
+
+    #[tokio::test]
+    async fn a_late_read_of_a_ticket_the_mr_left_is_ignored() {
+        let mut app = crate::app::tests::test_app();
+        app.tracker = Some(Arc::new(TitleTracker));
+        let mut mr = TrackedMr::placeholder("1".into(), "Fix #7".into(), None);
+        mr.linked_ticket = Some(ticket("7"));
+        app.mrs.push(mr);
+        let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+        let apply = |app: &mut App, ticket: LinkedTicket| {
+            app.apply_event(
+                AppEvent::TrackerTicketLoaded {
+                    mr_id: "1".into(),
+                    ticket: Box::new(ticket),
+                },
+                Arc::new(Semaphore::new(1)),
+                &tx,
+                &mut HashMap::new(),
+            );
+        };
+        let linked = |app: &App| app.mrs[0].linked_ticket.clone().unwrap();
+
+        // The cycle's bulk read of the MR's former ticket comes back last.
+        apply(&mut app, ticket("42"));
+        assert_eq!(linked(&app).id, "7");
+
+        // A newer read of its ticket is taken.
+        let mut closed = ticket("007");
+        closed.status = "Closed".into();
+        apply(&mut app, closed);
+        assert_eq!(linked(&app).status, "Closed");
     }
 
     #[tokio::test]

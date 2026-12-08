@@ -46,7 +46,8 @@ pub use stats_view::StatsWindow;
 pub use stats_view::{StatsTab, StatsViewState};
 use ticks::DIGEST_TICKS;
 use tracker_sync::{
-    spawn_ticket_transition_if_needed, transition_target_for_state, TicketTransitionRequest,
+    same_ticket, spawn_ticket_transition_if_needed, ticket_changes, transition_target_for_state,
+    TicketTransitionRequest,
 };
 pub use tracker_sync::{spawn_tickets_fetch, TimeLogState};
 

@@ -21,17 +21,35 @@ impl App {
         match event {
             // ── Tracker ticket resolved ───────────────────────────────────────
             AppEvent::TrackerTicketLoaded { mr_id, ticket } => {
+                let notify_allowed = self.pending_initial_fetches.is_empty();
+                let Some(provider) = &self.tracker else {
+                    return false;
+                };
                 if let Some(mr) = self.mrs.find_mut(&mr_id) {
-                    // Compute the diff between the cached ticket and the freshly fetched one.
-                    // The diff logic lives entirely in `core` (LinkedTicket::diff) — this site
-                    // only dispatches the resulting changes to the notification layer.
-                    // Adding a new tracked field only touches `core::LinkedTicket::diff`.
-                    if let Some(old) = &mr.linked_ticket {
+                    // A read started before the MR moved to another ticket (a refresh
+                    // cycle reads every ticket at its start) must not bring the old
+                    // one back.
+                    let current = provider.detect_ticket_id(&mr.title, &mr.description);
+                    if !current.is_some_and(|id| same_ticket(&id, &ticket.id)) {
+                        tracing::debug!(
+                            mr_id = %mr_id,
+                            ticket_id = %ticket.id,
+                            "Tracker ticket no longer linked to its MR — ignored"
+                        );
+                        return false;
+                    }
+                    // The diff logic lives entirely in `core` (LinkedTicket::diff) — this
+                    // site only dispatches the resulting changes to the notification
+                    // layer. Adding a new tracked field only touches
+                    // `core::LinkedTicket::diff`.
+                    let changes =
+                        ticket_changes(mr.linked_ticket.as_ref(), &ticket, notify_allowed);
+                    if !changes.is_empty() {
                         let mr_title = mr.title.clone();
                         let ticket_url = ticket.url.clone();
                         let ticket_id = ticket.id.clone();
 
-                        for change in old.diff(&ticket) {
+                        for change in changes {
                             let (old_val, new_val) = (change.old.as_str(), change.new.as_str());
                             tracing::info!(
                                 ticket_id = %ticket_id,
