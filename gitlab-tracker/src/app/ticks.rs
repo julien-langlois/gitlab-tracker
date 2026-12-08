@@ -215,12 +215,18 @@ impl App {
             return false;
         };
         let persist = self.on_milestones_changed(std::mem::take(&mut report.milestones));
+        let discovery = self
+            .discovery_started_at
+            .as_deref()
+            .and_then(|at| chrono::DateTime::parse_from_rfc3339(at).ok())
+            .map(|at| at.with_timezone(&chrono::Utc));
         let mut plan = crate::sentinel::plan(
             &report,
             &self.mrs,
             &self.dismissed_mr_ids,
             &self.branches,
             &self.sentinel.seen_events,
+            discovery,
         );
         self.sentinel.advance(&report);
         if report.truncated {

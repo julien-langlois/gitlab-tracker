@@ -193,10 +193,12 @@ async fn a_sentinel_report_rereads_only_the_changed_mrs() {
             ListedMr {
                 iid: 1,
                 updated_at: Some("2026-11-23T09:00:00Z".into()),
+                created_at: None,
             },
             ListedMr {
                 iid: 2,
                 updated_at: Some("2026-11-23T10:00:00Z".into()),
+                created_at: None,
             },
         ],
         pipelines: Vec::new(),
@@ -340,6 +342,7 @@ async fn only_reads_that_call_for_it_scan_the_branches_once_back() {
             mrs: vec![ListedMr {
                 iid: 2,
                 updated_at: Some("2026-11-23T10:00:00Z".into()),
+                created_at: None,
             }],
             pipelines: Vec::new(),
             events: Vec::new(),
@@ -384,6 +387,7 @@ async fn a_truncated_sentinel_check_runs_the_full_refresh_at_the_next_tick() {
         mrs: vec![ListedMr {
             iid: 2,
             updated_at: Some("2026-11-23T10:00:00Z".into()),
+            created_at: None,
         }],
         pipelines: Vec::new(),
         events: Vec::new(),

@@ -93,6 +93,10 @@ impl SentinelState {
 pub struct ListedMr {
     pub iid: u64,
     pub updated_at: Option<String>,
+    /// Tells an MR the discovery poll can find (created after its anchor)
+    /// from an older one the app was never asked to track.
+    #[serde(default)]
+    pub created_at: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -384,13 +388,16 @@ fn pipeline_mr<'a>(pipeline: &ListedPipeline, mrs: &'a [TrackedMr]) -> Option<&'
 }
 
 /// Decides what to read again. `branches`: the tracked branches; `seen`: the
-/// events of the previous check (shown again by the overlap).
+/// events of the previous check (shown again by the overlap); `discovery`:
+/// the discovery poll's anchor, when it runs (MRs created before it are not
+/// for it to find).
 pub fn plan(
     report: &SentinelReport,
     mrs: &[TrackedMr],
     known: &HashSet<String>,
     branches: &[String],
     seen: &HashSet<u64>,
+    discovery: Option<DateTime<Utc>>,
 ) -> SentinelPlan {
     let mut plan = SentinelPlan::default();
     let tracked = |iid: u64| mrs.iter().find(|mr| mr.id == iid.to_string());
@@ -401,7 +408,14 @@ pub fn plan(
                 plan.refresh.entry(mr.id.clone()).or_default();
             }
             Some(_) => {}
-            None => plan.untracked |= !known.contains(&listed.iid.to_string()),
+            None => {
+                let created = listed.created_at.as_deref().and_then(parse_time);
+                let discoverable = match (created, discovery) {
+                    (Some(created), Some(anchor)) => created > anchor,
+                    _ => true,
+                };
+                plan.untracked |= discoverable && !known.contains(&listed.iid.to_string());
+            }
         }
     }
 
@@ -515,14 +529,16 @@ mod tests {
             ListedMr {
                 iid: 1,
                 updated_at: Some("2026-11-23T10:01:00Z".into()),
+                created_at: None,
             },
             // Same as known (the overlap shows it again): skipped.
             ListedMr {
                 iid: 2,
                 updated_at: Some("2026-11-23T09:00:00Z".into()),
+                created_at: None,
             },
         ];
-        let plan = plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new());
+        let plan = plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new(), None);
         assert_eq!(plan.refresh.keys().collect::<Vec<_>>(), ["1"]);
         assert_eq!(plan.refresh["1"], Force::default());
         assert!(!plan.untracked);
@@ -534,10 +550,17 @@ mod tests {
         r.mrs = vec![ListedMr {
             iid: 9,
             updated_at: None,
+            created_at: Some("2026-11-23T10:00:00Z".into()),
         }];
-        assert!(plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new()).untracked);
+        assert!(plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new(), None).untracked);
         let dismissed = HashSet::from(["9".to_string()]);
-        assert!(!plan(&r, &mrs(), &dismissed, &[], &HashSet::new()).untracked);
+        assert!(!plan(&r, &mrs(), &dismissed, &[], &HashSet::new(), None).untracked);
+        // Created after the discovery anchor: the poll can find it.
+        let anchor = Some(at("2026-11-23T09:00:00Z"));
+        assert!(plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new(), anchor).untracked);
+        // Created before: an MR nobody asked to track, the poll would not find it.
+        let later = Some(at("2026-11-23T11:00:00Z"));
+        assert!(!plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new(), later).untracked);
     }
 
     #[test]
@@ -568,7 +591,7 @@ mod tests {
                 updated_at: None,
             },
         ];
-        let plan = plan(&r, &list, &HashSet::new(), &[], &HashSet::new());
+        let plan = plan(&r, &list, &HashSet::new(), &[], &HashSet::new(), None);
         assert_eq!(plan.refresh.len(), 1);
         assert_eq!(
             plan.refresh["1"],
@@ -596,12 +619,14 @@ mod tests {
             updated_at: Some("2026-12-07T16:00:46.318Z".into()),
         }];
         assert_eq!(
-            plan(&r, &list, &HashSet::new(), &[], &HashSet::new()),
+            plan(&r, &list, &HashSet::new(), &[], &HashSet::new(), None),
             SentinelPlan::default()
         );
         // A later second is a new state.
         r.pipelines[0].updated_at = Some("2026-12-07T16:00:47.002Z".into());
-        assert!(plan(&r, &list, &HashSet::new(), &[], &HashSet::new()).refresh["1"].pipelines);
+        assert!(
+            plan(&r, &list, &HashSet::new(), &[], &HashSet::new(), None).refresh["1"].pipelines
+        );
         assert!(same_second(None, None));
     }
 
@@ -621,7 +646,7 @@ mod tests {
             noteable_iid: Some(1),
         });
         r.events = vec![note, approved, issue_note];
-        let plan = plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new());
+        let plan = plan(&r, &mrs(), &HashSet::new(), &[], &HashSet::new(), None);
         assert_eq!(
             plan.refresh["1"],
             Force {
@@ -648,7 +673,14 @@ mod tests {
         });
         r.events = vec![push];
         let branches = vec!["main".to_string(), "release".to_string()];
-        let plan = plan(&r, &mrs(), &HashSet::new(), &branches, &HashSet::new());
+        let plan = plan(
+            &r,
+            &mrs(),
+            &HashSet::new(),
+            &branches,
+            &HashSet::new(),
+            None,
+        );
         assert!(plan.scan_branches);
         assert_eq!(plan.refresh.keys().collect::<Vec<_>>(), ["1"]);
     }
@@ -661,7 +693,7 @@ mod tests {
         r.events = vec![approved];
         let seen = HashSet::from([7]);
         assert_eq!(
-            plan(&r, &mrs(), &HashSet::new(), &[], &seen),
+            plan(&r, &mrs(), &HashSet::new(), &[], &seen, None),
             SentinelPlan::default()
         );
     }
