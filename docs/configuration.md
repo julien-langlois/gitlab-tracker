@@ -9,6 +9,7 @@ from the app's settings dashboard, without editing any file.
 - [.env file](#env-file)
 - [Which project is loaded, which setting wins](#which-project-is-loaded-which-setting-wins)
 - [Load on your GitLab / Redmine](#load-on-your-gitlab--redmine)
+- [HTTPS certificates and proxies](#https-certificates-and-proxies)
 - [Logs and build options](#logs-and-build-options)
 
 ## projects.toml
@@ -350,6 +351,24 @@ Settings edited in the app (columns, branches, settings dashboard) are always sa
 ## Load on your GitLab / Redmine
 
 A refresh reads the tracked MRs in lists (100 per request), their pipelines and jobs with one GraphQL query per batch, and a branch's new commits only; linked Redmine tickets are read 100 per request. Projects on the same instance share one limit of 3 simultaneous requests, and every request to it pauses when the server answers `429` (or `503` with `Retry-After`). The status bar shows the requests the next refresh should send and the share saved (`−X%`). Between two refreshes, the [sentinel](how-it-works.md#sentinel) sends 3 small requests every 2 minutes and reads again only the MRs that changed. Set `GITLAB_TRACKER_GRAPHQL=off` to keep every read on REST (an older GitLab whose schema lacks a field falls back to REST by itself). Details and figures: [`GRAPHQL.md`](https://github.com/julien-langlois/gitlab-tracker/blob/main/GRAPHQL.md).
+
+## HTTPS certificates and proxies
+
+gitlab-tracker trusts the same certificates as your system: the public
+authorities (Let's Encrypt, DigiCert…) and those your company installed on the
+machine — an internal certificate authority, or the one of a TLS-inspecting proxy
+(Zscaler, Netskope…). A GitLab or Redmine the browser opens without a warning
+opens here too.
+
+| To | Set |
+|---|---|
+| Trust a CA file instead of the system's store | `SSL_CERT_FILE=/path/to/ca-bundle.pem` (or `SSL_CERT_DIR`) |
+| Go through a proxy | `HTTPS_PROXY=http://proxy.example.com:3128` (`HTTP_PROXY`, `ALL_PROXY` too) |
+| Skip the proxy for some hosts | `NO_PROXY=gitlab.internal,.corp.example.com` |
+
+These are the usual environment variables, read at launch; for the desktop
+launcher, set them in your session (or in the launcher's `Exec=env …` line on
+Linux).
 
 ## Logs and build options
 

@@ -38,7 +38,13 @@ inventory = "0.3"
 # and the token is lost on exit.
 keyring = { version = "3", features = ["sync-secret-service", "crypto-openssl", "apple-native", "windows-native"] }
 open = "5"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+# TLS: the public roots built in (webpki-roots) and the system's store (an
+# internal CA, a TLS-inspecting proxy; SSL_CERT_FILE / SSL_CERT_DIR replace it).
+reqwest = { version = "0.12", default-features = false, features = [
+  "json",
+  "rustls-tls",
+  "rustls-tls-native-roots",
+] }
 rpassword = "7"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
