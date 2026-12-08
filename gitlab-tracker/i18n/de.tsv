@@ -894,6 +894,7 @@ date	Merged	Gemergt
 	No token is saved for this GitLab instance yet: type one.	Für diese GitLab-Instanz ist noch kein Token gespeichert: Geben Sie einen ein.
 	No API key is saved for this Redmine instance yet: type one, or leave the Redmine URL empty.	Für diese Redmine-Instanz ist noch kein API-Schlüssel gespeichert: Geben Sie einen ein oder lassen Sie die Redmine-URL leer.
 	The token could not be saved in the keyring: {error}	Der Token konnte nicht im Schlüsselbund gespeichert werden: {error}
+	No keyring to save the token in ({error}): give it through GITLAB_TOKEN or REDMINE_TOKEN instead	Kein Schlüsselbund zum Speichern des Tokens ({error}): stattdessen über GITLAB_TOKEN oder REDMINE_TOKEN angeben
 	GitLab refused the token: it may be expired, or lack the read_api scope.	GitLab hat den Token abgelehnt: Er ist vielleicht abgelaufen oder hat keinen read_api-Scope.
 	No such project on this instance, or the token cannot see it.	Dieses Projekt gibt es auf dieser Instanz nicht, oder der Token sieht es nicht.
 	GitLab answered {status}.	GitLab hat mit {status} geantwortet.

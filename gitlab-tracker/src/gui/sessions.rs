@@ -2,8 +2,20 @@
 
 use super::*;
 
-/// What moving a ticket said: the message to flash, or the error.
-pub(super) type MoveResult = Result<String, String>;
+/// A ticket moved in the tracker: its id and the status's name.
+pub(super) struct Moved {
+    pub ticket: String,
+    pub status: String,
+}
+
+/// A ticket the tracker did not move, and why.
+pub(super) struct MoveFailed {
+    pub ticket: String,
+    pub error: gitlab_tracker_core::provider::TrackerError,
+}
+
+/// What moving a ticket gave, flashed once back on the window's thread.
+pub(super) type MoveResult = Result<Moved, MoveFailed>;
 pub(super) type MoveSender = std::sync::mpsc::Sender<MoveResult>;
 
 /// The ids of the listed MRs behind each cockpit counter, by key (see

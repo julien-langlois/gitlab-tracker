@@ -894,6 +894,7 @@ date	Merged	合并时间
 	No token is saved for this GitLab instance yet: type one.	此 GitLab 实例尚未保存令牌：请输入一个。
 	No API key is saved for this Redmine instance yet: type one, or leave the Redmine URL empty.	此 Redmine 实例尚未保存 API 密钥：请输入一个，或将 Redmine 地址留空。
 	The token could not be saved in the keyring: {error}	无法将令牌保存到密钥环：{error}
+	No keyring to save the token in ({error}): give it through GITLAB_TOKEN or REDMINE_TOKEN instead	没有可保存令牌的密钥环（{error}）：请改用 GITLAB_TOKEN 或 REDMINE_TOKEN 提供
 	GitLab refused the token: it may be expired, or lack the read_api scope.	GitLab 拒绝了该令牌：它可能已过期，或缺少 read_api 权限。
 	No such project on this instance, or the token cannot see it.	此实例上没有该项目，或令牌无权查看。
 	GitLab answered {status}.	GitLab 返回了 {status}。

@@ -144,7 +144,10 @@ pub fn stored_gitlab_token(gitlab_url: &str) -> Option<Zeroizing<String>> {
 
 /// Stores the GitLab token for `gitlab_url` in the OS keyring. Blocks.
 #[cfg(feature = "gui")]
-pub fn save_gitlab_token(gitlab_url: &str, token: &str) -> Result<(), String> {
+pub fn save_gitlab_token(
+    gitlab_url: &str,
+    token: &str,
+) -> Result<(), gitlab_tracker_core::secrets::SecretStoreError> {
     gitlab_tracker_core::secrets::store_secret(KEYRING_SERVICE, &account_for(gitlab_url), token)
 }
 

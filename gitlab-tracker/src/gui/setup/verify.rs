@@ -173,18 +173,20 @@ pub(super) async fn add_new(request: NewProject) -> Result<ProjectEntry, Vec<Pro
     let redmine_save = tracker
         .as_ref()
         .and_then(|(u, k)| k.clone().map(|k| (u.clone(), k)));
-    tokio::task::spawn_blocking(move || -> Result<(), String> {
-        if let Some(token) = save {
-            crate::storage::save_gitlab_token(&url, &token)?;
-        }
-        #[cfg(feature = "redmine")]
-        if let Some((url, key)) = redmine_save {
-            gitlab_tracker_redmine::keyring::save_token(&url, &key)?;
-        }
-        #[cfg(not(feature = "redmine"))]
-        let _ = redmine_save;
-        Ok(())
-    })
+    tokio::task::spawn_blocking(
+        move || -> Result<(), gitlab_tracker_core::secrets::SecretStoreError> {
+            if let Some(token) = save {
+                crate::storage::save_gitlab_token(&url, &token)?;
+            }
+            #[cfg(feature = "redmine")]
+            if let Some((url, key)) = redmine_save {
+                gitlab_tracker_redmine::keyring::save_token(&url, &key)?;
+            }
+            #[cfg(not(feature = "redmine"))]
+            let _ = redmine_save;
+            Ok(())
+        },
+    )
     .await
     .map_err(|e| vec![Problem::remote(None, e.to_string())])?
     .map_err(|e| vec![keyring_error(&e)])?;
@@ -206,14 +208,20 @@ pub(super) async fn add_new(request: NewProject) -> Result<ProjectEntry, Vec<Pro
 }
 
 /// The keyring refused to save a token.
-pub(super) fn keyring_error(e: &str) -> Problem {
-    Problem::remote(
-        None,
+pub(super) fn keyring_error(e: &gitlab_tracker_core::secrets::SecretStoreError) -> Problem {
+    let error = e.to_string();
+    let message = if e.no_keyring() {
+        tf(
+            "No keyring to save the token in ({error}): give it through GITLAB_TOKEN or REDMINE_TOKEN instead",
+            &[("error", &error)],
+        )
+    } else {
         tf(
             "The token could not be saved in the keyring: {error}",
-            &[("error", e)],
-        ),
-    )
+            &[("error", &error)],
+        )
+    };
+    Problem::remote(None, message)
 }
 
 /// Why GitLab refused, in the window's language, on the field it is about.

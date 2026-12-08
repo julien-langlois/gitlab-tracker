@@ -72,14 +72,20 @@ impl App {
                 .map_err(|e| tracing::warn!(error = %e, "Clipboard unavailable"))
                 .ok();
         }
-        let result = match &mut self.clipboard {
-            Some(clipboard) => clipboard.set_text(text).map_err(|e| e.to_string()),
-            None => Err(tl("no clipboard available").to_string()),
+        let Some(clipboard) = &mut self.clipboard else {
+            self.flash(
+                format!("✘ {}: {}", tl("Copy failed"), tl("no clipboard available")),
+                true,
+            );
+            return false;
         };
-        if let Err(e) = &result {
-            tracing::warn!(error = %e, "Failed to copy to clipboard");
-            self.flash(format!("✘ {}: {e}", tl("Copy failed")), true);
+        match clipboard.set_text(text) {
+            Ok(()) => true,
+            Err(e) => {
+                tracing::warn!(error = %e, "Failed to copy to clipboard");
+                self.flash(format!("✘ {}: {e}", tl("Copy failed")), true);
+                false
+            }
         }
-        result.is_ok()
     }
 }

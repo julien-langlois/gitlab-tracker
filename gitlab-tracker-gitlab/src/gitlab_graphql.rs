@@ -150,7 +150,33 @@ pub enum Outcome {
     /// The schema lacks something the query asks for: GraphQL is not usable here.
     Unsupported(String),
     /// Anything else: these MRs read over REST, nothing learnt.
-    Failed(String),
+    Failed(QueryFailure),
+}
+
+/// Why a query brought nothing back (other than its size or the schema).
+#[derive(Debug, thiserror::Error)]
+pub enum QueryFailure {
+    /// GitLab answered with an error of its own.
+    #[error("{0}")]
+    Gitlab(String),
+    /// An answer without `data`.
+    #[error("no data")]
+    NoData,
+    /// The project is not in the answer: unknown, or not visible to the token.
+    #[error("project not found or not visible")]
+    ProjectHidden,
+    /// The instance's request limit closed while waiting for a turn.
+    #[error("cancelled")]
+    Cancelled,
+    /// A non-2xx status.
+    #[error("HTTP {0}")]
+    Http(reqwest::StatusCode),
+    /// The request could not be sent (its URL left out).
+    #[error("{0}")]
+    Network(reqwest::Error),
+    /// The answer is not GraphQL's JSON.
+    #[error("undecodable answer: {0}")]
+    Decode(reqwest::Error),
 }
 
 /// Reads a GraphQL answer. Errors win over data: a partial answer is not trusted.
@@ -174,10 +200,10 @@ pub fn outcome(response: Response) -> Outcome {
         ]) {
             return Outcome::Unsupported(first.message.clone());
         }
-        return Outcome::Failed(first.message.clone());
+        return Outcome::Failed(QueryFailure::Gitlab(first.message.clone()));
     }
     let Some(data) = response.data else {
-        return Outcome::Failed("no data".into());
+        return Outcome::Failed(QueryFailure::NoData);
     };
     let project = match data.get("project") {
         Some(project) => project,
@@ -187,7 +213,7 @@ pub fn outcome(response: Response) -> Outcome {
         .pointer("/mergeRequests/nodes")
         .and_then(Value::as_array)
     else {
-        return Outcome::Failed("project not found or not visible".into());
+        return Outcome::Failed(QueryFailure::ProjectHidden);
     };
     Outcome::Read(
         nodes
@@ -265,7 +291,7 @@ fn job_from(node: &Value) -> Option<PipelineJob> {
 /// One query for `iids`, under one permit of the instance's limit.
 async fn query(ctx: &FetchContext, iids: &[&str], semaphore: &Semaphore) -> Outcome {
     let Ok(_permit) = semaphore.acquire().await else {
-        return Outcome::Failed("cancelled".into());
+        return Outcome::Failed(QueryFailure::Cancelled);
     };
     let url = format!("{}/api/graphql", ctx.base_url.trim_end_matches('/'));
     let sent = http_client()
@@ -276,12 +302,12 @@ async fn query(ctx: &FetchContext, iids: &[&str], semaphore: &Semaphore) -> Outc
         .await;
     let response = match sent {
         Ok(res) if res.status().is_success() => res,
-        Ok(res) => return Outcome::Failed(format!("HTTP {}", res.status())),
-        Err(e) => return Outcome::Failed(e.without_url().to_string()),
+        Ok(res) => return Outcome::Failed(QueryFailure::Http(res.status())),
+        Err(e) => return Outcome::Failed(QueryFailure::Network(e.without_url())),
     };
     match response.json::<Response>().await {
         Ok(body) => outcome(body),
-        Err(e) => Outcome::Failed(format!("undecodable answer: {e}")),
+        Err(e) => Outcome::Failed(QueryFailure::Decode(e)),
     }
 }
 
@@ -322,8 +348,8 @@ pub async fn mr_pipelines(
                 learn(&ctx.base_url, Support::Off);
                 break;
             }
-            Outcome::Failed(message) => {
-                tracing::warn!(%message, mrs = batch.len(), "GraphQL pipelines read failed — REST for these MRs");
+            Outcome::Failed(error) => {
+                tracing::warn!(%error, mrs = batch.len(), "GraphQL pipelines read failed — REST for these MRs");
             }
         }
     }
@@ -439,7 +465,10 @@ mod tests {
             { "mergeRequests": { "nodes": [ { "iid": "4", "pipelines": { "nodes": [] } } ] } } ] } } }));
         assert!(matches!(outcome(answer), Outcome::Read(read) if read.contains_key("4")));
         let hidden = response(serde_json::json!({ "data": { "project": null } }));
-        assert!(matches!(outcome(hidden), Outcome::Failed(_)));
+        assert!(matches!(
+            outcome(hidden),
+            Outcome::Failed(QueryFailure::ProjectHidden)
+        ));
     }
 
     #[test]
@@ -473,7 +502,7 @@ mod tests {
         ));
         assert!(matches!(
             outcome(error("Internal server error")),
-            Outcome::Failed(_)
+            Outcome::Failed(QueryFailure::Gitlab(m)) if m == "Internal server error"
         ));
         // Partial data with an error is not trusted.
         let partial = response(serde_json::json!({

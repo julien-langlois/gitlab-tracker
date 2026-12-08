@@ -90,11 +90,11 @@ impl GuiApp {
                 .transition_ticket_status(&ticket, &target)
                 .await
             {
-                Ok(()) => Ok(tf(
-                    "#{id} moved to {status}",
-                    &[("id", &ticket), ("status", &label)],
-                )),
-                Err(e) => Err(format!("#{ticket}: {e}")),
+                Ok(()) => Ok(super::sessions::Moved {
+                    ticket,
+                    status: label,
+                }),
+                Err(error) => Err(super::sessions::MoveFailed { ticket, error }),
             };
             let _ = done.send(result);
             ctx.request_repaint();
@@ -109,11 +109,17 @@ impl GuiApp {
         }
         while let Ok(result) = self.moves.1.try_recv() {
             match result {
-                Ok(message) => {
+                Ok(moved) => {
+                    let message = tf(
+                        "#{id} moved to {status}",
+                        &[("id", &moved.ticket), ("status", &moved.status)],
+                    );
                     self.app.flash(format!("✔ {message}"), false);
                     self.pending.push(Action::Refresh);
                 }
-                Err(message) => self.app.flash(format!("✘ {message}"), true),
+                Err(failed) => self
+                    .app
+                    .flash(format!("✘ #{}: {}", failed.ticket, failed.error), true),
             }
         }
     }

@@ -894,6 +894,7 @@ date	Merged	Fusionada
 	No token is saved for this GitLab instance yet: type one.	Todavía no hay ningún token guardado para esta instancia de GitLab: escribe uno.
 	No API key is saved for this Redmine instance yet: type one, or leave the Redmine URL empty.	Todavía no hay ninguna clave de API guardada para esta instancia de Redmine: escribe una o deja vacía la URL de Redmine.
 	The token could not be saved in the keyring: {error}	No se pudo guardar el token en el llavero: {error}
+	No keyring to save the token in ({error}): give it through GITLAB_TOKEN or REDMINE_TOKEN instead	No hay llavero donde guardar el token ({error}): indícalo mediante GITLAB_TOKEN o REDMINE_TOKEN
 	GitLab refused the token: it may be expired, or lack the read_api scope.	GitLab rechazó el token: puede que haya caducado o que no tenga el ámbito read_api.
 	No such project on this instance, or the token cannot see it.	Ese proyecto no existe en esta instancia, o el token no puede verlo.
 	GitLab answered {status}.	GitLab respondió {status}.

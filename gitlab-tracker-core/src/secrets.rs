@@ -95,15 +95,32 @@ pub fn has_secret(env: EnvToken<'_>, keyring_service: &str, keyring_account: &st
             .is_ok_and(|v| !v.trim().is_empty())
 }
 
+/// Why a token could not be stored: the OS keyring's own error (no keyring
+/// service running, access refused…). It never holds the token.
+#[derive(Debug, thiserror::Error)]
+#[error(transparent)]
+pub struct SecretStoreError(#[from] keyring::Error);
+
+impl SecretStoreError {
+    /// No keyring to store into (no Secret Service on the session, locked
+    /// platform store): another place for the token is the way out.
+    pub fn no_keyring(&self) -> bool {
+        matches!(
+            self.0,
+            keyring::Error::NoStorageAccess(_) | keyring::Error::PlatformFailure(_)
+        )
+    }
+}
+
 /// Stores `token` (trimmed) in the OS keyring entry; the error says why not.
 pub fn store_secret(
     keyring_service: &str,
     keyring_account: &str,
     token: &str,
-) -> Result<(), String> {
+) -> Result<(), SecretStoreError> {
     keyring::Entry::new(keyring_service, keyring_account)
         .and_then(|e| e.set_password(token.trim()))
-        .map_err(|e| e.to_string())
+        .map_err(SecretStoreError::from)
 }
 
 /// Where a token comes from, and how to ask for it.
@@ -205,6 +222,20 @@ pub fn resolve_secret(source: &SecretSource<'_>) -> Option<Zeroizing<String>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_missing_keyring_is_told_apart_from_a_refused_token() {
+        let gone =
+            SecretStoreError::from(keyring::Error::NoStorageAccess("no Secret Service".into()));
+        assert!(gone.no_keyring());
+        assert_eq!(
+            gone.to_string(),
+            keyring::Error::NoStorageAccess("no Secret Service".into()).to_string()
+        );
+        assert!(
+            !SecretStoreError::from(keyring::Error::TooLong("password".into(), 4096)).no_keyring()
+        );
+    }
 
     #[test]
     fn only_https_or_this_machine_is_secure() {

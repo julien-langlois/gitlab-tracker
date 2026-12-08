@@ -59,6 +59,9 @@ pub fn has_token(redmine_url: &str) -> bool {
 }
 
 /// Stores the Redmine token for `redmine_url` in the OS keyring.
-pub fn save_token(redmine_url: &str, token: &str) -> Result<(), String> {
+pub fn save_token(
+    redmine_url: &str,
+    token: &str,
+) -> Result<(), gitlab_tracker_core::secrets::SecretStoreError> {
     gitlab_tracker_core::secrets::store_secret(KEYRING_SERVICE, &account_for(redmine_url), token)
 }
