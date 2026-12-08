@@ -266,8 +266,12 @@ pub(super) fn review_stale(
         Some(false) => cached.user_notes_count == 0,
         None => false,
     };
+    // The mergeability is not kept across launches (`None` then): unknown is
+    // no sign of change, the age below covers the time the app was closed.
     threads_moved
-        || cached.mergeability != Some(mergeability)
+        || cached
+            .mergeability
+            .is_some_and(|known| known != mergeability)
         || read_age.is_none_or(|age| age >= REVIEW_MAX_AGE)
 }
 

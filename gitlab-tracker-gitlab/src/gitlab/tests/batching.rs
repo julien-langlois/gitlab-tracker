@@ -68,6 +68,19 @@ fn an_open_mr_rereads_its_review_only_on_a_sign_of_change() {
         Some(REVIEW_MAX_AGE)
     ));
     assert!(review_stale(&reviewed(0), true, Some(true), ok, None));
+    // Just launched, the mergeability not read yet: no sign by itself.
+    let launched = CachedMrData {
+        mergeability: None,
+        ..reviewed(0)
+    };
+    assert!(!review_stale(&launched, true, Some(true), ok, recent));
+    assert!(review_stale(
+        &launched,
+        true,
+        Some(true),
+        ok,
+        Some(REVIEW_MAX_AGE)
+    ));
     // Never read, or a manual [R].
     assert!(review_stale(
         &CachedMrData::default(),
