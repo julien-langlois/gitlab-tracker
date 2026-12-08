@@ -129,4 +129,6 @@ Contributors: [`ARCHITECTURE.md`](ARCHITECTURE.md).
 
 ## 📄 License
 
-Distributed under the MIT License. See `LICENSE` for details.
+Distributed under the MIT License. See `LICENSE` for details. The licences of the
+crates and fonts built into the binary come with every package, in
+`THIRD-PARTY-LICENSES.html`.

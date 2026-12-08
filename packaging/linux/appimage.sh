@@ -29,6 +29,9 @@ for n in 16 24 32 48 64 128 256 512; do
 done
 install -Dm644 "$root/assets/icon/gitlab-tracker.svg" \
     "$app/usr/share/icons/hicolor/scalable/apps/gitlab-tracker.svg"
+for doc in LICENSE THIRD-PARTY-LICENSES.html; do
+    install -Dm644 "$root/$doc" "$app/usr/share/doc/gitlab-tracker/$doc"
+done
 
 # The AppImage runs the binary itself: double-clicked, it has no terminal and
 # opens the window (cli::window_without_terminal); from a shell, the terminal UI.

@@ -99,6 +99,14 @@ jobs:
       - name: Build Release Binary
         run: cargo build --release --locked --all-features --target ${{ matrix.target }}
 
+      # The licences of every crate and font built into the binary (about.toml,
+      # about.hbs), shipped in each package below.
+      - name: Third-party licences
+        run: |
+          cargo install cargo-about --locked --version 0.9.3 --features cli
+          cargo about generate --all-features --locked --fail about.hbs \
+            -o THIRD-PARTY-LICENSES.html
+
       # The tag (v1.2.3); for a rehearsal, the crate's version marked as such.
       - name: Version
         run: |
@@ -115,7 +123,7 @@ jobs:
         run: |
           name="gitlab-tracker-${VERSION}-${{ matrix.target }}"
           mkdir "$name" dist
-          cp README.md LICENSE CHANGELOG.md "$name/"
+          cp README.md LICENSE CHANGELOG.md THIRD-PARTY-LICENSES.html "$name/"
           if [ "${{ runner.os }}" = Windows ]; then
             cp "target/${{ matrix.target }}/release/gitlab-tracker.exe" "$name/"
             7z a -tzip "dist/$name.zip" "$name" > /dev/null

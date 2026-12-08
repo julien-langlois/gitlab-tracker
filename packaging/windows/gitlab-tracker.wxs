@@ -6,7 +6,9 @@
       -d Binary=path\to\gitlab-tracker.exe -d Root=. -o gitlab-tracker.msi
 
   Installs gitlab-tracker.exe in Program Files, adds it to PATH (the terminal UI
-  and the subcommands from any shell) and a Start menu entry opening the window.
+  and the subcommands from any shell) and a Start menu entry opening the window,
+  with the README and the licences (THIRD-PARTY-LICENSES.html: run
+  `cargo about generate` first, as release.yml does).
   A newer version replaces an older one in place; the configuration and the
   keyring entries, which live outside the install folder, are kept.
 -->
@@ -53,6 +55,7 @@
         <Component Id="Docs">
           <File Id="Readme" Source="$(var.Root)\README.md" KeyPath="yes" />
           <File Id="License" Source="$(var.Root)\LICENSE" Name="LICENSE.txt" />
+          <File Id="ThirdParty" Source="$(var.Root)\THIRD-PARTY-LICENSES.html" />
         </Component>
       </Directory>
     </StandardDirectory>
