@@ -41,7 +41,7 @@ pub async fn fetch(target: Target, deployed_branches: Vec<String>) -> PageData {
         overview,
         conflicts,
         rules,
-        threads,
+        threads: threads.map_err(std::sync::Arc::new),
         deployments,
         behind,
     }
@@ -246,7 +246,9 @@ pub(super) async fn fetch_rules(target: &Target) -> Option<Vec<Rule>> {
 
 /// The threads and plain comments, every note but GitLab's system notes;
 /// unresolved threads first.
-pub(super) async fn fetch_threads(target: &Target) -> Result<Vec<Thread>, String> {
+pub(super) async fn fetch_threads(
+    target: &Target,
+) -> Result<Vec<Thread>, crate::gitlab::DetailError> {
     #[derive(serde::Deserialize)]
     struct Discussion {
         #[serde(default)]

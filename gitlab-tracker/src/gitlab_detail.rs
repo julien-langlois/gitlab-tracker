@@ -125,7 +125,9 @@ pub struct PageData {
     pub conflicts: Option<Vec<ConflictFile>>,
     /// `None`: no approval rules on this tier, or not readable.
     pub rules: Option<Vec<Rule>>,
-    pub threads: Result<Vec<Thread>, String>,
+    /// The read's error is shown in place of the threads (shared: the page's
+    /// data is cloned).
+    pub threads: Result<Vec<Thread>, std::sync::Arc<crate::gitlab::DetailError>>,
     pub deployments: Vec<Deployment>,
     /// What the target branch has that the source lacks, on the target's first
     /// parents (its merges and direct pushes), newest first; `None` when the MR
@@ -172,17 +174,21 @@ impl Target {
         )
     }
 
-    async fn get<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
+    async fn get<T: serde::de::DeserializeOwned>(
+        &self,
+        path: &str,
+    ) -> Result<T, crate::gitlab::DetailError> {
+        use crate::gitlab::DetailError;
         let res = http_client()
             .get(self.url(path))
             .header("PRIVATE-TOKEN", self.token.as_str())
             .send_paced()
             .await
-            .map_err(|e| e.without_url().to_string())?;
+            .map_err(DetailError::network)?;
         if !res.status().is_success() {
-            return Err(format!("GitLab answered {}", res.status()));
+            return Err(DetailError::Http(res.status()));
         }
-        res.json().await.map_err(|e| e.to_string())
+        res.json().await.map_err(DetailError::Decode)
     }
 }
 

@@ -62,23 +62,29 @@ impl<'a> Folder<'a> {
     }
 }
 
-/// A fetch: running, done, or failed with its message.
+/// What a background read failed with, whatever its kind (`DetailError`,
+/// `ChangelogError`…): typed until it lands on screen.
+pub type ReadFailure = Box<dyn std::error::Error + Send + 'static>;
+
+/// A fetch: running, done, or failed with the message the window shows.
 pub enum Fetch<T> {
-    Loading(Receiver<Result<T, String>>),
+    Loading(Receiver<Result<T, ReadFailure>>),
     Ready(T),
     Failed(String),
 }
 
 impl<T: Send + 'static> Fetch<T> {
-    /// Runs `work` on the runtime; the window repaints once it is done.
-    pub fn spawn(
+    /// Runs `work` on the runtime; the window repaints once it is done. A read
+    /// that cannot fail says so with [`std::convert::Infallible`].
+    pub fn spawn<E: std::error::Error + Send + 'static>(
         ctx: &egui::Context,
-        work: impl std::future::Future<Output = Result<T, String>> + Send + 'static,
+        work: impl std::future::Future<Output = Result<T, E>> + Send + 'static,
     ) -> Self {
         let (done, rx) = channel();
         let ctx = ctx.clone();
         tokio::spawn(async move {
-            let _ = done.send(work.await);
+            let result = work.await.map_err(|e| Box::new(e) as ReadFailure);
+            let _ = done.send(result);
             ctx.request_repaint();
         });
         Fetch::Loading(rx)
@@ -90,7 +96,8 @@ impl<T> Fetch<T> {
         if let Fetch::Loading(rx) = self {
             *self = match rx.try_recv() {
                 Ok(Ok(value)) => Fetch::Ready(value),
-                Ok(Err(e)) => Fetch::Failed(e),
+                // On screen from here: its message.
+                Ok(Err(e)) => Fetch::Failed(e.to_string()),
                 Err(std::sync::mpsc::TryRecvError::Empty) => return,
                 // The read stopped without an answer (a panic): not "loading" forever.
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
@@ -151,15 +158,15 @@ pub struct Details {
         Fetch<crate::gitlab_detail::ProjectOverview>,
     )>,
     /// A newer overview on its way, while the last one shows.
-    project_next: Option<Receiver<Result<crate::gitlab_detail::ProjectOverview, String>>>,
+    project_next: Option<Receiver<Result<crate::gitlab_detail::ProjectOverview, ReadFailure>>>,
     /// The merged MRs the reviewer suggestions read, and when they were asked.
     owners: Option<(std::time::Instant, Fetch<crate::owners::History>)>,
     /// A newer read on its way, while the last one serves.
-    owners_next: Option<Receiver<Result<crate::owners::History, String>>>,
+    owners_next: Option<Receiver<Result<crate::owners::History, ReadFailure>>>,
     /// The `CODEOWNERS` of each target branch, and when it was asked.
     declared: HashMap<String, (std::time::Instant, Fetch<crate::owners::Declared>)>,
     /// A newer read of a branch's `CODEOWNERS` on its way.
-    declared_next: HashMap<String, Receiver<Result<crate::owners::Declared, String>>>,
+    declared_next: HashMap<String, Receiver<Result<crate::owners::Declared, ReadFailure>>>,
 }
 
 impl Default for Details {
@@ -206,9 +213,9 @@ pub(crate) fn stats_deployments(
 }
 
 impl Details {
-    fn fetch<T: Send + 'static>(
+    fn fetch<T: Send + 'static, E: std::error::Error + Send + 'static>(
         ctx: &egui::Context,
-        work: impl std::future::Future<Output = Result<T, String>> + Send + 'static,
+        work: impl std::future::Future<Output = Result<T, E>> + Send + 'static,
     ) -> Fetch<T> {
         Fetch::spawn(ctx, work)
     }
@@ -263,7 +270,9 @@ impl Details {
                 };
                 let branches = app.branches.clone();
                 Self::fetch(ctx, async move {
-                    Ok(crate::gitlab_detail::fetch(target, branches).await)
+                    Ok::<_, std::convert::Infallible>(
+                        crate::gitlab_detail::fetch(target, branches).await,
+                    )
                 })
             };
             match self.pages.get_mut(&mr.id) {
@@ -344,7 +353,7 @@ impl Details {
                             tracing::warn!(error = %e, "Failed to keep the deployments");
                         }
                     }
-                    Ok(overview)
+                    Ok::<_, std::convert::Infallible>(overview)
                 })
             };
             // Keep showing the previous overview while the new one loads.
@@ -409,7 +418,9 @@ impl Details {
                 };
                 let cache = crate::storage::project_store(&app.base_url, &app.project_id);
                 Self::fetch(ctx, async move {
-                    Ok(crate::owners::read_history(target, known, cache).await)
+                    Ok::<_, std::convert::Infallible>(
+                        crate::owners::read_history(target, known, cache).await,
+                    )
                 })
             };
             match (&mut self.owners, fetch) {

@@ -14,9 +14,26 @@ use git_cliff_core::commit::{Commit, Signature};
 use git_cliff_core::config::Config;
 use git_cliff_core::release::Release;
 
-use crate::gitlab::http_client;
+use crate::gitlab::{http_client, DetailError};
 use crate::gitlab_detail::ProjectTarget;
 use gitlab_tracker_core::pacing::SendPaced;
+
+/// Why a changelog could not be made. Its message is what the window shows.
+#[derive(Debug, thiserror::Error)]
+pub enum ChangelogError {
+    /// Reading the repository through the API failed.
+    #[error(transparent)]
+    Read(#[from] DetailError),
+    /// The config file found earlier no longer holds a git-cliff config.
+    #[error("{0} no longer holds a git-cliff config")]
+    ConfigGone(String),
+    /// git-cliff refused the config.
+    #[error("git-cliff config: {0}")]
+    Config(git_cliff_core::error::Error),
+    /// git-cliff failed to render the release.
+    #[error("git-cliff: {0}")]
+    Render(git_cliff_core::error::Error),
+}
 
 /// git-cliff's own config files, in its order.
 const CONFIG_FILES: &[&str] = &["cliff.toml", ".cliff.toml", ".config/cliff.toml"];
@@ -107,43 +124,43 @@ impl Api<'_> {
         )
     }
 
-    async fn send(&self, path: &str) -> Result<Option<reqwest::Response>, String> {
+    async fn send(&self, path: &str) -> Result<Option<reqwest::Response>, DetailError> {
         let res = http_client()
             .get(self.url(path))
             .header("PRIVATE-TOKEN", self.0.token.as_str())
             .send_paced()
             .await
-            .map_err(|e| e.without_url().to_string())?;
+            .map_err(DetailError::network)?;
         if res.status() == reqwest::StatusCode::NOT_FOUND {
             return Ok(None);
         }
         if !res.status().is_success() {
-            return Err(format!("GitLab answered {}", res.status()));
+            return Err(DetailError::Http(res.status()));
         }
         Ok(Some(res))
     }
 
-    async fn json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, String> {
+    async fn json<T: serde::de::DeserializeOwned>(&self, path: &str) -> Result<T, DetailError> {
         match self.send(path).await? {
-            Some(res) => res.json().await.map_err(|e| e.to_string()),
-            None => Err("GitLab answered 404 Not Found".into()),
+            Some(res) => res.json().await.map_err(DetailError::Decode),
+            None => Err(DetailError::Http(reqwest::StatusCode::NOT_FOUND)),
         }
     }
 
     /// A file of the repository; `None` when it is not there.
-    async fn file(&self, path: &str, reference: &str) -> Result<Option<String>, String> {
+    async fn file(&self, path: &str, reference: &str) -> Result<Option<String>, DetailError> {
         let path = format!(
             "/repository/files/{}/raw?ref={}",
             urlencoding::encode(path),
             urlencoding::encode(reference)
         );
         match self.send(&path).await? {
-            Some(res) => res.text().await.map(Some).map_err(|e| e.to_string()),
+            Some(res) => res.text().await.map(Some).map_err(DetailError::Decode),
             None => Ok(None),
         }
     }
 
-    async fn default_branch(&self) -> Result<String, String> {
+    async fn default_branch(&self) -> Result<String, DetailError> {
         #[derive(serde::Deserialize)]
         struct Project {
             #[serde(default)]
@@ -152,12 +169,16 @@ impl Api<'_> {
         let project: Project = self.json("").await?;
         project
             .default_branch
-            .ok_or_else(|| "the project has no default branch".to_string())
+            .ok_or(DetailError::Missing("the project has no default branch"))
     }
 
     /// The config's text at `reference`: the file, or the manifest's table
     /// with its prefix taken off. `None` when `path` holds none.
-    async fn config_text(&self, path: &str, reference: &str) -> Result<Option<String>, String> {
+    async fn config_text(
+        &self,
+        path: &str,
+        reference: &str,
+    ) -> Result<Option<String>, DetailError> {
         let Some(text) = self.file(path, reference).await? else {
             return Ok(None);
         };
@@ -188,7 +209,7 @@ fn from_manifest(text: &str, prefixes: &[&str]) -> Option<String> {
 }
 
 /// Looks for the project's git-cliff config on its default branch.
-pub async fn detect(target: ProjectTarget) -> Result<Option<CliffConfig>, String> {
+pub async fn detect(target: ProjectTarget) -> Result<Option<CliffConfig>, DetailError> {
     let api = Api(&target);
     let default_branch = api.default_branch().await?;
     let candidates = CONFIG_FILES
@@ -214,14 +235,14 @@ pub async fn generate(
     config: CliffConfig,
     branch: String,
     version: Option<String>,
-) -> Result<Generated, String> {
+) -> Result<Generated, ChangelogError> {
     let api = Api(&target);
     let text = match api.config_text(&config.path, &branch).await? {
         Some(text) => text,
         None => api
             .config_text(&config.path, &config.default_branch)
             .await?
-            .ok_or_else(|| format!("{} no longer holds a git-cliff config", config.path))?,
+            .ok_or_else(|| ChangelogError::ConfigGone(config.path.clone()))?,
     };
     let cliff = parse_config(&text)?;
 
@@ -287,7 +308,7 @@ const RANGE_PAGES: usize = 3;
 pub async fn range_commits(
     target: ProjectTarget,
     range: String,
-) -> Result<(Vec<ApiCommit>, bool), String> {
+) -> Result<(Vec<ApiCommit>, bool), DetailError> {
     let api = Api(&target);
     let mut commits: Vec<ApiCommit> = Vec::new();
     for page in 1..=RANGE_PAGES {
@@ -307,10 +328,8 @@ pub async fn range_commits(
 }
 
 /// The config, offline (no remote is asked from here) and without its header.
-pub fn parse_config(text: &str) -> Result<Config, String> {
-    let mut config: Config = text
-        .parse()
-        .map_err(|e: git_cliff_core::error::Error| format!("git-cliff config: {e}"))?;
+pub fn parse_config(text: &str) -> Result<Config, ChangelogError> {
+    let mut config: Config = text.parse().map_err(ChangelogError::Config)?;
     config.remote.offline = true;
     config.changelog.header = None;
     Ok(config)
@@ -345,7 +364,7 @@ pub fn render(
     previous: Option<&ApiTag>,
     version: Option<&str>,
     now: i64,
-) -> Result<String, String> {
+) -> Result<String, ChangelogError> {
     let limit = config.git.limit_commits.unwrap_or(usize::MAX);
     let mut commits: Vec<Commit<'static>> = newest_first
         .iter()
@@ -389,11 +408,11 @@ pub fn render(
     };
     let releases: Vec<Release> = previous.into_iter().chain([release]).collect();
     let changelog = git_cliff_core::changelog::Changelog::new(releases, config, None)
-        .map_err(|e| format!("git-cliff: {e}"))?;
+        .map_err(ChangelogError::Render)?;
     let mut out = Vec::new();
     changelog
         .generate(&mut out)
-        .map_err(|e| format!("git-cliff: {e}"))?;
+        .map_err(ChangelogError::Render)?;
     Ok(String::from_utf8_lossy(&out).trim().to_string())
 }
 
@@ -432,7 +451,11 @@ pub fn demo_config() -> CliffConfig {
 }
 
 /// The demo's changelog: its MR titles as the commits since the `previous` tag.
-pub fn demo(titles: &[String], previous: &str, version: Option<&str>) -> Result<Generated, String> {
+pub fn demo(
+    titles: &[String],
+    previous: &str,
+    version: Option<&str>,
+) -> Result<Generated, ChangelogError> {
     let commits: Vec<ApiCommit> = titles
         .iter()
         .enumerate()

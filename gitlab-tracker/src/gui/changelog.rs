@@ -101,7 +101,7 @@ fn generate(g: &GuiApp, ctx: &egui::Context, dialog: &mut Dialog) {
         dialog.result = Some(
             match crate::changelog::demo(&titles, &previous, version.as_deref()) {
                 Ok(done) => Fetch::Ready(done),
-                Err(e) => Fetch::Failed(e),
+                Err(e) => Fetch::Failed(e.to_string()),
             },
         );
         return;

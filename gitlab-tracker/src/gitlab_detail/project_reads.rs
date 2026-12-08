@@ -203,7 +203,7 @@ pub(super) async fn project_schedules(target: &Target) -> (Vec<ScheduleRecord>, 
         .await
     {
         Ok(list) => list,
-        Err(e) => return (Vec::new(), e.contains("403")),
+        Err(e) => return (Vec::new(), e.is_forbidden()),
     };
     let mut list = list;
     list.sort_by_key(|s| (!s.active, s.id));
@@ -276,6 +276,6 @@ pub(super) async fn project_freezes(target: &Target) -> (Vec<crate::freeze::Decl
                 .collect(),
             false,
         ),
-        Err(e) => (Vec::new(), e.contains("403")),
+        Err(e) => (Vec::new(), e.is_forbidden()),
     }
 }

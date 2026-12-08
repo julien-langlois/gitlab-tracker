@@ -172,11 +172,29 @@ fn the_page_and_its_diff_are_read_again_once_the_mr_moved() {
 
 #[test]
 fn a_read_that_dies_without_answering_fails_instead_of_loading_forever() {
-    let (done, rx) = std::sync::mpsc::channel::<Result<u8, String>>();
+    let (done, rx) = std::sync::mpsc::channel::<Result<u8, ReadFailure>>();
     let mut fetch = Fetch::Loading(rx);
     fetch.poll();
     assert!(matches!(fetch, Fetch::Loading(_)));
     drop(done);
     fetch.poll();
     assert!(matches!(fetch, Fetch::Failed(_)));
+}
+
+#[test]
+fn a_failed_read_shows_its_typed_error_and_tells_a_refusal_apart() {
+    use crate::gitlab::DetailError;
+    let refused = DetailError::Http(reqwest::StatusCode::FORBIDDEN);
+    assert!(refused.is_forbidden());
+    assert!(!DetailError::Http(reqwest::StatusCode::NOT_FOUND).is_forbidden());
+    assert!(!DetailError::Missing("no data").is_forbidden());
+
+    let (done, rx) = std::sync::mpsc::channel::<Result<u8, ReadFailure>>();
+    let mut fetch = Fetch::Loading(rx);
+    done.send(Err(Box::new(refused))).unwrap();
+    fetch.poll();
+    match fetch {
+        Fetch::Failed(message) => assert_eq!(message, "GitLab answered 403 Forbidden"),
+        _ => panic!("the read failed"),
+    }
 }

@@ -45,7 +45,7 @@ pub(super) async fn project_releases(target: &Target) -> (Vec<ReleaseRecord>, bo
             "releases?order_by=released_at&sort=desc&per_page={RELEASES_READ}"
         ))
         .await;
-    let denied = matches!(&releases, Err(e) if e.contains("403"));
+    let denied = matches!(&releases, Err(e) if e.is_forbidden());
     let list: Vec<ReleaseRecord> = releases
         .unwrap_or_default()
         .into_iter()

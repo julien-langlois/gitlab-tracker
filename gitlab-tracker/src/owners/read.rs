@@ -2,7 +2,7 @@
 
 use super::*;
 
-use crate::gitlab::http_client;
+use crate::gitlab::{http_client, DetailError};
 use crate::gitlab_detail::ProjectTarget;
 use gitlab_tracker_core::pacing::SendPaced;
 
@@ -26,17 +26,20 @@ pub(super) fn api_url(target: &ProjectTarget, path: &str) -> String {
     )
 }
 
-pub(super) async fn get(target: &ProjectTarget, path: &str) -> Result<reqwest::Response, String> {
+pub(super) async fn get(
+    target: &ProjectTarget,
+    path: &str,
+) -> Result<reqwest::Response, DetailError> {
     http_client()
         .get(api_url(target, path))
         .header("PRIVATE-TOKEN", target.token.as_str())
         .send_paced()
         .await
-        .map_err(|e| e.without_url().to_string())
+        .map_err(DetailError::network)
 }
 
 /// The `CODEOWNERS` GitLab would use for an MR into `branch`.
-pub async fn read_declared(target: &ProjectTarget, branch: &str) -> Result<Declared, String> {
+pub async fn read_declared(target: &ProjectTarget, branch: &str) -> Result<Declared, DetailError> {
     for location in LOCATIONS {
         let path = format!(
             "repository/files/{}/raw?ref={}",
@@ -46,14 +49,14 @@ pub async fn read_declared(target: &ProjectTarget, branch: &str) -> Result<Decla
         let res = get(target, &path).await?;
         match res.status() {
             s if s.is_success() => {
-                let text = res.text().await.map_err(|e| e.to_string())?;
+                let text = res.text().await.map_err(DetailError::Decode)?;
                 return Ok(Declared::Found(CodeOwners::parse(location, &text)));
             }
             reqwest::StatusCode::NOT_FOUND => continue,
             reqwest::StatusCode::FORBIDDEN | reqwest::StatusCode::UNAUTHORIZED => {
                 return Ok(Declared::Denied)
             }
-            s => return Err(format!("GitLab answered {s}")),
+            s => return Err(DetailError::Http(s)),
         }
     }
     Ok(Declared::Absent)
@@ -175,19 +178,21 @@ pub(super) fn query(
 pub(super) type Page = (Vec<(u64, Merge)>, Vec<Person>, Option<String>);
 
 /// A page of the answer: its MRs, and the cursor of the next one.
-pub(super) fn page_of(body: &serde_json::Value) -> Result<Page, String> {
+pub(super) fn page_of(body: &serde_json::Value) -> Result<Page, DetailError> {
     if let Some(errors) = body.get("errors").and_then(|e| e.as_array()) {
         if let Some(first) = errors.first() {
             let message = first.get("message").and_then(|m| m.as_str()).unwrap_or("");
-            return Err(message.to_string());
+            return Err(DetailError::Gitlab(message.to_string()));
         }
     }
-    let data = body.get("data").ok_or("no data")?;
+    let data = body.get("data").ok_or(DetailError::Missing("no data"))?;
     let project = data
         .get("project")
         .or_else(|| data.pointer("/projects/nodes/0"))
-        .ok_or("project not found or not visible")?;
-    let mrs = project.get("mergeRequests").ok_or("no mergeRequests")?;
+        .ok_or(DetailError::Missing("project not found or not visible"))?;
+    let mrs = project
+        .get("mergeRequests")
+        .ok_or(DetailError::Missing("no mergeRequests"))?;
     let people_of = |node: &serde_json::Value, key: &str| -> Vec<Person> {
         node.pointer(&format!("/{key}/nodes"))
             .and_then(|n| serde_json::from_value(n.clone()).ok())
@@ -256,7 +261,7 @@ pub(super) async fn graphql(
     target: &ProjectTarget,
     since: DateTime<Utc>,
     now: DateTime<Utc>,
-) -> Result<Read, String> {
+) -> Result<Read, DetailError> {
     let url = format!("{}/api/graphql", target.base_url.trim_end_matches('/'));
     let since_text = since.to_rfc3339_opts(chrono::SecondsFormat::Secs, true);
     let mut read = Read {
@@ -279,14 +284,14 @@ pub(super) async fn graphql(
             ))
             .send_paced()
             .await
-            .map_err(|e| e.without_url().to_string())?;
+            .map_err(DetailError::network)?;
         if !res.status().is_success() {
-            return Err(format!("HTTP {}", res.status()));
+            return Err(DetailError::Http(res.status()));
         }
-        let body: serde_json::Value = res.json().await.map_err(|e| e.to_string())?;
+        let body: serde_json::Value = res.json().await.map_err(DetailError::Decode)?;
         let (merges, people, next) = match page_of(&body) {
             Ok(page) => page,
-            Err(message) => {
+            Err(DetailError::Gitlab(message)) => {
                 let lower = message.to_lowercase();
                 let too_big = ["complexity", "depth", "too many", "max_", "maximum"]
                     .iter()
@@ -295,8 +300,9 @@ pub(super) async fn graphql(
                     size /= 2;
                     continue;
                 }
-                return Err(message);
+                return Err(DetailError::Gitlab(message));
             }
+            Err(e) => return Err(e),
         };
         pages += 1;
         read.merges.extend(merges);
@@ -325,7 +331,7 @@ pub(super) async fn rest(
     since: DateTime<Utc>,
     start: DateTime<Utc>,
     now: DateTime<Utc>,
-) -> Result<Read, String> {
+) -> Result<Read, DetailError> {
     #[derive(serde::Deserialize)]
     struct Raw {
         iid: u64,
@@ -352,9 +358,9 @@ pub(super) async fn rest(
     );
     let res = get(target, &path).await?;
     if !res.status().is_success() {
-        return Err(format!("GitLab answered {}", res.status()));
+        return Err(DetailError::Http(res.status()));
     }
-    let list: Vec<Raw> = res.json().await.map_err(|e| e.to_string())?;
+    let list: Vec<Raw> = res.json().await.map_err(DetailError::Decode)?;
     let full = list.len() == 100;
     let mut read = Read {
         merges: Vec::new(),
@@ -380,9 +386,9 @@ pub(super) async fn rest(
         fetched += 1;
         let res = get(target, &format!("merge_requests/{}/changes", raw.iid)).await?;
         if !res.status().is_success() {
-            return Err(format!("GitLab answered {}", res.status()));
+            return Err(DetailError::Http(res.status()));
         }
-        let changes: Changes = res.json().await.map_err(|e| e.to_string())?;
+        let changes: Changes = res.json().await.map_err(DetailError::Decode)?;
         read.merges.push((
             raw.iid,
             Merge {
