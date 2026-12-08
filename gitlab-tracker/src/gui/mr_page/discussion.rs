@@ -231,6 +231,9 @@ pub(super) fn discussions(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Opt
         }
         Some(Err(error)) => {
             ui.label(RichText::new(format!("⚠ {error}")).color(theme.tones.red.fg));
+            if button(ui, &theme, None, tl("Retry"), false).clicked() {
+                g.details.reload_page(&mr.id);
+            }
             return;
         }
         Some(Ok(threads)) => threads,

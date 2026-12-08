@@ -112,6 +112,9 @@ impl<T> Fetch<T> {
 struct PageEntry {
     /// The version of the MR the last read was asked for ([`page_version`]).
     version: String,
+    /// When that read was asked: the deployments move without the MR, so the
+    /// page is read again once older than the refresh interval.
+    asked_at: std::time::Instant,
     shown: Option<crate::gitlab_detail::PageData>,
     next: Option<Fetch<crate::gitlab_detail::PageData>>,
 }
@@ -119,7 +122,7 @@ struct PageEntry {
 /// What the MR page's data depends on: the MR itself (`updated_at`), but also
 /// what moves without touching it, as the refreshes and the sentinel see it:
 /// threads and approvals (read again on a sign of change) and its pipeline
-/// (merge checks, deployments).
+/// (merge checks). Deployments are caught by the page's age ([`PageEntry`]).
 fn page_version(mr: &crate::models::TrackedMr) -> String {
     let pipeline = mr
         .pipelines
@@ -251,10 +254,11 @@ impl Details {
         ctx: &egui::Context,
     ) -> Option<&crate::gitlab_detail::PageData> {
         let version = page_version(mr);
-        let stale = self
-            .pages
-            .get_mut(&mr.id)
-            .is_none_or(|entry| entry.version != version);
+        let max_age = std::time::Duration::from_secs(app.refresh_interval_secs.max(60));
+        let stale = self.pages.get_mut(&mr.id).is_none_or(|entry| {
+            entry.version != version
+                || (entry.next.is_none() && entry.asked_at.elapsed() >= max_age)
+        });
         if stale {
             let fetch = if app.read_only {
                 Fetch::Ready(crate::demo::demo_page_data(mr))
@@ -275,15 +279,18 @@ impl Details {
                     )
                 })
             };
+            let asked_at = std::time::Instant::now();
             match self.pages.get_mut(&mr.id) {
                 Some(entry) => {
                     entry.version = version;
+                    entry.asked_at = asked_at;
                     entry.next = Some(fetch);
                 }
                 None => self.pages.insert(
                     mr.id.clone(),
                     PageEntry {
                         version,
+                        asked_at,
                         shown: None,
                         next: Some(fetch),
                     },
@@ -305,6 +312,16 @@ impl Details {
             }
         }
         entry.shown.as_ref()
+    }
+
+    /// Reads the MR page of `mr_id` again at its next frame (a part of it
+    /// failed: the threads); the data shown stays meanwhile.
+    pub fn reload_page(&mut self, mr_id: &str) {
+        if let Some(entry) = self.pages.get_mut(&mr_id.to_string()) {
+            if entry.next.is_none() {
+                entry.version.clear();
+            }
+        }
     }
 
     /// The project's deployments and the latest pipeline of each tracked
@@ -591,13 +608,19 @@ pub enum LogView<'a> {
 }
 
 impl Details {
-    /// Reads the job's log once (again after a failure, at most once a frame).
+    /// Reads the job's log once for each state it is in (a failed read stays
+    /// until [`Details::retry_log`] or the job moves on).
     pub fn ensure_log(&mut self, app: &App, job_id: u64, status: &str, ctx: &egui::Context) {
         let key = (job_id, status.to_string());
         if !self.logs.contains_key(&key) {
             self.logs.retain(|(id, _)| *id != job_id);
             self.load_log(app, job_id, status, ctx);
         }
+    }
+
+    /// Reads the job's log again (its last read failed).
+    pub fn retry_log(&mut self, app: &App, job_id: u64, status: &str, ctx: &egui::Context) {
+        self.load_log(app, job_id, status, ctx);
     }
 
     /// The job's log, once [`Details::ensure_log`] asked for it.

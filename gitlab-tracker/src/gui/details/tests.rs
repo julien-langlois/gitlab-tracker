@@ -198,3 +198,80 @@ fn a_failed_read_shows_its_typed_error_and_tells_a_refusal_apart() {
         _ => panic!("the read failed"),
     }
 }
+
+#[test]
+fn an_open_page_is_read_again_once_older_than_the_refresh_interval() {
+    let mut app = crate::app::tests::test_app();
+    // Read-only: canned details, no network.
+    app.read_only = true;
+    app.refresh_interval_secs = 300;
+    let ctx = egui::Context::default();
+    let mr = crate::models::TrackedMr::placeholder("1".into(), "MR".into(), None);
+    let mut details = Details::default();
+    details.page_data(&app, &mr, &ctx);
+    let age = |d: &mut Details| {
+        d.pages
+            .get_mut(&"1".to_string())
+            .map(|e| e.asked_at.elapsed())
+            .unwrap_or_default()
+    };
+    let set_age = |d: &mut Details, secs: u64| {
+        if let Some(entry) = d.pages.get_mut(&"1".to_string()) {
+            entry.asked_at = std::time::Instant::now() - std::time::Duration::from_secs(secs);
+        }
+    };
+
+    // Younger than the interval: kept (a deployment may wait that long).
+    set_age(&mut details, 200);
+    details.page_data(&app, &mr, &ctx);
+    assert!(age(&mut details) >= std::time::Duration::from_secs(200));
+
+    // Older: read again, the MR itself unchanged.
+    set_age(&mut details, 301);
+    details.page_data(&app, &mr, &ctx);
+    assert!(age(&mut details) < std::time::Duration::from_secs(5));
+}
+
+#[test]
+fn a_page_whose_threads_failed_is_read_again_on_retry() {
+    let mut app = crate::app::tests::test_app();
+    app.read_only = true;
+    let ctx = egui::Context::default();
+    let mr = crate::models::TrackedMr::placeholder("1".into(), "MR".into(), None);
+    let mut details = Details::default();
+    details.page_data(&app, &mr, &ctx);
+    if let Some(entry) = details.pages.get_mut(&"1".to_string()) {
+        entry.asked_at = std::time::Instant::now() - std::time::Duration::from_secs(10);
+        if let Some(shown) = &mut entry.shown {
+            shown.threads = Err(std::sync::Arc::new(crate::gitlab::DetailError::Http(
+                reqwest::StatusCode::BAD_GATEWAY,
+            )));
+        }
+    }
+
+    details.reload_page("1");
+    let data = details.page_data(&app, &mr, &ctx);
+    assert!(
+        data.is_some_and(|d| d.threads.is_ok()),
+        "the threads are back"
+    );
+}
+
+#[test]
+fn a_failed_job_log_waits_for_retry_then_is_read_again() {
+    let mut app = crate::app::tests::test_app();
+    app.read_only = true;
+    let ctx = egui::Context::default();
+    let mut details = Details::default();
+    details.logs.insert(
+        (7, "failed".into()),
+        Fetch::Failed("GitLab answered 502 Bad Gateway".into()),
+    );
+
+    // Each frame asks: a failed read is not hammered.
+    details.ensure_log(&app, 7, "failed", &ctx);
+    assert!(matches!(details.job_log(7, "failed"), LogView::Failed(_)));
+
+    details.retry_log(&app, 7, "failed", &ctx);
+    assert!(matches!(details.job_log(7, "failed"), LogView::Ready(_)));
+}

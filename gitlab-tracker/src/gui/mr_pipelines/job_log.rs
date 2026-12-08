@@ -15,6 +15,7 @@ pub(super) fn log_panel(
 ) {
     g.details.ensure_log(&g.app, job.id, &job.status, ui.ctx());
     let log = g.details.job_log(job.id, &job.status);
+    let mut retry = false;
     let color = job_color(theme, &job.status);
     let narrow = ui.available_width() < 480.0;
     egui::Frame::new()
@@ -101,6 +102,14 @@ pub(super) fn log_panel(
                                     )
                                     .wrap(),
                                 );
+                                retry = super::super::widgets::button(
+                                    ui,
+                                    theme,
+                                    None,
+                                    tl("Retry"),
+                                    false,
+                                )
+                                .clicked();
                             });
                         }
                         details::LogView::Ready(text) => {
@@ -118,6 +127,9 @@ pub(super) fn log_panel(
                 &[("n", &text.lines().count().to_string())],
             ),
         ));
+    }
+    if retry {
+        g.details.retry_log(&g.app, job.id, &job.status, ui.ctx());
     }
 }
 
