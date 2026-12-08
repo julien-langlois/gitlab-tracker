@@ -141,8 +141,11 @@ no state of its own beyond what the views need (page, panels, text being edited)
 * **On-demand reads.** What the refresh cycle does not keep is read when a view
   asks for it and cached per tab in `gui/details.rs`: an MR's diff, a job's log,
   and the MR page's data (`gitlab_detail.rs`: merge checks, approval rules, full
-  threads, deployments), keyed by the MR's `updated_at` so a change reads it
-  again. The demo serves canned answers (`demo::demo_*`).
+  threads, deployments). The diff is read again when the MR's `updated_at`
+  moves; the page's data also when its threads were read again or its
+  pipeline moved (`page_version`), the last data showing meanwhile; a job's
+  log when the job changes state. The demo serves canned answers
+  (`demo::demo_*`).
 * **Theme.** Colours come from `bevel-theme`; `gui/tones.rs` and `gui/colors.rs`
   map the app's states and the TUI palette onto it.
 * **Hairlines.** Separators, rules and 1-point borders go through

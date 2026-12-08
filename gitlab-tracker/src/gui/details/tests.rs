@@ -140,3 +140,43 @@ fn a_long_session_keeps_the_details_of_the_mrs_opened_last_only() {
     }
     assert!(details.diffs.contains_key(&shown.id));
 }
+
+#[test]
+fn the_page_and_its_diff_are_read_again_once_the_mr_moved() {
+    let mut app = crate::app::tests::test_app();
+    // Read-only: canned details, no network.
+    app.read_only = true;
+    let ctx = egui::Context::default();
+    let mut mr = crate::models::TrackedMr::placeholder("1".into(), "MR".into(), None);
+    mr.updated_at = Some("2026-12-01T10:00:00Z".into());
+    app.mrs.push(mr.clone());
+    let mut details = Details::default();
+    let version = |d: &mut Details| d.pages.get_mut(&"1".to_string()).map(|e| e.version.clone());
+    assert!(details.page(&app, &mr, &ctx).is_some());
+    let first = version(&mut details);
+
+    // Threads read again (a comment, an approval): the MR itself did not change.
+    mr.review_read_at = Some("2026-12-01T11:00:00Z".into());
+    assert!(details.page(&app, &mr, &ctx).is_some());
+    assert_ne!(version(&mut details), first, "the page is read again");
+
+    // A push: the diff is read again too.
+    mr.updated_at = Some("2026-12-01T12:00:00Z".into());
+    app.mrs[0] = mr.clone();
+    details.page(&app, &mr, &ctx);
+    assert_eq!(
+        details.diff_versions.get("1").map(String::as_str),
+        Some("2026-12-01T12:00:00Z")
+    );
+}
+
+#[test]
+fn a_read_that_dies_without_answering_fails_instead_of_loading_forever() {
+    let (done, rx) = std::sync::mpsc::channel::<Result<u8, String>>();
+    let mut fetch = Fetch::Loading(rx);
+    fetch.poll();
+    assert!(matches!(fetch, Fetch::Loading(_)));
+    drop(done);
+    fetch.poll();
+    assert!(matches!(fetch, Fetch::Failed(_)));
+}

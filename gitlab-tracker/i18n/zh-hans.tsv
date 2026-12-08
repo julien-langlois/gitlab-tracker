@@ -913,6 +913,7 @@ date	Merged	合并时间
 	What is ready to go to the next branch	可以进入下一个分支的内容
 	Show the changed files	显示变更的文件
 	Reading the diff…	正在读取差异…
+	The read stopped on an internal error	读取因内部错误而中止
 	No file changed.	没有文件变更。
 	Unified	合并视图
 	Side by side	并排视图

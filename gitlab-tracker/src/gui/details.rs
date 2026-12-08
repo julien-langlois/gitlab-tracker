@@ -88,25 +88,55 @@ impl<T: Send + 'static> Fetch<T> {
 impl<T> Fetch<T> {
     pub fn poll(&mut self) {
         if let Fetch::Loading(rx) = self {
-            if let Ok(result) = rx.try_recv() {
-                *self = match result {
-                    Ok(value) => Fetch::Ready(value),
-                    Err(e) => Fetch::Failed(e),
-                };
-            }
+            *self = match rx.try_recv() {
+                Ok(Ok(value)) => Fetch::Ready(value),
+                Ok(Err(e)) => Fetch::Failed(e),
+                Err(std::sync::mpsc::TryRecvError::Empty) => return,
+                // The read stopped without an answer (a panic): not "loading" forever.
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    Fetch::Failed(tl("The read stopped on an internal error").to_string())
+                }
+            };
         }
     }
+}
+
+/// The MR page's data for one MR: the data shown, and a newer read on its way.
+struct PageEntry {
+    /// The version of the MR the last read was asked for ([`page_version`]).
+    version: String,
+    shown: Option<crate::gitlab_detail::PageData>,
+    next: Option<Fetch<crate::gitlab_detail::PageData>>,
+}
+
+/// What the MR page's data depends on: the MR itself (`updated_at`), but also
+/// what moves without touching it, as the refreshes and the sentinel see it:
+/// threads and approvals (read again on a sign of change) and its pipeline
+/// (merge checks, deployments).
+fn page_version(mr: &crate::models::TrackedMr) -> String {
+    let pipeline = mr
+        .pipelines
+        .first()
+        .map(|p| format!("{}:{:?}", p.id, p.status));
+    format!(
+        "{}|{}|{}",
+        mr.updated_at.as_deref().unwrap_or_default(),
+        mr.review_read_at.as_deref().unwrap_or_default(),
+        pipeline.unwrap_or_default()
+    )
 }
 
 /// A tab's fetched details: the latest ones (see [`KEPT_MRS`]).
 pub struct Details {
     /// By MR id.
     diffs: Recent<String, Fetch<Vec<FileDiff>>>,
-    /// By job id.
-    logs: Recent<u64, Fetch<String>>,
-    /// What the MR page read, by MR id and `updated_at` (read again once the MR
-    /// changes).
-    pages: Recent<(String, String), Fetch<crate::gitlab_detail::PageData>>,
+    /// By job id and state: a job that moves on (running, then failed) has its
+    /// log read again.
+    logs: Recent<(u64, String), Fetch<String>>,
+    /// The version of the MR each diff was read for (its `updated_at`).
+    diff_versions: HashMap<String, String>,
+    /// What the MR page read, by MR id (read again once the MR changes).
+    pages: Recent<String, PageEntry>,
     /// Files unfolded, by MR id and path.
     open_files: HashSet<(String, String)>,
     /// The file to bring into view once the Changes tab shows it.
@@ -137,6 +167,7 @@ impl Default for Details {
         Self {
             diffs: Recent::new(KEPT_MRS),
             logs: Recent::new(KEPT_LOGS),
+            diff_versions: HashMap::new(),
             pages: Recent::new(KEPT_MRS),
             open_files: HashSet::new(),
             scroll_to: None,
@@ -184,7 +215,7 @@ impl Details {
 
     /// The MR page's data for `mr`: read once per version of the MR, in the
     /// background (`None` while it loads). Its diff is read along, for the threads'
-    /// code and the Changes tab.
+    /// code and the Changes tab, and again once the MR changed.
     pub fn page(
         &mut self,
         app: &App,
@@ -192,23 +223,32 @@ impl Details {
         ctx: &egui::Context,
     ) -> Option<&crate::gitlab_detail::PageData> {
         // Asked on every frame of the page: also keeps its diff among the latest.
-        if self.diffs.get_mut(&mr.id).is_none() {
+        let diff_version = mr.updated_at.clone().unwrap_or_default();
+        let diff_current = self
+            .diffs
+            .get_mut(&mr.id)
+            .is_some_and(|_| self.diff_versions.get(&mr.id) == Some(&diff_version));
+        if !diff_current {
             self.load_diff(app, &mr.id, ctx);
         }
         self.page_data(app, mr, ctx)
     }
 
     /// [`Details::page`] without the diff: what a popup of the list needs (the
-    /// commits an MR lacks), shared with the page once it opens.
+    /// commits an MR lacks), shared with the page once it opens. Read again when
+    /// the MR changes ([`page_version`]); the last data shows meanwhile.
     pub fn page_data(
         &mut self,
         app: &App,
         mr: &crate::models::TrackedMr,
         ctx: &egui::Context,
     ) -> Option<&crate::gitlab_detail::PageData> {
-        let key = (mr.id.clone(), mr.updated_at.clone().unwrap_or_default());
-        if !self.pages.contains_key(&key) {
-            self.pages.retain(|(id, _)| id != &mr.id);
+        let version = page_version(mr);
+        let stale = self
+            .pages
+            .get_mut(&mr.id)
+            .is_none_or(|entry| entry.version != version);
+        if stale {
             let fetch = if app.read_only {
                 Fetch::Ready(crate::demo::demo_page_data(mr))
             } else {
@@ -226,14 +266,36 @@ impl Details {
                     Ok(crate::gitlab_detail::fetch(target, branches).await)
                 })
             };
-            self.pages.insert(key.clone(), fetch);
+            match self.pages.get_mut(&mr.id) {
+                Some(entry) => {
+                    entry.version = version;
+                    entry.next = Some(fetch);
+                }
+                None => self.pages.insert(
+                    mr.id.clone(),
+                    PageEntry {
+                        version,
+                        shown: None,
+                        next: Some(fetch),
+                    },
+                ),
+            }
         }
-        let fetch = self.pages.get_mut(&key)?;
-        fetch.poll();
-        match fetch {
-            Fetch::Ready(data) => Some(data),
-            _ => None,
+        let entry = self.pages.get_mut(&mr.id)?;
+        if let Some(next) = &mut entry.next {
+            next.poll();
+            match next {
+                Fetch::Loading(_) => {}
+                // An internal error: the last data stays, read again on the next change.
+                Fetch::Failed(_) => entry.next = None,
+                Fetch::Ready(_) => {
+                    if let Some(Fetch::Ready(data)) = entry.next.take() {
+                        entry.shown = Some(data);
+                    }
+                }
+            }
         }
+        entry.shown.as_ref()
     }
 
     /// The project's deployments and the latest pipeline of each tracked
@@ -482,9 +544,18 @@ impl Details {
             })
         };
         self.diffs.insert(mr_id.to_string(), fetch);
+        let version = app
+            .mrs
+            .iter()
+            .find(|mr| mr.id == mr_id)
+            .and_then(|mr| mr.updated_at.clone())
+            .unwrap_or_default();
+        self.diff_versions.insert(mr_id.to_string(), version);
+        let diffs = &self.diffs;
+        self.diff_versions.retain(|id, _| diffs.contains_key(id));
     }
 
-    fn load_log(&mut self, app: &App, job_id: u64, ctx: &egui::Context) {
+    fn load_log(&mut self, app: &App, job_id: u64, status: &str, ctx: &egui::Context) {
         let fetch = if app.read_only {
             Fetch::Ready(crate::demo::demo_job_log(app, job_id))
         } else {
@@ -497,7 +568,7 @@ impl Details {
                 crate::gitlab::fetch_job_log(&url, &token, &project, job_id, LOG_LINES).await
             })
         };
-        self.logs.insert(job_id, fetch);
+        self.logs.insert((job_id, status.to_string()), fetch);
     }
 }
 
@@ -510,15 +581,17 @@ pub enum LogView<'a> {
 
 impl Details {
     /// Reads the job's log once (again after a failure, at most once a frame).
-    pub fn ensure_log(&mut self, app: &App, job_id: u64, ctx: &egui::Context) {
-        if !self.logs.contains_key(&job_id) {
-            self.load_log(app, job_id, ctx);
+    pub fn ensure_log(&mut self, app: &App, job_id: u64, status: &str, ctx: &egui::Context) {
+        let key = (job_id, status.to_string());
+        if !self.logs.contains_key(&key) {
+            self.logs.retain(|(id, _)| *id != job_id);
+            self.load_log(app, job_id, status, ctx);
         }
     }
 
     /// The job's log, once [`Details::ensure_log`] asked for it.
-    pub fn job_log(&mut self, job_id: u64) -> LogView<'_> {
-        let Some(fetch) = self.logs.get_mut(&job_id) else {
+    pub fn job_log(&mut self, job_id: u64, status: &str) -> LogView<'_> {
+        let Some(fetch) = self.logs.get_mut(&(job_id, status.to_string())) else {
             return LogView::Loading;
         };
         fetch.poll();
@@ -549,8 +622,10 @@ impl Details {
             .and_then(|p| p.jobs.iter().find(|j| j.status == "failed"))
             .map(|j| j.id);
         if let Some(job) = failed {
-            self.logs
-                .insert(job, Fetch::Ready(crate::demo::demo_job_log(app, job)));
+            self.logs.insert(
+                (job, "failed".to_string()),
+                Fetch::Ready(crate::demo::demo_job_log(app, job)),
+            );
         }
     }
 }

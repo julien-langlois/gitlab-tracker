@@ -913,6 +913,7 @@ date	Merged	Gemergt
 	What is ready to go to the next branch	Was bereit für den nächsten Branch ist
 	Show the changed files	Geänderte Dateien anzeigen
 	Reading the diff…	Diff wird gelesen…
+	The read stopped on an internal error	Das Lesen wurde wegen eines internen Fehlers abgebrochen
 	No file changed.	Keine Datei geändert.
 	Unified	Einheitlich
 	Side by side	Nebeneinander

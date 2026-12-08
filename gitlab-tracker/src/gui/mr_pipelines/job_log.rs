@@ -13,8 +13,8 @@ pub(super) fn log_panel(
     url: Option<&str>,
     max_height: f32,
 ) {
-    g.details.ensure_log(&g.app, job.id, ui.ctx());
-    let log = g.details.job_log(job.id);
+    g.details.ensure_log(&g.app, job.id, &job.status, ui.ctx());
+    let log = g.details.job_log(job.id, &job.status);
     let color = job_color(theme, &job.status);
     let narrow = ui.available_width() < 480.0;
     egui::Frame::new()
