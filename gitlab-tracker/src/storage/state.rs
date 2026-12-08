@@ -201,6 +201,20 @@ pub(super) async fn import_state_file(
     }
 }
 
+/// Why `gitlab-tracker import-state` did not import.
+#[derive(Debug, thiserror::Error)]
+pub enum ImportError {
+    #[error("No config directory")]
+    NoConfigDir,
+    #[error(transparent)]
+    Store(#[from] crate::state_db::StoreError),
+    #[error("This project is already in {}", .0.display())]
+    AlreadyThere(std::path::PathBuf),
+    /// What went wrong is in the log (each part of the import logs its own).
+    #[error("The import failed: see the log")]
+    Failed,
+}
+
 /// Imports a project's `tracker_<hash>.json` into `tracker.db` by hand
 /// (`gitlab-tracker import-state`), with its `merges_`/`owners_<hash>.json` and
 /// `gui.json`: what the first launch does on its own.
@@ -209,14 +223,13 @@ pub(super) async fn import_state_file(
 pub async fn import_state_command(
     gitlab_url: &str,
     project_id: &str,
-) -> anyhow::Result<Option<crate::state_db::ImportReport>> {
-    let config_dir = get_save_dir().ok_or_else(|| anyhow::anyhow!("No config directory"))?;
+) -> Result<Option<crate::state_db::ImportReport>, ImportError> {
+    let config_dir = get_save_dir().ok_or(ImportError::NoConfigDir)?;
     let db = crate::state_db::open_in(&config_dir).await?;
     if db.has_project(gitlab_url, project_id).await? {
-        anyhow::bail!(
-            "This project is already in {}",
-            config_dir.join(crate::state_db::DB_FILE).display()
-        );
+        return Err(ImportError::AlreadyThere(
+            config_dir.join(crate::state_db::DB_FILE),
+        ));
     }
     // The window's caches of the project, and its preferences, with it.
     #[cfg(feature = "gui")]
@@ -233,7 +246,7 @@ pub async fn import_state_command(
     import_state_file(&db, &config_dir, gitlab_url, project_id, state)
         .await
         .map(Some)
-        .ok_or_else(|| anyhow::anyhow!("The import failed: see the log"))
+        .ok_or(ImportError::Failed)
 }
 
 pub async fn save_state_async(

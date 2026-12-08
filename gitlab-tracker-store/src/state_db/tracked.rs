@@ -9,7 +9,7 @@ impl StateDb {
         &self,
         gitlab_url: &str,
         project_id: &str,
-    ) -> anyhow::Result<Option<(Vec<SavedMr>, ProjectState)>> {
+    ) -> StoreResult<Option<(Vec<SavedMr>, ProjectState)>> {
         let Some(key) = self.state_key(gitlab_url, project_id).await? else {
             return Ok(None);
         };
@@ -80,7 +80,7 @@ impl StateDb {
     }
 
     /// Every stored MR of the project, tracked or not.
-    pub(super) async fn read_stored(&self, key: i64) -> anyhow::Result<HashMap<String, Stored>> {
+    pub(super) async fn read_stored(&self, key: i64) -> StoreResult<HashMap<String, Stored>> {
         let rows = sqlx::query(
             "SELECT mr_id, position, fetched, flagged, snooze, linked_ticket, found_branches,
                     mergeability, data
@@ -117,7 +117,7 @@ impl StateDb {
         mrs: &[MrRow],
         project: &ProjectState,
         now: &str,
-    ) -> anyhow::Result<usize> {
+    ) -> StoreResult<usize> {
         self.save_inner(gitlab_url, project_id, mrs, project, now, false)
             .await
     }
@@ -129,7 +129,7 @@ impl StateDb {
         project_id: &str,
         state: SavedState,
         now: &str,
-    ) -> anyhow::Result<ImportReport> {
+    ) -> StoreResult<ImportReport> {
         let project = ProjectState {
             last_known_branches: state.last_known_branches,
             discovery_started_at: state.discovery_started_at,
@@ -153,7 +153,7 @@ impl StateDb {
         project: &ProjectState,
         now: &str,
         import: bool,
-    ) -> anyhow::Result<usize> {
+    ) -> StoreResult<usize> {
         // One save at a time: each compares with what the previous one stored.
         let mut cache = self.stored.lock().await;
         let mut tx = self.pool.begin().await?;
@@ -266,7 +266,7 @@ impl StateDb {
         gitlab_url: &str,
         project_id: &str,
         mr_id: &str,
-    ) -> anyhow::Result<Vec<Event>> {
+    ) -> StoreResult<Vec<Event>> {
         let Some(key) = self.project_key(gitlab_url, project_id).await? else {
             return Ok(vec![]);
         };

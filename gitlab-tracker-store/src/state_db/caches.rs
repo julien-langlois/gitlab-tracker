@@ -8,7 +8,7 @@ impl StateDb {
         &self,
         gitlab_url: &str,
         project_id: &str,
-    ) -> anyhow::Result<i64> {
+    ) -> StoreResult<i64> {
         sqlx::query(
             "INSERT INTO projects (gitlab_url, project_id) VALUES (?, ?)
              ON CONFLICT (gitlab_url, project_id) DO NOTHING",
@@ -19,7 +19,7 @@ impl StateDb {
         .await?;
         self.project_key(gitlab_url, project_id)
             .await?
-            .ok_or_else(|| anyhow::anyhow!("project row missing"))
+            .ok_or(StoreError::ProjectRowMissing)
     }
 
     /// Up to when the project's read `what` is complete: `None` when it was
@@ -28,7 +28,7 @@ impl StateDb {
         &self,
         key: i64,
         what: &str,
-    ) -> anyhow::Result<Option<Option<String>>> {
+    ) -> StoreResult<Option<Option<String>>> {
         Ok(
             sqlx::query_scalar("SELECT read_at FROM project_reads WHERE project = ? AND what = ?")
                 .bind(key)
@@ -43,7 +43,7 @@ impl StateDb {
         key: i64,
         what: &str,
         read_at: Option<&str>,
-    ) -> anyhow::Result<()> {
+    ) -> StoreResult<()> {
         sqlx::query(
             "INSERT INTO project_reads (project, what, read_at) VALUES (?, ?, ?)
              ON CONFLICT (project, what) DO UPDATE SET read_at = excluded.read_at",
@@ -57,7 +57,7 @@ impl StateDb {
     }
 
     /// A setting's JSON value, `None` when never saved.
-    pub async fn setting(&self, name: &str) -> anyhow::Result<Option<String>> {
+    pub async fn setting(&self, name: &str) -> StoreResult<Option<String>> {
         Ok(
             sqlx::query_scalar("SELECT value FROM settings WHERE name = ?")
                 .bind(name)
@@ -66,7 +66,7 @@ impl StateDb {
         )
     }
 
-    pub async fn set_setting(&self, name: &str, value: &str) -> anyhow::Result<()> {
+    pub async fn set_setting(&self, name: &str, value: &str) -> StoreResult<()> {
         sqlx::query(
             "INSERT INTO settings (name, value) VALUES (?, ?)
              ON CONFLICT (name) DO UPDATE SET value = excluded.value",
@@ -84,7 +84,7 @@ impl StateDb {
         &self,
         gitlab_url: &str,
         project_id: &str,
-    ) -> anyhow::Result<Option<gitlab_tracker_gitlab::history::MergeHistory>> {
+    ) -> StoreResult<Option<gitlab_tracker_gitlab::history::MergeHistory>> {
         let Some(key) = self.project_key(gitlab_url, project_id).await? else {
             return Ok(None);
         };
@@ -114,7 +114,7 @@ impl StateDb {
         project_id: &str,
         history: &gitlab_tracker_gitlab::history::MergeHistory,
         known: &gitlab_tracker_gitlab::history::MergeHistory,
-    ) -> anyhow::Result<()> {
+    ) -> StoreResult<()> {
         let key = self.project_key_or_insert(gitlab_url, project_id).await?;
         let mut tx = self.pool.begin().await?;
         for (iid, at) in &history.merged {
@@ -142,7 +142,7 @@ impl StateDb {
         &self,
         gitlab_url: &str,
         project_id: &str,
-    ) -> anyhow::Result<Option<gitlab_tracker_gitlab::history::History>> {
+    ) -> StoreResult<Option<gitlab_tracker_gitlab::history::History>> {
         use gitlab_tracker_gitlab::history::{History, Merge};
         let Some(key) = self.project_key(gitlab_url, project_id).await? else {
             return Ok(None);
@@ -222,7 +222,7 @@ impl StateDb {
         project_id: &str,
         history: &gitlab_tracker_gitlab::history::History,
         known: &gitlab_tracker_gitlab::history::History,
-    ) -> anyhow::Result<()> {
+    ) -> StoreResult<()> {
         let key = self.project_key_or_insert(gitlab_url, project_id).await?;
         let mut tx = self.pool.begin().await?;
         for (iid, m) in &history.merges {

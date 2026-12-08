@@ -20,6 +20,32 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 use std::sync::Arc;
 
+/// Why `tracker.db` could not be read or written.
+#[derive(Debug, thiserror::Error)]
+pub enum StoreError {
+    #[error("Database error: {0}")]
+    Sqlx(#[from] sqlx::Error),
+
+    /// A value could not be written as JSON for its column.
+    #[error("Invalid data: {0}")]
+    Json(#[from] serde_json::Error),
+
+    /// A project's row vanished between writing and reading it back.
+    #[error("project row missing")]
+    ProjectRowMissing,
+
+    /// The database was written by a newer gitlab-tracker: its schema is unknown
+    /// to this one, which leaves it untouched.
+    #[error(
+        "tracker.db was written by a newer version of gitlab-tracker (schema {found}, \
+         this version knows {known}): update gitlab-tracker"
+    )]
+    NewerSchema { found: i64, known: usize },
+}
+
+/// What every [`StateDb`] operation returns.
+pub type StoreResult<T> = Result<T, StoreError>;
+
 mod caches;
 mod events;
 mod tracked;
@@ -149,7 +175,7 @@ static OPEN: std::sync::LazyLock<std::sync::Mutex<HashMap<std::path::PathBuf, Ar
 /// and shared afterwards. Under test (or the `test-support` feature, for the
 /// app's tests), a fresh one each time: every test has its own runtime, which a
 /// shared pool would outlive.
-pub async fn open_in(dir: &Path) -> anyhow::Result<Arc<StateDb>> {
+pub async fn open_in(dir: &Path) -> StoreResult<Arc<StateDb>> {
     let path = dir.join(DB_FILE);
     #[cfg(not(any(test, feature = "test-support")))]
     if let Some(db) = OPEN
@@ -172,7 +198,7 @@ pub async fn open_in(dir: &Path) -> anyhow::Result<Arc<StateDb>> {
 }
 
 impl StateDb {
-    pub async fn open(path: &Path) -> anyhow::Result<Self> {
+    pub async fn open(path: &Path) -> StoreResult<Self> {
         use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode};
         use sqlx::Connection as _;
         let options = SqliteConnectOptions::new()
@@ -194,7 +220,7 @@ impl StateDb {
     }
 
     /// The project's key, `None` when it was never saved here.
-    async fn project_key(&self, gitlab_url: &str, project_id: &str) -> anyhow::Result<Option<i64>> {
+    async fn project_key(&self, gitlab_url: &str, project_id: &str) -> StoreResult<Option<i64>> {
         Ok(
             sqlx::query_scalar("SELECT id FROM projects WHERE gitlab_url = ? AND project_id = ?")
                 .bind(gitlab_url)
@@ -206,7 +232,7 @@ impl StateDb {
 
     /// The project's key when its tracked MRs were saved here (or imported):
     /// `None` for one never saved, or with only its caches here.
-    async fn state_key(&self, gitlab_url: &str, project_id: &str) -> anyhow::Result<Option<i64>> {
+    async fn state_key(&self, gitlab_url: &str, project_id: &str) -> StoreResult<Option<i64>> {
         Ok(sqlx::query_scalar(
             "SELECT id FROM projects
              WHERE gitlab_url = ? AND project_id = ? AND state_saved_at IS NOT NULL",
@@ -218,23 +244,22 @@ impl StateDb {
     }
 
     /// Whether the project has its tracked MRs here (saved or imported).
-    pub async fn has_project(&self, gitlab_url: &str, project_id: &str) -> anyhow::Result<bool> {
+    pub async fn has_project(&self, gitlab_url: &str, project_id: &str) -> StoreResult<bool> {
         Ok(self.state_key(gitlab_url, project_id).await?.is_some())
     }
 }
 
-async fn run_migrations(conn: &mut sqlx::SqliteConnection) -> anyhow::Result<()> {
+async fn run_migrations(conn: &mut sqlx::SqliteConnection) -> StoreResult<()> {
     let applied: i64 = sqlx::query_scalar("PRAGMA user_version")
         .fetch_one(&mut *conn)
         .await?;
     // A newer version wrote it (the user went back to an older binary): its
     // schema is unknown here, and writing to it could lose data.
     if applied > MIGRATIONS.len() as i64 {
-        anyhow::bail!(
-            "tracker.db was written by a newer version of gitlab-tracker (schema {applied}, \
-             this version knows {}): update gitlab-tracker",
-            MIGRATIONS.len()
-        );
+        return Err(StoreError::NewerSchema {
+            found: applied,
+            known: MIGRATIONS.len(),
+        });
     }
     for (version, sql) in MIGRATIONS.iter().enumerate().skip(applied.max(0) as usize) {
         let mut tx = sqlx::Connection::begin(&mut *conn).await?;

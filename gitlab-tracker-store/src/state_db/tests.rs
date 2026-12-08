@@ -50,7 +50,10 @@ async fn a_database_from_a_newer_version_is_left_untouched() {
         .await
         .err()
         .expect("refused");
-    assert!(err.to_string().contains("newer version"), "{err}");
+    assert!(
+        matches!(err, StoreError::NewerSchema { found, .. } if found == newer as i64),
+        "{err}"
+    );
     let _ = std::fs::remove_dir_all(&dir);
 }
 

@@ -20,7 +20,7 @@ test-support = []
 [dependencies]
 gitlab-tracker-core.workspace = true
 gitlab-tracker-gitlab.workspace = true
-anyhow.workspace = true
+thiserror.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sqlx.workspace = true

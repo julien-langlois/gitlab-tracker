@@ -104,7 +104,7 @@ impl ProjectStore {
 
 #[cfg(feature = "gui")]
 /// The value, an error logged.
-pub(super) fn log_err<T>(result: anyhow::Result<T>) -> Option<T> {
+pub(super) fn log_err<T>(result: crate::state_db::StoreResult<T>) -> Option<T> {
     result
         .map_err(|e| tracing::error!(error = %e, "tracker.db"))
         .ok()

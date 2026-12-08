@@ -8,7 +8,7 @@ pub(super) async fn write_mr(
     id: &str,
     s: &Stored,
     now: &str,
-) -> anyhow::Result<()> {
+) -> StoreResult<()> {
     let d: MrData = serde_json::from_str(&s.data).unwrap_or_default();
     sqlx::query(
         "INSERT INTO mrs (project, mr_id, position, fetched, title, state, author, assignee,
@@ -64,7 +64,7 @@ pub(super) async fn write_details(
     key: i64,
     id: &str,
     s: &Stored,
-) -> anyhow::Result<()> {
+) -> StoreResult<()> {
     let d: MrData = serde_json::from_str(&s.data).unwrap_or_default();
     sqlx::query("DELETE FROM mr_labels WHERE project = ? AND mr_id = ?")
         .bind(key)
@@ -147,7 +147,7 @@ pub(super) async fn write_events(
     id: &str,
     events: &[Event],
     now: &str,
-) -> anyhow::Result<()> {
+) -> StoreResult<()> {
     for e in events {
         sqlx::query(
             "INSERT INTO mr_events (project, mr_id, seen_at, at, kind, actor, subject,
