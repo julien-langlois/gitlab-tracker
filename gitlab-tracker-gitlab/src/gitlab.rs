@@ -81,14 +81,7 @@ const MERGEABILITY_RETRY_DELAY_SECS: u64 = 2;
 /// semaphore permit forever.
 pub fn http_client() -> &'static reqwest::Client {
     static CLIENT: std::sync::OnceLock<reqwest::Client> = std::sync::OnceLock::new();
-    CLIENT.get_or_init(|| {
-        reqwest::Client::builder()
-            .connect_timeout(Duration::from_secs(10))
-            .redirect(gitlab_tracker_core::http::same_origin_redirects())
-            .timeout(Duration::from_secs(30))
-            .build()
-            .unwrap_or_default()
-    })
+    CLIENT.get_or_init(|| gitlab_tracker_core::http::token_client(Duration::from_secs(30)))
 }
 
 /// What GitLab says about a project, read when the window adds it.

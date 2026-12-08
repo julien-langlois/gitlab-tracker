@@ -25,12 +25,7 @@ pub use keyring::get_or_prompt_token;
 /// Checks a Redmine token against its instance (the window's project form), before
 /// it is saved: [`TrackerError::Auth`] when refused.
 pub async fn check_token(redmine_url: &str, token: &str) -> Result<(), TrackerError> {
-    let http = reqwest::Client::builder()
-        .connect_timeout(std::time::Duration::from_secs(10))
-        .redirect(gitlab_tracker_core::http::same_origin_redirects())
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .unwrap_or_default();
+    let http = gitlab_tracker_core::http::token_client(std::time::Duration::from_secs(20));
     client::check_token(&http, redmine_url, token).await
 }
 
@@ -86,12 +81,7 @@ impl RedmineProvider {
             ticket_patterns: detector::compile_patterns(&config.ticket_patterns),
             config,
             token,
-            http: reqwest::Client::builder()
-                .connect_timeout(std::time::Duration::from_secs(10))
-                .redirect(gitlab_tracker_core::http::same_origin_redirects())
-                .timeout(std::time::Duration::from_secs(30))
-                .build()
-                .unwrap_or_default(),
+            http: gitlab_tracker_core::http::token_client(std::time::Duration::from_secs(30)),
             list_spent_hours: AtomicU8::new(LIST_UNKNOWN),
         }
     }

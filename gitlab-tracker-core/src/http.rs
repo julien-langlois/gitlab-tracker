@@ -28,6 +28,31 @@ pub fn same_origin_redirects() -> reqwest::redirect::Policy {
     })
 }
 
+/// A client for an API that authenticates with a custom header: redirects only
+/// within the server ([`same_origin_redirects`]), 10 s to connect, `timeout` for
+/// the whole request.
+///
+/// Should it fail to set up (TLS backend), the fallback keeps the timeouts and
+/// follows no redirect at all: reqwest's default client has no timeout and
+/// would follow a redirect to another server with the token.
+pub fn token_client(timeout: std::time::Duration) -> reqwest::Client {
+    let builder = || {
+        reqwest::Client::builder()
+            .connect_timeout(std::time::Duration::from_secs(10))
+            .timeout(timeout)
+    };
+    builder()
+        .redirect(same_origin_redirects())
+        .build()
+        .unwrap_or_else(|error| {
+            tracing::error!(error = %error, "HTTP client setup failed — redirects off");
+            builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .build()
+                .unwrap_or_default()
+        })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -56,10 +81,7 @@ mod tests {
     async fn redirect_to_another_server_is_refused() {
         // 127.0.0.2 is another host than 127.0.0.1: the token must not follow.
         let (url, server) = redirecting_server("http://127.0.0.2:9/steal".into()).await;
-        let client = reqwest::Client::builder()
-            .redirect(same_origin_redirects())
-            .build()
-            .unwrap();
+        let client = token_client(std::time::Duration::from_secs(5));
         let err = client
             .get(&url)
             .header("PRIVATE-TOKEN", "secret")
