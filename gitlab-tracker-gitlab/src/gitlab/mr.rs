@@ -313,7 +313,9 @@ pub async fn fetch_gitlab_data<E: From<GitlabEvent> + Send + 'static>(
     // (GitLab bumps `updated_at` on any edit to these fields), refresh otherwise.
     // This avoids holding a stale "Draft: TITLE" after the draft prefix is removed,
     // while still saving the extra JSON parsing work on unchanged MRs.
-    let title = if updated_at_unchanged {
+    // `[R]` reads them again even so.
+    let fields_fresh = updated_at_unchanged && !cached.cache_policy.fields_stale();
+    let title = if fields_fresh {
         cached
             .title
             // State files written before `MrStatus::Error(String)` stored the fetch
@@ -324,7 +326,7 @@ pub async fn fetch_gitlab_data<E: From<GitlabEvent> + Send + 'static>(
         mr.title
     };
 
-    let description = if updated_at_unchanged {
+    let description = if fields_fresh {
         cached
             .description
             .unwrap_or_else(|| mr.description.unwrap_or_default())
@@ -332,7 +334,7 @@ pub async fn fetch_gitlab_data<E: From<GitlabEvent> + Send + 'static>(
         mr.description.unwrap_or_default()
     };
 
-    let labels = if updated_at_unchanged {
+    let labels = if fields_fresh {
         cached
             .labels
             .unwrap_or_else(|| mr.labels.unwrap_or_default())
@@ -400,14 +402,13 @@ pub async fn fetch_gitlab_data<E: From<GitlabEvent> + Send + 'static>(
     // the commit count and the fingerprints used to recognise copies.
     let cached_diff_stats_valid =
         diff_stats_cache_valid(cached.diff_stats.as_ref(), &cached.commits);
-    let (diff_stats, commits) =
-        if updated_at.is_some() && updated_at == cached.updated_at && cached_diff_stats_valid {
-            (cached.diff_stats.clone(), cached.commits.clone())
-        } else {
-            let commits = fetch_mr_commits(ctx, mr_id).await.unwrap_or_default();
-            let count = u32::try_from(commits.len()).unwrap_or(u32::MAX);
-            (fetch_diff_stats(ctx, mr_id, count).await, commits)
-        };
+    let (diff_stats, commits) = if fields_fresh && cached_diff_stats_valid {
+        (cached.diff_stats.clone(), cached.commits.clone())
+    } else {
+        let commits = fetch_mr_commits(ctx, mr_id).await.unwrap_or_default();
+        let count = u32::try_from(commits.len()).unwrap_or(u32::MAX);
+        (fetch_diff_stats(ctx, mr_id, count).await, commits)
+    };
 
     // The merge / squash commit never changes for a given SHA: fetched once.
     let landed_fingerprint = match &sha {

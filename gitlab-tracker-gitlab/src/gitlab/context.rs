@@ -99,10 +99,18 @@ impl CachePolicy {
     pub fn pipelines_stale(&self) -> bool {
         matches!(
             self,
-            CachePolicy::Signals {
-                pipelines: true,
-                ..
-            }
+            CachePolicy::ForceAll
+                | CachePolicy::Signals {
+                    pipelines: true,
+                    ..
+                }
         )
+    }
+
+    /// Returns `true` when what is otherwise kept while `updated_at` stays the
+    /// same (title, description, labels, diff stats and commits) must be read
+    /// again.
+    pub fn fields_stale(&self) -> bool {
+        matches!(self, CachePolicy::ForceAll)
     }
 }

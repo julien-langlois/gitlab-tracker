@@ -474,3 +474,67 @@ async fn a_failed_refs_read_keeps_the_branches_the_mr_was_on() {
         }
     }
 }
+#[tokio::test]
+async fn a_manual_refresh_reads_again_what_an_unchanged_mr_keeps() {
+    fn route(path: &str, _body: &str) -> String {
+        let p = path.split('?').next().unwrap();
+        if p.ends_with("/merge_requests") {
+            serde_json::json!([{
+                "iid": 5, "title": "new", "state": "opened",
+                "detailed_merge_status": "mergeable",
+                "updated_at": "2026-12-01T10:00:00Z"
+            }])
+            .to_string()
+        } else if p.ends_with("/changes") {
+            r#"{"changes": []}"#.into()
+        } else if p.ends_with("/api/graphql") {
+            NOT_FOUND.into()
+        } else {
+            "[]".into()
+        }
+    }
+    let cached = |policy| CachedMrData {
+        title: Some("old".into()),
+        updated_at: Some("2026-12-01T10:00:00Z".into()),
+        // A finished pipeline: kept while the MR does not change.
+        pipelines: vec![Pipeline {
+            id: 1,
+            status: crate::models::PipelineState::Failed,
+            created_at: Some("2026-12-01T09:00:00Z".into()),
+            jobs: vec![crate::models::PipelineJob::default()],
+            ..Pipeline::default()
+        }],
+        cache_policy: policy,
+        ..CachedMrData::default()
+    };
+    let read = |policy| async move {
+        let (url, seen) = fake_gitlab(route).await;
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        spawn_mr_fetches(
+            ctx(&url),
+            vec![("5".into(), cached(policy))],
+            Arc::new(Semaphore::new(1)),
+            tx,
+        );
+        loop {
+            let event = tokio::time::timeout(std::time::Duration::from_secs(5), rx.recv())
+                .await
+                .expect("the MR is loaded")
+                .unwrap();
+            if let GitlabEvent::MrLoaded(data) = event {
+                let seen = seen.lock().unwrap().clone();
+                break (data.data.title, seen);
+            }
+        }
+    };
+    let pipelines_read = |seen: &[String]| seen.iter().any(|p| p.contains("pipelines"));
+
+    // An automatic cycle trusts the cache of an MR that did not change…
+    let (title, seen) = read(CachePolicy::Normal).await;
+    assert_eq!(title, "old");
+    assert!(!pipelines_read(&seen));
+    // …[R] reads it all again (a job retried leaves `updated_at` as it was).
+    let (title, seen) = read(CachePolicy::ForceAll).await;
+    assert_eq!(title, "new");
+    assert!(pipelines_read(&seen), "{seen:?}");
+}
