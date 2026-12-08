@@ -79,7 +79,7 @@ impl ProjectForm {
         let (done, rx) = std::sync::mpsc::channel();
         let ctx = self.ctx.clone();
         match self.mode.clone() {
-            Mode::New => {
+            mode @ (Mode::New | Mode::Edit { .. }) => {
                 let checked = match check(&self.url, &self.project_id, &self.name, &self.branches) {
                     Ok(checked) => checked,
                     Err(errors) => {
@@ -106,12 +106,51 @@ impl ProjectForm {
                     make_active: self.make_active,
                 };
                 tokio::spawn(async move {
-                    let result = if dry_run {
-                        Done::Checked(check_new(request).await)
-                    } else {
-                        Done::Saved(add_new(request).await.map(Box::new))
+                    let result = match mode {
+                        _ if dry_run => Done::Checked(check_new(request).await),
+                        Mode::Edit { entry } => {
+                            Done::Saved(save_edit(request, *entry).await.map(Box::new))
+                        }
+                        _ => Done::Saved(add_new(request).await.map(Box::new)),
                     };
                     let _ = done.send(result);
+                    ctx.request_repaint();
+                });
+            }
+            Mode::Replace { entry, kind } => {
+                let secure = gitlab_tracker_core::secrets::is_secure_url;
+                let (typed, slot, url_ok) = match kind {
+                    Kind::Gitlab => (&self.token, Slot::Token, secure(&entry.gitlab_url)),
+                    Kind::Redmine => (
+                        &self.redmine_token,
+                        Slot::RedmineToken,
+                        entry.tracker.as_ref().is_some_and(|t| secure(&t.url)),
+                    ),
+                };
+                if typed.trim().is_empty() {
+                    self.problems = vec![Problem::local(
+                        Some(slot),
+                        tl("Type the new one: the saved one no longer works."),
+                    )];
+                    return;
+                }
+                if !url_ok {
+                    self.problems = vec![Problem::local(
+                        None,
+                        tl("The URL starts with https:// (http:// only for this machine): the token must not cross the network unencrypted."),
+                    )];
+                    return;
+                }
+                let (token, redmine_token) = match kind {
+                    Kind::Gitlab => (self.token.clone(), Zeroizing::default()),
+                    Kind::Redmine => (Zeroizing::default(), self.redmine_token.clone()),
+                };
+                tokio::spawn(async move {
+                    let _ = done.send(Done::Saved(
+                        save_tokens(*entry, token, redmine_token)
+                            .await
+                            .map(Box::new),
+                    ));
                     ctx.request_repaint();
                 });
             }

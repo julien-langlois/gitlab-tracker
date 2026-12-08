@@ -2583,3 +2583,47 @@ file size unit	TB	To
 	GitLab Tracker could not open its window	GitLab Tracker n'a pas pu ouvrir sa fenêtre
 	Error: {error}	Erreur : {error}
 	Logs: {logs}	Journaux : {logs}
+	Edit	Modifier
+	Remove {project}?	Retirer {project} ?
+	Its tab closes and it leaves projects.toml. Everything this computer kept of it is deleted: its tracked MRs, flags and notes, their history and its statistics. Adding it again starts from nothing.	Son onglet se ferme et il quitte projects.toml. Tout ce que cet ordinateur en a gardé est supprimé : ses MR suivies, drapeaux et notes, leur historique et ses statistiques. L'ajouter à nouveau repart de zéro.
+	Its local data is deleted and cannot be recovered	Ses données locales sont supprimées et ne pourront pas être récupérées
+	Remove for good	Retirer définitivement
+	Edit this project…	Modifier ce projet…
+	Remove this project…	Retirer ce projet…
+	Replace the token	Remplacer le jeton
+	Replace the API key	Remplacer la clé d'API
+	Edit {project}	Modifier {project}
+	Checked with GitLab before it replaces the saved one in the OS keyring.	Vérifié auprès de GitLab avant de remplacer celui enregistré dans le trousseau du système.
+	Checked with GitLab, then saved to projects.toml: its tab reloads.	Vérifié auprès de GitLab, puis enregistré dans projects.toml : son onglet se recharge.
+	Save and refresh	Enregistrer et actualiser
+	Fixed: the local history belongs to it. Another project is added as a new one.	Fixe : l'historique local lui appartient. Un autre projet s'ajoute comme un nouveau.
+	GitLab refused the saved token of {url}: it expired or was revoked. The new one replaces it in the OS keyring, for every project on this instance.	GitLab a refusé le jeton enregistré pour {url} : il a expiré ou a été révoqué. Le nouveau le remplace dans le trousseau du système, pour tous les projets de cette instance.
+	New personal access token	Nouveau jeton d'accès personnel
+	Scope read_api; saved in the OS keyring in place of the old one, never in a file.	Portée read_api ; enregistré dans le trousseau du système à la place de l'ancien, jamais dans un fichier.
+	Create a token on GitLab	Créer un jeton sur GitLab
+	The ticket tracker {url} refused the saved API key: it changed or was revoked. The new one replaces it in the OS keyring, for every project using this tracker.	Le suivi des tickets {url} a refusé la clé d'API enregistrée : elle a changé ou a été révoquée. La nouvelle la remplace dans le trousseau du système, pour tous les projets qui l'utilisent.
+	New API key	Nouvelle clé d'API
+	My account › API access key; saved in the OS keyring in place of the old one.	Mon compte › Clé d'accès API ; enregistrée dans le trousseau du système à la place de l'ancienne.
+	Open my account on the tracker	Ouvrir mon compte sur le suivi des tickets
+	Type the new one: the saved one no longer works.	Saisissez le nouveau : celui enregistré ne fonctionne plus.
+	The URL starts with https:// (http:// only for this machine): the token must not cross the network unencrypted.	L'URL commence par https:// (http:// seulement pour cette machine) : le jeton ne doit pas traverser le réseau en clair.
+	The project is no longer in projects.toml: add it again.	Le projet n'est plus dans projects.toml : ajoutez-le à nouveau.
+	GitLab refused the token	GitLab a refusé le jeton
+	{url} answered 401: the token expired or was revoked. Nothing refreshes on its own until it is replaced; what you see is from the last refresh.	{url} a répondu 401 : le jeton a expiré ou a été révoqué. Rien ne s'actualise de lui-même tant qu'il n'est pas remplacé ; ce que vous voyez date de la dernière actualisation.
+	{tracker} refused the API key	{tracker} a refusé la clé d'API
+	The tickets keep the copies read before, until the key is replaced.	Les tickets gardent les copies lues auparavant, jusqu'à ce que la clé soit remplacée.
+	Token replaced: refreshing…	Jeton remplacé : actualisation…
+	Project saved	Projet enregistré
+	Reloading {project}…	Rechargement de {project}…
+	{project} reloaded	{project} rechargé
+	Open another project first: the window always shows one.	Ouvrez d'abord un autre projet : la fenêtre en affiche toujours un.
+	The demo changes nothing on disk.	La démo ne modifie rien sur le disque.
+	{project} removed, its local data deleted	{project} retiré, ses données locales supprimées
+	Keys in the keyring	Clés dans le trousseau
+	GitLab token	Jeton GitLab
+	Ticket tracker's key	Clé du suivi des tickets
+	Also delete the GitLab token	Supprimer aussi le jeton GitLab
+	Also delete the ticket tracker's key	Supprimer aussi la clé du suivi des tickets
+	Kept: other projects use it	Gardé : d'autres projets l'utilisent
+	Deleted too	Supprimé aussi
+	Kept	Gardé

@@ -8,7 +8,11 @@
 //!   (GitLab's name and default branch then fill the empty fields' hints);
 //!   **Add** checks again and saves;
 //! * **tokens** — a project of `projects.toml` whose token is missing: asked here,
-//!   since the window has no terminal to prompt in.
+//!   since the window has no terminal to prompt in;
+//! * **replace** — a new GitLab token for an instance that refused the saved one
+//!   (401: expired or revoked), checked before it replaces it in the keyring;
+//! * **edit** — a project of `projects.toml`: its name, branches and ticket
+//!   tracker. The GitLab project itself stays, its local history is its own.
 //!
 //! Both are drawn in the dialogs' shell (header, body, footer): [`ProjectForm::body`]
 //! and [`ProjectForm::footer`]. With no project configured, `gitlab-tracker gui`
@@ -53,11 +57,19 @@ pub enum Mode {
         gitlab: bool,
         redmine: bool,
     },
+    /// A new token of `kind` for `entry`'s GitLab or ticket tracker: the saved
+    /// one was refused.
+    Replace {
+        entry: Box<ProjectEntry>,
+        kind: Kind,
+    },
+    /// `entry`, to change: its name, tracked branches and ticket tracker.
+    Edit { entry: Box<ProjectEntry> },
 }
 
 /// Which token a field is for.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-enum Kind {
+pub enum Kind {
     Gitlab,
     #[cfg_attr(not(feature = "redmine"), allow(dead_code))]
     Redmine,
@@ -186,7 +198,7 @@ pub enum Outcome {
 
 impl ProjectForm {
     pub fn new(ctx: &egui::Context, mode: Mode) -> Self {
-        let form = Self {
+        let mut form = Self {
             mode,
             url: "https://gitlab.com".into(),
             project_id: String::new(),
@@ -204,9 +216,24 @@ impl ProjectForm {
             tracker_open: false,
             ctx: ctx.clone(),
         };
+        // An edit starts from what is saved.
+        if let Mode::Edit { entry } = &form.mode {
+            form.url = entry.gitlab_url.clone();
+            form.project_id = entry.project_id.clone();
+            form.name = entry.name.clone().unwrap_or_default();
+            form.branches = entry
+                .tracked_branches
+                .as_ref()
+                .map(|b| b.join(", "))
+                .unwrap_or_default();
+            #[cfg(feature = "redmine")]
+            if let Some(t) = entry.tracker.as_ref().filter(|t| is_redmine(&t.provider)) {
+                form.redmine_url = t.url.clone();
+            }
+        }
         // The instances of the projects already configured: their tokens are
         // looked up at once, so the form says which ones need no typing.
-        if matches!(form.mode, Mode::New) {
+        if matches!(form.mode, Mode::New | Mode::Edit { .. }) {
             let known = form.known.clone();
             let ctx = ctx.clone();
             tokio::spawn(async move {
@@ -241,9 +268,14 @@ impl ProjectForm {
         }
     }
 
-    /// Whether it asks for the tokens of a configured project.
-    pub fn is_tokens(&self) -> bool {
-        matches!(self.mode, Mode::Tokens { .. })
+    /// What the form asks for.
+    pub fn mode(&self) -> &Mode {
+        &self.mode
+    }
+
+    /// The GitLab token typed, trimmed (empty when none was).
+    pub fn typed_token(&self) -> Zeroizing<String> {
+        Zeroizing::new(self.token.trim().to_string())
     }
 
     /// Whether a check is running: the dialog stays open meanwhile.
@@ -252,10 +284,24 @@ impl ProjectForm {
     }
 
     /// The window title for this form.
-    pub fn title(&self) -> &'static str {
-        match self.mode {
-            Mode::New => tl("Add a project"),
-            Mode::Tokens { .. } => tl("Tokens needed"),
+    pub fn title(&self) -> String {
+        match &self.mode {
+            Mode::New => tl("Add a project").to_string(),
+            Mode::Tokens { .. } => tl("Tokens needed").to_string(),
+            Mode::Replace {
+                kind: Kind::Gitlab, ..
+            } => tl("Replace the token").to_string(),
+            Mode::Replace {
+                kind: Kind::Redmine,
+                ..
+            } => tl("Replace the API key").to_string(),
+            Mode::Edit { entry } => tf(
+                "Edit {project}",
+                &[(
+                    "project",
+                    entry.name.as_deref().unwrap_or(&entry.project_id),
+                )],
+            ),
         }
     }
 
@@ -266,6 +312,12 @@ impl ProjectForm {
                 tl("Nothing is saved until GitLab has accepted the project and the token.")
             }
             Mode::Tokens { .. } => tl("Saved in the OS keyring, never in a file."),
+            Mode::Replace { .. } => {
+                tl("Checked with GitLab before it replaces the saved one in the OS keyring.")
+            }
+            Mode::Edit { .. } => {
+                tl("Checked with GitLab, then saved to projects.toml: its tab reloads.")
+            }
         }
     }
 
@@ -274,6 +326,8 @@ impl ProjectForm {
         match self.mode {
             Mode::New => Icon::Plus,
             Mode::Tokens { .. } => Icon::Shield,
+            Mode::Replace { .. } => Icon::Key,
+            Mode::Edit { .. } => Icon::Pencil,
         }
     }
 
@@ -347,7 +401,8 @@ impl ProjectForm {
         let busy = self.is_busy();
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.add_enabled_ui(!busy, |ui| match self.mode.clone() {
-            Mode::New => self.new_fields(ui, theme),
+            Mode::New | Mode::Edit { .. } => self.new_fields(ui, theme),
+            Mode::Replace { entry, kind } => self.replace_fields(ui, theme, &entry, kind),
             Mode::Tokens {
                 entry,
                 gitlab,
@@ -382,8 +437,12 @@ impl ProjectForm {
             ui.add_enabled_ui(!busy, |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 match self.mode {
-                    Mode::New => {
-                        if button(ui, theme, Some(Icon::Plus), tl("Add"), true).clicked() {
+                    Mode::New | Mode::Edit { .. } => {
+                        let (icon, label) = match self.mode {
+                            Mode::Edit { .. } => (None, tl("Save")),
+                            _ => (Some(Icon::Plus), tl("Add")),
+                        };
+                        if button(ui, theme, icon, label, true).clicked() {
                             self.submit(false);
                         }
                         let check = button(ui, theme, Some(Icon::Shield), tl("Check"), false);
@@ -393,6 +452,11 @@ impl ProjectForm {
                     }
                     Mode::Tokens { .. } => {
                         if button(ui, theme, None, tl("Save and open"), true).clicked() {
+                            self.submit(false);
+                        }
+                    }
+                    Mode::Replace { .. } => {
+                        if button(ui, theme, None, tl("Save and refresh"), true).clicked() {
                             self.submit(false);
                         }
                     }

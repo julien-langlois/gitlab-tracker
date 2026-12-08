@@ -138,6 +138,15 @@ no state of its own beyond what the views need (page, panels, text being edited)
   the background (`load_project`); a project without its token comes back as
   `Loaded::NeedsTokens` and opens the project form (`gui/setup.rs`) instead of
   prompting: the window turns `secrets::set_interactive(false)` on at start.
+* **Changing projects** (`gui/project_admin.rs`). A replaced GitLab token is
+  set on every open tab of its instance (`App::token`, then a full cycle); a
+  replaced tracker key or an edited project reloads the tab (`reload_tab`: a
+  parked tab gets a loading slot, the shown one stays until its new session is
+  swapped in by `poll_reload`). A removed project's tab closes (its writer
+  flushed) before `storage::remove_project` deletes its rows (`tracker.db`,
+  `stats.db`, both vacuumed), its JSON files and, when asked, its keys.
+  `App::token_refused` / `tracker_key_refused` come from a `401` / an
+  `Auth` error; the first pauses the timed refreshes and the sentinel.
 * **On-demand reads.** What the refresh cycle does not keep is read when a view
   asks for it and cached per tab in `gui/details.rs`: an MR's diff, a job's log,
   and the MR page's data (`gitlab_detail.rs`: merge checks, approval rules, full
@@ -250,7 +259,7 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     ├── sentinel.rs      # Sentinel: light updated_after / events checks between refreshes → targeted re-reads
     ├── events.rs        # Keyboard & mouse dispatch (Normal / Insert / popups), shared with demo mode
     ├── storage.rs       # Configuration types (ProjectEntry…); the rest in storage/:
-    ├── storage/         # projects_file, projects (active, add, saves), tokens, config_dir, project_store, state
+    ├── storage/         # projects_file, projects (active, add, saves), remove, tokens, config_dir, project_store, state
     ├── owners.rs        # Reviewer suggestions; owners/: codeowners, suggest, read (from GitLab)
     ├── gitlab_detail.rs # On-demand reads' types; gitlab_detail/: mr_reads, project_types, project_reads, history_reads
     ├── config.rs        # AppConfig, label colours & wildcard matching, VisibleColumns, activity badge

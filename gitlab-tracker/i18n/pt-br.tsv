@@ -2583,3 +2583,47 @@ file size unit	TB	TB
 	GitLab Tracker could not open its window	O GitLab Tracker não conseguiu abrir sua janela
 	Error: {error}	Erro: {error}
 	Logs: {logs}	Logs: {logs}
+	Edit	Editar
+	Remove {project}?	Remover {project}?
+	Its tab closes and it leaves projects.toml. Everything this computer kept of it is deleted: its tracked MRs, flags and notes, their history and its statistics. Adding it again starts from nothing.	A aba dele fecha e ele sai do projects.toml. Tudo o que este computador guardou dele é apagado: as MRs acompanhadas, marcações e notas, o histórico delas e as estatísticas. Adicioná-lo de novo começa do zero.
+	Its local data is deleted and cannot be recovered	Os dados locais dele são apagados e não poderão ser recuperados
+	Remove for good	Remover definitivamente
+	Edit this project…	Editar este projeto…
+	Remove this project…	Remover este projeto…
+	Replace the token	Substituir o token
+	Replace the API key	Substituir a chave de API
+	Edit {project}	Editar {project}
+	Checked with GitLab before it replaces the saved one in the OS keyring.	Verificado com o GitLab antes de substituir o salvo no chaveiro do sistema.
+	Checked with GitLab, then saved to projects.toml: its tab reloads.	Verificado com o GitLab e salvo no projects.toml: a aba dele recarrega.
+	Save and refresh	Salvar e atualizar
+	Fixed: the local history belongs to it. Another project is added as a new one.	Fixo: o histórico local pertence a ele. Outro projeto é adicionado como um novo.
+	GitLab refused the saved token of {url}: it expired or was revoked. The new one replaces it in the OS keyring, for every project on this instance.	O GitLab recusou o token salvo de {url}: ele expirou ou foi revogado. O novo o substitui no chaveiro do sistema, para todos os projetos desta instância.
+	New personal access token	Novo token de acesso pessoal
+	Scope read_api; saved in the OS keyring in place of the old one, never in a file.	Escopo read_api; salvo no chaveiro do sistema no lugar do antigo, nunca em um arquivo.
+	Create a token on GitLab	Criar um token no GitLab
+	The ticket tracker {url} refused the saved API key: it changed or was revoked. The new one replaces it in the OS keyring, for every project using this tracker.	O rastreador de tickets {url} recusou a chave de API salva: ela mudou ou foi revogada. A nova a substitui no chaveiro do sistema, para todos os projetos que o usam.
+	New API key	Nova chave de API
+	My account › API access key; saved in the OS keyring in place of the old one.	Minha conta › Chave de acesso à API; salva no chaveiro do sistema no lugar da antiga.
+	Open my account on the tracker	Abrir minha conta no rastreador
+	Type the new one: the saved one no longer works.	Digite o novo: o salvo não funciona mais.
+	The URL starts with https:// (http:// only for this machine): the token must not cross the network unencrypted.	A URL começa com https:// (http:// só para esta máquina): o token não deve atravessar a rede sem criptografia.
+	The project is no longer in projects.toml: add it again.	O projeto não está mais no projects.toml: adicione-o de novo.
+	GitLab refused the token	O GitLab recusou o token
+	{url} answered 401: the token expired or was revoked. Nothing refreshes on its own until it is replaced; what you see is from the last refresh.	{url} respondeu 401: o token expirou ou foi revogado. Nada se atualiza sozinho até ele ser substituído; o que você vê é da última atualização.
+	{tracker} refused the API key	O {tracker} recusou a chave de API
+	The tickets keep the copies read before, until the key is replaced.	Os tickets mantêm as cópias lidas antes, até a chave ser substituída.
+	Token replaced: refreshing…	Token substituído: atualizando…
+	Project saved	Projeto salvo
+	Reloading {project}…	Recarregando {project}…
+	{project} reloaded	{project} recarregado
+	Open another project first: the window always shows one.	Abra outro projeto primeiro: a janela sempre mostra um.
+	The demo changes nothing on disk.	A demonstração não altera nada no disco.
+	{project} removed, its local data deleted	{project} removido, os dados locais dele apagados
+	Keys in the keyring	Chaves no chaveiro
+	GitLab token	Token do GitLab
+	Ticket tracker's key	Chave do rastreador de tickets
+	Also delete the GitLab token	Apagar também o token do GitLab
+	Also delete the ticket tracker's key	Apagar também a chave do rastreador de tickets
+	Kept: other projects use it	Mantido: outros projetos o usam
+	Deleted too	Apagado também
+	Kept	Mantido

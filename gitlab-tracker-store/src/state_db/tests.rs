@@ -222,3 +222,33 @@ async fn projects_are_kept_apart() {
     assert!(db.load(URL, "3").await.unwrap().is_none());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[tokio::test]
+async fn forgetting_a_project_deletes_its_rows_and_leaves_the_others() {
+    let (db, dir) = db().await;
+    let now = "2026-11-20T10:00:00Z";
+    for project in ["1", "2"] {
+        db.save(URL, project, &[mr("7")], &ProjectState::default(), now)
+            .await
+            .unwrap();
+    }
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(!db.has_project(URL, "1").await.unwrap());
+    assert!(db.load(URL, "1").await.unwrap().is_none());
+    assert!(db.has_project(URL, "2").await.unwrap());
+    let rows: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM mrs")
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 1, "only the other project's MR is left");
+    let events: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM mr_events WHERE project NOT IN (SELECT id FROM projects)",
+    )
+    .fetch_one(&db.pool)
+    .await
+    .unwrap();
+    assert_eq!(events, 0, "its history went with it");
+    // Saved again afterwards: a new project, from nothing.
+    assert!(!db.forget_project(URL, "1").await.unwrap());
+    let _ = std::fs::remove_dir_all(&dir);
+}

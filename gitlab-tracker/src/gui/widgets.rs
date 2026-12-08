@@ -209,6 +209,26 @@ fn kit_button(icon: Option<Icon>, text: &str, primary: bool) -> kit::Button<'_> 
     }
 }
 
+/// A quiet button of a row (the kit's ghost variant): `text` beside `icon`.
+pub fn row_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {
+    ui.add(
+        kit::Button::new(text)
+            .variant(kit::Variant::Ghost)
+            .icon(move |painter, rect, tint| icons::paint(painter, rect, icon, tint)),
+    )
+}
+
+/// A button for an action that destroys (the kit's danger variant).
+pub fn danger_button(ui: &mut Ui, icon: Option<Icon>, text: &str) -> egui::Response {
+    let button = kit::Button::new(text).variant(kit::Variant::Danger);
+    ui.add(match icon {
+        Some(icon) => {
+            button.icon(move |painter, rect, tint| icons::paint(painter, rect, icon, tint))
+        }
+        None => button,
+    })
+}
+
 /// A secondary button that opens a page in the browser: its icon, its text,
 /// then a small arrow out of a box, so it reads as leaving the window.
 pub fn link_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {

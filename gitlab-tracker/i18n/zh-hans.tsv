@@ -2583,3 +2583,47 @@ file size unit	TB	TB
 	GitLab Tracker could not open its window	GitLab Tracker 无法打开窗口
 	Error: {error}	错误：{error}
 	Logs: {logs}	日志：{logs}
+	Edit	编辑
+	Remove {project}?	移除 {project}？
+	Its tab closes and it leaves projects.toml. Everything this computer kept of it is deleted: its tracked MRs, flags and notes, their history and its statistics. Adding it again starts from nothing.	它的标签页会关闭，并从 projects.toml 中移除。这台电脑为它保存的一切都会被删除：跟踪的 MR、标记和备注、它们的历史以及统计数据。再次添加时将从零开始。
+	Its local data is deleted and cannot be recovered	它的本地数据将被删除，且无法恢复
+	Remove for good	永久移除
+	Edit this project…	编辑此项目…
+	Remove this project…	移除此项目…
+	Replace the token	替换令牌
+	Replace the API key	替换 API 密钥
+	Edit {project}	编辑 {project}
+	Checked with GitLab before it replaces the saved one in the OS keyring.	先经 GitLab 验证，再替换系统密钥环中已保存的令牌。
+	Checked with GitLab, then saved to projects.toml: its tab reloads.	经 GitLab 验证后保存到 projects.toml：其标签页会重新加载。
+	Save and refresh	保存并刷新
+	Fixed: the local history belongs to it. Another project is added as a new one.	固定不变：本地历史属于它。其他项目请作为新项目添加。
+	GitLab refused the saved token of {url}: it expired or was revoked. The new one replaces it in the OS keyring, for every project on this instance.	GitLab 拒绝了 {url} 已保存的令牌：它已过期或被撤销。新令牌将替换系统密钥环中的旧令牌，供此实例上的所有项目使用。
+	New personal access token	新的个人访问令牌
+	Scope read_api; saved in the OS keyring in place of the old one, never in a file.	权限 read_api；替换旧令牌保存在系统密钥环中，绝不写入文件。
+	Create a token on GitLab	在 GitLab 上创建令牌
+	The ticket tracker {url} refused the saved API key: it changed or was revoked. The new one replaces it in the OS keyring, for every project using this tracker.	工单系统 {url} 拒绝了已保存的 API 密钥：它已更改或被撤销。新密钥将替换系统密钥环中的旧密钥，供使用该工单系统的所有项目使用。
+	New API key	新的 API 密钥
+	My account › API access key; saved in the OS keyring in place of the old one.	我的帐户 › API 访问密钥；替换旧密钥保存在系统密钥环中。
+	Open my account on the tracker	在工单系统中打开我的帐户
+	Type the new one: the saved one no longer works.	请输入新的：已保存的不再有效。
+	The URL starts with https:// (http:// only for this machine): the token must not cross the network unencrypted.	URL 须以 https:// 开头（http:// 仅限本机）：令牌不得以明文经过网络。
+	The project is no longer in projects.toml: add it again.	该项目已不在 projects.toml 中：请重新添加。
+	GitLab refused the token	GitLab 拒绝了令牌
+	{url} answered 401: the token expired or was revoked. Nothing refreshes on its own until it is replaced; what you see is from the last refresh.	{url} 返回 401：令牌已过期或被撤销。在替换之前不会自动刷新；当前显示的是上次刷新的内容。
+	{tracker} refused the API key	{tracker} 拒绝了 API 密钥
+	The tickets keep the copies read before, until the key is replaced.	在替换密钥之前，工单保留之前读取的副本。
+	Token replaced: refreshing…	令牌已替换：正在刷新…
+	Project saved	项目已保存
+	Reloading {project}…	正在重新加载 {project}…
+	{project} reloaded	{project} 已重新加载
+	Open another project first: the window always shows one.	请先打开另一个项目：窗口始终显示一个项目。
+	The demo changes nothing on disk.	演示模式不会修改磁盘上的任何内容。
+	{project} removed, its local data deleted	已移除 {project}，其本地数据已删除
+	Keys in the keyring	密钥环中的密钥
+	GitLab token	GitLab 令牌
+	Ticket tracker's key	工单系统密钥
+	Also delete the GitLab token	同时删除 GitLab 令牌
+	Also delete the ticket tracker's key	同时删除工单系统密钥
+	Kept: other projects use it	保留：其他项目仍在使用
+	Deleted too	一并删除
+	Kept	保留

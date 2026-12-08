@@ -424,3 +424,99 @@ async fn settings_about_shows_the_build_and_copies_the_details() {
         assert_eq!(flash.as_deref(), Some(crate::i18n::tl("Details copied")));
     });
 }
+
+/// GitLab and the ticket tracker refusing their keys: a banner each over the
+/// table, and "Replace the token" opens the form to type a new one.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_refused_key_says_so_and_opens_the_form_to_replace_it() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.app.token_refused = true;
+            g.app.tracker_key_refused = true;
+        }
+        show(&mut harness, Page::MergeRequests);
+        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+            harness.state_mut().set_theme(theme);
+            harness.run_steps(4);
+        }
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Replace the token")),
+            )
+            .click();
+        harness.run_steps(6);
+        let mode = harness.state().wizard.as_ref().map(|f| f.mode().clone());
+        assert!(matches!(
+            mode,
+            Some(setup::Mode::Replace {
+                kind: setup::Kind::Gitlab,
+                ..
+            })
+        ));
+    });
+}
+
+/// The project picker: a row shows Edit and Remove under the pointer; Remove
+/// asks first, saying the local data goes for good (the demo deletes nothing).
+#[tokio::test(flavor = "multi_thread")]
+async fn a_project_is_edited_or_removed_from_the_picker_after_a_confirmation() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        let billing = crate::storage::ProjectEntry {
+            name: Some("Billing API".into()),
+            gitlab_url: "https://gitlab.example.com".into(),
+            project_id: "billing/api".into(),
+            ..Default::default()
+        };
+        {
+            let g = harness.state_mut();
+            g.app.project_picker = vec![g.app.project_settings.clone(), billing];
+            g.app.input_mode = crate::app::InputMode::ProjectPicker;
+        }
+        harness.run_steps(4);
+        harness
+            .get(by().role(Role::Button).label("Billing API"))
+            .hover();
+        harness.run_steps(4);
+        harness
+            .get(by().role(Role::Button).label(crate::i18n::tl("Remove")))
+            .click();
+        harness.run_steps(4);
+        assert!(harness.state().removing.is_some());
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Remove for good")),
+            )
+            .click();
+        harness.run_steps(4);
+        assert!(harness.state().removing.is_none());
+        let flash = harness.state().app.flash.as_ref().map(|f| f.text.clone());
+        assert_eq!(
+            flash.as_deref(),
+            Some(crate::i18n::tl("The demo changes nothing on disk."))
+        );
+
+        harness
+            .get(by().role(Role::Button).label("Billing API"))
+            .hover();
+        harness.run_steps(4);
+        harness
+            .get(by().role(Role::Button).label(crate::i18n::tl("Edit")))
+            .click();
+        harness.run_steps(6);
+        let mode = harness.state().wizard.as_ref().map(|f| f.mode().clone());
+        assert!(matches!(mode, Some(setup::Mode::Edit { .. })));
+    });
+}

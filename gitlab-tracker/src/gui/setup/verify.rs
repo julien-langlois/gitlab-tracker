@@ -26,6 +26,14 @@ pub(super) async fn lookup(
     ctx.request_repaint();
 }
 
+/// GitLab's page for a new personal access token, named and scoped for the app.
+pub(super) fn new_token_url(gitlab_url: &str) -> String {
+    format!(
+        "{}/-/user_settings/personal_access_tokens?name=gitlab-tracker&scopes=read_api",
+        normalize(gitlab_url)
+    )
+}
+
 /// The URL as the keyring keys it: trimmed, without its trailing `/`.
 pub(super) fn normalize(url: &str) -> String {
     url.trim().trim_end_matches('/').to_string()
@@ -166,13 +174,84 @@ pub(super) async fn add_new(request: NewProject) -> Result<ProjectEntry, Vec<Pro
         tracker,
         username,
     } = verify(&checked, token, redmine_url, redmine_token).await?;
+    save_typed(&checked.url, typed.then(|| token.clone()), tracker.as_ref()).await?;
 
-    // Saved once both are known good: a refused token never reaches the keyring.
-    let url = checked.url.clone();
-    let save = typed.then(|| token.clone());
-    let redmine_save = tracker
-        .as_ref()
-        .and_then(|(u, k)| k.clone().map(|k| (u.clone(), k)));
+    let mut entry = entry_for(checked, &info, tracker.map(|(url, _)| url));
+    entry.gitlab_username = username;
+    // Already configured (same instance and project): open it as it is.
+    let projects = crate::storage::load_projects_toml().await.projects;
+    if let Some(existing) = projects.into_iter().find(|p| {
+        p.gitlab_url.trim_end_matches('/') == entry.gitlab_url
+            && (p.project_id == entry.project_id
+                || p.project_id == info.path_with_namespace
+                || p.project_id == info.id.to_string())
+    }) {
+        return Ok(existing);
+    }
+    crate::storage::add_project(entry.clone(), make_active).await;
+    Ok(entry)
+}
+
+/// Checks the edited project and its tokens, saves the tokens typed, then the
+/// name, branches and ticket tracker over `saved` in `projects.toml` (its other
+/// settings kept). The edited entry, for its tab to reload.
+pub(super) async fn save_edit(
+    request: NewProject,
+    saved: ProjectEntry,
+) -> Result<ProjectEntry, Vec<Problem>> {
+    let NewProject {
+        checked,
+        token,
+        redmine_url,
+        redmine_token,
+        ..
+    } = request;
+    let Verified {
+        info,
+        token,
+        typed,
+        tracker,
+        ..
+    } = verify(&checked, token, redmine_url, redmine_token).await?;
+    save_typed(&checked.url, typed.then(|| token.clone()), tracker.as_ref()).await?;
+    let edited = edited_entry(
+        saved,
+        entry_for(checked, &info, tracker.map(|(url, _)| url)),
+    );
+    if !crate::storage::replace_project(edited.clone()).await {
+        return Err(vec![Problem::remote(
+            None,
+            tl("The project is no longer in projects.toml: add it again."),
+        )]);
+    }
+    Ok(edited)
+}
+
+/// `saved` with what the edit form changes taken from `form`: the name, the
+/// branches, the ticket tracker (its other keys kept when its URL stays).
+pub(super) fn edited_entry(saved: ProjectEntry, form: ProjectEntry) -> ProjectEntry {
+    let tracker = match (saved.tracker.clone(), form.tracker) {
+        (Some(old), Some(new)) if old.url.trim_end_matches('/') == new.url => Some(old),
+        (_, new) => new,
+    };
+    ProjectEntry {
+        name: form.name,
+        tracked_branches: form.tracked_branches,
+        tracker,
+        ..saved
+    }
+}
+
+/// Saves the tokens typed in the keyring, once GitLab (and Redmine) took them:
+/// a refused token never reaches it.
+async fn save_typed(
+    gitlab_url: &str,
+    token: Option<Zeroizing<String>>,
+    tracker: Option<&(String, Option<Zeroizing<String>>)>,
+) -> Result<(), Vec<Problem>> {
+    let url = gitlab_url.to_string();
+    let save = token;
+    let redmine_save = tracker.and_then(|(u, k)| k.clone().map(|k| (u.clone(), k)));
     tokio::task::spawn_blocking(
         move || -> Result<(), gitlab_tracker_core::secrets::SecretStoreError> {
             if let Some(token) = save {
@@ -189,22 +268,7 @@ pub(super) async fn add_new(request: NewProject) -> Result<ProjectEntry, Vec<Pro
     )
     .await
     .map_err(|e| vec![Problem::remote(None, e.to_string())])?
-    .map_err(|e| vec![keyring_error(&e)])?;
-
-    let mut entry = entry_for(checked, &info, tracker.map(|(url, _)| url));
-    entry.gitlab_username = username;
-    // Already configured (same instance and project): open it as it is.
-    let projects = crate::storage::load_projects_toml().await.projects;
-    if let Some(existing) = projects.into_iter().find(|p| {
-        p.gitlab_url.trim_end_matches('/') == entry.gitlab_url
-            && (p.project_id == entry.project_id
-                || p.project_id == info.path_with_namespace
-                || p.project_id == info.id.to_string())
-    }) {
-        return Ok(existing);
-    }
-    crate::storage::add_project(entry.clone(), make_active).await;
-    Ok(entry)
+    .map_err(|e| vec![keyring_error(&e)])
 }
 
 /// The keyring refused to save a token.

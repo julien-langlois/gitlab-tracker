@@ -108,3 +108,72 @@ fn the_sync_step_picks_how_mrs_come_in() {
     harness.run();
     assert!(!harness.state().discover_new_mrs());
 }
+
+#[test]
+fn an_edit_changes_the_name_branches_and_tracker_and_keeps_the_rest() {
+    let tracker = |url: &str, key: Option<&str>| {
+        let mut extra = toml::Table::new();
+        if let Some(key) = key {
+            extra.insert("status_map".into(), toml::Value::String(key.into()));
+        }
+        crate::storage::TrackerConfig {
+            provider: "redmine".into(),
+            url: url.into(),
+            extra,
+        }
+    };
+    let saved = ProjectEntry {
+        name: Some("Old".into()),
+        gitlab_url: "https://gitlab.example".into(),
+        project_id: "4217".into(),
+        tracked_branches: Some(vec!["main".into()]),
+        tracker: Some(tracker("https://redmine.example", Some("kept"))),
+        gitlab_username: Some("ana".into()),
+        active: true,
+        ..ProjectEntry::default()
+    };
+    let form = ProjectEntry {
+        name: Some("New".into()),
+        gitlab_url: "https://gitlab.example".into(),
+        project_id: "4217".into(),
+        tracked_branches: Some(vec!["main".into(), "prod".into()]),
+        tracker: Some(tracker("https://redmine.example", None)),
+        ..ProjectEntry::default()
+    };
+    let edited = edited_entry(saved.clone(), form.clone());
+    assert_eq!(edited.name.as_deref(), Some("New"));
+    assert_eq!(edited.tracked_branches, form.tracked_branches);
+    assert_eq!(edited.gitlab_username.as_deref(), Some("ana"));
+    assert!(edited.active);
+    // Same tracker: its other keys stay.
+    let extra = |e: &ProjectEntry| e.tracker.as_ref().map(|t| t.extra.clone());
+    assert_eq!(extra(&edited), extra(&saved));
+
+    let moved = edited_entry(
+        saved.clone(),
+        ProjectEntry {
+            tracker: Some(tracker("https://tickets.example", None)),
+            ..form.clone()
+        },
+    );
+    assert_eq!(
+        moved.tracker.map(|t| t.url).as_deref(),
+        Some("https://tickets.example")
+    );
+    let dropped = edited_entry(
+        saved,
+        ProjectEntry {
+            tracker: None,
+            ..form
+        },
+    );
+    assert!(dropped.tracker.is_none());
+}
+
+#[test]
+fn a_new_token_page_is_named_and_scoped() {
+    assert_eq!(
+        new_token_url("https://gitlab.example/ "),
+        "https://gitlab.example/-/user_settings/personal_access_tokens?name=gitlab-tracker&scopes=read_api"
+    );
+}

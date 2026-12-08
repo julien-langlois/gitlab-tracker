@@ -55,6 +55,8 @@ sqlite3 ~/.config/gitlab-tracker/tracker.db \
 
 **From the JSON files:** the versions before `tracker.db` kept all this in JSON files: `tracker_<hash>.json`, `merges_<hash>.json`, `owners_<hash>.json` and `gui.json`. The first launch imports each one on its own, the first time it is needed, then renames it `….imported` (kept as a backup, no longer read). `gitlab-tracker import-state` does the same by hand for every project of `projects.toml` (or `--project <name>`), and prints what it imported.
 
+**Removing a project** from the window (the project list's *Remove*) deletes all of it: its rows in `tracker.db` and `stats.db` (both compacted afterwards, so nothing lingers in free pages) and its JSON files, imported or not. Statistics are keyed by project id only: when a project of another instance has the same id, they are kept. See [Edit or remove a project](desktop-window.md#edit-or-remove-a-project).
+
 ## Sentinel
 
 A full refresh reads every tracked MR, every `refresh_interval_secs` (15 min by default). In between, the **sentinel** asks GitLab what changed since its last check, every `sentinel_interval_secs` (2 min by default, `0` turns it off), and reads again only those MRs, through the same path as a refresh:

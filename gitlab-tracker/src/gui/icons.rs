@@ -70,6 +70,12 @@ pub enum Icon {
     Document,
     /// A bug: report an issue.
     Bug,
+    /// A key: a token to type or replace.
+    Key,
+    /// A pencil: edit.
+    Pencil,
+    /// A bin: remove.
+    Trash,
 }
 
 /// Paints `icon` centered in `rect`.
@@ -621,6 +627,39 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             line(p(16.5, 17.5), p(20.0, 19.5));
             line(p(8.0, 9.5), p(5.0, 6.5));
             line(p(16.0, 9.5), p(19.0, 6.5));
+        }
+        Icon::Key => {
+            // The bow, then the shaft and its two bits.
+            painter.circle_stroke(p(7.5, 16.5), 4.0 * scale, stroke);
+            line(p(10.4, 13.6), p(20.0, 4.0));
+            line(p(16.5, 7.5), p(19.0, 10.0));
+            line(p(14.0, 10.0), p(16.0, 12.0));
+        }
+        Icon::Pencil => {
+            painter.add(Shape::closed_line(
+                vec![
+                    p(4.0, 20.0),
+                    p(4.5, 15.5),
+                    p(15.5, 4.5),
+                    p(19.5, 8.5),
+                    p(8.5, 19.5),
+                ],
+                stroke,
+            ));
+            line(p(13.0, 7.0), p(17.0, 11.0));
+        }
+        Icon::Trash => {
+            line(p(4.0, 6.5), p(20.0, 6.5));
+            painter.add(Shape::line(
+                vec![p(9.0, 6.5), p(9.5, 3.5), p(14.5, 3.5), p(15.0, 6.5)],
+                stroke,
+            ));
+            painter.add(Shape::line(
+                vec![p(6.0, 6.5), p(7.0, 20.5), p(17.0, 20.5), p(18.0, 6.5)],
+                stroke,
+            ));
+            line(p(10.0, 10.5), p(10.0, 16.5));
+            line(p(14.0, 10.5), p(14.0, 16.5));
         }
     }
 }

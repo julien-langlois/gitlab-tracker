@@ -36,6 +36,7 @@ pub const SCHEMA_VERSION: usize = MIGRATIONS.len();
 pub const DB_FILE: &str = "stats.db";
 
 mod deployments;
+mod forget;
 pub use deployments::Deployment;
 
 /// A stored snapshot as returned by [`SqliteStatsDb::query`].

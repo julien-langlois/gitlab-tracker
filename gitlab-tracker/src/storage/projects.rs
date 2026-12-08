@@ -116,6 +116,21 @@ pub async fn add_project(entry: ProjectEntry, active: bool) {
     save_projects_toml(&cfg).await;
 }
 
+/// Writes `entry` over the `projects.toml` entry of the same project (the
+/// window's edit form), keeping whether it is the active one. Whether it was
+/// there to replace.
+#[cfg(feature = "gui")]
+pub async fn replace_project(entry: ProjectEntry) -> bool {
+    let (url, id) = (entry.gitlab_url.clone(), entry.project_id.clone());
+    update_project_entry(&url, &id, |saved| {
+        *saved = ProjectEntry {
+            active: saved.active,
+            ..entry
+        }
+    })
+    .await
+}
+
 /// Whether a GitLab token is available for `gitlab_url` without asking
 /// (`GITLAB_TOKEN` or the keyring). Blocks on the keyring: off the UI thread.
 #[cfg(feature = "gui")]

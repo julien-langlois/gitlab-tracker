@@ -20,7 +20,13 @@ impl App {
 
         match event {
             // ── Tracker ticket resolved ───────────────────────────────────────
+            AppEvent::TrackerKeyRefused => {
+                self.tracker_key_refused = true;
+                false
+            }
             AppEvent::TrackerTicketLoaded { mr_id, ticket } => {
+                // The tracker took the key again.
+                self.tracker_key_refused = false;
                 let notify_allowed = self.pending_initial_fetches.is_empty();
                 let Some(provider) = &self.tracker else {
                     return false;
@@ -200,6 +206,8 @@ impl App {
                 // Release the fetch before any early return so the spinner and the
                 // startup notification fence stay consistent.
                 let completion = self.complete_fetch(&data.id);
+                // GitLab took the token again (replaced, or a manual retry).
+                self.token_refused = false;
                 let notify_allowed = completion.notify_allowed;
                 let fetches_settled = self.fetches_just_settled(completion);
                 // Loads after the startup sync refresh the stats report (cockpit Flow
@@ -315,6 +323,9 @@ impl App {
             AppEvent::MrFailed { id, error } => {
                 // A failed fetch is finished too — otherwise the spinner never stops.
                 let completion = self.complete_fetch(&id);
+                if error.is_token_refused() {
+                    self.token_refused = true;
+                }
                 if let Some(mr) = self.mrs.find_mut(&id) {
                     mr.status = MrStatus::Error(error.to_string());
                 }

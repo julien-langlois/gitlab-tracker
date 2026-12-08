@@ -123,6 +123,15 @@ pub fn store_secret(
         .map_err(SecretStoreError::from)
 }
 
+/// Deletes the OS keyring entry; one already gone is no error.
+pub fn delete_secret(keyring_service: &str, keyring_account: &str) -> Result<(), SecretStoreError> {
+    match keyring::Entry::new(keyring_service, keyring_account).and_then(|e| e.delete_credential())
+    {
+        Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+        Err(e) => Err(e.into()),
+    }
+}
+
 /// Where a token comes from, and how to ask for it.
 pub struct SecretSource<'a> {
     /// Token in the environment, checked first (e.g. `GITLAB_TOKEN`), for CI / dotenv.

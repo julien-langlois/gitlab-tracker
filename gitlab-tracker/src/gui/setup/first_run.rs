@@ -219,13 +219,13 @@ impl eframe::App for Setup {
                 ui.spacing_mut().item_spacing.y = 0.0;
                 let (title, subtitle) = if matches!(self.form.mode, Mode::New) {
                     (
-                        tl("Welcome to GitLab Tracker"),
+                        tl("Welcome to GitLab Tracker").to_string(),
                         tl("No project is configured yet. Tell it which GitLab project to follow; everything can be changed later in projects.toml."),
                     )
                 } else {
                     (self.form.title(), self.form.subtitle())
                 };
-                if super::super::dialogs::header(ui, &theme, self.form.icon(), title, Some(subtitle)) {
+                if super::super::dialogs::header(ui, &theme, self.form.icon(), &title, Some(subtitle)) {
                     outcome = Outcome::Cancelled;
                 }
                 super::super::widgets::rule(ui, &theme);

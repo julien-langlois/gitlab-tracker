@@ -53,6 +53,8 @@ enum Command {
     ClearFocus,
     Tab(usize),
     NewProject,
+    EditProject,
+    RemoveProject,
 }
 
 /// A result: its kind, its text, a detail on the right, and what it does.
@@ -138,6 +140,20 @@ fn entries(g: &GuiApp) -> Vec<Entry> {
             Icon::Plus,
             Command::NewProject,
         ));
+        list.push(command(
+            tl("Edit this project…"),
+            "",
+            Icon::Pencil,
+            Command::EditProject,
+        ));
+        if g.removal_blocked(&g.app.project_settings).is_none() {
+            list.push(command(
+                tl("Remove this project…"),
+                "",
+                Icon::Trash,
+                Command::RemoveProject,
+            ));
+        }
     }
     for (index, tab) in g.tabs.iter().enumerate() {
         if matches!(tab.state, super::SlotState::Active) {
@@ -542,6 +558,18 @@ fn execute(g: &mut GuiApp, command: Command) {
             g.wizard = Some(super::setup::ProjectForm::new(
                 &g.ctx,
                 super::setup::Mode::New,
+            ));
+        }
+        Command::EditProject => {
+            let entry = g.app.project_settings.clone();
+            super::dialogs::open_project_edit(g, entry);
+        }
+        Command::RemoveProject => {
+            // A small local file: who else uses the same keys.
+            let projects = super::block_on(crate::storage::load_projects_toml()).projects;
+            g.removing = Some(super::project_admin::Removal::new(
+                g.app.project_settings.clone(),
+                &projects,
             ));
         }
         Command::Theme => {

@@ -114,6 +114,42 @@ async fn failed_fetch_keeps_the_title() {
     );
     assert!(!persist, "errors are not persisted");
 }
+#[tokio::test]
+async fn a_refused_token_pauses_the_timed_refreshes_until_a_read_goes_through() {
+    let mut app = test_app();
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    let refused = |id: &str| AppEvent::MrFailed {
+        id: id.into(),
+        error: crate::gitlab::GitlabError::Http(reqwest::StatusCode::UNAUTHORIZED),
+    };
+    // Another failure says nothing about the token.
+    app.apply_event(
+        AppEvent::MrFailed {
+            id: "1".into(),
+            error: crate::gitlab::GitlabError::Http(reqwest::StatusCode::BAD_GATEWAY),
+        },
+        Arc::new(Semaphore::new(1)),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(!app.token_refused);
+    app.apply_event(
+        refused("1"),
+        Arc::new(Semaphore::new(1)),
+        &tx,
+        &mut HashMap::new(),
+    );
+    assert!(app.token_refused);
+
+    // The countdowns wait: no cycle, no sentinel check.
+    let blocked = Arc::new(Semaphore::new(0));
+    app.time_left = 0;
+    app.sentinel_left = 0;
+    app.on_tick(&blocked, &tx);
+    assert!(app.refresh_cycle.is_none());
+    assert!(!app.sentinel.in_flight);
+    assert_eq!(app.time_left, app.refresh_interval_secs);
+}
 #[test]
 fn no_refresh_cycle_while_the_previous_one_runs() {
     let mut app = test_app();

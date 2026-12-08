@@ -133,7 +133,7 @@ pub(super) async fn load_project(
     // when it is left empty (`skip_redmine`).
     if let Some(mode) = missing.filter(|m| match m {
         setup::Mode::Tokens { gitlab, .. } => *gitlab || !skip_redmine,
-        setup::Mode::New => false,
+        setup::Mode::New | setup::Mode::Replace { .. } | setup::Mode::Edit { .. } => false,
     }) {
         return Ok(Loaded::NeedsTokens(mode));
     }

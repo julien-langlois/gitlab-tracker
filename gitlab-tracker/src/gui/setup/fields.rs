@@ -5,19 +5,25 @@ use super::*;
 impl ProjectForm {
     pub(super) fn new_fields(&mut self, ui: &mut Ui, theme: &Theme) {
         let report = self.report.clone();
+        // An edit keeps the instance and the project: the local history is theirs.
+        let editing = matches!(self.mode, Mode::Edit { .. });
         group(ui, theme, tl("GitLab"), None, |ui| {
-            let url = input(
-                ui,
-                theme,
-                Input {
-                    label: tl("GitLab URL"),
-                    hint: "https://gitlab.com",
-                    help: tl("https://gitlab.com or your own instance"),
-                    mono: true,
-                    ..Input::new(self.problem(Slot::Url))
-                },
-                &mut self.url,
-            );
+            let url = ui
+                .add_enabled_ui(!editing, |ui| {
+                    input(
+                        ui,
+                        theme,
+                        Input {
+                            label: tl("GitLab URL"),
+                            hint: "https://gitlab.com",
+                            help: tl("https://gitlab.com or your own instance"),
+                            mono: true,
+                            ..Input::new(self.problem(Slot::Url))
+                        },
+                        &mut self.url,
+                    )
+                })
+                .inner;
             ui.add_space(12.0);
             let known = self.token_known(Kind::Gitlab, &self.url, !url.has_focus());
             let problem = self.problem(Slot::Token).cloned();
@@ -42,18 +48,24 @@ impl ProjectForm {
         });
         ui.add_space(16.0);
         group(ui, theme, tl("Project"), None, |ui| {
-            input(
-                ui,
-                theme,
-                Input {
-                    label: tl("Project"),
-                    hint: tl("group/project or 4217"),
-                    help: tl("Its numeric id (Settings › General) or its path, group/project"),
-                    mono: true,
-                    ..Input::new(self.problem(Slot::Project))
-                },
-                &mut self.project_id,
-            );
+            ui.add_enabled_ui(!editing, |ui| {
+                input(
+                    ui,
+                    theme,
+                    Input {
+                        label: tl("Project"),
+                        hint: tl("group/project or 4217"),
+                        help: if editing {
+                            tl("Fixed: the local history belongs to it. Another project is added as a new one.")
+                        } else {
+                            tl("Its numeric id (Settings › General) or its path, group/project")
+                        },
+                        mono: true,
+                        ..Input::new(self.problem(Slot::Project))
+                    },
+                    &mut self.project_id,
+                );
+            });
             ui.add_space(12.0);
             // GitLab's values once checked: what an empty field stands for.
             let name_hint = report
@@ -201,6 +213,79 @@ impl ProjectForm {
                 self.tracker_open = false;
             }
         }
+    }
+
+    /// A new token of `kind` for `entry`'s GitLab or ticket tracker, the saved
+    /// one refused.
+    pub(super) fn replace_fields(
+        &mut self,
+        ui: &mut Ui,
+        theme: &Theme,
+        entry: &ProjectEntry,
+        kind: Kind,
+    ) {
+        let (url, intro, caption, label, help, link, page) = match kind {
+            Kind::Gitlab => (
+                entry.gitlab_url.clone(),
+                tl("GitLab refused the saved token of {url}: it expired or was revoked. The new one replaces it in the OS keyring, for every project on this instance."),
+                tl("GitLab"),
+                tl("New personal access token"),
+                tl("Scope read_api; saved in the OS keyring in place of the old one, never in a file."),
+                tl("Create a token on GitLab"),
+                new_token_url(&entry.gitlab_url),
+            ),
+            Kind::Redmine => {
+                let url = entry
+                    .tracker
+                    .as_ref()
+                    .map(|t| normalize(&t.url))
+                    .unwrap_or_default();
+                let page = format!("{url}/my/account");
+                (
+                    url,
+                    tl("The ticket tracker {url} refused the saved API key: it changed or was revoked. The new one replaces it in the OS keyring, for every project using this tracker."),
+                    tl("Ticket tracker"),
+                    tl("New API key"),
+                    tl("My account › API access key; saved in the OS keyring in place of the old one."),
+                    tl("Open my account on the tracker"),
+                    page,
+                )
+            }
+        };
+        ui.add(egui::Label::new(muted(theme, tf(intro, &[("url", &url)]))).wrap());
+        ui.add_space(14.0);
+        group(ui, theme, caption, Some(&url), |ui| {
+            let (slot, field) = match kind {
+                Kind::Gitlab => (Slot::Token, &mut self.token),
+                Kind::Redmine => (Slot::RedmineToken, &mut self.redmine_token),
+            };
+            let problem = self.problems.iter().find(|p| p.slot == Some(slot)).cloned();
+            let mut token = std::mem::take(field);
+            token_input(
+                ui,
+                theme,
+                Input {
+                    label,
+                    hint: if kind == Kind::Gitlab {
+                        "glpat-…"
+                    } else {
+                        ""
+                    },
+                    help,
+                    ..Input::new(problem.as_ref())
+                },
+                &mut token,
+                Some(false),
+            );
+            match kind {
+                Kind::Gitlab => self.token = token,
+                Kind::Redmine => self.redmine_token = token,
+            }
+            ui.add_space(10.0);
+            if super::super::widgets::link_button(ui, Icon::Key, link).clicked() {
+                let _ = open::that(page);
+            }
+        });
     }
 
     pub(super) fn token_fields(

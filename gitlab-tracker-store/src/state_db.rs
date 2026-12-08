@@ -250,6 +250,26 @@ impl StateDb {
     pub async fn has_project(&self, gitlab_url: &str, project_id: &str) -> StoreResult<bool> {
         Ok(self.state_key(gitlab_url, project_id).await?.is_some())
     }
+
+    /// Deletes everything kept for the project (its MRs and their history,
+    /// pipelines, threads, flags and notes, its caches), then compacts the file
+    /// so the rows do not linger in free pages. Whether it was here.
+    pub async fn forget_project(&self, gitlab_url: &str, project_id: &str) -> StoreResult<bool> {
+        let Some(key) = self.project_key(gitlab_url, project_id).await? else {
+            return Ok(false);
+        };
+        // Every table of the project cascades from its row.
+        sqlx::query("DELETE FROM projects WHERE id = ?")
+            .bind(key)
+            .execute(&self.pool)
+            .await?;
+        self.stored.lock().await.remove(&key);
+        sqlx::query("VACUUM").execute(&self.pool).await?;
+        sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
+            .execute(&self.pool)
+            .await?;
+        Ok(true)
+    }
 }
 
 async fn run_migrations(conn: &mut sqlx::SqliteConnection) -> StoreResult<()> {

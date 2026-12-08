@@ -39,9 +39,18 @@ use settings::*;
 use settings_pages::*;
 use settings_rows::*;
 
+/// Opens the edit form of `entry` (the project picker's Edit, Ctrl+K).
+pub fn open_project_edit(g: &mut GuiApp, entry: crate::storage::ProjectEntry) {
+    open_edit(g, entry);
+}
+
 pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     if g.wizard.is_some() {
         wizard(g, ctx);
+        return;
+    }
+    if g.removing.is_some() {
+        removal(g, ctx);
         return;
     }
     // Wide where the window allows: the settings and the shortcuts read in

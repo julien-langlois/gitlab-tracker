@@ -86,6 +86,14 @@ impl App {
             }
         }
 
+        // GitLab refuses the token: every read would fail the same way. The
+        // countdown waits; a manual refresh or a new token starts again.
+        if self.token_refused {
+            self.time_left = self.refresh_interval_secs;
+            self.sentinel_left = self.sentinel_interval_secs;
+            return false;
+        }
+
         self.tick_sentinel(semaphore, tx);
 
         if self.time_left > 0 {

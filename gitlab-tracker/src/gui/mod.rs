@@ -41,6 +41,7 @@ mod person;
 mod persona;
 mod pipeline_timeline;
 mod prefs;
+mod project_admin;
 mod promote;
 mod rail_badges;
 mod releases;
@@ -157,6 +158,10 @@ struct GuiApp {
     tabs: Vec<Slot>,
     /// The project form (`+`, or a project without its token), while open.
     wizard: Option<setup::ProjectForm>,
+    /// The shown tab, loading again after an edit: (url, id, its load).
+    reloading: Option<project_admin::Reload>,
+    /// The project whose removal waits for confirmation.
+    removing: Option<project_admin::Removal>,
     /// Redmine instances whose key was left empty in the project form: their
     /// projects open without tickets for the rest of the session, unasked.
     skip_redmine: HashSet<String>,
@@ -386,6 +391,8 @@ impl GuiApp {
             shared,
             tabs: vec![first],
             wizard: None,
+            reloading: None,
+            removing: None,
             skip_redmine: HashSet::new(),
             ctx: cc.egui_ctx.clone(),
             frame,
@@ -513,6 +520,7 @@ impl GuiApp {
 impl eframe::App for GuiApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.poll_tabs(ui.input(|i| i.time));
+        self.poll_reload();
         self.poll_clicks();
         self.poll_update(ui.input(|i| i.time));
         self.apply_events();
@@ -693,6 +701,45 @@ impl eframe::App for GuiApp {
                 }
                 Ok("wizard") => {
                     self.wizard = Some(setup::ProjectForm::new(&self.ctx, setup::Mode::New));
+                }
+                // GitLab and the tracker refusing their keys: the banners.
+                Ok("refused") => {
+                    self.app.token_refused = true;
+                    self.app.tracker_key_refused = true;
+                }
+                Ok("replace-token") => {
+                    self.wizard = Some(setup::ProjectForm::new(
+                        &self.ctx,
+                        setup::Mode::Replace {
+                            entry: Box::new(self.app.project_settings.clone()),
+                            kind: setup::Kind::Gitlab,
+                        },
+                    ));
+                }
+                Ok("edit-project") => {
+                    let mut entry = self.app.project_settings.clone();
+                    entry.name = Some(shell::project_name(self));
+                    entry.tracked_branches = Some(self.app.branches.clone());
+                    self.wizard = Some(setup::ProjectForm::new(
+                        &self.ctx,
+                        setup::Mode::Edit {
+                            entry: Box::new(entry),
+                        },
+                    ));
+                }
+                Ok("remove-project") => {
+                    let entry = ProjectEntry {
+                        name: Some("Billing API".into()),
+                        gitlab_url: "https://gitlab.example.com".into(),
+                        project_id: "billing/api".into(),
+                        tracker: Some(crate::storage::TrackerConfig {
+                            provider: "redmine".into(),
+                            url: "https://redmine.example.com".into(),
+                            extra: toml::Table::new(),
+                        }),
+                        ..ProjectEntry::default()
+                    };
+                    self.removing = Some(project_admin::Removal::new(entry, &[]));
                 }
                 _ => {}
             }

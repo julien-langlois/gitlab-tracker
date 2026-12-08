@@ -97,6 +97,47 @@ back at the next launch.
 Keys: `Ctrl+Tab` / `Ctrl+Shift+Tab`, `Ctrl+1…9`, `Ctrl+W` (or a middle click)
 closes a tab.
 
+### Edit or remove a project
+
+In that list, the row under the pointer (or the keyboard) shows **Edit** and
+**Remove**; `Ctrl+K` has *Edit this project…* and *Remove this project…* for the
+one shown.
+
+- **Edit** opens the project form with what is saved: the name, the tracked
+  branches and the ticket tracker change, checked against GitLab (and the
+  tracker) before they are saved, and the tab reloads with them. The instance
+  and the project stay: the local history belongs to them; another project is
+  added as a new one. Its other settings (Settings, `projects.toml`) are kept.
+- **Remove** asks first. Its tab closes, it leaves `projects.toml`, and
+  **everything this computer kept of it is deleted for good**: its tracked MRs,
+  flags and notes and their history in `tracker.db`, its statistics in
+  `stats.db`, and the JSON files of older versions. The databases are compacted
+  afterwards, so the rows do not linger in the file. Adding it again starts from
+  nothing. The GitLab token and the tracker's key stay in the keyring while
+  another project uses them; for the last one, a box (off by default) deletes
+  them too. The project shown can only go once another tab is open to take its
+  place.
+
+![A project's Edit and Remove in the project list](assets/desktop/projects-edit-remove.png)
+
+![Removing a project: what is deleted, and the keys](assets/desktop/project-remove.png)
+
+### A token that stops working
+
+When GitLab answers `401` (the token expired or was revoked), a banner over the
+table says so with **Replace the token**: the timed refreshes and the sentinel
+pause meanwhile (no point asking again with the same token), and what is shown
+is from the last refresh. The form takes the new token (with a link to GitLab's
+page that creates one, named and scoped `read_api`), checks it against GitLab,
+then replaces the saved one in the keyring: every tab on that instance uses it at
+once and refreshes. A ticket tracker refusing its API key gets the same banner,
+**Replace the API key**; the tickets keep the copies read before until then, and
+the tabs using that tracker reload with the new key. A manual refresh (`R`)
+still tries the saved token, for one fixed outside the window (environment,
+keyring).
+
+![GitLab and the ticket tracker refusing their keys](assets/desktop/token-refused.png)
+
 At the right of the title bar, two countdowns: the **Sentinel** (a ring: the
 light check of what changed, every 2 minutes, see [sentinel](how-it-works.md#sentinel))
 and the **next refresh** (a dot: the full read, green, amber under a minute, red

@@ -367,6 +367,13 @@ pub struct App {
     pub project_name: Option<String>,
     pub time_left: u64,
     pub refresh_interval_secs: u64,
+    /// GitLab answered 401 to a read: the token expired or was revoked. The
+    /// timed refreshes and the sentinel wait until a read goes through again
+    /// (a new token, or a manual refresh); the window offers to replace it.
+    pub token_refused: bool,
+    /// The ticket tracker refused its API key: the tickets keep their cached
+    /// copies, and the window offers to replace the key.
+    pub tracker_key_refused: bool,
     /// Seconds until the next sentinel check, and between two (`0`: off).
     pub sentinel_left: u64,
     pub sentinel_interval_secs: u64,
@@ -662,6 +669,8 @@ impl App {
             project_name,
             refresh_interval_secs,
             time_left: refresh_interval_secs,
+            token_refused: false,
+            tracker_key_refused: false,
             sentinel_left: sentinel_interval_secs,
             sentinel_interval_secs,
             sentinel: crate::sentinel::SentinelState::new(chrono::Utc::now()),

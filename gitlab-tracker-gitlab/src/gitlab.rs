@@ -56,6 +56,13 @@ pub enum GitlabError {
     Internal,
 }
 
+impl GitlabError {
+    /// GitLab refused the token (`401`): expired or revoked, every read fails.
+    pub fn is_token_refused(&self) -> bool {
+        matches!(self, Self::Http(status) if *status == reqwest::StatusCode::UNAUTHORIZED)
+    }
+}
+
 /// Runs `work` as a task of its own and waits for it: a panic in it comes back
 /// as `None` instead of ending the calling task silently. Use it where an event
 /// must follow whatever happens (an MR still "being read", a check "in flight"

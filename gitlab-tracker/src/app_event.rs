@@ -44,6 +44,9 @@ pub enum AppEvent {
         mr_id: String,
         ticket: Box<gitlab_tracker_core::LinkedTicket>,
     },
+    /// The ticket tracker refused its API key (expired, revoked): the tickets
+    /// keep their cached copies until it is replaced.
+    TrackerKeyRefused,
     /// Fired when the list of time-tracking activity categories has been fetched.
     /// Stored in `App` for use in the Log Time popup selector.
     /// `Err` is shown in the Log Time popup.

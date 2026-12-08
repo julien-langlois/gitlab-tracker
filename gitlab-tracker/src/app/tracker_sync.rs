@@ -39,9 +39,17 @@ pub(super) fn spawn_ticket_fetch(
             }
             Err(error) => {
                 tracing::warn!(ticket_id = %ticket_id, error = %error, "Tracker ticket fetch failed; keeping cached copy");
+                refused(&error, &tx);
             }
         }
     });
+}
+
+/// Says so when the tracker refused its API key: the window offers to replace it.
+fn refused(error: &gitlab_tracker_core::TrackerError, tx: &UnboundedSender<AppEvent>) {
+    if matches!(error, gitlab_tracker_core::TrackerError::Auth(_)) {
+        let _ = tx.send(AppEvent::TrackerKeyRefused);
+    }
 }
 
 /// Re-reads every linked ticket of a refresh cycle at once (`links`: ticket id →
@@ -73,6 +81,7 @@ pub fn spawn_tickets_fetch(
             }
             Err(error) => {
                 tracing::warn!(tickets = ids.len(), error = %error, "Tracker tickets fetch failed; keeping cached copies");
+                refused(&error, &tx);
             }
         }
     });
@@ -332,6 +341,15 @@ impl App {
 mod tests {
     use super::*;
     use gitlab_tracker_core::{LinkedTicket, TrackerError, TrackerProvider};
+
+    #[test]
+    fn only_a_refused_key_is_reported() {
+        let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+        refused(&TrackerError::NotFound("1".into()), &tx);
+        assert!(rx.try_recv().is_err());
+        refused(&TrackerError::Auth("HTTP 401".into()), &tx);
+        assert!(matches!(rx.try_recv(), Ok(AppEvent::TrackerKeyRefused)));
+    }
 
     fn ticket(id: &str) -> LinkedTicket {
         serde_json::from_value(serde_json::json!({

@@ -167,9 +167,73 @@ pub(super) fn bell(g: &mut GuiApp, ui: &mut Ui) {
     super::super::toasts::panel(g, &response);
 }
 
+/// A banner over the table when GitLab or the ticket tracker refused its key:
+/// what happened, and the form to replace it. In place of the fetch errors'
+/// banner, whose failures it explains.
+fn refused_keys(g: &mut GuiApp, ui: &mut Ui) -> bool {
+    use crate::gui::setup::Kind;
+    let theme = g.theme;
+    let host = g.app.base_url.trim_end_matches('/').to_string();
+    let tracker_name = g.app.tracker.as_ref().map(|t| t.name()).unwrap_or("");
+    let mut banners: Vec<(Kind, String, String, &str)> = Vec::new();
+    if g.app.token_refused {
+        banners.push((
+            Kind::Gitlab,
+            tl("GitLab refused the token").to_string(),
+            tf(
+                "{url} answered 401: the token expired or was revoked. Nothing refreshes on its own until it is replaced; what you see is from the last refresh.",
+                &[("url", &host)],
+            ),
+            tl("Replace the token"),
+        ));
+    }
+    if g.app.tracker_key_refused {
+        banners.push((
+            Kind::Redmine,
+            tf(
+                "{tracker} refused the API key",
+                &[("tracker", tracker_name)],
+            ),
+            tl("The tickets keep the copies read before, until the key is replaced.").to_string(),
+            tl("Replace the API key"),
+        ));
+    }
+    let mut replace = None;
+    for (kind, title, text, label) in &banners {
+        egui::Frame::new()
+            .outer_margin(Margin::symmetric(16, 6))
+            .show(ui, |ui| {
+                bevel_widgets::kit::Callout::new(text)
+                    .title(title)
+                    .status(bevel_widgets::kit::Status::Danger)
+                    .tone(theme.tones.red)
+                    .show_trailing(ui, |ui| {
+                        if super::super::widgets::button(ui, &theme, Some(Icon::Key), label, true)
+                            .clicked()
+                        {
+                            replace = Some(*kind);
+                        }
+                    });
+            });
+    }
+    if let Some(kind) = replace {
+        g.wizard = Some(crate::gui::setup::ProjectForm::new(
+            &g.ctx,
+            crate::gui::setup::Mode::Replace {
+                entry: Box::new(g.app.project_settings.clone()),
+                kind,
+            },
+        ));
+    }
+    g.app.token_refused
+}
+
 /// A banner over the table when MRs could not be refreshed: how many, the first
-/// error, and a retry.
+/// error, and a retry. A refused key says so instead.
 pub fn fetch_errors(g: &mut GuiApp, ui: &mut Ui) {
+    if refused_keys(g, ui) {
+        return;
+    }
     let failed: Vec<&str> = g
         .app
         .mrs

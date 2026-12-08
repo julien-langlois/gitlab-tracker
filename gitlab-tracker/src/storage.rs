@@ -11,6 +11,8 @@ mod config_dir;
 mod project_store;
 mod projects;
 mod projects_file;
+#[cfg(feature = "gui")]
+mod remove;
 mod state;
 mod tokens;
 
@@ -19,6 +21,8 @@ pub use config_dir::*;
 pub use project_store::*;
 pub use projects::*;
 pub use projects_file::*;
+#[cfg(feature = "gui")]
+pub use remove::*;
 pub use state::*;
 pub use tokens::*;
 
