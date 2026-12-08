@@ -228,6 +228,52 @@ async fn a_sentinel_report_rereads_only_the_changed_mrs() {
     assert!(!app.sentinel.in_flight);
     assert_eq!(app.sentinel.since, now - OVERLAP);
 }
+#[tokio::test]
+async fn a_truncated_sentinel_check_runs_the_full_refresh_at_the_next_tick() {
+    use crate::sentinel::{ListedMr, SentinelReport};
+    let mut app = app_with_mrs(&[("a", "None"), ("b", "None")]).await;
+    let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();
+    app.pending_initial_fetches.clear();
+    app.pending_refresh_fetches.clear();
+    for mr in &mut app.mrs {
+        mr.updated_at = Some("2026-11-23T09:00:00Z".into());
+        mr.status = MrStatus::MergedIn(Default::default());
+    }
+    app.time_left = 100;
+    app.sentinel.in_flight = true;
+    let now = chrono::Utc::now();
+    let report = SentinelReport {
+        local_now: now,
+        server_now: Some(now),
+        truncated: true,
+        mrs: vec![ListedMr {
+            iid: 2,
+            updated_at: Some("2026-11-23T10:00:00Z".into()),
+        }],
+        pipelines: Vec::new(),
+        events: Vec::new(),
+        milestones: Vec::new(),
+    };
+    // No permit: what is spawned never reaches the network.
+    let blocked = Arc::new(Semaphore::new(0));
+    app.apply_event(
+        AppEvent::SentinelChecked(Some(Box::new(report))),
+        blocked.clone(),
+        &tx,
+        &mut HashMap::new(),
+    );
+    // Nothing read on its own: it would hold the full cycle back.
+    assert!(!app.refresh_in_flight());
+    assert_eq!(app.time_left, 0);
+
+    app.on_tick(&blocked, &tx);
+    assert_eq!(
+        app.pending_refresh_fetches,
+        HashSet::from(["1".to_string(), "2".to_string()]),
+        "the full cycle reads every MR"
+    );
+    assert_eq!(app.time_left, app.refresh_interval_secs);
+}
 #[test]
 fn refresh_cycle_is_timed_until_its_last_mr() {
     let mut app = test_app();

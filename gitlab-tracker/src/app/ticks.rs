@@ -221,8 +221,13 @@ impl App {
         );
         self.sentinel.advance(&report);
         if report.truncated {
-            // Too much changed for a light check: read everything now.
+            // Too much changed for a light check: read everything at the next
+            // tick. Nothing is read here: MRs in flight would make that cycle
+            // wait for the next interval (`on_tick` skips a cycle while
+            // anything is still being read).
+            tracing::info!("Sentinel check truncated — running a full refresh instead");
             self.time_left = 0;
+            return persist;
         }
 
         let ctx = self.fetch_context();
