@@ -142,36 +142,16 @@ pub(super) fn apply_undo(g: &mut GuiApp, what: Undo) {
     }
 }
 
-/// A chip in `tone` with a ✕; returns whether it was clicked.
-pub(super) fn removable_chip(ui: &mut Ui, theme: &Theme, text: &str, tone: Tone) -> bool {
-    let font = fonts::medium(theme.text_size - 1.5);
-    let galley = ui.painter().layout_no_wrap(text.to_owned(), font, tone.fg);
-    let size = Vec2::new(galley.size().x + 32.0, 24.0);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-    let fill = if response.hovered() {
-        tone.bg.gamma_multiply(1.4)
-    } else {
-        tone.bg
-    };
-    let radius = CornerRadius::same(12);
-    ui.painter().rect_filled(rect, radius, fill);
-    ui.painter().galley(
-        egui::pos2(rect.left() + 10.0, rect.center().y - galley.size().y / 2.0),
-        galley,
-        tone.fg,
-    );
-    ui.painter().text(
-        egui::pos2(rect.right() - 12.0, rect.center().y),
-        egui::Align2::CENTER_CENTER,
-        "✕",
-        egui::FontId::proportional(theme.text_size - 3.0),
-        tone.fg,
-    );
-    super::super::widgets::focus_ring(ui, theme, &response, 12);
-    response
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .tip(tl("Remove"))
-        .clicked()
+/// A chip in `tone` with a cross (the kit's); returns whether it was removed,
+/// by a click or Backspace.
+pub(super) fn removable_chip(ui: &mut Ui, _theme: &Theme, text: &str, tone: Tone) -> bool {
+    let name = tf("Remove {filter}", &[("filter", text)]);
+    let chip = bevel_widgets::kit::RemovableChip::new(text)
+        .tone(tone)
+        .remove_name(&name)
+        .show(ui);
+    chip.response.tip(tl("Remove"));
+    chip.removed
 }
 
 /// No row to show: why, and the way back.

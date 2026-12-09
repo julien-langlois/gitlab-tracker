@@ -2630,3 +2630,4 @@ file size unit	TB	TB
 	Decrease	减少
 	Increase	增加
 	Sections	分区
+	Remove {filter}	移除 {filter}
