@@ -23,12 +23,19 @@ pub fn compile_patterns(patterns: &[String]) -> Vec<Regex> {
 /// Each pattern must contain exactly one capture group that matches the raw
 /// ticket ID string (numeric for Redmine, but kept as `String` for genericity).
 ///
+/// An id made only of zeros (`#0000`, a placeholder left in a title) names no
+/// ticket: it is skipped and the next reference, if any, is taken.
+///
 /// Returns `None` when no pattern matches either source.
 pub fn detect_ticket_id(title: &str, description: &str, patterns: &[Regex]) -> Option<String> {
     [title, description].into_iter().find_map(|source| {
-        patterns
-            .iter()
-            .find_map(|re| re.captures(source)?.get(1).map(|m| m.as_str().to_string()))
+        patterns.iter().find_map(|re| {
+            re.captures_iter(source)
+                .filter_map(|caps| caps.get(1))
+                .map(|m| m.as_str())
+                .find(|id| !id.trim_start_matches('0').is_empty())
+                .map(str::to_string)
+        })
     })
 }
 
@@ -69,6 +76,28 @@ mod tests {
         assert_eq!(
             detect_ticket_id("my boring MR", "no ticket here", &hash_pattern()),
             None
+        );
+    }
+
+    #[test]
+    fn a_placeholder_made_of_zeros_is_no_ticket() {
+        let patterns = hash_pattern();
+        assert_eq!(
+            detect_ticket_id("Issue #0000000: Fix loader", "", &patterns),
+            None
+        );
+        assert_eq!(
+            detect_ticket_id("Resolve #0000 \"Homepage\"", "", &patterns),
+            None
+        );
+        // The next reference is taken, in the title then the description.
+        assert_eq!(
+            detect_ticket_id("#0000 then #0042", "", &patterns),
+            Some("0042".to_string())
+        );
+        assert_eq!(
+            detect_ticket_id("Resolve #0000", "refs #17", &patterns),
+            Some("17".to_string())
         );
     }
 
