@@ -196,13 +196,13 @@ fn bulk_bar(g: &mut GuiApp, ui: &mut Ui) {
 fn bulk_actions(ui: &mut Ui, theme: &Theme, n: usize, read_only: bool, picked: &mut Option<Bulk>) {
     ui.add_enabled_ui(n > 0 && !read_only, |ui| {
         let stop = button(ui, theme, None, tl("Stop tracking…"), false);
-        egui::Popup::menu(&stop).show(|ui| {
+        bevel_widgets::kit::Popover::new(&stop).show(|ui| {
             ui.label(tn(
                 n as u64,
                 "Stop tracking {n} MR?",
                 "Stop tracking these {n} MRs?",
             ));
-            if ui.button(tl("Stop tracking")).clicked() {
+            if super::widgets::danger_button(ui, None, tl("Stop tracking")).clicked() {
                 *picked = Some(Bulk::StopTracking);
             }
         });

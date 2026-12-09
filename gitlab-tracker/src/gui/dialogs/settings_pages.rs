@@ -99,7 +99,7 @@ fn customised(g: &mut GuiApp, ui: &mut Ui) {
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let label = tf("Reset to {persona}…", &[("persona", name)]);
                     let response = button(ui, &theme, None, &label, false);
-                    egui::Popup::menu(&response).show(|ui| {
+                    bevel_widgets::kit::Popover::new(&response).width(300.0).show(|ui| {
                         ui.set_max_width(300.0);
                         ui.label(tf(
                             "Show the pages of {persona} again? The pages you showed or hid are dropped.",

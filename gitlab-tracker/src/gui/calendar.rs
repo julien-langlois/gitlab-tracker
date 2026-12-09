@@ -3,7 +3,7 @@
 
 use bevel_theme::{fonts, Theme};
 use chrono::{Datelike, Duration, NaiveDate, Weekday};
-use egui::{Color32, CornerRadius, Margin, RichText, Sense, Ui, Vec2};
+use egui::{Color32, CornerRadius, RichText, Sense, Ui, Vec2};
 
 use super::icons::Icon;
 use super::tip::TipExt;
@@ -28,24 +28,12 @@ pub fn date_button(
     let response = super::widgets::button(ui, theme, Some(Icon::Calendar), &text, false);
     let id = ui.make_persistent_id(("calendar", id_salt));
     let mut picked = None;
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(10));
-    egui::Popup::menu(&response)
-        .frame(frame)
-        .gap(4.0)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            picked = month(ui, theme, id, value, range);
-            if picked.is_some() {
-                ui.close();
-            }
-        });
+    bevel_widgets::kit::Popover::new(&response).show(|ui| {
+        picked = month(ui, theme, id, value, range);
+        if picked.is_some() {
+            ui.close();
+        }
+    });
     picked
 }
 

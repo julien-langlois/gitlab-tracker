@@ -426,7 +426,7 @@ pub fn behind_popup(
 ) -> Option<String> {
     let theme = g.theme;
     let mut open = None;
-    egui::Popup::menu(response).show(|ui| {
+    bevel_widgets::kit::Popover::new(response).show(|ui| {
         const WIDTH: f32 = 540.0;
         ui.set_width(WIDTH);
         ui.spacing_mut().item_spacing.y = 2.0;
