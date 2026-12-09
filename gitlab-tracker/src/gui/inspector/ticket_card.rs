@@ -67,13 +67,7 @@ pub(in crate::gui) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 
 /// The ticket as a card: id and status, subject, progress and time, details.
 pub fn ticket_card(ui: &mut Ui, theme: &Theme, ticket: &gitlab_tracker_core::LinkedTicket) {
-    egui::Frame::new()
-        .fill(theme.palette.content)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(egui::CornerRadius::same(8))
+    bevel_widgets::kit::Well::new()
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

@@ -242,12 +242,9 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         });
                     });
                     ui.add_space(10.0);
-                    egui::Frame::new()
-                        .fill(theme.palette.content)
-                        .stroke(crate::gui::widgets::hairline(ui.ctx(), theme.palette.border_soft))
-                        .corner_radius(CornerRadius::same(theme.radii.medium))
-                        .inner_margin(egui::Margin::symmetric(12, 10))
-                        .show(ui, |ui| {
+                    bevel_widgets::kit::Well::new()
+        .inner_margin(egui::Margin::symmetric(12, 10))
+        .show(ui, |ui| {
                             ui.set_width(ui.available_width());
                             ui.spacing_mut().item_spacing.y = 3.0;
                             if picked.is_empty() {

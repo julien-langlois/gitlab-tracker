@@ -213,13 +213,7 @@ pub(super) fn branch_route(ui: &mut Ui, theme: &Theme, source: &str, target: &st
     let pad = 8.0;
     let pill_height = 22.0;
     let arrow_width = 26.0;
-    egui::Frame::new()
-        .fill(theme.palette.content)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(egui::CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Well::new()
         .inner_margin(Margin::same(6))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

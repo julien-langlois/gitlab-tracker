@@ -115,13 +115,7 @@ pub(super) fn preview(g: &GuiApp, ui: &mut Ui) {
     // The table fits its columns while drawn: elsewhere, nothing is dropped.
     let on_table = matches!(g.page(), super::super::Page::MergeRequests);
     let shown = |col: &table::Col| !on_table || g.shown_columns.contains(col);
-    egui::Frame::new()
-        .fill(theme.palette.content)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Well::new()
         .inner_margin(Margin::symmetric(12, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

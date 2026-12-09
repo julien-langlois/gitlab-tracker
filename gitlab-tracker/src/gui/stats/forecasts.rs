@@ -12,9 +12,7 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             ));
         }
         for signal in &poisson.anomalies {
-            egui::Frame::new()
-                .fill(theme.palette.content)
-                .corner_radius(CornerRadius::same(8))
+            bevel_widgets::kit::Well::new()
                 .inner_margin(Margin::symmetric(12, 10))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());

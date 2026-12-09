@@ -503,10 +503,7 @@ pub(super) fn preview(
         });
     });
     ui.add_space(8.0);
-    egui::Frame::new()
-        .fill(p.content)
-        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border_soft))
-        .corner_radius(CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Well::new()
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

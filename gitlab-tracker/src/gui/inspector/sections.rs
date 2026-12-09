@@ -12,13 +12,7 @@ pub(super) fn threads(ui: &mut Ui, theme: &Theme, mr: &TrackedMr, me: Option<&st
     }
     section(ui, theme, tl("Unresolved threads"), |ui| {
         for thread in open {
-            let response = egui::Frame::new()
-                .fill(theme.palette.content)
-                .stroke(crate::gui::widgets::hairline(
-                    ui.ctx(),
-                    theme.palette.border_soft,
-                ))
-                .corner_radius(egui::CornerRadius::same(theme.radii.medium))
+            let response = bevel_widgets::kit::Well::new()
                 .inner_margin(Margin::symmetric(10, 8))
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
