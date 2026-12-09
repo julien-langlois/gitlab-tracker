@@ -17,7 +17,7 @@ use crate::i18n::{tf, tl};
 // ── Internal helper ───────────────────────────────────────────────────────────
 
 /// A notification queued for the worker thread.
-#[cfg_attr(not(feature = "notifications"), allow(dead_code))]
+#[cfg_attr(any(test, not(feature = "notifications")), allow(dead_code))]
 struct Toast {
     summary: String,
     body: String,
@@ -41,11 +41,11 @@ pub fn on_click(handler: impl Fn(&str) + Send + Sync + 'static) {
 
 /// Maximum number of notifications waiting for a click at the same time. Each one
 /// needs its own thread blocked in `wait_for_action` until the notification closes.
-#[cfg(feature = "notifications")]
+#[cfg(all(feature = "notifications", not(test)))]
 const MAX_CLICK_WAITERS: usize = 8;
 
 /// Queues `toast` for the notification worker, started on first use.
-#[cfg(feature = "notifications")]
+#[cfg(all(feature = "notifications", not(test)))]
 fn send(toast: Toast) {
     use std::sync::{mpsc, OnceLock};
 
@@ -67,12 +67,31 @@ fn send(toast: Toast) {
     }
 }
 
-#[cfg(not(feature = "notifications"))]
+#[cfg(all(not(feature = "notifications"), not(test)))]
 #[inline(always)]
 fn send(_toast: Toast) {}
 
+#[cfg(test)]
+thread_local! {
+    /// The summaries of the toasts sent by this test thread.
+    static SENT: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+/// In tests, a toast is only recorded: `cargo test` must never put a notification
+/// on the developer's desktop.
+#[cfg(test)]
+fn send(toast: Toast) {
+    SENT.with(|sent| sent.borrow_mut().push(toast.summary));
+}
+
+/// The summaries of the toasts this test thread sent since the last call.
+#[cfg(test)]
+pub(crate) fn take_sent() -> Vec<String> {
+    SENT.with(|sent| std::mem::take(&mut *sent.borrow_mut()))
+}
+
 /// Shows `toast` (runs on the worker thread) and, if the user clicks it, opens its URL.
-#[cfg(feature = "notifications")]
+#[cfg(all(feature = "notifications", not(test)))]
 fn show(toast: Toast) {
     use std::sync::atomic::{AtomicUsize, Ordering};
 

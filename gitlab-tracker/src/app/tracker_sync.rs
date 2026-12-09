@@ -499,6 +499,8 @@ mod tests {
         closed.status = "Closed".into();
         assert!(apply(&mut app, closed), "saved with the MR");
         assert_eq!(linked(&app).status, "Closed");
+        // Recorded, never shown on the desktop of whoever runs the tests.
+        assert_eq!(crate::notify::take_sent(), ["Ticket #007 — status changed"]);
     }
 
     #[tokio::test]
