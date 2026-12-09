@@ -581,3 +581,39 @@ async fn the_tracker_page_draws_each_milestone_and_the_board() {
         }
     });
 }
+
+/// The Environments page's "Delivery note" opens its panel: the branch named,
+/// every period and choice drawn, and Copy puts the note on the clipboard.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_delivery_note_opens_from_environments_and_copies() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        show(&mut harness, Page::Environments);
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Delivery note")),
+            )
+            .click();
+        harness.run_steps(6);
+        for period in delivery_note::Period::ALL {
+            harness.state_mut().delivery_note.settings.period = period;
+            harness.run_steps(2);
+        }
+        harness.state_mut().delivery_note.settings.grouping = delivery_note::Grouping::TicketType;
+        harness.run_steps(2);
+        harness
+            .get(by().role(Role::Button).label(crate::i18n::tl("Copy")))
+            .click();
+        harness.run_steps(4);
+        let flash = harness.state().app.flash.as_ref().map(|f| f.text.clone());
+        assert_eq!(
+            flash.as_deref(),
+            Some(crate::i18n::tl("Delivery note copied as Markdown"))
+        );
+    });
+}

@@ -35,6 +35,10 @@ pub struct Prefs {
     pub export: super::export::Settings,
     /// How the stand-up is written, and when it was last copied.
     pub standup: super::standup::Settings,
+    /// How the delivery note is written.
+    pub delivery_note: super::delivery_note::Settings,
+    /// When each branch was last marked as delivered, by project.
+    pub delivered: Vec<super::delivery_note::Delivered>,
     /// Inner size in points.
     pub window: Option<[f32; 2]>,
     /// The projects open in tabs, in order.
@@ -203,6 +207,8 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.flow_cells = !prefs.branch_columns;
     g.export.settings = prefs.export;
     g.standup = prefs.standup;
+    g.delivery_note.settings = prefs.delivery_note;
+    g.delivery_note.load(&prefs.delivered);
     *super::widgets::folded_sections() = prefs.folded_sections.iter().cloned().collect();
     g.rail_seen = rail_seen(prefs);
 }
@@ -231,6 +237,8 @@ pub fn current(g: &GuiApp) -> Prefs {
         folded_sections: super::widgets::folded_sections().iter().cloned().collect(),
         export: g.export.settings,
         standup: g.standup,
+        delivery_note: g.delivery_note.settings,
+        delivered: g.delivery_note.saved(),
         window: g.window_size.map(|s| [s.x, s.y]),
         tabs: g
             .tabs
@@ -292,6 +300,15 @@ mod tests {
                 last_copied: Some(1_764_000_000),
                 ..Default::default()
             },
+            delivery_note: super::super::delivery_note::Settings {
+                time: true,
+                ..Default::default()
+            },
+            delivered: vec![super::super::delivery_note::Delivered {
+                project: "42".into(),
+                branch: "staging".into(),
+                at: 1_764_000_000,
+            }],
             window: Some([1600.0, 1000.0]),
             tabs: vec![SavedTab {
                 url: "https://g.io".into(),
@@ -322,6 +339,8 @@ mod tests {
         assert_eq!(back.window, Some([1600.0, 1000.0]));
         assert_eq!(back.tabs, prefs.tabs);
         assert_eq!(back.standup, prefs.standup);
+        assert_eq!(back.delivery_note, prefs.delivery_note);
+        assert_eq!(back.delivered, prefs.delivered);
         assert!(back.no_update_check);
         // The rail read back, an unknown page left out.
         let read = rail(&back);

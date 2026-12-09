@@ -2654,3 +2654,42 @@ action	Open	Öffnen
 @plural	{n} day overdue|{n} days overdue	{n} Tag überfällig|{n} Tage überfällig
 @plural	{n} over its estimate|{n} over their estimate	{n} über der Schätzung|{n} über der Schätzung
 @plural	{n} ticket|{n} tickets	{n} Ticket|{n} Tickets
+	Since the last note	Seit der letzten Notiz
+	14 days	14 Tage
+	30 days	30 Tage
+	Since the latest tag	Seit dem letzten Tag
+	Other tickets	Andere Tickets
+	Without a ticket	Ohne Ticket
+	since {when}	seit {when}
+	everything on it	alles darauf
+	Delivery to {place} — {day}	Lieferung nach {place} — {day}
+	branch {branch}	Branch {branch}
+	Nothing reached the branch over this period.	In diesem Zeitraum ist nichts auf dem Branch angekommen.
+	Delivered in part · {n}	Teilweise geliefert · {n}
+	{there} of {all} MRs there; not yet: {ids}	{there} von {all} MRs da; noch nicht: {ids}
+	Written by gitlab-tracker from GitLab and the ticket tracker; statuses as the tracker shows them.	Von gitlab-tracker aus GitLab und dem Ticket-Tracker erstellt; Status wie im Tracker angezeigt.
+	Delivery note	Lieferschein
+	What reached an environment over a period, by ticket, to send to the client	Was in einem Zeitraum in einer Umgebung angekommen ist, nach Ticket, zum Versand an den Kunden
+	{branch} marked as delivered: the next note starts now	{branch} als geliefert markiert: die nächste Notiz beginnt jetzt
+	Delivery note copied as Markdown	Lieferschein als Markdown kopiert
+	Save the delivery note	Lieferschein speichern
+	The environment GitLab last deployed from this branch	Die Umgebung, die GitLab zuletzt aus diesem Branch bereitgestellt hat
+	Marked as delivered {when}	Als geliefert markiert am {when}
+	Once this branch has been marked as delivered	Sobald dieser Branch als geliefert markiert wurde
+	{tag}, made {when}	{tag}, erstellt am {when}
+	Once the project has a release tag	Sobald das Projekt ein Release-Tag hat
+	Group by	Gruppieren nach
+	Ticket type	Ticket-Typ
+	Show	Anzeigen
+	Each ticket's MRs	Die MRs jedes Tickets
+	Under the ticket, with their titles	Unter dem Ticket, mit ihren Titeln
+	From the ticket tracker; better left out of a note for the client	Aus dem Ticket-Tracker; in einer Notiz für den Kunden besser weglassen
+	Tickets delivered in part	Teilweise gelieferte Tickets
+	Set apart, with the MRs not there yet	Gesondert, mit den noch fehlenden MRs
+	Links	Links
+	The ids link to GitLab and the tracker	Die Nummern verlinken auf GitLab und den Tracker
+	Mark as delivered	Als geliefert markieren
+	Keeps this moment: “Since the last note” starts there next time	Merkt sich diesen Moment: „Seit der letzten Notiz“ beginnt beim nächsten Mal dort
+	Last marked {when}	Zuletzt markiert am {when}
+	Never marked yet	Noch nie markiert
+	As Markdown: a release ticket, an email, a chat	Als Markdown: ein Release-Ticket, eine E-Mail, ein Chat

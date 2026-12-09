@@ -375,12 +375,12 @@ pub(super) fn panel(
 }
 
 /// A line across the panel: `border`, as `border_soft` hardly shows on `raised`.
-pub(super) fn separator(ui: &mut Ui, theme: &Theme) {
+pub(in crate::gui) fn separator(ui: &mut Ui, theme: &Theme) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
     ui.painter().rect_filled(rect, 0.0, theme.palette.border);
 }
 
-pub(super) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
+pub(in crate::gui) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
     ui.add(
         egui::Label::new(
             RichText::new(text)
@@ -393,7 +393,7 @@ pub(super) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
 }
 
 /// A small caps heading, as the notifications' days.
-pub(super) fn heading(ui: &mut Ui, theme: &Theme, text: &str) {
+pub(in crate::gui) fn heading(ui: &mut Ui, theme: &Theme, text: &str) {
     egui::Frame::new()
         .inner_margin(Margin {
             left: 16,

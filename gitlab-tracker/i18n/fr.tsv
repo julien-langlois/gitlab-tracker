@@ -2654,3 +2654,42 @@ action	Open	Ouvrir
 @plural	{n} day overdue|{n} days overdue	{n} jour de retard|{n} jours de retard
 @plural	{n} over its estimate|{n} over their estimate	{n} au-delà de son estimation|{n} au-delà de leur estimation
 @plural	{n} ticket|{n} tickets	{n} ticket|{n} tickets
+	Since the last note	Depuis le dernier bon
+	14 days	14 jours
+	30 days	30 jours
+	Since the latest tag	Depuis le dernier tag
+	Other tickets	Autres tickets
+	Without a ticket	Sans ticket
+	since {when}	depuis le {when}
+	everything on it	tout ce qu'elle contient
+	Delivery to {place} — {day}	Livraison sur {place} — {day}
+	branch {branch}	branche {branch}
+	Nothing reached the branch over this period.	Rien n'est arrivé sur la branche sur cette période.
+	Delivered in part · {n}	Livrés en partie · {n}
+	{there} of {all} MRs there; not yet: {ids}	{there} MR sur {all} présentes ; pas encore : {ids}
+	Written by gitlab-tracker from GitLab and the ticket tracker; statuses as the tracker shows them.	Rédigé par gitlab-tracker à partir de GitLab et du suivi des tickets ; statuts tels que le suivi les affiche.
+	Delivery note	Bon de livraison
+	What reached an environment over a period, by ticket, to send to the client	Ce qui est arrivé sur un environnement sur une période, par ticket, à envoyer au client
+	{branch} marked as delivered: the next note starts now	{branch} marquée comme livrée : le prochain bon part de maintenant
+	Delivery note copied as Markdown	Bon de livraison copié en Markdown
+	Save the delivery note	Enregistrer le bon de livraison
+	The environment GitLab last deployed from this branch	L'environnement que GitLab a déployé en dernier depuis cette branche
+	Marked as delivered {when}	Marquée comme livrée le {when}
+	Once this branch has been marked as delivered	Une fois cette branche marquée comme livrée
+	{tag}, made {when}	{tag}, créé le {when}
+	Once the project has a release tag	Une fois que le projet a un tag de version
+	Group by	Regrouper par
+	Ticket type	Type de ticket
+	Show	Afficher
+	Each ticket's MRs	Les MR de chaque ticket
+	Under the ticket, with their titles	Sous le ticket, avec leur titre
+	From the ticket tracker; better left out of a note for the client	Depuis le suivi des tickets ; à éviter dans un bon destiné au client
+	Tickets delivered in part	Tickets livrés en partie
+	Set apart, with the MRs not there yet	À part, avec les MR qui manquent encore
+	Links	Liens
+	The ids link to GitLab and the tracker	Les numéros pointent vers GitLab et le suivi des tickets
+	Mark as delivered	Marquer comme livré
+	Keeps this moment: “Since the last note” starts there next time	Retient ce moment : « Depuis le dernier bon » partira de là la prochaine fois
+	Last marked {when}	Dernier marquage le {when}
+	Never marked yet	Jamais marquée pour l'instant
+	As Markdown: a release ticket, an email, a chat	En Markdown : un ticket de mise en production, un e-mail, un chat

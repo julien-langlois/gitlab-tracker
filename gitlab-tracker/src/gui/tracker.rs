@@ -230,6 +230,8 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         ui.add_space(12.0);
                         set_scope = summary::scope_picker(ui, &scope, &milestones, unplanned);
                     }
+                    ui.add_space(12.0);
+                    super::delivery_note::button_and_panel(g, ui, None);
                 });
             });
             ui.add_space(16.0);

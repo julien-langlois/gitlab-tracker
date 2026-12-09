@@ -2654,3 +2654,42 @@ action	Open	打开
 @plural	{n} day overdue|{n} days overdue	已逾期 {n} 天
 @plural	{n} over its estimate|{n} over their estimate	{n} 个超出预估
 @plural	{n} ticket|{n} tickets	{n} 个工单
+	Since the last note	自上次交付单
+	14 days	14 天
+	30 days	30 天
+	Since the latest tag	自最新标签
+	Other tickets	其他工单
+	Without a ticket	无工单
+	since {when}	自 {when}
+	everything on it	其上的全部内容
+	Delivery to {place} — {day}	交付到 {place} — {day}
+	branch {branch}	分支 {branch}
+	Nothing reached the branch over this period.	此期间没有内容到达该分支。
+	Delivered in part · {n}	部分交付 · {n}
+	{there} of {all} MRs there; not yet: {ids}	{all} 个 MR 中已有 {there} 个；尚未到达：{ids}
+	Written by gitlab-tracker from GitLab and the ticket tracker; statuses as the tracker shows them.	由 gitlab-tracker 根据 GitLab 和工单系统生成；状态以工单系统显示为准。
+	Delivery note	交付单
+	What reached an environment over a period, by ticket, to send to the client	某段时间内到达某环境的内容，按工单列出，可发送给客户
+	{branch} marked as delivered: the next note starts now	{branch} 已标记为已交付：下一份交付单从现在开始
+	Delivery note copied as Markdown	交付单已复制为 Markdown
+	Save the delivery note	保存交付单
+	The environment GitLab last deployed from this branch	GitLab 最近一次从此分支部署的环境
+	Marked as delivered {when}	于 {when} 标记为已交付
+	Once this branch has been marked as delivered	在此分支被标记为已交付之后
+	{tag}, made {when}	{tag}，创建于 {when}
+	Once the project has a release tag	在项目有发布标签之后
+	Group by	分组依据
+	Ticket type	工单类型
+	Show	显示
+	Each ticket's MRs	每个工单的 MR
+	Under the ticket, with their titles	列在工单下，附标题
+	From the ticket tracker; better left out of a note for the client	来自工单系统；发给客户的交付单最好不包含
+	Tickets delivered in part	部分交付的工单
+	Set apart, with the MRs not there yet	单独列出，并附尚未到达的 MR
+	Links	链接
+	The ids link to GitLab and the tracker	编号链接到 GitLab 和工单系统
+	Mark as delivered	标记为已交付
+	Keeps this moment: “Since the last note” starts there next time	记住此刻：下次“自上次交付单”将从这里开始
+	Last marked {when}	上次标记于 {when}
+	Never marked yet	尚未标记
+	As Markdown: a release ticket, an email, a chat	以 Markdown 格式：发布工单、邮件或聊天

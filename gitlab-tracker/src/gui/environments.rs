@@ -164,12 +164,14 @@ fn main(
 ) {
     let theme = g.theme;
     let mut copy = false;
+    let picked_branch = pair.map(|(from, _)| model.branches[from].name.clone());
     board::heading(
         ui,
         &theme,
         tl("Environments"),
         tl("From the feature branches to production: what is where, and what waits"),
         |ui| {
+            super::delivery_note::button_and_panel(g, ui, picked_branch.as_deref());
             copy = button(
                 ui,
                 &theme,

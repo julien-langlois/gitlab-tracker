@@ -12,6 +12,7 @@ mod ci;
 mod cockpit;
 mod colors;
 mod delivery;
+mod delivery_note;
 mod details;
 mod dialogs;
 mod environments;
@@ -253,6 +254,8 @@ struct GuiApp {
     export: export::State,
     /// How the stand-up is written.
     standup: standup::Settings,
+    /// The delivery note's choices, and when each branch was last delivered.
+    delivery_note: delivery_note::State,
     bell_open: bool,
     /// The URLs of the desktop notifications clicked: the window shows their MR.
     clicks: std::sync::mpsc::Receiver<String>,
@@ -443,6 +446,7 @@ impl GuiApp {
             queues: Vec::new(),
             export: export::State::default(),
             standup: standup::Settings::default(),
+            delivery_note: delivery_note::State::default(),
             bell_open: false,
             compact: false,
             hide_next_column: false,
@@ -496,6 +500,12 @@ impl GuiApp {
         if gui.demo {
             let tones = gui.theme.tones;
             seed_demo_bell(&mut gui.toasts, &gui.app, &tones);
+            // Staging was last delivered six days ago: "Since the last note" has a start.
+            let six_days_ago = (chrono::Utc::now() - chrono::Duration::days(6)).timestamp();
+            gui.delivery_note.delivered.insert(
+                (gui.app.project_id.clone(), "staging".to_string()),
+                six_days_ago,
+            );
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
                     seed_demo_bell(&mut tab.toasts, &tab.app, &tones);
@@ -600,6 +610,8 @@ impl eframe::App for GuiApp {
                 }
                 Ok("journal") => self.open_page(Page::Journal),
                 Ok("environments") => self.open_page(Page::Environments),
+                // The environments with the delivery note's panel open.
+                Ok("delivery_note") => self.open_page(Page::Environments),
                 Ok("ci") => self.open_page(Page::Ci),
                 Ok("milestones") => self.open_page(Page::Milestones),
                 Ok("overlaps") => self.open_page(Page::Overlaps),

@@ -244,6 +244,13 @@ pub struct State {
     saving: Option<Receiver<Saved>>,
 }
 
+impl State {
+    /// A file dialog is open, or its file being written.
+    pub fn is_saving(&self) -> bool {
+        self.saving.is_some()
+    }
+}
+
 /// The rows to offer first: the picked ones when there are some.
 fn default_rows(g: &GuiApp) -> Rows {
     if g.marked.is_empty() {
@@ -300,24 +307,44 @@ pub fn poll(g: &mut GuiApp) {
 
 /// Asks where to save `text`, off the window's thread, and writes it there.
 fn save(g: &mut GuiApp, ctx: &egui::Context, text: String, format: Format) {
-    let (tx, rx) = channel();
-    g.export.saving = Some(rx);
-    let ctx = ctx.clone();
     let name = format!(
         "merge-requests-{}.{}",
         chrono::Local::now().format("%Y-%m-%d"),
         format.extension()
     );
-    let (filter, extensions): (&str, &[&str]) = match format {
+    let (filter, extensions): (&str, &'static [&'static str]) = match format {
         Format::Csv => (tl("CSV"), &["csv"]),
         Format::Markdown | Format::Chat => (tl("Markdown"), &["md", "txt"]),
     };
-    let filter = filter.to_string();
+    save_file(
+        g,
+        ctx,
+        text,
+        name,
+        (filter, extensions),
+        tl("Export the merge requests"),
+    );
+}
+
+/// Asks where to save `text` (offering `name`, of the `filter`'s kind), off
+/// the window's thread, and writes it there; [`poll`] says how it went.
+pub fn save_file(
+    g: &mut GuiApp,
+    ctx: &egui::Context,
+    text: String,
+    name: String,
+    filter: (&str, &'static [&'static str]),
+    title: &'static str,
+) {
+    let (tx, rx) = channel();
+    g.export.saving = Some(rx);
+    let ctx = ctx.clone();
+    let (filter, extensions) = (filter.0.to_string(), filter.1);
     std::thread::spawn(move || {
         let asked = std::time::Instant::now();
         let picked = futures::executor::block_on(
             rfd::AsyncFileDialog::new()
-                .set_title(tl("Export the merge requests"))
+                .set_title(title)
                 .set_file_name(&name)
                 .add_filter(&filter, extensions)
                 .save_file(),

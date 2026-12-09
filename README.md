@@ -23,7 +23,7 @@
 * 👉 **Next step** — who has the ball on each MR, and what to do: review, fix the CI, answer threads, merge, deploy.
 * 🗂️ **MR page** — why it can't merge, where it is, its place in the merge train (simulated on GitLab Free), its discussions, changes, commits, pipelines and timeline.
 * ☀️ **Today** — your reviews, your MRs that need you, and your stand-up in one click.
-* 🚀 **Promote & Environments** — what is ready to go to the next branch, the commands to bring it there, and the deploy freezes.
+* 🚀 **Promote & Environments** — what is ready to go to the next branch, the commands to bring it there, the deploy freezes, and a delivery note by ticket for the client.
 * 📅 **Milestones** — will the release make its date? A forecast from your team's real pace.
 * 🏷️ **Releases** — what each release holds, read from git, what waits for the next one, its version and draft notes.
 * 📈 **Delivery, CI, Team** — DORA measures, flaky jobs, CI budget and scheduled pipelines, review load and who reviews whom.

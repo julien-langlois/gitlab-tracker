@@ -442,6 +442,24 @@ computer's.
 
 ![Environments: branches as cards, gaps between them, deployments](assets/desktop/environments.png)
 
+**Delivery note.** *Delivery note*, at the top of Environments (and of
+Tracker), writes what reached a branch over a period, by ticket, for the
+client or the release ticket. Pick the branch (the one picked on the page
+first; its environment, when GitLab deployed one from it, names the note) and
+where it starts: *since the last note*, 7, 14 or 30 days, or *since the latest
+tag*. The tickets every MR of which is there come grouped by GitLab milestone
+or by the tracker's ticket type, each with its status in the tracker and,
+if you want, its MRs and the time spent on it (off by default: the note often
+goes to the client). Tickets only partly there are set apart with the MRs they
+still lack; MRs without a ticket close each group. *Copy* puts it on the
+clipboard as Markdown, *Save as…* writes a `.md` file. *Mark as delivered*
+keeps the moment, per project and branch, with the window's preferences:
+*since the last note* starts there next time. When an MR reached the branch is
+read from the branch with the statistics (`stats` feature); without them, an MR
+copied there counts from its merge.
+
+![Delivery note: the branch, the period, the choices and the preview](assets/desktop/delivery-note.png)
+
 ## Milestones
 
 For each milestone: its MRs by where they stand (on production, on the way, to
@@ -665,6 +683,8 @@ the tickets whose status agrees with their code. **On production** counts the
 tickets whose every MR reached the last tracked branch. Links list the MRs
 without a ticket and the tickets over their estimate. **Where the time went**,
 beside it, adds up the time spent and estimated by ticket type (Feature, Bug…).
+*Delivery note*, at the top, is the one of
+[Environments](#environments): what reached a branch, by ticket.
 
 **A milestone** narrows the page to the tickets with an MR in it, or to those
 with none. The milestones are GitLab's, read from the MRs, and so is the due
