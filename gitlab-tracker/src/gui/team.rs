@@ -12,7 +12,7 @@ use egui::{Align2, Color32, CornerRadius, FontId, Rect, RichText, Sense, Ui, Vec
 use super::board::{self, Figure, GAP};
 use super::rail_badges::{self, Badge};
 use super::shell::Sizes;
-use super::tip::Tip;
+use super::tip::{Tip, TipExt};
 use super::widgets::{avatar, button, muted, primary_button, semibold, split_person};
 use super::GuiApp;
 use crate::app::{App, Focus};
@@ -21,6 +21,7 @@ use crate::models::{Effort, GitlabMrState};
 use crate::next_step::{self, login, median, NextStep, Turn};
 
 mod analysis;
+mod knowledge;
 mod matrix;
 mod people;
 mod side_panel;
@@ -41,6 +42,8 @@ pub enum View {
     Waiting,
     Overloaded,
     Available,
+    /// Who knows each folder of the code, not the people.
+    Knowledge,
 }
 
 /// How the people are ordered.
@@ -67,6 +70,10 @@ pub struct State {
     pub open: bool,
     /// J / K on a person's page: people to move by, in the list's order.
     pub step: i32,
+    /// Code knowledge: the folders only one or two people know.
+    pub at_risk: bool,
+    /// Code knowledge: the folder shown in the inspector.
+    pub area: Option<String>,
 }
 
 impl Default for State {
@@ -79,6 +86,8 @@ impl Default for State {
             selected: None,
             open: false,
             step: 0,
+            at_risk: false,
+            area: None,
         }
     }
 }
@@ -108,6 +117,19 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
                 .max_by(|a, b| a.load.total_cmp(&b.load))
                 .map(|p| p.login.clone())
         });
+    if g.team.view == View::Knowledge {
+        let read = knowledge::read(g, ui.ctx());
+        board::screen(
+            g,
+            ui,
+            sizes,
+            "team",
+            |g, ui| nav(g, ui, &analysis),
+            |g, ui| knowledge::inspector(g, ui, &read),
+            |g, ui| knowledge::main(g, ui, &read),
+        );
+        return;
+    }
     if std::mem::take(&mut g.team.open) {
         if let Some(login) = &shown {
             g.open_person(login);
@@ -145,6 +167,7 @@ fn shows(p: &Person, view: View) -> bool {
         View::Waiting => !p.reviews.is_empty(),
         View::Overloaded => matches!(p.level, Level::Overloaded | Level::Busy),
         View::Available => p.level == Level::Available,
+        View::Knowledge => false,
     }
 }
 
@@ -169,6 +192,36 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis) {
             }
         }
     });
+    board::nav_group(ui, &theme, tl("Code"), |ui| {
+        if board::nav_item(
+            ui,
+            &theme,
+            tl("Code knowledge"),
+            "",
+            None,
+            g.team.view == View::Knowledge,
+        )
+        .tip(tl(
+            "Who knows each folder: those only one person knows first",
+        ))
+        .clicked()
+        {
+            g.team.view = View::Knowledge;
+        }
+    });
+    if g.team.view == View::Knowledge {
+        board::nav_group(ui, &theme, "", |ui| {
+            if board::nav_switch(ui, &theme, g.team.at_risk, tl("Only one or two people")) {
+                g.team.at_risk = !g.team.at_risk;
+            }
+        });
+        board::nav_note(
+            ui,
+            &theme,
+            tl("Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away."),
+        );
+        return;
+    }
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
         if let Some(i) = board::segmented(ui, &theme, "team_period", &labels, g.team.period) {

@@ -422,6 +422,58 @@ pub fn demo_owner_history(app: &App) -> crate::owners::History {
             },
         );
     }
+    // Older merges of the back end, beyond the tracked MRs: folders only one
+    // or two people know, for Team › Code knowledge.
+    if matches!(world(&app.project_id), Some(w) if std::ptr::eq(w, &worlds()[0])) {
+        let now = chrono::Utc::now();
+        let few: [(&str, &[&str], &str, &[&str]); 4] = [
+            (
+                "sarah_code",
+                &[],
+                "src/billing/invoices/",
+                &["pdf.rs", "numbering.rs", "mod.rs"],
+            ),
+            (
+                "alex_dev",
+                &[],
+                "src/carriers/dhl/",
+                &["client.rs", "labels.rs"],
+            ),
+            (
+                "sarah_code",
+                &["thomas_db"],
+                "src/quotes/",
+                &["volumetric.rs", "zones.rs"],
+            ),
+            (
+                "julien_m",
+                &["nadia_ok"],
+                "src/notify/",
+                &["sms.rs", "email.rs"],
+            ),
+        ];
+        let mut iid = 9000;
+        for (n, (author, reviewers, folder, files)) in few.iter().enumerate() {
+            for k in 0..(4 - n % 2) {
+                iid += 1;
+                history.merges.insert(
+                    iid,
+                    crate::owners::Merge {
+                        merged_at: (now - chrono::Duration::days(10 + 9 * k as i64 + n as i64))
+                            .to_rfc3339(),
+                        author: (*author).to_string(),
+                        reviewers: reviewers.iter().map(|r| (*r).to_string()).collect(),
+                        approvers: reviewers.iter().map(|r| (*r).to_string()).collect(),
+                        paths: files
+                            .iter()
+                            .take(k % files.len() + 1)
+                            .map(|f| format!("{folder}{f}"))
+                            .collect(),
+                    },
+                );
+            }
+        }
+    }
     history.read_at = Some(chrono::Utc::now().to_rfc3339());
     history
 }

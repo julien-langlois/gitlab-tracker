@@ -337,3 +337,100 @@ fn the_history_keeps_the_period() {
     assert!(!h.merges.contains_key(&9));
     assert!(h.merges.contains_key(&1));
 }
+
+// ── Code knowledge ───────────────────────────────────────────────────────────
+
+fn kmerge(author: &str, reviewers: &[&str], paths: &[&str]) -> Merge {
+    Merge {
+        merged_at: "2026-12-01T10:00:00Z".into(),
+        author: author.into(),
+        reviewers: reviewers.iter().map(|r| r.to_string()).collect(),
+        approvers: Vec::new(),
+        paths: paths.iter().map(|p| p.to_string()).collect(),
+    }
+}
+
+fn khistory(merges: Vec<Merge>) -> History {
+    let mut h = History::default();
+    for (i, m) in merges.into_iter().enumerate() {
+        h.merges.insert(i as u64 + 1, m);
+    }
+    h.people.insert("sarah".into(), "Sarah".into());
+    h
+}
+
+fn read(h: &History, declared: &Declared, open: &[(String, Vec<String>)]) -> Knowledge {
+    knowledge(&KnowledgeInput {
+        history: h,
+        declared,
+        open,
+        is_bot: &|l: &str| l.ends_with("_bot"),
+    })
+}
+
+#[test]
+fn folders_count_at_three_levels_with_the_root_apart() {
+    assert_eq!(
+        area_of("src/billing/invoices/pdf/render.rs"),
+        "src/billing/invoices/"
+    );
+    assert_eq!(area_of("src/api/x.rs"), "src/api/");
+    assert_eq!(area_of("README.md"), "");
+}
+
+#[test]
+fn a_folder_known_by_one_person_comes_first_with_who_could_learn_it() {
+    let h = khistory(vec![
+        kmerge("sarah", &[], &["src/billing/invoices/a.rs"]),
+        kmerge("sarah", &["renovate_bot"], &["src/billing/invoices/b.rs"]),
+        kmerge("sarah", &[], &["src/billing/invoices/a.rs"]),
+        // The code around it: Alex and Tom.
+        kmerge("alex", &["tom"], &["src/api/a.rs"]),
+        kmerge("alex", &["tom"], &["src/api/b.rs"]),
+        kmerge("tom", &["alex", "sarah"], &["src/api/c.rs"]),
+        // Too little to show.
+        kmerge("tom", &[], &["docs/x.md"]),
+    ]);
+    let open = vec![(
+        "12".to_string(),
+        vec!["src/billing/invoices/c.rs".to_string()],
+    )];
+    let k = read(&h, &Declared::Absent, &open);
+    let folders: Vec<&str> = k.areas.iter().map(|a| a.folder.as_str()).collect();
+    assert_eq!(folders, ["src/billing/invoices/", "src/api/"]);
+    let billing = &k.areas[0];
+    assert_eq!(billing.spread, Spread::One);
+    // The bot is no knower; the name comes from the history.
+    assert_eq!(billing.knowers.len(), 1);
+    assert_eq!(billing.knowers[0].name, "Sarah");
+    assert_eq!(billing.knowers[0].authored, 3);
+    // Nobody else in src/billing/: the helpers come from further up.
+    let helpers: Vec<&str> = billing.helpers.iter().map(|(l, _)| l.as_str()).collect();
+    assert_eq!(helpers, ["alex", "tom"]);
+    assert_eq!(billing.open, ["12"]);
+    assert_eq!(
+        codeowners_line(billing),
+        "/src/billing/invoices/ @sarah @alex"
+    );
+    let api = &k.areas[1];
+    assert_eq!(api.spread, Spread::Shared);
+    // Reviewing one's own MR does not count twice.
+    let tom = api.knowers.iter().find(|k| k.login == "tom").unwrap();
+    assert_eq!((tom.authored, tom.reviewed), (1, 2));
+    assert_eq!(k.count(Spread::One), 1);
+    assert!(!k.declared);
+}
+
+#[test]
+fn codeowners_names_each_folders_owners() {
+    let h = khistory(vec![
+        kmerge("sarah", &["alex"], &["src/pricing/a.rs"]),
+        kmerge("sarah", &[], &["src/pricing/b.rs"]),
+        kmerge("sarah", &[], &["src/pricing/a.rs"]),
+    ]);
+    let declared = Declared::Found(CodeOwners::parse("CODEOWNERS", "/src/pricing/ @tom\n"));
+    let k = read(&h, &declared, &[]);
+    assert!(k.declared);
+    assert_eq!(k.areas[0].declared, ["@tom"]);
+    assert_eq!(k.areas[0].spread, Spread::Two);
+}

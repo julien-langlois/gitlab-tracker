@@ -260,7 +260,7 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     ├── events.rs        # Keyboard & mouse dispatch (Normal / Insert / popups), shared with demo mode
     ├── storage.rs       # Configuration types (ProjectEntry…); the rest in storage/:
     ├── storage/         # projects_file, projects (active, add, saves), remove, tokens, config_dir, project_store, state
-    ├── owners.rs        # Reviewer suggestions; owners/: codeowners, suggest, read (from GitLab)
+    ├── owners.rs        # Reviewer suggestions; owners/: codeowners, suggest, knowledge (Team › Code knowledge), read (from GitLab)
     ├── gitlab_detail.rs # On-demand reads' types; gitlab_detail/: mr_reads, project_types, project_reads, history_reads
     ├── config.rs        # AppConfig, label colours & wildcard matching, VisibleColumns, activity badge
     ├── settings.rs      # Settings dashboard editor state ([,])

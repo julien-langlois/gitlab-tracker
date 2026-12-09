@@ -26,10 +26,12 @@ use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use chrono::{DateTime, Utc};
 
 mod codeowners;
+mod knowledge;
 mod read;
 mod suggest;
 
 pub use codeowners::*;
+pub use knowledge::*;
 pub use read::*;
 pub use suggest::*;
 

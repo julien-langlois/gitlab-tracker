@@ -26,7 +26,7 @@
 * 🚀 **Promote & Environments** — what is ready to go to the next branch, the commands to bring it there, the deploy freezes, and a delivery note by ticket for the client.
 * 📅 **Milestones** — will the release make its date? A forecast from your team's real pace.
 * 🏷️ **Releases** — what each release holds, read from git, what waits for the next one, its version and draft notes.
-* 📈 **Delivery, CI, Team** — DORA measures, flaky jobs, CI budget and scheduled pipelines, review load and who reviews whom.
+* 📈 **Delivery, CI, Team** — DORA measures, flaky jobs, CI budget and scheduled pipelines, review load, who reviews whom, and the folders only one person knows.
 * 🧭 **Journal, Overlaps, Stacked MRs** — what happened, MRs about to conflict, chains of MRs out of step.
 * ✍️ **Signed commits** *(optional)* — warns about unsigned commits, forgives GitLab rebases.
 * 🔐 **Read-only and secure** — tokens in the OS keyring; a read-only fine-grained token is enough.

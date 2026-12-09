@@ -104,6 +104,8 @@ pub struct Memos {
     pub spots: Memo<(bool, bool), Vec<super::hotspots::Spot>>,
     /// Team: (days, bots).
     pub team: Memo<(i64, bool), super::team::Analysis>,
+    /// Team › Code knowledge: (merges read, read up to, CODEOWNERS found).
+    pub knowledge: Memo<(usize, Option<String>, bool), crate::owners::Knowledge>,
     /// CI: days.
     pub ci: Memo<i64, super::ci::Ci>,
     /// Delivery: (days, whether the project overview is known).

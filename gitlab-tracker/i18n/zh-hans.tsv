@@ -2693,3 +2693,36 @@ action	Open	打开
 	Last marked {when}	上次标记于 {when}
 	Never marked yet	尚未标记
 	As Markdown: a release ticket, an email, a chat	以 Markdown 格式：发布工单、邮件或聊天
+	One person	一人
+	Two people	两人
+	Shared	已共享
+	(root files)	（根目录文件）
+	Code knowledge	代码知识
+	Who knows each folder, from the MRs merged in the last {days} days	谁了解各个目录，依据最近 {days} 天合并的 MR
+	Folders few people know	少有人了解的目录
+	Knowing one: having written, reviewed or approved an MR that changed it	了解一个目录：编写、审查或批准过修改它的 MR
+	No folder was changed by {n} merged MRs or more in the period.	此期间没有目录被 {n} 个或更多已合并的 MR 修改。
+	Every folder is known by three people or more.	每个目录都有三人或以上了解。
+	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	按目录统计，从不对人员排名。不计机器人；目录需有若干已合并的 MR 才会显示。
+	Folder	目录
+	Who knows it	谁了解它
+	Spread	分布
+	{folder}: who knows it	{folder}：谁了解它
+	Only {name} wrote, reviewed or approved its {n} MRs merged in the last {days} days.	最近 {days} 天合并的 {n} 个 MR 都只由 {name} 编写、审查或批准。
+	Two people know it: {a} and {b}.	两人了解它：{a} 和 {b}。
+	{n} people know it: its reviews can go round.	{n} 人了解它：审查可以轮流进行。
+	Pick a folder to see who knows it.	选择一个目录，查看谁了解它。
+	CODEOWNERS gives it to {owners}, who did not work on it in the period.	CODEOWNERS 将它分配给 {owners}，但此期间其未参与该目录。
+	wrote {n}	编写 {n}
+	reviewed {n}	审查 {n}
+	To share what they know	分享相关知识
+	Nobody else has been near it: pair on its next MR.	没有其他人接触过它：下一个 MR 请结对完成。
+	Ask {names} to review its next MRs: they know the code around it.	请 {names} 审查它接下来的 MR：他们了解周边的代码。
+	{a} or {b}	{a} 或 {b}
+	No owner in CODEOWNERS; a line to start from:	CODEOWNERS 中没有负责人；可以从这一行开始：
+	Copy the CODEOWNERS line	复制 CODEOWNERS 行
+	Open MRs that change it	修改它的未关闭 MR
+	Code	代码
+	Who knows each folder: those only one person knows first	谁了解各个目录：只有一人了解的排在前面
+	Only one or two people	仅一到两人
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	编写、审查或批准过修改某目录的已合并 MR，即视为了解该目录。只有一人了解的目录，在其缺席时会停滞。

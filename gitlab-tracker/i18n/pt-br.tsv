@@ -2693,3 +2693,36 @@ action	Open	Abrir
 	Last marked {when}	Última marcação em {when}
 	Never marked yet	Ainda não marcado
 	As Markdown: a release ticket, an email, a chat	Como Markdown: um ticket de release, um e-mail, um chat
+	One person	Uma pessoa
+	Two people	Duas pessoas
+	Shared	Compartilhado
+	(root files)	(arquivos na raiz)
+	Code knowledge	Conhecimento do código
+	Who knows each folder, from the MRs merged in the last {days} days	Quem conhece cada pasta, pelas MRs mescladas nos últimos {days} dias
+	Folders few people know	Pastas que poucos conhecem
+	Knowing one: having written, reviewed or approved an MR that changed it	Conhecer uma: ter escrito, revisado ou aprovado uma MR que a alterou
+	No folder was changed by {n} merged MRs or more in the period.	Nenhuma pasta foi alterada por {n} MRs mescladas ou mais no período.
+	Every folder is known by three people or more.	Cada pasta é conhecida por três pessoas ou mais.
+	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Por pasta, nunca um ranking de pessoas. Bots ficam de fora; uma pasta precisa de algumas MRs mescladas para aparecer.
+	Folder	Pasta
+	Who knows it	Quem a conhece
+	Spread	Distribuição
+	{folder}: who knows it	{folder}: quem a conhece
+	Only {name} wrote, reviewed or approved its {n} MRs merged in the last {days} days.	Só {name} escreveu, revisou ou aprovou suas {n} MRs mescladas nos últimos {days} dias.
+	Two people know it: {a} and {b}.	Duas pessoas a conhecem: {a} e {b}.
+	{n} people know it: its reviews can go round.	{n} pessoas a conhecem: suas revisões podem se revezar.
+	Pick a folder to see who knows it.	Escolha uma pasta para ver quem a conhece.
+	CODEOWNERS gives it to {owners}, who did not work on it in the period.	O CODEOWNERS a atribui a {owners}, que não trabalhou nela no período.
+	wrote {n}	escreveu {n}
+	reviewed {n}	revisou {n}
+	To share what they know	Para compartilhar o conhecimento
+	Nobody else has been near it: pair on its next MR.	Ninguém mais mexeu nela: trabalhem em dupla na próxima MR.
+	Ask {names} to review its next MRs: they know the code around it.	Peça a {names} para revisar as próximas MRs: conhecem o código ao redor.
+	{a} or {b}	{a} ou {b}
+	No owner in CODEOWNERS; a line to start from:	Nenhum dono no CODEOWNERS; uma linha para começar:
+	Copy the CODEOWNERS line	Copiar a linha do CODEOWNERS
+	Open MRs that change it	MRs abertas que a alteram
+	Code	Código
+	Who knows each folder: those only one person knows first	Quem conhece cada pasta: primeiro as que só uma pessoa conhece
+	Only one or two people	Só uma ou duas pessoas
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Alguém conhece uma pasta quando escreveu, revisou ou aprovou uma MR mesclada que a alterou. Uma pasta conhecida por uma só pessoa espera quando ela está ausente.

@@ -608,6 +608,11 @@ impl eframe::App for GuiApp {
                     self.team.selected = std::env::var("GITLAB_TRACKER_GUI_PERSON").ok();
                     self.team.open = true;
                 }
+                // Team › Code knowledge.
+                Ok("knowledge") => {
+                    self.open_page(Page::Team);
+                    self.team.view = team::View::Knowledge;
+                }
                 Ok("journal") => self.open_page(Page::Journal),
                 Ok("environments") => self.open_page(Page::Environments),
                 // The environments with the delivery note's panel open.

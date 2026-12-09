@@ -2693,3 +2693,36 @@ action	Open	Öffnen
 	Last marked {when}	Zuletzt markiert am {when}
 	Never marked yet	Noch nie markiert
 	As Markdown: a release ticket, an email, a chat	Als Markdown: ein Release-Ticket, eine E-Mail, ein Chat
+	One person	Eine Person
+	Two people	Zwei Personen
+	Shared	Geteilt
+	(root files)	(Dateien im Stammverzeichnis)
+	Code knowledge	Code-Kenntnis
+	Who knows each folder, from the MRs merged in the last {days} days	Wer welchen Ordner kennt, nach den in den letzten {days} Tagen gemergten MRs
+	Folders few people know	Ordner, die wenige kennen
+	Knowing one: having written, reviewed or approved an MR that changed it	Einen kennen: eine MR geschrieben, reviewt oder genehmigt haben, die ihn geändert hat
+	No folder was changed by {n} merged MRs or more in the period.	Kein Ordner wurde im Zeitraum von {n} oder mehr gemergten MRs geändert.
+	Every folder is known by three people or more.	Jeder Ordner ist drei oder mehr Personen bekannt.
+	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Nach Ordner, nie eine Rangliste von Personen. Bots bleiben außen vor; ein Ordner erscheint erst mit einigen gemergten MRs.
+	Folder	Ordner
+	Who knows it	Wer ihn kennt
+	Spread	Verteilung
+	{folder}: who knows it	{folder}: wer ihn kennt
+	Only {name} wrote, reviewed or approved its {n} MRs merged in the last {days} days.	Nur {name} hat seine {n} in den letzten {days} Tagen gemergten MRs geschrieben, reviewt oder genehmigt.
+	Two people know it: {a} and {b}.	Zwei Personen kennen ihn: {a} und {b}.
+	{n} people know it: its reviews can go round.	{n} Personen kennen ihn: seine Reviews können wechseln.
+	Pick a folder to see who knows it.	Wähle einen Ordner, um zu sehen, wer ihn kennt.
+	CODEOWNERS gives it to {owners}, who did not work on it in the period.	CODEOWNERS weist ihn {owners} zu, die im Zeitraum nicht daran gearbeitet haben.
+	wrote {n}	{n} geschrieben
+	reviewed {n}	{n} reviewt
+	To share what they know	Um das Wissen zu teilen
+	Nobody else has been near it: pair on its next MR.	Niemand sonst war in der Nähe: arbeitet bei der nächsten MR zu zweit.
+	Ask {names} to review its next MRs: they know the code around it.	Bitte {names}, die nächsten MRs zu reviewen: sie kennen den Code drumherum.
+	{a} or {b}	{a} oder {b}
+	No owner in CODEOWNERS; a line to start from:	Kein Eigentümer in CODEOWNERS; eine Zeile für den Anfang:
+	Copy the CODEOWNERS line	CODEOWNERS-Zeile kopieren
+	Open MRs that change it	Offene MRs, die ihn ändern
+	Code	Code
+	Who knows each folder: those only one person knows first	Wer welchen Ordner kennt: die nur einer Person bekannten zuerst
+	Only one or two people	Nur eine oder zwei Personen
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Jemand kennt einen Ordner, wenn er eine gemergte MR geschrieben, reviewt oder genehmigt hat, die ihn geändert hat. Ein Ordner, den nur eine Person kennt, wartet, wenn sie weg ist.

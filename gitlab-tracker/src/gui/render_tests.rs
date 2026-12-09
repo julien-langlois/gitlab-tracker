@@ -617,3 +617,39 @@ async fn the_delivery_note_opens_from_environments_and_copies() {
         );
     });
 }
+
+/// Team › Code knowledge lists the demo's folders by how many people know
+/// them, names each row for screen readers, and a click shows the folder.
+#[tokio::test(flavor = "multi_thread")]
+async fn team_code_knowledge_lists_the_folders_few_people_know() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        show(&mut harness, Page::Team);
+        harness.state_mut().team.view = team::View::Knowledge;
+        harness.run_steps(8);
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label_contains("src/billing/invoices/ ·"),
+            )
+            .click();
+        harness.run_steps(4);
+        assert_eq!(
+            harness.state().team.area.as_deref(),
+            Some("src/billing/invoices/")
+        );
+        harness.state_mut().team.at_risk = true;
+        harness.run_steps(4);
+        assert!(harness
+            .query(by().role(Role::Button).label_contains("src/api/ ·"))
+            .is_none());
+        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+            harness.state_mut().set_theme(theme);
+            harness.run_steps(3);
+        }
+    });
+}

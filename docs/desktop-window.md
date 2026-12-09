@@ -609,6 +609,21 @@ latest MRs. Their figures are compared with the team's median, never ranked.
 
 ![A person's page: what waits on them, twelve weeks of activity, who they work with](assets/desktop/person.png)
 
+**Code knowledge** (Team › Code) shows the code by folder rather than by
+person: who knows each folder, from the MRs merged in the last 90 days. Knowing
+a folder means having written, reviewed or approved a merged MR that changed it.
+Bots don't count, and a folder needs at least three merged MRs to show. Folders
+are counted three levels deep (`src/billing/invoices/`). The ones only one
+person knows come first, then those two people know, then the shared ones; a
+switch keeps only the first two. The picked folder shows who knows it and their
+`CODEOWNERS` owners (an owner who did not work on it is pointed out). It also
+shows who could review its next MRs, taken from the people who know the code
+around it; without a `CODEOWNERS` owner, it gives a line to start the file from.
+It reads the same history and `CODEOWNERS` as the reviewer suggestions, with no
+call of its own. It is never a ranking of people.
+
+![Team › Code knowledge: folders by how many people know them](assets/desktop/code-knowledge.png)
+
 ## Journal
 
 What happened on the MRs of every open tab, newest first and by day: opened,
