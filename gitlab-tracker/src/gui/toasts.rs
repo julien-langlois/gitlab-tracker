@@ -1,6 +1,6 @@
 //! Toasts: what the refreshes changed (an MR merged, a pipeline failed…), in the
-//! window's corner for a few seconds, and kept for the bell. A click opens the
-//! MR's page.
+//! window's corner for a few seconds, and kept for the bell. Their Open link
+//! opens the MR's page.
 
 use std::collections::HashMap;
 
@@ -11,7 +11,7 @@ use super::tip::TipExt;
 use super::widgets::muted;
 use super::{tones, GuiApp};
 use crate::app::App;
-use crate::i18n::{tf, tl, tn};
+use crate::i18n::{tc, tf, tl, tn};
 use crate::models::PipelineState;
 
 /// Seconds a toast stays, the last of them fading out.
@@ -23,6 +23,7 @@ const MAX_SHOWN: usize = 4;
 pub struct Toast {
     pub id: String,
     pub text: String,
+    pub kind: Kind,
     pub tone: Tone,
     born: f64,
 }
@@ -44,6 +45,16 @@ pub enum Kind {
     /// A tracked branch turned red: its id is `branch:<name>`, it opens the CI
     /// page.
     BranchRed,
+}
+
+/// The kit's status of a notification, for its toast's sign.
+fn status_of(kind: Kind) -> bevel_widgets::kit::Status {
+    use bevel_widgets::kit::Status;
+    match kind {
+        Kind::PipelineFailed | Kind::ScheduleFailed | Kind::BranchRed => Status::Danger,
+        Kind::PipelinePassed | Kind::Merged => Status::Success,
+        Kind::Status | Kind::Update => Status::Info,
+    }
 }
 
 /// Whether a notification opens the CI page (a schedule, a branch) rather
@@ -189,6 +200,7 @@ impl Toasts {
         self.list.push(Toast {
             id: id.to_string(),
             text,
+            kind,
             tone,
             born: now,
         });
@@ -203,7 +215,6 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     if g.toasts.list.is_empty() {
         return;
     }
-    let theme = g.theme;
     let now = ctx.input(|i| i.time);
     ctx.request_repaint_after(std::time::Duration::from_millis(100));
     let mut clicked = None;
@@ -214,81 +225,24 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.spacing_mut().item_spacing.y = 8.0;
             for (i, toast) in g.toasts.list.iter().enumerate() {
-                let mut close_rect = egui::Rect::NOTHING;
                 let left = LIFETIME - (now - toast.born);
                 let alpha = (left / FADE).clamp(0.0, 1.0) as f32;
-                let response = egui::Frame::new()
-                    .fill(theme.palette.raised.gamma_multiply(alpha))
-                    .stroke(crate::gui::widgets::hairline(
-                        ui.ctx(),
-                        theme.palette.border.gamma_multiply(alpha),
-                    ))
-                    .corner_radius(CornerRadius::same(theme.radii.large))
-                    .inner_margin(Margin {
-                        left: 16,
-                        right: 12,
-                        top: 10,
-                        bottom: 10,
+                let shown = ui
+                    .scope(|ui| {
+                        ui.set_opacity(alpha);
+                        bevel_widgets::kit::Toast::new(&toast.text)
+                            .status(status_of(toast.kind))
+                            .tone(toast.tone)
+                            .action(tc("action", "Open"))
+                            .dismiss_name(tl("Dismiss"))
+                            .width(320.0)
+                            .show(ui)
                     })
-                    .shadow(egui::Shadow {
-                        offset: [0, 4],
-                        blur: 16,
-                        spread: 0,
-                        color: egui::Color32::from_black_alpha((60.0 * alpha) as u8),
-                    })
-                    .show(ui, |ui| {
-                        ui.set_width(300.0);
-                        ui.horizontal(|ui| {
-                            ui.spacing_mut().item_spacing.x = 8.0;
-                            let (dot, _) = ui.allocate_exact_size(Vec2::splat(8.0), Sense::hover());
-                            ui.painter().circle_filled(
-                                dot.center(),
-                                4.0,
-                                toast.tone.fg.gamma_multiply(alpha),
-                            );
-                            ui.label(
-                                RichText::new(&toast.text)
-                                    .font(fonts::medium(theme.text_size - 0.5))
-                                    .color(theme.palette.text.gamma_multiply(alpha)),
-                            );
-                            ui.with_layout(
-                                egui::Layout::right_to_left(egui::Align::Center),
-                                |ui| {
-                                    close_rect = ui
-                                        .label(RichText::new("✕").color(theme.palette.text_muted))
-                                        .rect;
-                                },
-                            );
-                        });
-                    })
-                    .response;
-                // The stripe in the toast's tone, along its left edge.
-                let stripe = egui::Rect::from_min_size(
-                    response.rect.min + Vec2::new(0.0, 8.0),
-                    Vec2::new(3.0, response.rect.height() - 16.0),
-                );
-                ui.painter().rect_filled(
-                    stripe,
-                    CornerRadius::same(2),
-                    toast.tone.fg.gamma_multiply(alpha),
-                );
-                let response = ui
-                    .interact(
-                        response.rect,
-                        ui.scope_id().with(("toast", i)),
-                        Sense::click(),
-                    )
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .tip(tl("Open this MR's page · ✕ dismisses it"));
-                if response.clicked() {
-                    let on_close = response
-                        .interact_pointer_pos()
-                        .is_some_and(|p| close_rect.expand(4.0).contains(p));
-                    if on_close {
-                        closed = Some(i);
-                    } else {
-                        clicked = Some(i);
-                    }
+                    .inner;
+                if shown.dismissed {
+                    closed = Some(i);
+                } else if shown.action {
+                    clicked = Some(i);
                 }
             }
         });

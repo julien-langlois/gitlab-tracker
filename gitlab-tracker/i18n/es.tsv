@@ -755,7 +755,6 @@ date	Merged	Fusionada
 	!{id} · pipeline failed	!{id} · pipeline fallida
 	!{id} · pipeline passed	!{id} · pipeline superada
 	!{id} · now {status}	!{id} · ahora {status}
-	Show this merge request · ✕ dismisses it	Mostrar esta merge request · ✕ la descarta
 	Command	Comando
 	Copy the release checklist	Copiar la checklist de la versión
 	Columns…	Columnas…
@@ -1070,7 +1069,6 @@ date	Merged	Fusionada
 @plural	+{n} more branch|+{n} more branches	+{n} rama más|+{n} ramas más
 	Approved by	Aprobada por
 	!{id} is not in the list: merged MRs may be hidden (M)	!{id} no está en la lista: puede que las MR fusionadas estén ocultas (M)
-	Open this MR's page · ✕ dismisses it	Abrir la página de esta MR · ✕ la descarta
 	Mark all read	Marcar todo como leído
 	Failures	Fallos
 	Merges	Fusiones
@@ -2631,3 +2629,5 @@ file size unit	TB	TB
 	Increase	Aumentar
 	Sections	Secciones
 	Remove {filter}	Quitar {filter}
+action	Open	Abrir
+	Dismiss	Descartar

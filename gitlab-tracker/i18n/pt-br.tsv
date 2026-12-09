@@ -755,7 +755,6 @@ date	Merged	Mesclada
 	!{id} · pipeline failed	!{id} · pipeline falhou
 	!{id} · pipeline passed	!{id} · pipeline passou
 	!{id} · now {status}	!{id} · agora {status}
-	Show this merge request · ✕ dismisses it	Mostrar esta merge request · ✕ a dispensa
 	Command	Comando
 	Copy the release checklist	Copiar o checklist da versão
 	Columns…	Colunas…
@@ -1070,7 +1069,6 @@ date	Merged	Mesclada
 @plural	+{n} more branch|+{n} more branches	+{n} branch a mais|+{n} branches a mais
 	Approved by	Aprovada por
 	!{id} is not in the list: merged MRs may be hidden (M)	!{id} não está na lista: as MRs mescladas podem estar ocultas (M)
-	Open this MR's page · ✕ dismisses it	Abrir a página desta MR · ✕ a descarta
 	Mark all read	Marcar tudo como lido
 	Failures	Falhas
 	Merges	Mesclagens
@@ -2631,3 +2629,5 @@ file size unit	TB	TB
 	Increase	Aumentar
 	Sections	Seções
 	Remove {filter}	Remover {filter}
+action	Open	Abrir
+	Dismiss	Dispensar

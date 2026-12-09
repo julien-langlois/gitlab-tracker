@@ -755,7 +755,6 @@ date	Merged	合并时间
 	!{id} · pipeline failed	!{id} · 流水线失败
 	!{id} · pipeline passed	!{id} · 流水线通过
 	!{id} · now {status}	!{id} · 现在为 {status}
-	Show this merge request · ✕ dismisses it	显示此合并请求 · ✕ 关闭提示
 	Command	命令
 	Copy the release checklist	复制发布检查清单
 	Columns…	列…
@@ -1070,7 +1069,6 @@ date	Merged	合并时间
 @plural	+{n} more branch|+{n} more branches	还有 {n} 个分支
 	Approved by	批准人
 	!{id} is not in the list: merged MRs may be hidden (M)	!{id} 不在列表中：已合并的 MR 可能被隐藏了 (M)
-	Open this MR's page · ✕ dismisses it	打开此 MR 页面 · ✕ 关闭
 	Mark all read	全部标为已读
 	Failures	失败
 	Merges	合并
@@ -2631,3 +2629,5 @@ file size unit	TB	TB
 	Increase	增加
 	Sections	分区
 	Remove {filter}	移除 {filter}
+action	Open	打开
+	Dismiss	关闭
