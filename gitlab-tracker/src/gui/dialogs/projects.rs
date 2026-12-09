@@ -497,21 +497,13 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
                         None => ui.label(muted(&theme, tl("Loading…"))),
                     };
                 } else {
-                    let selected = activities
-                        .get(form.selected_activity_idx)
-                        .map(|a| a.name.as_str())
-                        .unwrap_or("—");
-                    egui::ComboBox::from_id_salt("activity")
-                        .selected_text(selected)
-                        .show_ui(ui, |ui| {
-                            for (i, activity) in activities.iter().enumerate() {
-                                ui.selectable_value(
-                                    &mut form.selected_activity_idx,
-                                    i,
-                                    &activity.name,
-                                );
-                            }
-                        });
+                    let names: Vec<&str> = activities.iter().map(|a| a.name.as_str()).collect();
+                    bevel_widgets::kit::Select::new(&mut form.selected_activity_idx, &names)
+                        .name(tl("Activity"))
+                        .placeholder("—")
+                        .width(crate::gui::widgets::select_width(ui, &names, 200.0))
+                        .id_salt("activity")
+                        .show(ui);
                 }
                 ui.end_row();
 

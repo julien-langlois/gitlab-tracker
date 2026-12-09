@@ -81,24 +81,28 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             // The two branches, picked among the tracked ones.
-            let pick = |ui: &mut Ui, id: &str, current: &str| -> Option<String> {
-                let mut chosen = None;
-                egui::ComboBox::from_id_salt(id)
-                    .selected_text(RichText::new(current).font(fonts::medium(theme.text_size)))
-                    .show_ui(ui, |ui| {
-                        for branch in &g.app.branches {
-                            if ui.selectable_label(branch == current, branch).clicked() {
-                                chosen = Some(branch.clone());
-                            }
-                        }
-                    });
-                chosen
+            let names: Vec<&str> = g.app.branches.iter().map(String::as_str).collect();
+            let width = crate::gui::widgets::select_width(ui, &names, 120.0);
+            let pick = |ui: &mut Ui, id: &str, name: &str, current: &str| -> Option<String> {
+                let mut index = names
+                    .iter()
+                    .position(|b| *b == current)
+                    .unwrap_or(usize::MAX);
+                bevel_widgets::kit::Select::new(&mut index, &names)
+                    .name(name)
+                    .placeholder(current)
+                    .width(width)
+                    .id_salt(id)
+                    .show(ui)
+                    .changed()
+                    .then(|| names.get(index).map(|b| (*b).to_owned()))
+                    .flatten()
             };
-            if let Some(b) = pick(ui, "promote_to", &to) {
+            if let Some(b) = pick(ui, "promote_to", tl("To"), &to) {
                 picked_pair = Some((from.clone(), b));
             }
             ui.label(muted(&theme, "→"));
-            if let Some(b) = pick(ui, "promote_from", &from) {
+            if let Some(b) = pick(ui, "promote_from", tl("From"), &from) {
                 picked_pair = Some((b, to.clone()));
             }
         });

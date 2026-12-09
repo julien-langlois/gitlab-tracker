@@ -152,15 +152,22 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
             ui.add_space(12.0);
             ui.horizontal(|ui| {
                 ui.label(tl("Branch"));
-                let before = dialog.branch.clone();
-                egui::ComboBox::from_id_salt("changelog-branch")
-                    .selected_text(&dialog.branch)
-                    .show_ui(ui, |ui| {
-                        for b in &branches {
-                            ui.selectable_value(&mut dialog.branch, b.clone(), b);
-                        }
-                    });
-                regenerate |= dialog.branch != before;
+                let names: Vec<&str> = branches.iter().map(String::as_str).collect();
+                let mut index = names
+                    .iter()
+                    .position(|b| *b == dialog.branch)
+                    .unwrap_or(usize::MAX);
+                let picked = bevel_widgets::kit::Select::new(&mut index, &names)
+                    .name(tl("Branch"))
+                    .placeholder(&dialog.branch)
+                    .width(crate::gui::widgets::select_width(ui, &names, 140.0))
+                    .id_salt("changelog-branch")
+                    .show(ui)
+                    .changed();
+                if let Some(b) = names.get(index).filter(|_| picked) {
+                    dialog.branch = (*b).to_owned();
+                    regenerate = true;
+                }
                 ui.add_space(12.0);
                 ui.label(tl("Version"));
                 let edit = crate::gui::widgets::field(

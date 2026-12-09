@@ -561,22 +561,28 @@ pub(super) fn language_control(ui: &mut Ui, language: &mut Option<String>) {
         &[("language", super::super::i18n::system_language_name())],
     );
     let languages = super::super::i18n::languages();
-    let selected = match language.as_deref() {
-        None => system.clone(),
+    // The system's language first, then each catalog's; a code no catalog has
+    // shows as nothing chosen.
+    let mut names: Vec<&str> = vec![system.as_str()];
+    names.extend(languages.iter().map(|(_, name)| *name));
+    let mut index = match language.as_deref() {
+        None => 0,
         Some(code) => languages
             .iter()
-            .find(|(c, _)| *c == code)
-            .map_or_else(|| code.to_string(), |(_, name)| name.to_string()),
+            .position(|(c, _)| *c == code)
+            .map_or(usize::MAX, |i| i + 1),
     };
-    egui::ComboBox::from_id_salt("language")
-        .selected_text(selected)
+    let response = bevel_widgets::kit::Select::new(&mut index, &names)
+        .name(tl("Language"))
         .width(CONTROL_WIDTH)
-        .show_ui(ui, |ui| {
-            ui.selectable_value(language, None, system);
-            for (code, name) in languages {
-                ui.selectable_value(language, Some(code.to_string()), name);
-            }
-        });
+        .id_salt("language")
+        .show(ui);
+    if response.changed() {
+        *language = index
+            .checked_sub(1)
+            .and_then(|i| languages.get(i))
+            .map(|(code, _)| code.to_string());
+    }
 }
 
 /// The unit of a number setting, from its id's suffix (`…_secs`, `…_days`…).

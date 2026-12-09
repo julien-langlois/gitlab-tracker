@@ -386,6 +386,22 @@ pub fn card_frame(ui: &Ui, _theme: &Theme) -> egui::Frame {
     kit::Card::new().frame_for(ui)
 }
 
+/// The width of a kit `Select` holding `options`: the widest one, its padding
+/// and chevron, at least `min` and at most 320 points.
+pub fn select_width(ui: &Ui, options: &[&str], min: f32) -> f32 {
+    let kit = kit::Kit::for_ui(ui);
+    let widest = options
+        .iter()
+        .map(|o| {
+            ui.painter()
+                .layout_no_wrap((*o).to_owned(), kit.font(0.0), Color32::PLACEHOLDER)
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max);
+    (widest + 48.0).clamp(min, 320.0)
+}
+
 /// A full-width soft line between sections: the kit's [`kit::Divider`], flush.
 pub fn rule(ui: &mut Ui, _theme: &Theme) {
     ui.add(kit::Divider::new().spacing(0.0));
