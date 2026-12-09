@@ -517,10 +517,7 @@ fn summary(ui: &mut Ui, theme: &Theme, step: &mut SyncStep) {
             ],
         ),
     };
-    egui::Frame::new()
-        .fill(p.panel)
-        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border_soft))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new().frame_for(ui)
         .inner_margin(Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

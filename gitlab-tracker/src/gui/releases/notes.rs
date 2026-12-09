@@ -20,13 +20,8 @@ pub(super) fn notes_card(
             );
             return;
         };
-        egui::Frame::new()
-            .fill(theme.palette.panel)
-            .stroke(crate::gui::widgets::hairline(
-                ui.ctx(),
-                theme.palette.border_soft,
-            ))
-            .corner_radius(egui::CornerRadius::same(theme.radii.medium))
+        bevel_widgets::kit::Card::new()
+            .frame_for(ui)
             .inner_margin(egui::Margin::same(12))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());

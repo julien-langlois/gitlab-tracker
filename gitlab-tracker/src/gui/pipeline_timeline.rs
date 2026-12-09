@@ -301,13 +301,8 @@ fn legend(ui: &mut Ui, theme: &Theme) {
 
 /// A small card with a title.
 fn panel(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

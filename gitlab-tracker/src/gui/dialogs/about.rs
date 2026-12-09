@@ -396,10 +396,7 @@ pub(super) fn about_page(g: &mut GuiApp, ui: &mut Ui) {
     ui.add_space(16.0);
 
     let mut copy = false;
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(ui.ctx(), theme.palette.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new().frame_for(ui)
         .inner_margin(Margin::symmetric(18, 16))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

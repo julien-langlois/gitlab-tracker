@@ -41,14 +41,8 @@ pub(super) fn tiles(
                 .layout(Layout::top_down(Align::Min)),
         );
         tile_ui.set_clip_rect(rect.intersect(viewport));
-        let theme = g.theme;
-        egui::Frame::new()
-            .fill(theme.palette.panel)
-            .stroke(crate::gui::widgets::hairline(
-                ui.ctx(),
-                theme.palette.border_soft,
-            ))
-            .corner_radius(CornerRadius::same(theme.radii.large))
+        bevel_widgets::kit::Card::new()
+            .frame_for(ui)
             .inner_margin(Margin::symmetric(14, 10))
             .show(&mut tile_ui, |ui| {
                 ui.set_width(tile_width - 28.0);
@@ -501,13 +495,8 @@ pub(super) fn context(
 
 /// A block of the right column: a tile of its own, titled like the tiles above.
 pub(super) fn side_card(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

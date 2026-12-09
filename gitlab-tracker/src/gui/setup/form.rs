@@ -35,7 +35,7 @@ pub(super) fn group(
 /// A group of fields whose caption line `caption` draws, over a card.
 pub(super) fn group_with(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     caption: impl FnOnce(&mut Ui),
     add: impl FnOnce(&mut Ui),
 ) {
@@ -44,13 +44,8 @@ pub(super) fn group_with(
         caption(ui);
     });
     ui.add_space(6.0);
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
         .inner_margin(Margin::same(14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

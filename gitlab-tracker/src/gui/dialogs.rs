@@ -252,14 +252,10 @@ fn caption(ui: &mut Ui, theme: &Theme, text: &str) {
 }
 
 /// A card of rows: the panel's fill, a border, rounded.
-fn card<R>(ui: &mut Ui, theme: &Theme, rows: impl FnOnce(&mut Ui) -> R) -> R {
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+fn card<R>(ui: &mut Ui, _theme: &Theme, rows: impl FnOnce(&mut Ui) -> R) -> R {
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
+        .inner_margin(egui::Margin::ZERO)
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 0.0;

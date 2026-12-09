@@ -134,13 +134,8 @@ pub(super) fn description(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let full: Option<f32> = ui.ctx().data(|d| d.get_temp(height_id));
     let foldable = full.is_some_and(|h| h > FOLDED_DESCRIPTION + FOLD_SLACK);
     let mut toggle = false;
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

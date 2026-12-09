@@ -341,13 +341,8 @@ fn lifecycle(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         super::next::lifecycle(&g.app, mr, &step)
     });
     let tone = super::next::tone(&step, &theme);
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new()
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
