@@ -254,35 +254,38 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
         });
 }
 
-/// A count on a rail entry's top-right corner, in `tone`.
-pub(super) fn rail_badge(ui: &Ui, theme: &Theme, item: Rect, n: usize, tone: bevel_theme::Tone) {
-    let text = badge_text(n);
-    let text_color = if theme.mode == bevel_theme::Mode::Dark {
-        theme.palette.rail
-    } else {
-        Color32::WHITE
-    };
-    let galley = ui
-        .painter()
-        .layout_no_wrap(text, fonts::semibold(9.5), text_color);
-    let ink = ink_rect(&galley);
-    let width = (ink.map_or(galley.size().x, |r| r.width()) + 9.0).max(16.0);
-    // A wider number grows the badge leftwards: its right edge stays inside
-    // the rail.
-    let rect = Rect::from_min_max(
-        egui::pos2(item.right() + 2.0 - width, item.top() - 2.0),
+/// A count on a rail entry's top-right corner, in `tone` (the kit's
+/// [`bevel_widgets::kit::Counter`]), ringed with the rail's colour so it stands
+/// off the icon. A wider number grows it leftwards: its right edge stays inside
+/// the rail.
+pub(super) fn rail_badge(
+    ui: &mut Ui,
+    theme: &Theme,
+    item: Rect,
+    n: usize,
+    tone: bevel_theme::Tone,
+) {
+    let ring = ui.painter().add(egui::Shape::Noop);
+    let area = Rect::from_min_max(
+        egui::pos2(item.left(), item.top() - 2.0),
         egui::pos2(item.right() + 2.0, item.top() + 14.0),
     );
-    ui.painter()
-        .rect_filled(rect.expand(1.5), CornerRadius::same(10), theme.palette.rail);
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(8), tone.fg);
-    // Centred on the glyphs' ink, not on the line box: the line box has room
-    // under the baseline that digits never use, which pushed them up.
-    let at = rect.center() - ink.map_or(galley.size() / 2.0, |r| r.center().to_vec2());
-    let ppp = ui.ctx().pixels_per_point();
-    let at = egui::pos2((at.x * ppp).round() / ppp, (at.y * ppp).round() / ppp);
-    ui.painter().galley(at, galley, text_color);
+    let mut corner = ui.new_child(
+        egui::UiBuilder::new()
+            .max_rect(area)
+            .layout(Layout::right_to_left(Align::Min)),
+    );
+    let count = corner
+        .add(bevel_widgets::kit::Counter::new(n as u64).tone(tone))
+        .rect;
+    ui.painter().set(
+        ring,
+        egui::epaint::RectShape::filled(
+            count.expand(1.5),
+            CornerRadius::same((count.height() / 2.0 + 1.5).ceil() as u8),
+            theme.palette.rail,
+        ),
+    );
 }
 
 /// A dot on a rail entry's top-right corner, in `tone`: the page flags
@@ -291,35 +294,6 @@ pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::To
     let center = egui::pos2(item.right() - 3.0, item.top() + 3.0);
     ui.painter().circle_filled(center, 5.5, theme.palette.rail);
     ui.painter().circle_filled(center, 4.0, tone.fg);
-}
-
-/// A badge's number: "99+" past 99.
-pub(super) fn badge_text(n: usize) -> String {
-    if n > 99 {
-        "99+".to_string()
-    } else {
-        n.to_string()
-    }
-}
-
-/// Where `galley`'s glyphs draw, relative to its top-left corner.
-pub(super) fn ink_rect(galley: &egui::Galley) -> Option<Rect> {
-    galley
-        .rows
-        .iter()
-        .flat_map(|row| {
-            row.row
-                .glyphs
-                .iter()
-                .filter(|g| !g.uv_rect.is_nothing())
-                .map(move |g| {
-                    Rect::from_min_size(
-                        row.pos + g.pos.to_vec2() + g.uv_rect.offset,
-                        g.uv_rect.size,
-                    )
-                })
-        })
-        .reduce(|a, b| a.union(b))
 }
 
 /// How the rail's entries fit the window's height.
