@@ -193,20 +193,21 @@ impl Input<'_> {
 }
 
 /// A labelled field: the label (with "optional"), the field, then its help or
-/// its mistake; `secret` masks what is typed.
+/// its mistake (the kit's [`bevel_widgets::kit::FormField`]).
 pub(super) fn input(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     look: Input<'_>,
     text: &mut String,
 ) -> egui::Response {
-    let response = input_only(ui, theme, &look, text, false);
-    below(ui, theme, &look, |ui| {
-        if !look.help.is_empty() {
-            ui.add(egui::Label::new(muted(theme, look.help).size(theme.text_size - 1.5)).wrap());
-        }
-    });
-    response
+    let mut frame = bevel_widgets::kit::FormField::new(look.label).error(look.error.as_deref());
+    if look.optional {
+        frame = frame.optional(tl("optional"));
+    }
+    if !look.help.is_empty() {
+        frame = frame.help(look.help);
+    }
+    frame.show(ui, |ui| field(ui, &look, text, false))
 }
 
 /// A token field: when the instance already has one (`known`), says so and lets
@@ -218,7 +219,7 @@ pub(super) fn token_input(
     text: &mut String,
     known: Option<bool>,
 ) {
-    input_only(ui, theme, &look, text, true);
+    input_only(ui, &look, text, true);
     below(ui, theme, &look, |ui| match known {
         Some(true) => {
             ui.add(
@@ -247,23 +248,23 @@ pub(super) fn token_input(
     });
 }
 
-/// The label and the field, drawn like the window's other inputs: the input
-/// fill, a border turning to the accent when focused, red when wrong.
+/// The label and the field (the kit's [`bevel_widgets::kit::FormField`],
+/// which names the field by its label), the line under it left to the caller.
 pub(super) fn input_only(
     ui: &mut Ui,
-    theme: &Theme,
     look: &Input<'_>,
     text: &mut String,
     secret: bool,
 ) -> egui::Response {
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        ui.label(RichText::new(look.label).font(bevel_theme::fonts::medium(theme.text_size)));
-        if look.optional {
-            ui.label(muted(theme, tl("optional")).size(theme.text_size - 2.0));
-        }
-    });
-    ui.add_space(5.0);
+    let mut frame = bevel_widgets::kit::FormField::new(look.label);
+    if look.optional {
+        frame = frame.optional(tl("optional"));
+    }
+    frame.show(ui, |ui| field(ui, look, text, secret))
+}
+
+/// The field itself: the kit's, in error when something is wrong with it.
+fn field(ui: &mut Ui, look: &Input<'_>, text: &mut String, secret: bool) -> egui::Response {
     let field = bevel_widgets::kit::Field::new(text)
         .hint(look.hint)
         .password(secret)
@@ -275,7 +276,7 @@ pub(super) fn input_only(
 
 /// Under a field: its mistake in red, else what `help` draws.
 pub(super) fn below(ui: &mut Ui, theme: &Theme, look: &Input<'_>, help: impl FnOnce(&mut Ui)) {
-    ui.add_space(5.0);
+    ui.add_space(6.0);
     match &look.error {
         Some(error) => {
             ui.add(
