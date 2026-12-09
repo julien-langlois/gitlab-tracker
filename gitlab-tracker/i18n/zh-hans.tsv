@@ -2456,8 +2456,13 @@ saved view	Restore	恢复
 	not tagged yet	尚未打标签
 	See in Releases	在 Releases 中查看
 	What this promotion completes	本次推进完成的内容
-	milestone {name}: {before} → {after} of {all} on {to}	里程碑 {name}：{to} 上 {before} → {after}，共 {all}
-	ticket #{id} {subject}: every MR of it on {to} ({status} in the tracker)	工单 #{id} {subject}：其所有 MR 均在 {to} 上（跟踪器中为 {status}）
+	Shipping the selected MRs to {to} moves these forward.	将所选 MR 推进到 {to} 会推动以下内容。
+	Tickets now all on {to}	现已全部在 {to} 上的工单
+	of {all}	/ {all}
+	{before} already on {to}, {added} with this promotion, {left} still to come	{before} 个已在 {to} 上，本次推进 {added} 个，还剩 {left} 个
+	Its status in the ticket tracker	它在工单系统中的状态
+	Every MR of it is on {to} with this promotion.	本次推进后，它的所有 MR 都在 {to} 上。
+	Open it in the ticket tracker	在工单系统中打开
 	Only my flagged MRs	仅我标记的 MR
 	The MRs flagged with the star in the table (Space)	在表格中用星标标记的 MR（空格键）
 date	Jan	1月

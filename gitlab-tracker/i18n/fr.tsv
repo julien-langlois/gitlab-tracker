@@ -2456,8 +2456,13 @@ saved view	Restore	Rétablir
 	not tagged yet	pas encore tagué
 	See in Releases	Voir dans Releases
 	What this promotion completes	Ce que cette promotion complète
-	milestone {name}: {before} → {after} of {all} on {to}	jalon {name} : {before} → {after} sur {all} sur {to}
-	ticket #{id} {subject}: every MR of it on {to} ({status} in the tracker)	ticket #{id} {subject} : toutes ses MR sur {to} ({status} dans le tracker)
+	Shipping the selected MRs to {to} moves these forward.	Livrer les MR sélectionnées sur {to} fait avancer ceci.
+	Tickets now all on {to}	Tickets désormais entièrement sur {to}
+	of {all}	sur {all}
+	{before} already on {to}, {added} with this promotion, {left} still to come	{before} déjà sur {to}, {added} avec cette promotion, {left} encore à venir
+	Its status in the ticket tracker	Son statut dans le suivi des tickets
+	Every MR of it is on {to} with this promotion.	Toutes ses MR sont sur {to} avec cette promotion.
+	Open it in the ticket tracker	L'ouvrir dans le suivi des tickets
 	Only my flagged MRs	Seulement mes MR marquées
 	The MRs flagged with the star in the table (Space)	Les MR marquées de l’étoile dans le tableau (Espace)
 date	Jan	janv.

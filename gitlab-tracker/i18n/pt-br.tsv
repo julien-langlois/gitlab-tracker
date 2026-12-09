@@ -2456,8 +2456,13 @@ saved view	Restore	Restaurar
 	not tagged yet	ainda sem tag
 	See in Releases	Ver em Releases
 	What this promotion completes	O que esta promoção completa
-	milestone {name}: {before} → {after} of {all} on {to}	marco {name}: {before} → {after} de {all} em {to}
-	ticket #{id} {subject}: every MR of it on {to} ({status} in the tracker)	ticket #{id} {subject}: todas as MRs dele em {to} ({status} no tracker)
+	Shipping the selected MRs to {to} moves these forward.	Levar as MRs selecionadas para {to} faz isto avançar.
+	Tickets now all on {to}	Tickets agora completos em {to}
+	of {all}	de {all}
+	{before} already on {to}, {added} with this promotion, {left} still to come	{before} já em {to}, {added} com esta promoção, {left} ainda por vir
+	Its status in the ticket tracker	Seu status no rastreador de tickets
+	Every MR of it is on {to} with this promotion.	Todas as suas MRs estão em {to} com esta promoção.
+	Open it in the ticket tracker	Abrir no rastreador de tickets
 	Only my flagged MRs	Só minhas MRs marcadas
 	The MRs flagged with the star in the table (Space)	As MRs marcadas com a estrela na tabela (Espaço)
 date	Jan	jan.

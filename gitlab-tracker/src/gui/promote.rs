@@ -267,17 +267,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 });
                 if !completed.is_empty() && !picked.is_empty() {
                     ui.add_space(16.0);
-                    crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.spacing_mut().item_spacing.y = 6.0;
-                        ui.label(semibold(
-                            tl("What this promotion completes"),
-                            theme.text_size,
-                        ));
-                        for line in &completed {
-                            ui.add(egui::Label::new(RichText::new(line).color(theme.palette.text_secondary)).wrap());
-                        }
-                    });
+                    completes_card(ui, &theme, &completed, &to);
                 }
             };
             let side_cards = |ui: &mut Ui, show: &mut Option<String>, action: &mut Option<Action>| {

@@ -2456,8 +2456,13 @@ saved view	Restore	Wiederherstellen
 	not tagged yet	noch nicht getaggt
 	See in Releases	In Releases ansehen
 	What this promotion completes	Was diese Promotion vervollständigt
-	milestone {name}: {before} → {after} of {all} on {to}	Meilenstein {name}: {before} → {after} von {all} auf {to}
-	ticket #{id} {subject}: every MR of it on {to} ({status} in the tracker)	Ticket #{id} {subject}: alle seine MRs auf {to} ({status} im Tracker)
+	Shipping the selected MRs to {to} moves these forward.	Die ausgewählten MRs nach {to} zu bringen, bringt dies voran.
+	Tickets now all on {to}	Tickets jetzt vollständig auf {to}
+	of {all}	von {all}
+	{before} already on {to}, {added} with this promotion, {left} still to come	{before} schon auf {to}, {added} mit dieser Promotion, {left} stehen noch aus
+	Its status in the ticket tracker	Sein Status im Ticket-Tracker
+	Every MR of it is on {to} with this promotion.	Alle seine MRs sind mit dieser Promotion auf {to}.
+	Open it in the ticket tracker	Im Ticket-Tracker öffnen
 	Only my flagged MRs	Nur meine markierten MRs
 	The MRs flagged with the star in the table (Space)	Die in der Tabelle mit dem Stern markierten MRs (Leertaste)
 date	Jan	Jan.

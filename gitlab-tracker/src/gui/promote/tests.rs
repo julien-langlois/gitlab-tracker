@@ -32,17 +32,18 @@ async fn the_promotion_says_what_it_completes() {
     let app = crate::demo::demo_app(crate::config::AppConfig::default()).await;
     let all = rows(&app, "staging", "production");
     let ready: Vec<&Row> = all.iter().filter(|r| r.stage == Stage::Ready).collect();
-    let lines = completes(&app, &ready, "production");
+    let done = completes(&app, &ready, "production");
     // The v2.4.0 milestone moves forward by the three ready MRs.
+    let step = done.milestones.iter().find(|m| m.name.contains("v2.4.0"));
     assert!(
-        lines
-            .iter()
-            .any(|l| l.contains("v2.4.0") && l.contains(&format!("{} of", ready.len() + 5))),
-        "{lines:?}"
+        step.is_some_and(|m| m.after == ready.len() + 5 && m.after - m.before == ready.len()),
+        "{:?}",
+        done.milestones
     );
     // #4310's only MR goes: the ticket is all there. #4188 keeps !214 open.
-    assert!(lines.iter().any(|l| l.contains("#4310")), "{lines:?}");
-    assert!(!lines.iter().any(|l| l.contains("#4188")), "{lines:?}");
+    let ids: Vec<&str> = done.tickets.iter().map(|t| t.id.as_str()).collect();
+    assert!(ids.contains(&"4310"), "{ids:?}");
+    assert!(!ids.contains(&"4188"), "{ids:?}");
     // Nothing picked, nothing completed.
     assert!(completes(&app, &[], "production").is_empty());
 }
