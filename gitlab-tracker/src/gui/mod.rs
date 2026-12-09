@@ -741,6 +741,17 @@ impl eframe::App for GuiApp {
                     };
                     self.removing = Some(project_admin::Removal::new(entry, &[]));
                 }
+                // The time-logging form, on the first listed MR with a ticket.
+                Ok("log-time") => {
+                    let first = self
+                        .app
+                        .visible_mrs()
+                        .position(|mr| mr.linked_ticket.is_some());
+                    if let Some(index) = first {
+                        self.app.table_state.select(Some(index));
+                        self.pending.push(Action::OpenLogTime);
+                    }
+                }
                 _ => {}
             }
             // `GITLAB_TRACKER_GUI_SETTINGS=Core` opens that tab of the settings

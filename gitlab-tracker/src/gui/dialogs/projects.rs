@@ -482,7 +482,7 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
                     crate::gui::widgets::FieldLook {
                         hint: "1h30, 45m, 1.5",
                         icon: None,
-                        width: 200.0,
+                        width: 280.0,
                         active: false,
                     },
                 );
@@ -501,7 +501,7 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
                     bevel_widgets::kit::Select::new(&mut form.selected_activity_idx, &names)
                         .name(tl("Activity"))
                         .placeholder("—")
-                        .width(crate::gui::widgets::select_width(ui, &names, 200.0))
+                        .width(280.0)
                         .id_salt("activity")
                         .show(ui);
                 }
@@ -510,7 +510,12 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
                 ui.label(
                     RichText::new(tl("Comment")).font(bevel_theme::fonts::medium(theme.text_size)),
                 );
-                ui.add(egui::TextEdit::multiline(&mut form.comment_input).desired_rows(3));
+                bevel_widgets::kit::TextArea::new(&mut form.comment_input)
+                    .hint(tl("Comment"))
+                    .rows(3)
+                    .width(280.0)
+                    .id_salt("log_time_comment")
+                    .show(ui);
                 ui.end_row();
             });
         if let Some(error) = &form.error {
