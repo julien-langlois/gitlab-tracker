@@ -82,6 +82,11 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
 - **Tooltips** only through `gui/tip.rs` (`response.tip(..)`, `response.rich(Tip::new()..)`,
   `widgets::icon_button_tip`), never `on_hover_text`. On a `.truncate()` label with our
   tooltip, add `.show_tooltip_when_elided(false)`.
+- **Form controls** from the bevel kit (`bevel_widgets::kit`): `Field`, `TextArea`,
+  `Checkbox`, `Select`, `NumberField`, `Switch`, `Segmented`, and `FormField` around a labelled
+  one (it names the control by its label). Never egui's `checkbox`, `ComboBox`, `DragValue`,
+  `radio_value` or a bare `TextEdit`. Illustrated choice cards (personas, how MRs come in,
+  Settings › Startup) stay the app's own.
 - **Hairlines** (separators, 1-point rules and borders) through `Crisp::hairline_h/_v`
   and `Crisp::crisp_frame` (`bevel_widgets::kit::paint`), never `hline`/`vline`/
   `rect_stroke` with a 1.0 stroke; an `egui::Frame` border through `widgets::hairline`
