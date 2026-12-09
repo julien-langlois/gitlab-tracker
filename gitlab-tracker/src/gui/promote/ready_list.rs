@@ -103,9 +103,11 @@ pub(super) fn ready_row(
     };
     let mut c = child(ui, cell(0, COL_BOX));
     let mut checked = ticked;
-    if c.checkbox(&mut checked, "")
-        .tip(tl("In the release or not"))
-        .changed()
+    if c.add(
+        bevel_widgets::kit::Checkbox::new(&mut checked, tl("In the release or not")).hide_label(),
+    )
+    .tip(tl("In the release or not"))
+    .changed()
     {
         click = Some(ReadyClick::Toggle);
     }
