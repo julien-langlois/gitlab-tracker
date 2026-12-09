@@ -494,6 +494,19 @@ async fn a_project_is_edited_or_removed_from_the_picker_after_a_confirmation() {
             .click();
         harness.run_steps(4);
         assert!(harness.state().removing.is_some());
+        // The token no other project uses: a box, off, that a click ticks.
+        harness
+            .get(
+                by().role(Role::CheckBox)
+                    .label(crate::i18n::tl("Also delete the GitLab token")),
+            )
+            .click();
+        harness.run_steps(2);
+        assert!(harness
+            .state()
+            .removing
+            .as_ref()
+            .is_some_and(|r| r.forget.gitlab));
         harness
             .get(
                 by().role(Role::Button)

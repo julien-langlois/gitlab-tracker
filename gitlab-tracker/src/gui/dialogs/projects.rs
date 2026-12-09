@@ -191,8 +191,8 @@ fn project_row(
     action
 }
 
-/// A key of the removed project: a box to delete it too, its name over its
-/// instance; or, when other projects use it, a key and why it stays.
+/// A key of the removed project: the kit's check box to delete it too, its
+/// instance under it; or, when other projects use it, a key and why it stays.
 fn key_row(
     ui: &mut Ui,
     theme: &Theme,
@@ -207,50 +207,55 @@ fn key_row(
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 10.0;
+                let state = if shared {
+                    tl("Kept: other projects use it")
+                } else if *delete {
+                    tl("Deleted too")
+                } else {
+                    tl("Kept")
+                };
+                let state = muted(theme, state).size(theme.text_size - 1.5);
+                let state_width = ui
+                    .painter()
+                    .layout_no_wrap(
+                        state.text().to_owned(),
+                        egui::FontId::proportional(theme.text_size - 1.5),
+                        theme.palette.text_muted,
+                    )
+                    .size()
+                    .x;
                 ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 0.0;
+                    ui.set_max_width(ui.available_width() - state_width - 10.0);
                     if shared {
+                        ui.spacing_mut().item_spacing.y = 2.0;
                         ui.horizontal(|ui| {
+                            // As wide as the kit's box and its gap: the instance
+                            // lines up with the other row's.
                             ui.spacing_mut().item_spacing.x = 8.0;
                             let (tile, _) =
-                                ui.allocate_exact_size(Vec2::splat(14.0), egui::Sense::hover());
+                                ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::hover());
                             super::super::icons::paint(
                                 ui.painter(),
-                                tile,
+                                tile.shrink(1.0),
                                 Icon::Key,
                                 theme.palette.text_muted,
                             );
-                            ui.label(
-                                RichText::new(name)
-                                    .font(bevel_theme::fonts::medium(theme.text_size)),
-                            );
+                            ui.label(RichText::new(name).size(theme.text_size));
                         });
+                        egui::Frame::new()
+                            .inner_margin(Margin {
+                                left: 24,
+                                ..Margin::ZERO
+                            })
+                            .show(ui, |ui| {
+                                ui.label(muted(theme, url).size(theme.text_size - 1.5));
+                            });
                     } else {
-                        ui.checkbox(
-                            delete,
-                            RichText::new(ask).font(bevel_theme::fonts::medium(theme.text_size)),
-                        );
+                        ui.add(bevel_widgets::kit::Checkbox::new(delete, ask).detail(url));
                     }
-                    // Under the name, past the box.
-                    egui::Frame::new()
-                        .inner_margin(Margin {
-                            left: 20,
-                            top: 2,
-                            ..Margin::ZERO
-                        })
-                        .show(ui, |ui| {
-                            ui.label(muted(theme, url).size(theme.text_size - 1.5));
-                        });
                 });
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let state = if shared {
-                        tl("Kept: other projects use it")
-                    } else if *delete {
-                        tl("Deleted too")
-                    } else {
-                        tl("Kept")
-                    };
-                    ui.label(muted(theme, state).size(theme.text_size - 1.5));
+                    ui.label(state);
                 });
             });
         });
