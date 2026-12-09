@@ -56,7 +56,7 @@ pub(super) fn row(
         ui.spacing_mut().item_spacing.x = 6.0;
         match cell {
             Cell::Flag if r.bulk_mode => {
-                if tick(&mut ui, theme, r.marked).clicked() {
+                if tick(&mut ui, r.marked).changed() {
                     action = Some(RowAction::Toggle(r.index));
                 }
             }
@@ -421,35 +421,11 @@ pub(super) fn flag(ui: &mut Ui, theme: &Theme, flagged: bool) -> egui::Response 
         .tip(label)
 }
 
-/// Bulk mode's box, ticked when the row is picked.
-pub(super) fn tick(ui: &mut Ui, theme: &Theme, ticked: bool) -> egui::Response {
-    let style = theme.icon_button();
+/// Bulk mode's box, ticked when the row is picked (the kit's check box).
+pub(super) fn tick(ui: &mut Ui, ticked: bool) -> egui::Response {
     let label = tl(if ticked { "Unselect" } else { "Select" });
-    IconButton::new(label, Vec2::splat(18.0), &style)
-        .show(ui, |ui, rect, tint| {
-            let square = Rect::from_center_size(rect.center(), Vec2::splat(13.0));
-            let radius = CornerRadius::same(3);
-            if ticked {
-                ui.painter()
-                    .rect_filled(square, radius, theme.palette.accent_fill);
-                let s = square.shrink(3.0);
-                ui.painter().line(
-                    vec![
-                        egui::pos2(s.left(), s.center().y),
-                        egui::pos2(s.left() + s.width() * 0.38, s.bottom()),
-                        egui::pos2(s.right(), s.top()),
-                    ],
-                    Stroke::new(1.6, Color32::WHITE),
-                );
-            } else {
-                ui.painter().rect_stroke(
-                    square,
-                    radius,
-                    Stroke::new(1.2, tint.gamma_multiply(0.8)),
-                    egui::StrokeKind::Inside,
-                );
-            }
-        })
+    let mut on = ticked;
+    ui.add(bevel_widgets::kit::Checkbox::new(&mut on, tl("Select")).hide_label())
         .tip(label)
 }
 

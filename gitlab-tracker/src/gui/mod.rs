@@ -752,6 +752,18 @@ impl eframe::App for GuiApp {
                         self.pending.push(Action::OpenLogTime);
                     }
                 }
+                // The table's bulk mode, its second and third rows picked.
+                Ok("bulk") => {
+                    self.bulk_mode = true;
+                    let ids: Vec<String> = self
+                        .app
+                        .visible_mrs()
+                        .skip(1)
+                        .take(2)
+                        .map(|m| m.id.clone())
+                        .collect();
+                    self.marked.extend(ids);
+                }
                 _ => {}
             }
             // `GITLAB_TRACKER_GUI_SETTINGS=Core` opens that tab of the settings
