@@ -98,10 +98,7 @@ fn anchors(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     ];
     let open_threads = mr.threads.iter().filter(|t| !t.resolved).count();
     if open_threads > 0 {
-        links.push((
-            InspectorSection::Threads,
-            format!("{} {open_threads}", tl("Threads")),
-        ));
+        links.push((InspectorSection::Threads, tl("Threads").to_string()));
     }
     if g.app.tracker.is_some() || mr.linked_ticket.is_some() {
         links.push((InspectorSection::Ticket, tl("Ticket").to_string()));
@@ -110,7 +107,16 @@ fn anchors(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     if !mr.description.trim().is_empty() {
         links.push((InspectorSection::Description, tl("Description").to_string()));
     }
-    let current = g.inspector_tab;
+    let names: Vec<&str> = links.iter().map(|(_, name)| name.as_str()).collect();
+    let counts: Vec<Option<u64>> = links
+        .iter()
+        .map(|(section, _)| (*section == InspectorSection::Threads).then_some(open_threads as u64))
+        .collect();
+    // Out of the list (a section this MR lacks): no tab is selected.
+    let mut index = links
+        .iter()
+        .position(|(section, _)| *section == g.inspector_tab)
+        .unwrap_or(links.len());
     egui::Frame::new()
         .inner_margin(Margin {
             left: 16,
@@ -119,103 +125,45 @@ fn anchors(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
             bottom: 12,
         })
         .show(ui, |ui| {
-            egui::Frame::new()
-                .fill(theme.palette.content)
-                .stroke(crate::gui::widgets::hairline(
-                    ui.ctx(),
-                    theme.palette.border_soft,
-                ))
-                .corner_radius(egui::CornerRadius::same(theme.radii.large))
-                .inner_margin(Margin::same(3))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.spacing_mut().item_spacing = Vec2::new(2.0, 2.0);
-                    let gap = 2.0;
-                    let width = ui.available_width();
-                    let items: Vec<_> = links
-                        .into_iter()
-                        .map(|(section, name)| {
-                            let galley = ui.painter().layout_no_wrap(
-                                name,
-                                fonts::medium(theme.text_size - 1.5),
-                                theme.palette.text_secondary,
-                            );
-                            let w = galley.size().x + 18.0;
-                            (section, galley, w)
-                        })
-                        .collect();
-                    // Into lines that fit, each stretched to the full width: no
-                    // gap left at the end of the bar.
-                    let mut lines: Vec<Vec<usize>> = vec![Vec::new()];
-                    let mut used = 0.0;
-                    for (i, (_, _, w)) in items.iter().enumerate() {
-                        let line = lines.last_mut().expect("one line at least");
-                        let need = if line.is_empty() { *w } else { used + gap + w };
-                        if !line.is_empty() && need > width {
-                            lines.push(vec![i]);
-                            used = *w;
-                        } else {
-                            line.push(i);
-                            used = need;
-                        }
-                    }
-                    // As many tabs on each line when they fit that way: 3 and 3
-                    // rather than 4 and 2 stretched wide.
-                    if lines.len() > 1 {
-                        let per = items.len().div_ceil(lines.len());
-                        let even: Vec<Vec<usize>> = (0..items.len())
-                            .collect::<Vec<_>>()
-                            .chunks(per)
-                            .map(<[usize]>::to_vec)
-                            .collect();
-                        let fits = |line: &Vec<usize>| {
-                            line.iter().map(|&i| items[i].2).sum::<f32>()
-                                + gap * (line.len() as f32 - 1.0)
-                                <= width
-                        };
-                        if even.len() == lines.len() && even.iter().all(fits) {
-                            lines = even;
-                        }
-                    }
-                    for line in lines {
-                        let natural: f32 = line.iter().map(|&i| items[i].2).sum::<f32>()
-                            + gap * (line.len() as f32 - 1.0);
-                        // Half a point short: rounded over, it would widen the panel.
-                        let extra = ((width - natural - 0.5) / line.len() as f32).max(0.0);
-                        ui.horizontal(|ui| {
-                            for &i in &line {
-                                let (section, galley, w) = &items[i];
-                                let size = Vec2::new(w + extra, galley.size().y + 12.0);
-                                let (rect, response) = ui.allocate_exact_size(size, Sense::click());
-                                let response =
-                                    response.on_hover_cursor(egui::CursorIcon::PointingHand);
-                                let radius = egui::CornerRadius::same(theme.radii.medium);
-                                let on = current == *section;
-                                let color = if on {
-                                    ui.painter()
-                                        .rect_filled(rect, radius, theme.palette.selection);
-                                    theme.palette.text
-                                } else if response.hovered() {
-                                    ui.painter().rect_filled(rect, radius, theme.palette.raised);
-                                    theme.palette.text
-                                } else {
-                                    theme.palette.text_secondary
-                                };
-                                ui.painter().galley(
-                                    rect.center() - galley.size() / 2.0,
-                                    galley.clone(),
-                                    color,
-                                );
-                                if response.clicked() {
-                                    g.scroll_to = Some(*section);
-                                    g.inspector_tab = *section;
-                                }
-                            }
-                        });
-                    }
-                });
+            let columns = anchor_columns(ui, &names, ui.available_width());
+            let response = ui.add(
+                bevel_widgets::kit::Tabs::new(&mut index, &names)
+                    .counts(&counts)
+                    .pills(columns)
+                    .name(tl("Sections"))
+                    .id_salt("inspector-sections"),
+            );
+            if response.changed() {
+                if let Some((section, _)) = links.get(index) {
+                    g.scroll_to = Some(*section);
+                    g.inspector_tab = *section;
+                }
+            }
         });
     super::widgets::rule(ui, &theme);
+}
+
+/// The columns of the sections' grid: as many as the widest name allows, then
+/// the same number on each line (3 and 3 rather than 4 and 2).
+fn anchor_columns(ui: &Ui, names: &[&str], width: f32) -> usize {
+    let kit = bevel_widgets::kit::Kit::for_ui(ui);
+    let widest = names
+        .iter()
+        .map(|name| {
+            ui.painter()
+                .layout_no_wrap(
+                    (*name).to_owned(),
+                    kit.medium_font(-0.5),
+                    egui::Color32::PLACEHOLDER,
+                )
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max)
+        + 48.0;
+    let n = names.len().max(1);
+    let fit = ((width / widest).floor() as usize).clamp(1, n);
+    n.div_ceil(n.div_ceil(fit))
 }
 
 /// Scrolls the body to here when `section` was asked for.
