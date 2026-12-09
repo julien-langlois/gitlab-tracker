@@ -128,14 +128,14 @@ pub fn compact(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let hidden = mr.pipelines.len().saturating_sub(1 + OLDER_SHOWN);
     if hidden > 0 {
         ui.add_space(2.0);
-        ui.hyperlink_to(
-            RichText::new(tn(
+        crate::gui::widgets::web_link_small(
+            ui,
+            &tn(
                 hidden as u64,
                 "{n} older pipeline in GitLab",
                 "{n} older pipelines in GitLab",
-            ))
-            .size(theme.text_size - 1.5),
-            format!("{}/pipelines", mr.web_url),
+            ),
+            &format!("{}/pipelines", mr.web_url),
         );
     }
     ui.data_mut(|d| d.insert_temp(id, state));

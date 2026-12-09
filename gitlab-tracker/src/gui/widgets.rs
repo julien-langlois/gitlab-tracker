@@ -229,6 +229,26 @@ pub fn danger_button(ui: &mut Ui, icon: Option<Icon>, text: &str) -> egui::Respo
     })
 }
 
+/// A link to a page in the browser (the kit's link, with its sign for leaving the
+/// window); the address shows on hover.
+pub fn web_link(ui: &mut Ui, text: &str, url: &str) -> egui::Response {
+    web_link_sized(ui, text, url, false)
+}
+
+/// [`web_link`] in the smaller text of captions and footers.
+pub fn web_link_small(ui: &mut Ui, text: &str, url: &str) -> egui::Response {
+    web_link_sized(ui, text, url, true)
+}
+
+fn web_link_sized(ui: &mut Ui, text: &str, url: &str, small: bool) -> egui::Response {
+    let link = kit::Link::new(text).icon(kit::glyph::external);
+    let response = ui.add(if small { link.small() } else { link });
+    if response.clicked() {
+        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
+    }
+    response.tip(url)
+}
+
 /// A secondary button that opens a page in the browser: its icon, its text,
 /// then a small arrow out of a box, so it reads as leaving the window.
 pub fn link_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {

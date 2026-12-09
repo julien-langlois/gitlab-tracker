@@ -56,7 +56,7 @@ pub(super) fn patch(ui: &mut Ui, theme: &Theme, diff: &str, web_url: &str) {
                     "{n} more lines",
                 ),
             ));
-            ui.hyperlink_to(tl("in GitLab"), format!("{web_url}/diffs"));
+            crate::gui::widgets::web_link_small(ui, tl("in GitLab"), &format!("{web_url}/diffs"));
         });
     }
     ui.add_space(4.0);

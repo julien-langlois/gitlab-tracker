@@ -283,7 +283,7 @@ fn body(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr: &TrackedMr) -> Option<S
         } else {
             tn((s.people.len() - SHOWN) as u64, "{n} more", "{n} more")
         };
-        if ui.link(label).clicked() {
+        if ui.add(bevel_widgets::kit::Link::new(&label)).clicked() {
             ui.data_mut(|d| d.insert_temp(unfold_id, !all));
         }
     }
@@ -615,7 +615,7 @@ fn lonely(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
                 } else {
                     tn((count - LONELY_SHOWN) as u64, "{n} more", "{n} more")
                 };
-                if ui.link(label).clicked() {
+                if ui.add(bevel_widgets::kit::Link::new(&label)).clicked() {
                     ui.data_mut(|d| d.insert_temp(unfold_id, !all));
                 }
             }
@@ -755,7 +755,7 @@ fn matrix(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
         } else {
             tn((count - LONELY_SHOWN) as u64, "{n} more", "{n} more")
         };
-        if ui.link(label).clicked() {
+        if ui.add(bevel_widgets::kit::Link::new(&label)).clicked() {
             ui.data_mut(|d| d.insert_temp(unfold_id, !all));
         }
     }

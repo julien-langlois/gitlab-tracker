@@ -71,13 +71,14 @@ pub fn tab(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         ui.add_space(10.0);
     }
     if mr.pipelines.len() > PIPELINES_SHOWN {
-        ui.hyperlink_to(
-            tn(
+        crate::gui::widgets::web_link(
+            ui,
+            &tn(
                 (mr.pipelines.len() - PIPELINES_SHOWN) as u64,
                 "{n} older pipeline in GitLab",
                 "{n} older pipelines in GitLab",
             ),
-            format!("{}/pipelines", mr.web_url),
+            &format!("{}/pipelines", mr.web_url),
         );
     }
     ui.data_mut(|d| d.insert_temp(id, state));
