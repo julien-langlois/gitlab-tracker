@@ -420,7 +420,9 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
         }
         Row::Item(i) => match g.app.settings_editor.items[i].def.kind {
             ProjectSettingKind::Bool => 40.0,
-            ProjectSettingKind::U64 { .. } => 110.0,
+            ProjectSettingKind::U64 { .. } => {
+                number_control_width(ui, &theme, unit(g.app.settings_editor.items[i].def.id))
+            }
             ProjectSettingKind::Text => CONTROL_WIDTH,
         },
         Row::Language | Row::Theme => CONTROL_WIDTH,
@@ -502,13 +504,22 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                     }
                 }
                 (ProjectSettingKind::U64 { min, step }, ProjectSettingValue::U64(n)) => {
-                    let mut value = egui::DragValue::new(n)
-                        .range(*min..=u64::MAX)
-                        .speed(*step as f64);
+                    // The kit's number field works in f64: exact for every count a
+                    // setting holds (under 2^53).
+                    let mut value = *n as f64;
+                    let mut field = bevel_widgets::kit::NumberField::new(&mut value)
+                        .range(*min as f64..=u64::MAX as f64)
+                        .step(*step as f64)
+                        .width(NUMBER_WIDTH)
+                        .name(tl(item.def.label))
+                        .button_names(tl("Decrease"), tl("Increase"))
+                        .id_salt(item.def.id);
                     if let Some(unit) = unit(item.def.id) {
-                        value = value.suffix(format!(" {}", tl(unit)));
+                        field = field.unit(tl(unit));
                     }
-                    ui.add_sized([110.0, theme.spacing.control_height], value);
+                    if field.show(ui).changed() {
+                        *n = value as u64;
+                    }
                 }
                 (ProjectSettingKind::Text, ProjectSettingValue::Text(text)) => {
                     let mut edit = egui::TextEdit::singleline(text).margin(Margin::symmetric(8, 6));
@@ -583,6 +594,25 @@ pub(super) fn language_control(ui: &mut Ui, language: &mut Option<String>) {
             .and_then(|i| languages.get(i))
             .map(|(code, _)| code.to_string());
     }
+}
+
+/// The width of the value in a number setting's field, between its buttons.
+const NUMBER_WIDTH: f32 = 64.0;
+
+/// A number setting's field: its two 28-point buttons, the value, and its unit.
+fn number_control_width(ui: &Ui, theme: &Theme, unit: Option<&str>) -> f32 {
+    let unit = unit.map_or(0.0, |u| {
+        ui.painter()
+            .layout_no_wrap(
+                tl(u).to_owned(),
+                egui::FontId::proportional(theme.text_size),
+                Color32::PLACEHOLDER,
+            )
+            .size()
+            .x
+            + 8.0
+    });
+    28.0 * 2.0 + NUMBER_WIDTH + unit
 }
 
 /// The unit of a number setting, from its id's suffix (`…_secs`, `…_days`…).
