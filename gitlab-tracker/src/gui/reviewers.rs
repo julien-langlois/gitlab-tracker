@@ -625,7 +625,7 @@ fn lonely(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
 /// Each file against the owners and the people, folded: a matrix.
 fn by_file(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
     ui.add_space(8.0);
-    egui::CollapsingHeader::new(RichText::new(tl("By file")).font(fonts::medium(theme.text_size)))
+    bevel_widgets::kit::Collapsible::new(tl("By file"))
         .id_salt(("reviewers-by-file", mr_id))
         .default_open(false)
         .show(ui, |ui| matrix(ui, theme, s, mr_id));

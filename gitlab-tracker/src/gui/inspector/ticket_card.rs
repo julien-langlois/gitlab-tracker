@@ -50,10 +50,11 @@ pub(in crate::gui) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                 }
             });
             if g.app.tracker.is_some() {
-                let open = egui::CollapsingHeader::new(muted(&theme, tl("Time log")))
+                let open = bevel_widgets::kit::Collapsible::new(tl("Time log"))
                     .id_salt("time_log")
+                    .default_open(false)
                     .show(ui, |ui| time_log(g, ui, &ticket.id))
-                    .fully_open();
+                    .open;
                 // The entries are fetched while the log is open, as in the TUI.
                 g.app.tracker_view = if open {
                     TrackerView::TimeLog

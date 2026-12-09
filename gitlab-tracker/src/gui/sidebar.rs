@@ -206,10 +206,10 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
             if !more.is_empty() {
                 ui.add_space(4.0);
                 let active_inside = more.iter().any(|(i, _)| *i == g.app.active_filter.index);
-                egui::CollapsingHeader::new(muted(&theme, tl("More views")))
+                bevel_widgets::kit::Collapsible::new(tl("More views"))
                     .id_salt("more_views")
                     .default_open(active_inside)
-                    .show_unindented(ui, |ui| {
+                    .show(ui, |ui| {
                         for &(index, def) in more {
                             view_item(g, ui, index, def, "•");
                         }
@@ -238,10 +238,10 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
             if !more.is_empty() {
                 ui.add_space(2.0);
                 let active_inside = more.iter().any(|(i, _)| filter_on(g, *i).is_some());
-                egui::CollapsingHeader::new(muted(&theme, tl("More filters")))
+                bevel_widgets::kit::Collapsible::new(tl("More filters"))
                     .id_salt("more_filters")
                     .default_open(active_inside)
-                    .show_unindented(ui, |ui| {
+                    .show(ui, |ui| {
                         for &(index, def) in more {
                             text_filter(g, ui, index, def);
                         }

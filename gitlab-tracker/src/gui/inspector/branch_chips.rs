@@ -106,8 +106,9 @@ pub(in crate::gui) fn branches(
                 });
             }
             if row.presence == Some(BranchPresence::Partial) && !row.missing.is_empty() {
-                egui::CollapsingHeader::new(muted(&theme, tl("Missing commits")))
+                bevel_widgets::kit::Collapsible::new(tl("Missing commits"))
                     .id_salt(("missing", &row.branch))
+                    .default_open(false)
                     .show(ui, |ui| {
                         for commit in &row.missing {
                             ui.label(muted(&theme, format!("• {}", commit.fingerprint.title)));

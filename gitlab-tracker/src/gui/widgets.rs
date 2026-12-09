@@ -3,7 +3,7 @@
 use bevel_theme::{fonts, Theme, Tone};
 use bevel_widgets::buttons::{IconButton, IconButtonStyle};
 use bevel_widgets::kit;
-use egui::{Color32, CornerRadius, FontId, Margin, Rect, RichText, Sense, Stroke, Ui, Vec2};
+use egui::{Color32, CornerRadius, FontId, Margin, Rect, RichText, Stroke, Ui, Vec2};
 
 use super::icons::{self, Icon};
 use super::tip::TipExt;
@@ -315,54 +315,30 @@ pub fn section_title(ui: &mut Ui, theme: &Theme, text: &str) {
 /// (and across restarts) until unfolded.
 pub fn section(ui: &mut Ui, theme: &Theme, title: &str, body: impl FnOnce(&mut Ui)) {
     rule(ui, theme);
-    let open = !folded_sections().contains(title);
+    let was_open = !folded_sections().contains(title);
+    let mut open = was_open;
     egui::Frame::new()
-        .inner_margin(Margin::symmetric(16, 12))
+        .inner_margin(Margin::symmetric(12, 8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 8.0;
-            let (rect, response) = ui.allocate_exact_size(
-                Vec2::new(ui.available_width(), theme.text_size + 4.0),
-                Sense::click(),
-            );
-            let color = if response.hovered() {
-                theme.palette.text
-            } else {
-                theme.palette.text_secondary
-            };
-            let galley = ui.painter().layout_no_wrap(
-                title.to_owned(),
-                fonts::semibold(theme.text_size - 1.0),
-                color,
-            );
-            ui.painter().galley(
-                egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0),
-                galley,
-                color,
-            );
-            ui.painter().text(
-                egui::pos2(rect.right() - 4.0, rect.center().y),
-                egui::Align2::RIGHT_CENTER,
-                if open { "▾" } else { "▸" },
-                FontId::proportional(theme.text_size - 1.0),
-                theme.palette.text_muted,
-            );
-            focus_ring(ui, theme, &response, theme.radii.small);
-            let response = response
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .tip(crate::i18n::tl(if open { "Fold" } else { "Unfold" }));
-            if response.clicked() {
-                let mut folded = folded_sections();
-                if open {
-                    folded.insert(title.to_string());
-                } else {
-                    folded.remove(title);
-                }
-            }
-            if open {
-                body(ui);
-            }
+            let shown = kit::Collapsible::new(title).open(&mut open).show(ui, |ui| {
+                egui::Frame::new()
+                    .inner_margin(Margin::symmetric(4, 0))
+                    .show(ui, body)
+            });
+            shown
+                .header
+                .tip(crate::i18n::tl(if was_open { "Fold" } else { "Unfold" }));
         });
+    if open != was_open {
+        let mut folded = folded_sections();
+        if open {
+            folded.remove(title);
+        } else {
+            folded.insert(title.to_string());
+        }
+    }
 }
 
 /// The inspector sections folded away, by title: saved with the window's
