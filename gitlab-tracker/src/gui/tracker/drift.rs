@@ -158,17 +158,13 @@ pub(super) fn card(
     production: &str,
 ) -> Option<String> {
     use super::super::tip::{Tip, TipExt};
-    use super::super::widgets::{mono, muted, semibold};
+    use super::super::widgets::{mono, semibold};
     use crate::i18n::tl;
-    use egui::{CornerRadius, Margin, RichText, Sense};
+    use egui::{Margin, RichText, Sense};
     let mut clicked = None;
-    egui::Frame::new()
-        .fill(theme.palette.panel)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.tones.orange.fg.gamma_multiply(0.45),
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new()
+        .tone(theme.tones.orange)
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
@@ -180,14 +176,14 @@ pub(super) fn card(
                     ),
                     theme.text_size,
                 ));
+                // Secondary, not muted: on the tinted card, muted text falls
+                // under AA.
                 ui.label(
-                    muted(
-                        theme,
-                        tf(
-                            "the tracker's closed statuses, against {branch}",
-                            &[("branch", production)],
-                        ),
-                    )
+                    RichText::new(tf(
+                        "the tracker's closed statuses, against {branch}",
+                        &[("branch", production)],
+                    ))
+                    .color(theme.palette.text_secondary)
                     .size(theme.text_size - 1.5),
                 );
             });
@@ -202,8 +198,10 @@ pub(super) fn card(
                     .horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 10.0;
                         ui.label(
+                            // The blue tone, not the accent: the accent falls under
+                            // AA on the tinted card.
                             mono(format!("#{}", d.ticket.id), theme.text_size - 0.5)
-                                .color(theme.palette.accent),
+                                .color(theme.tones.blue.fg),
                         );
                         ui.add(
                             egui::Label::new(

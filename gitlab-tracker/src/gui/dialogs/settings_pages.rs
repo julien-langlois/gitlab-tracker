@@ -81,10 +81,7 @@ fn customised(g: &mut GuiApp, ui: &mut Ui) {
         changes.push(format!("− {}", removed.join(", ")));
     }
     let mut reset = false;
-    egui::Frame::new()
-        .fill(tone.bg)
-        .stroke(crate::gui::widgets::hairline(ui.ctx(), tone.fg.gamma_multiply(0.45)))
-        .corner_radius(CornerRadius::same(theme.radii.large))
+    bevel_widgets::kit::Card::new().tone(tone).frame_for(ui)
         .inner_margin(Margin::symmetric(14, 8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

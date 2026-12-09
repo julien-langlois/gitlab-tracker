@@ -573,13 +573,9 @@ fn lonely(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
                 .x
         })
         .fold(0.0, f32::max);
-    egui::Frame::new()
-        .fill(amber.bg)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            amber.fg.gamma_multiply(0.3),
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Card::new()
+        .tone(amber)
+        .frame_for(ui)
         .inner_margin(Margin::symmetric(12, 10))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
