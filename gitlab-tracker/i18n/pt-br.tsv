@@ -191,11 +191,8 @@ clipboard	Copied	Copiado
 	{n} tracked merge requests · live from the list	{n} merge requests acompanhadas · ao vivo a partir da lista
 	{provider} · live from the list	{provider} · ao vivo a partir da lista
 	No listed merge request references a ticket.	Nenhuma merge request listada referencia um ticket.
-	from {n} of {total} MRs	de {n} de {total} MRs
-	Without a ticket	Sem ticket
 	merge requests	merge requests
 	Time spent	Tempo gasto
-	of {time} estimated	de {time} estimadas
 	no estimate	sem estimativa
 	Over estimate	Acima da estimativa
 	Assigned to {name}	Atribuído a {name}
@@ -791,7 +788,6 @@ date	Merged	Mesclada
 	Not checked yet: the next refresh will tell	Ainda não verificado: a próxima atualização dirá
 	Not checked yet	Ainda não verificado
 	Board	Quadro
-	List	Lista
 	blocked	bloqueadas
 	over their estimate	acima da estimativa
 	On {branch}	Em {branch}
@@ -2440,8 +2436,6 @@ saved view	Restore	Restaurar
 	{status}, but {mrs} still open	{status}, mas {mrs} ainda aberta
 	{status}, but {mrs} not on {branch} yet	{status}, mas {mrs} ainda não está em {branch}
 	{status}, but its MRs are on {branch} for {days}	{status}, mas suas MRs estão em {branch} há {days}
-	Out of step with the code · {n}	Fora de sintonia com o código · {n}
-	the tracker's closed statuses, against {branch}	status fechados do tracker, comparados com {branch}
 	{branch} is red since !{id} arrived ({since})	{branch} está vermelho desde a chegada de !{id} ({since})
 	{branch} is red since {since}	{branch} está vermelho desde {since}
 	{branch} is red since {mrs} arrived ({since})	{branch} está vermelho desde a chegada de {mrs} ({since})
@@ -2631,3 +2625,27 @@ file size unit	TB	TB
 	Remove {filter}	Remover {filter}
 action	Open	Abrir
 	Dismiss	Dispensar
+
+# Tracker page: journey, milestones, where the time went
+	Journey	Percurso
+	All milestones	Todos os marcos
+	Click to select it	Clique para selecioná-la
+	No type	Sem tipo
+	Other	Outros
+	The milestone's due date on GitLab	Data de entrega do marco no GitLab
+	Tickets whose status agrees with their MRs; the others are listed first, in amber	Tickets cujo status condiz com suas MRs; os outros vêm primeiro, em âmbar
+	Tickets with every MR on {branch}	Tickets com todas as MRs em {branch}
+	Time	Tempo
+	Time spent on these tickets, against their estimate	Tempo gasto nestes tickets, frente à estimativa
+	Where the time went	Para onde foi o tempo
+	due {date} · {left}	entrega em {date} · {left}
+	in step	em sintonia
+	next: {milestone} due {date} · {left}	próximo: {milestone} entrega em {date} · {left}
+	time used	tempo usado
+	with their code	com seu código
+	{spent} spent of {estimate}, by ticket type	{spent} de {estimate} gastos, por tipo de ticket
+	{spent} spent, by ticket type	{spent} gastos, por tipo de ticket
+@plural	{n} MR without a ticket|{n} MRs without a ticket	{n} MR sem ticket|{n} MRs sem ticket
+@plural	{n} day overdue|{n} days overdue	{n} dia de atraso|{n} dias de atraso
+@plural	{n} over its estimate|{n} over their estimate	{n} acima da estimativa|{n} acima da estimativa
+@plural	{n} ticket|{n} tickets	{n} ticket|{n} tickets

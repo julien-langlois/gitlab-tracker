@@ -191,11 +191,8 @@ clipboard	Copied	Kopiert
 	{n} tracked merge requests · live from the list	{n} verfolgte Merge Requests · live aus der Liste
 	{provider} · live from the list	{provider} · live aus der Liste
 	No listed merge request references a ticket.	Keine aufgelistete Merge Request verweist auf ein Ticket.
-	from {n} of {total} MRs	aus {n} von {total} MRs
-	Without a ticket	Ohne Ticket
 	merge requests	Merge Requests
 	Time spent	Gebuchte Zeit
-	of {time} estimated	von {time} geschätzt
 	no estimate	keine Schätzung
 	Over estimate	Über Schätzung
 	Assigned to {name}	Zugewiesen an {name}
@@ -791,7 +788,6 @@ date	Merged	Gemergt
 	Not checked yet: the next refresh will tell	Noch nicht geprüft: die nächste Aktualisierung zeigt es
 	Not checked yet	Noch nicht geprüft
 	Board	Board
-	List	Liste
 	blocked	blockiert
 	over their estimate	über ihrer Schätzung
 	On {branch}	Auf {branch}
@@ -2440,8 +2436,6 @@ saved view	Restore	Wiederherstellen
 	{status}, but {mrs} still open	{status}, aber {mrs} noch offen
 	{status}, but {mrs} not on {branch} yet	{status}, aber {mrs} noch nicht auf {branch}
 	{status}, but its MRs are on {branch} for {days}	{status}, aber seine MRs sind seit {days} auf {branch}
-	Out of step with the code · {n}	Nicht im Takt mit dem Code · {n}
-	the tracker's closed statuses, against {branch}	geschlossene Status des Trackers, verglichen mit {branch}
 	{branch} is red since !{id} arrived ({since})	{branch} ist rot, seit !{id} angekommen ist ({since})
 	{branch} is red since {since}	{branch} ist rot seit {since}
 	{branch} is red since {mrs} arrived ({since})	{branch} ist rot, seit {mrs} angekommen sind ({since})
@@ -2631,3 +2625,27 @@ file size unit	TB	TB
 	Remove {filter}	{filter} entfernen
 action	Open	Öffnen
 	Dismiss	Ausblenden
+
+# Tracker page: journey, milestones, where the time went
+	Journey	Weg
+	All milestones	Alle Meilensteine
+	Click to select it	Klicken zum Auswählen
+	No type	Ohne Typ
+	Other	Sonstige
+	The milestone's due date on GitLab	Fälligkeitsdatum des Meilensteins in GitLab
+	Tickets whose status agrees with their MRs; the others are listed first, in amber	Tickets, deren Status zu ihren MRs passt; die anderen stehen zuerst, in Bernstein
+	Tickets with every MR on {branch}	Tickets mit allen MRs auf {branch}
+	Time	Zeit
+	Time spent on these tickets, against their estimate	Auf diese Tickets gebuchte Zeit, gegen ihre Schätzung
+	Where the time went	Wohin die Zeit ging
+	due {date} · {left}	fällig {date} · {left}
+	in step	im Einklang
+	next: {milestone} due {date} · {left}	als Nächstes: {milestone} fällig {date} · {left}
+	time used	Zeit verbraucht
+	with their code	mit ihrem Code
+	{spent} spent of {estimate}, by ticket type	{spent} von {estimate} verbraucht, nach Tickettyp
+	{spent} spent, by ticket type	{spent} verbraucht, nach Tickettyp
+@plural	{n} MR without a ticket|{n} MRs without a ticket	{n} MR ohne Ticket|{n} MRs ohne Ticket
+@plural	{n} day overdue|{n} days overdue	{n} Tag überfällig|{n} Tage überfällig
+@plural	{n} over its estimate|{n} over their estimate	{n} über der Schätzung|{n} über der Schätzung
+@plural	{n} ticket|{n} tickets	{n} Ticket|{n} Tickets

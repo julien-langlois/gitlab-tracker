@@ -191,11 +191,8 @@ clipboard	Copied	已复制
 	{n} tracked merge requests · live from the list	已跟踪 {n} 个合并请求 · 实时来自列表
 	{provider} · live from the list	{provider} · 实时来自列表
 	No listed merge request references a ticket.	列表中没有引用工单的合并请求。
-	from {n} of {total} MRs	来自 {n}/{total} 个 MR
-	Without a ticket	无工单
 	merge requests	个合并请求
 	Time spent	已用工时
-	of {time} estimated	预估 {time}
 	no estimate	无预估
 	Over estimate	超出预估
 	Assigned to {name}	分配给 {name}
@@ -791,7 +788,6 @@ date	Merged	合并时间
 	Not checked yet: the next refresh will tell	尚未检查：下次刷新后可知
 	Not checked yet	尚未检查
 	Board	看板
-	List	列表
 	blocked	受阻
 	over their estimate	超出预估
 	On {branch}	在 {branch} 上
@@ -2440,8 +2436,6 @@ saved view	Restore	恢复
 	{status}, but {mrs} still open	{status}，但 {mrs} 仍未关闭
 	{status}, but {mrs} not on {branch} yet	{status}，但 {mrs} 尚未到达 {branch}
 	{status}, but its MRs are on {branch} for {days}	{status}，但其 MR 已在 {branch} 上 {days}
-	Out of step with the code · {n}	与代码不一致 · {n}
-	the tracker's closed statuses, against {branch}	按跟踪器的关闭状态，对照 {branch}
 	{branch} is red since !{id} arrived ({since})	自 !{id} 到达后 {branch} 一直失败（{since}）
 	{branch} is red since {since}	{branch} 自 {since} 起一直失败
 	{branch} is red since {mrs} arrived ({since})	自 {mrs} 到达后 {branch} 一直失败（{since}）
@@ -2631,3 +2625,27 @@ file size unit	TB	TB
 	Remove {filter}	移除 {filter}
 action	Open	打开
 	Dismiss	关闭
+
+# Tracker page: journey, milestones, where the time went
+	Journey	进展路径
+	All milestones	全部里程碑
+	Click to select it	点击选中
+	No type	无类型
+	Other	其他
+	The milestone's due date on GitLab	GitLab 中该里程碑的截止日期
+	Tickets whose status agrees with their MRs; the others are listed first, in amber	状态与其 MR 一致的工单；其余工单以琥珀色排在最前
+	Tickets with every MR on {branch}	所有 MR 均已进入 {branch} 的工单
+	Time	时间
+	Time spent on these tickets, against their estimate	这些工单已用时间与预估的对比
+	Where the time went	时间花在了哪里
+	due {date} · {left}	截止 {date} · {left}
+	in step	状态一致
+	next: {milestone} due {date} · {left}	下一个：{milestone} 截止 {date} · {left}
+	time used	已用时间
+	with their code	与其代码
+	{spent} spent of {estimate}, by ticket type	已用 {spent}（共 {estimate}），按工单类型
+	{spent} spent, by ticket type	已用 {spent}，按工单类型
+@plural	{n} MR without a ticket|{n} MRs without a ticket	{n} 个 MR 无工单
+@plural	{n} day overdue|{n} days overdue	已逾期 {n} 天
+@plural	{n} over its estimate|{n} over their estimate	{n} 个超出预估
+@plural	{n} ticket|{n} tickets	{n} 个工单

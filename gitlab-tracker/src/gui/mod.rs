@@ -260,6 +260,8 @@ struct GuiApp {
     promote: Option<(String, String)>,
     /// The tracker page shows its tickets as a board (columns by status).
     tracker_board: bool,
+    /// The milestone the tracker page narrows its tickets to.
+    tracker_scope: tracker::Scope,
     /// The table's compact density: one line per MR.
     compact: bool,
     /// The table's Next step column is hidden (the window's column picker).
@@ -428,6 +430,7 @@ impl GuiApp {
             merged_gap: None,
             folded,
             tracker_board: false,
+            tracker_scope: tracker::Scope::default(),
             promote: None,
             mr_tab: mr_page::Tab::Discussions,
             mr_jumps: jump::Jumps::default(),

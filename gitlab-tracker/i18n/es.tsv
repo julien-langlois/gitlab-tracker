@@ -191,11 +191,8 @@ clipboard	Copied	Copiado
 	{n} tracked merge requests · live from the list	{n} merge requests seguidas · en directo desde la lista
 	{provider} · live from the list	{provider} · en directo desde la lista
 	No listed merge request references a ticket.	Ninguna merge request de la lista hace referencia a un ticket.
-	from {n} of {total} MRs	de {n} de {total} MR
-	Without a ticket	Sin ticket
 	merge requests	merge requests
 	Time spent	Tiempo invertido
-	of {time} estimated	de {time} estimadas
 	no estimate	sin estimación
 	Over estimate	Sobre lo estimado
 	Assigned to {name}	Asignado a {name}
@@ -791,7 +788,6 @@ date	Merged	Fusionada
 	Not checked yet: the next refresh will tell	Aún sin comprobar: la próxima actualización lo dirá
 	Not checked yet	Aún sin comprobar
 	Board	Tablero
-	List	Lista
 	blocked	bloqueadas
 	over their estimate	por encima de lo estimado
 	On {branch}	En {branch}
@@ -2440,8 +2436,6 @@ saved view	Restore	Restablecer
 	{status}, but {mrs} still open	{status}, pero {mrs} sigue abierta
 	{status}, but {mrs} not on {branch} yet	{status}, pero {mrs} aún no está en {branch}
 	{status}, but its MRs are on {branch} for {days}	{status}, pero sus MR están en {branch} desde hace {days}
-	Out of step with the code · {n}	Desfasados respecto al código · {n}
-	the tracker's closed statuses, against {branch}	estados cerrados del tracker, frente a {branch}
 	{branch} is red since !{id} arrived ({since})	{branch} está en rojo desde que llegó !{id} ({since})
 	{branch} is red since {since}	{branch} está en rojo desde {since}
 	{branch} is red since {mrs} arrived ({since})	{branch} está en rojo desde que llegaron {mrs} ({since})
@@ -2631,3 +2625,27 @@ file size unit	TB	TB
 	Remove {filter}	Quitar {filter}
 action	Open	Abrir
 	Dismiss	Descartar
+
+# Tracker page: journey, milestones, where the time went
+	Journey	Recorrido
+	All milestones	Todos los hitos
+	Click to select it	Clic para seleccionarla
+	No type	Sin tipo
+	Other	Otros
+	The milestone's due date on GitLab	Fecha límite del hito en GitLab
+	Tickets whose status agrees with their MRs; the others are listed first, in amber	Tickets cuyo estado concuerda con sus MR; los demás van primero, en ámbar
+	Tickets with every MR on {branch}	Tickets con todas sus MR en {branch}
+	Time	Tiempo
+	Time spent on these tickets, against their estimate	Tiempo dedicado a estos tickets, frente a su estimación
+	Where the time went	Adónde fue el tiempo
+	due {date} · {left}	vence el {date} · {left}
+	in step	en sintonía
+	next: {milestone} due {date} · {left}	próximo: {milestone} vence el {date} · {left}
+	time used	tiempo usado
+	with their code	con su código
+	{spent} spent of {estimate}, by ticket type	{spent} de {estimate} usados, por tipo de ticket
+	{spent} spent, by ticket type	{spent} usados, por tipo de ticket
+@plural	{n} MR without a ticket|{n} MRs without a ticket	{n} MR sin ticket|{n} MR sin ticket
+@plural	{n} day overdue|{n} days overdue	{n} día de retraso|{n} días de retraso
+@plural	{n} over its estimate|{n} over their estimate	{n} por encima de su estimación|{n} por encima de su estimación
+@plural	{n} ticket|{n} tickets	{n} ticket|{n} tickets

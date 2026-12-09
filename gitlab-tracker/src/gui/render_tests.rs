@@ -533,3 +533,51 @@ async fn a_project_is_edited_or_removed_from_the_picker_after_a_confirmation() {
         assert!(matches!(mode, Some(setup::Mode::Edit { .. })));
     });
 }
+
+#[tokio::test(flavor = "multi_thread")]
+async fn the_tracker_page_draws_each_milestone_and_the_board() {
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        show(&mut harness, Page::Tracker);
+        // A ticket's line is named for screen readers: its id and subject.
+        assert!(
+            harness.query_by_label_contains("#4350").is_some(),
+            "the journey names its tickets"
+        );
+        let milestones: Vec<String> = {
+            let app = &harness.state().app;
+            let mut found: Vec<String> = app
+                .mrs
+                .iter()
+                .filter(|mr| mr.linked_ticket.is_some())
+                .filter_map(|mr| mr.milestone.clone())
+                .collect();
+            found.sort();
+            found.dedup();
+            found
+        };
+        assert!(!milestones.is_empty(), "the demo's tickets have milestones");
+        let mut scopes: Vec<tracker::Scope> = milestones
+            .into_iter()
+            .map(tracker::Scope::Milestone)
+            .collect();
+        scopes.push(tracker::Scope::NoMilestone);
+        scopes.push(tracker::Scope::All);
+        // Wide, then narrow: the band's rings go under its text, the time card
+        // under the band.
+        for size in [egui::vec2(1440.0, 900.0), egui::vec2(760.0, 700.0)] {
+            harness.set_size(size);
+            for board in [false, true] {
+                for scope in &scopes {
+                    let gui = harness.state_mut();
+                    gui.tracker_board = board;
+                    gui.tracker_scope = scope.clone();
+                    harness.run_steps(3);
+                    assert_eq!(harness.state().page(), Page::Tracker);
+                }
+            }
+        }
+    });
+}

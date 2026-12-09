@@ -656,20 +656,42 @@ them.
 
 ## Tracker
 
-*With a tracker plugin such as Redmine.* The tickets linked to the tracked MRs,
-by status, with their time spent against the estimate; the MRs without a ticket
-and the tickets over their estimate. A ticket shows once, with every MR that
-references it under it (a click on one picks that MR).
+*With a tracker plugin such as Redmine.* The tickets linked to the tracked MRs.
+A ticket shows once, with every MR that references it.
 
-**Out of step with the code.** Over the list, the tickets whose status says
-otherwise than their MRs: closed while an MR of theirs is still open, closed
-while a merged MR is not on production yet (the last tracked branch), or still
-open a week after every MR of theirs reached production. "Closed" is the
-tracker's own word, Redmine's closed statuses (Closed and Rejected by default;
-Resolved is not), read with the board's columns. A click opens the ticket;
-nothing is changed in the tracker.
+**On top**, where the tickets stand: their statuses in one bar, then three
+rings. **Time used** is the time spent against the estimate. **In step** counts
+the tickets whose status agrees with their code. **On production** counts the
+tickets whose every MR reached the last tracked branch. Links list the MRs
+without a ticket and the tickets over their estimate. **Where the time went**,
+beside it, adds up the time spent and estimated by ticket type (Feature, Bug…).
 
-![Tracker: linked tickets with their time spent](assets/desktop/tracker.png)
+**A milestone** narrows the page to the tickets with an MR in it, or to those
+with none. The milestones are GitLab's, read from the MRs, and so is the due
+date shown under the title (the next one when every ticket shows): GitLab's
+milestones are the ones teams keep up to date, so the tracker's versions are
+not read.
+
+**The journey** gives each ticket a line: its status in the tracker, its MRs
+placed on their way (draft, in review, then each tracked branch, production
+last), and its time spent against the estimate. A click on an MR picks it, a
+click on the line picks the ticket's first MR, a double click opens the ticket,
+and its **Log time** button (or <kbd>L</kbd>) logs time on it.
+
+**Out of step with the code.** The tickets whose status says otherwise than
+their MRs come first, tinted, with what is wrong under their subject: closed
+while an MR of theirs is still open, closed while a merged MR is not on
+production yet, or still open a week after every MR of theirs reached
+production. "Closed" is the tracker's own word, Redmine's closed statuses
+(Closed and Rejected by default; Resolved is not). Nothing is changed in the
+tracker for this.
+
+**The board** (the toggle beside the milestones) shows the tickets in a column
+per status. With a tracker that can move tickets, dropping a card on another
+column sets the ticket's status in the tracker, then refreshes the list; the
+demo and a read-only setup leave the ticket where it is.
+
+![Tracker: where the tickets stand, where the time went, and each ticket on its MRs' way to production](assets/desktop/tracker.png)
 
 ## Stats
 
