@@ -522,19 +522,26 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                     }
                 }
                 (ProjectSettingKind::Text, ProjectSettingValue::Text(text)) => {
-                    let mut edit = egui::TextEdit::singleline(text).margin(Margin::symmetric(8, 6));
-                    if item.def.id == "core.name" {
-                        edit = edit
-                            .desired_width(320.0)
-                            .char_limit(crate::settings_core::MAX_PROJECT_NAME_CHARS)
-                            .hint_text(tl("Project id"));
+                    let id = item.def.id;
+                    if id == "core.name" {
+                        let changed = bevel_widgets::kit::Field::new(text)
+                            .hint(tl("Project id"))
+                            .width(320.0)
+                            .clear_button(None)
+                            .id_salt(id)
+                            .show(ui)
+                            .changed();
+                        if changed {
+                            cut_to(text, crate::settings_core::MAX_PROJECT_NAME_CHARS);
+                        }
                     } else {
                         // Branch patterns, crons, accounts: code, in full width.
-                        edit = edit
-                            .desired_width(f32::INFINITY)
-                            .font(egui::TextStyle::Monospace);
+                        bevel_widgets::kit::Field::new(text)
+                            .mono()
+                            .clear_button(None)
+                            .id_salt(id)
+                            .show(ui);
                     }
-                    ui.add(edit);
                 }
                 _ => {
                     ui.label(muted(&theme, "—"));
@@ -596,6 +603,13 @@ pub(super) fn language_control(ui: &mut Ui, language: &mut Option<String>) {
     }
 }
 
+/// Cuts `text` to `limit` characters: the kit's field has no length limit.
+fn cut_to(text: &mut String, limit: usize) {
+    if let Some((end, _)) = text.char_indices().nth(limit) {
+        text.truncate(end);
+    }
+}
+
 /// The width of the value in a number setting's field, between its buttons.
 const NUMBER_WIDTH: f32 = 64.0;
 
@@ -626,4 +640,19 @@ pub(super) fn unit(id: &str) -> Option<&'static str> {
     .into_iter()
     .find(|(suffix, _)| id.ends_with(suffix))
     .map(|(_, unit)| unit)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_is_cut_to_its_limit_on_a_character_boundary() {
+        let mut name = "Équipe Paiements".to_string();
+        cut_to(&mut name, 6);
+        assert_eq!(name, "Équipe");
+        let mut short = "API".to_string();
+        cut_to(&mut short, 6);
+        assert_eq!(short, "API");
+    }
 }
