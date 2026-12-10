@@ -159,7 +159,6 @@ clipboard	Copied	Copié
 	{n} of {total} commits missing	{n} commits manquants sur {total}
 	same author, date and title	même auteur, date et titre
 	Missing commits	Commits manquants
-	No ticket found in the MR's title, branch or description.	Aucun ticket trouvé dans le titre, la branche ou la description de la MR.
 	Log time…	Saisir du temps…
 	Log time on this ticket (L)	Saisir du temps sur ce ticket (L)
 	Open ticket	Ouvrir le ticket

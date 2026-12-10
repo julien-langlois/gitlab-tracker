@@ -159,7 +159,6 @@ clipboard	Copied	已复制
 	{n} of {total} commits missing	缺少 {n}/{total} 个提交
 	same author, date and title	作者、日期和标题相同
 	Missing commits	缺少的提交
-	No ticket found in the MR's title, branch or description.	未在 MR 的标题、分支或描述中找到工单。
 	Log time…	记录工时…
 	Log time on this ticket (L)	在此工单上记录工时 (L)
 	Open ticket	打开工单

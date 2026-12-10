@@ -159,7 +159,6 @@ clipboard	Copied	Copiado
 	{n} of {total} commits missing	faltan {n} de {total} commits
 	same author, date and title	mismo autor, fecha y título
 	Missing commits	Commits que faltan
-	No ticket found in the MR's title, branch or description.	No se encontró ningún ticket en el título, la rama o la descripción de la MR.
 	Log time…	Registrar tiempo…
 	Log time on this ticket (L)	Registrar tiempo en este ticket (L)
 	Open ticket	Abrir ticket

@@ -79,8 +79,9 @@ pub(super) fn pipelines(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 }
 
 /// An initials avatar and the name, the handle on hover; me stands out, as in
-/// the TUI.
-pub(super) fn person(ui: &mut Ui, theme: &Theme, me: Option<&str>, display: &str) {
+/// the TUI. A name too long for the row is cut, the "you" pill kept. Shared
+/// with the MR page's People tile.
+pub(in crate::gui) fn person(ui: &mut Ui, theme: &Theme, me: Option<&str>, display: &str) {
     let is_me = me.is_some_and(|username| matches_gitlab_username(display, username));
     let (name, handle) = split_person(display);
     // `horizontal` is at least `interact_size.y` tall (the theme's 28-point
@@ -93,7 +94,31 @@ pub(super) fn person(ui: &mut Ui, theme: &Theme, me: Option<&str>, display: &str
         if is_me {
             text = text.color(theme.tones.blue.fg);
         }
-        let response = response | ui.label(text);
+        // Room kept for the pill, so a long name is cut before it.
+        let pill = if is_me {
+            ui.painter()
+                .layout_no_wrap(
+                    tl("you").to_string(),
+                    egui::FontId::proportional(theme.text_size),
+                    egui::Color32::WHITE,
+                )
+                .size()
+                .x
+                + 24.0
+        } else {
+            0.0
+        };
+        let label = ui
+            .scope(|ui| {
+                ui.set_max_width((ui.available_width() - pill).max(0.0));
+                ui.add(
+                    egui::Label::new(text)
+                        .truncate()
+                        .show_tooltip_when_elided(false),
+                )
+            })
+            .inner;
+        let response = response | label;
         if is_me {
             ui.add(bevel_widgets::kit::Badge::new(tl("you"), theme.tones.blue).pill());
         }

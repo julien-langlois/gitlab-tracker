@@ -206,26 +206,7 @@ pub(super) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&Page
     // Four rows in the tile: each as tall as its avatar, not a control.
     ui.spacing_mut().interact_size.y = 20.0;
     let me = g.app.config.gitlab_username.clone();
-    let person = |ui: &mut Ui, display: &str| {
-        let (name, handle) = split_person(display);
-        let mine = me
-            .as_deref()
-            .is_some_and(|u| matches_gitlab_username(display, u));
-        let response = avatar(ui, &theme, name, 18.0);
-        let mut text = RichText::new(name).font(fonts::medium(theme.text_size - 0.5));
-        if mine {
-            text = text.color(theme.tones.blue.fg);
-        }
-        let response = response
-            | ui.add(
-                egui::Label::new(text)
-                    .truncate()
-                    .show_tooltip_when_elided(false),
-            );
-        if handle.is_some() {
-            response.rich(Tip::new().person(display));
-        }
-    };
+    let person = |ui: &mut Ui, display: &str| inspector::person(ui, &theme, me.as_deref(), display);
     let caption_width = [
         tl("Author"),
         tl("Assignee"),
@@ -356,7 +337,7 @@ pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> 
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.add(bevel_widgets::kit::Badge::new(
                 &ticket.status,
-                theme.tones.blue,
+                tones::ticket_status(&ticket.status, &theme.tones),
             ));
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let id = ui
@@ -380,26 +361,29 @@ pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> 
                     .truncate()
                     .show_tooltip_when_elided(false),
                 )
-                .rich(
-                    Tip::new()
-                        .ticket(&ticket.id, &ticket.subject)
-                        .chip(&ticket.status, theme.tones.blue),
-                );
+                .rich(Tip::new().ticket(&ticket.id, &ticket.subject).chip(
+                    &ticket.status,
+                    tones::ticket_status(&ticket.status, &theme.tones),
+                ));
             });
         });
     });
     ui.add_space(6.0);
+    // The bar as the inspector's card fills it (the done ratio first), the time
+    // below it.
+    let (fraction, over) = inspector::progress(ticket);
+    if let Some(fraction) = fraction {
+        let color = if over {
+            theme.tones.red.fg
+        } else {
+            theme.palette.accent
+        };
+        super::super::widgets::bar(ui, &theme, fraction, color, 6.0);
+        ui.add_space(3.0);
+    }
     match (ticket.time_spent, ticket.time_estimate) {
         (spent, Some(estimate)) if estimate > 0 => {
             let spent = spent.unwrap_or(0);
-            let fraction = spent as f32 / estimate as f32;
-            let color = if fraction > 1.0 {
-                theme.tones.red.fg
-            } else {
-                theme.palette.accent
-            };
-            super::super::widgets::bar(ui, &theme, fraction.min(1.0), color, 6.0);
-            ui.add_space(3.0);
             ui.label(
                 muted(
                     &theme,
@@ -434,7 +418,7 @@ pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> 
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
-            if button(ui, &theme, Some(Icon::Clock), tl("Log time"), true)
+            if button(ui, &theme, Some(Icon::Clock), tl("Log time…"), true)
                 .tip(tl("Log time on this ticket (L)"))
                 .clicked()
             {
@@ -444,10 +428,10 @@ pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> 
                 ui,
                 &theme,
                 Some(Icon::ExternalLink),
-                tl("Open the ticket"),
+                tl("Open ticket"),
                 false,
             )
-            .rich(Tip::plain(tl("Open the ticket")).mono(&ticket.url))
+            .rich(Tip::plain(tl("Open the ticket in the browser (T)")).mono(&ticket.url))
             .clicked()
             {
                 pick = Some(Action::OpenSelectedTicket);

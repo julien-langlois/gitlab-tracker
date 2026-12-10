@@ -159,7 +159,6 @@ clipboard	Copied	Kopiert
 	{n} of {total} commits missing	{n} von {total} Commits fehlen
 	same author, date and title	gleicher Autor, gleiches Datum und gleicher Titel
 	Missing commits	Fehlende Commits
-	No ticket found in the MR's title, branch or description.	Kein Ticket in Titel, Branch oder Beschreibung der MR gefunden.
 	Log time…	Zeit erfassen…
 	Log time on this ticket (L)	Zeit auf dieses Ticket buchen (L)
 	Open ticket	Ticket öffnen
