@@ -4,9 +4,10 @@
 
 use super::*;
 use crate::gui::persona::{
-    choice_chip, emphasised, page_label, page_switch, pick_pill, radio_card, Persona, Start, PAGES,
-    TRACKER,
+    choice_chip, emphasised, page_label, page_switch, pick_pill, radio_card, Persona, Start,
+    GROUPS, PAGES, TRACKER,
 };
+use bevel_widgets::kit::paint::Crisp as _;
 
 /// The rail's pages this build has (no statistics page without them).
 fn rail_pages() -> impl Iterator<Item = &'static str> {
@@ -38,31 +39,87 @@ pub(super) fn pages_page(g: &mut GuiApp, ui: &mut Ui) {
         ui.add_space(12.0);
         customised(g, ui);
     }
-    ui.add_space(16.0);
-    let keys: Vec<&str> = rail_pages().collect();
+    ui.add_space(14.0);
+    rail_options(g, ui);
     let gap = 18.0;
     let column = (ui.available_width() - gap) / 2.0;
     let mut toggled = None;
-    for pair in keys.chunks(2) {
-        ui.horizontal_top(|ui| {
-            ui.spacing_mut().item_spacing.x = gap;
-            for key in pair {
-                ui.allocate_ui_with_layout(
-                    Vec2::new(column, 0.0),
-                    Layout::top_down(Align::Min),
-                    |ui| {
-                        if page_switch(ui, &theme, &g.rail_draft, key).clicked() {
-                            toggled = Some(*key);
-                        }
-                    },
-                );
-            }
-        });
-        ui.add_space(4.0);
+    for (persona, pages) in GROUPS {
+        let keys: Vec<&str> = rail_pages().filter(|k| pages.contains(k)).collect();
+        if keys.is_empty() {
+            continue;
+        }
+        ui.add_space(10.0);
+        group_heading(
+            ui,
+            &theme,
+            persona.map_or(tl("For everyone"), |p| p.label()),
+        );
+        ui.add_space(6.0);
+        for pair in keys.chunks(2) {
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = gap;
+                for key in pair {
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(column, 0.0),
+                        Layout::top_down(Align::Min),
+                        |ui| {
+                            if page_switch(ui, &theme, &g.rail_draft, key).clicked() {
+                                toggled = Some(*key);
+                            }
+                        },
+                    );
+                }
+            });
+            ui.add_space(4.0);
+        }
     }
     if let Some(key) = toggled {
         g.rail_draft.toggle(key);
     }
+}
+
+/// How the rail shows its pages: captions under the icons, a rule per role.
+fn rail_options(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    let size = theme.text_size - 1.5;
+    let options = [
+        (
+            g.rail_draft.names,
+            tl("Show page names in the rail"),
+            tl("Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough."),
+        ),
+        (
+            !g.rail_draft.ungrouped,
+            tl("Group the rail by role"),
+            tl("A rule between the groups below; the role's short name under it when page names show."),
+        ),
+    ];
+    let mut flipped = None;
+    for (index, (on, label, about)) in options.into_iter().enumerate() {
+        if crate::gui::widgets::switch(ui, &theme, on, label).clicked() {
+            flipped = Some(index);
+        }
+        ui.label(muted(&theme, about).size(size));
+        ui.add_space(6.0);
+    }
+    match flipped {
+        Some(0) => g.rail_draft.names = !g.rail_draft.names,
+        Some(_) => g.rail_draft.ungrouped = !g.rail_draft.ungrouped,
+        None => {}
+    }
+}
+
+/// A group's title over its switches, a hairline after it.
+fn group_heading(ui: &mut Ui, theme: &Theme, title: &str) {
+    let p = theme.palette;
+    ui.horizontal(|ui| {
+        ui.label(semibold(title.to_uppercase(), theme.text_size - 3.0).color(p.text_muted));
+        let room = ui.available_rect_before_wrap();
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(room.width(), 12.0), Sense::hover());
+        ui.painter()
+            .hairline_h(rect.x_range(), rect.center().y, p.border_soft);
+    });
 }
 
 /// The banner over the switches once pages were shown or hidden on top of

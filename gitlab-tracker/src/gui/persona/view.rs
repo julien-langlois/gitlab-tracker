@@ -165,15 +165,17 @@ pub fn pick_pill(ui: &mut Ui, _theme: &Theme, text: &str, on: bool) -> egui::Res
 }
 
 /// What the rail will show, under the persona cards: the pages in it, the
-/// others struck through, and the page the window opens on.
-pub fn rail_preview(ui: &mut Ui, theme: &Theme, rail: &Rail) {
+/// others struck through, group by group, and the page the window opens on.
+/// A click on a page asks to add it or take it out: its key.
+pub fn rail_preview(ui: &mut Ui, theme: &Theme, rail: &Rail) -> Option<&'static str> {
     let p = &theme.palette;
-    let pages: Vec<&str> = PAGES
+    let pages: Vec<&'static str> = PAGES
         .iter()
         .copied()
         .filter(|k| *k != TRACKER && (cfg!(feature = "stats") || *k != "stats"))
         .collect();
     let shown = pages.iter().filter(|k| rail.shows(k)).count();
+    let mut clicked = None;
     egui::Frame::new()
         .fill(p.panel)
         .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border_soft))
@@ -181,7 +183,7 @@ pub fn rail_preview(ui: &mut Ui, theme: &Theme, rail: &Rail) {
         .inner_margin(egui::Margin::symmetric(16, 14))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 10.0;
+            ui.spacing_mut().item_spacing.y = 8.0;
             ui.horizontal(|ui| {
                 ui.label(crate::gui::widgets::semibold(
                     tf(
@@ -202,24 +204,56 @@ pub fn rail_preview(ui: &mut Ui, theme: &Theme, rail: &Rail) {
                     ));
                 });
             });
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
-                for key in &pages {
-                    rail_chip(ui, theme, page_label(key), rail.shows(key));
+            let title_width = 150.0;
+            for (persona, group) in super::GROUPS {
+                let keys: Vec<&'static str> =
+                    pages.iter().copied().filter(|k| group.contains(k)).collect();
+                if keys.is_empty() {
+                    continue;
                 }
-            });
+                ui.horizontal(|ui| {
+                    ui.allocate_ui_with_layout(
+                        Vec2::new(title_width, 24.0),
+                        egui::Layout::left_to_right(egui::Align::Center),
+                        |ui| {
+                            ui.set_min_size(Vec2::new(title_width, 24.0));
+                            ui.label(
+                                crate::gui::widgets::semibold(
+                                    persona.map_or(tl("For everyone"), |p| p.label()),
+                                    theme.text_size - 1.5,
+                                )
+                                .color(p.text_secondary),
+                            );
+                        },
+                    );
+                    ui.horizontal_wrapped(|ui| {
+                        ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+                        for key in keys {
+                            let locked = rail.locked(key);
+                            if rail_chip(ui, theme, page_label(key), rail.shows(key), locked)
+                                .clicked()
+                                && !locked
+                            {
+                                clicked = Some(key);
+                            }
+                        }
+                    });
+                });
+            }
             ui.label(
                 crate::gui::widgets::muted(
                     theme,
-                    tl("Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked."),
+                    tl("Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays."),
                 )
                 .size(theme.text_size - 1.5),
             );
         });
+    clicked
 }
 
-/// A page of the preview: in the rail (blue), or not (struck through, dashed).
-fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) {
+/// A page of the preview: in the rail (blue), or not (struck through,
+/// dashed); a click adds or removes it, but for the start page (`locked`).
+fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool, locked: bool) -> egui::Response {
     let p = &theme.palette;
     let tone = theme.tones.blue;
     let color = if on { tone.fg } else { p.text_muted };
@@ -227,23 +261,33 @@ fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) {
         ui.painter()
             .layout_no_wrap(text.to_owned(), fonts::medium(theme.text_size - 1.5), color);
     let size = Vec2::new(galley.size().x + 18.0, 24.0);
-    let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
+    let sense = if locked {
+        Sense::hover()
+    } else {
+        Sense::click()
+    };
+    let (rect, response) = ui.allocate_exact_size(size, sense);
     response.widget_info(|| {
-        egui::WidgetInfo::labeled(
-            egui::Role::Label,
-            true,
-            if on {
-                tf("{page}: in your rail", &[("page", text)])
-            } else {
-                tf("{page}: hidden", &[("page", text)])
-            },
-        )
+        let name = if locked {
+            tf("{page}: your start page", &[("page", text)])
+        } else {
+            text.to_string()
+        };
+        egui::WidgetInfo::selected(egui::Role::CheckBox, ui.is_enabled(), on, name)
     });
     let radius = CornerRadius::same(12);
     let painter = ui.painter();
     if on {
-        painter.crisp_frame(rect, radius, tone.bg, tone.fg.gamma_multiply(0.45));
+        let fill = if response.hovered() && !locked {
+            tone.bg.gamma_multiply(1.4)
+        } else {
+            tone.bg
+        };
+        painter.crisp_frame(rect, radius, fill, tone.fg.gamma_multiply(0.45));
     } else {
+        if response.hovered() {
+            painter.rect_filled(rect, radius, p.raised);
+        }
         // Dashed: a page left out, still one Ctrl+K away.
         let points = [
             rect.left_top() + Vec2::new(12.0, 0.5),
@@ -284,6 +328,12 @@ fn rail_chip(ui: &mut Ui, theme: &Theme, text: &str, on: bool) {
     painter.galley(at, galley, color);
     if !on {
         painter.hairline_h(egui::Rangef::new(at.x, at.x + width), middle, p.text_muted);
+    }
+    focus_ring(ui, theme, &response, 12);
+    if locked {
+        response
+    } else {
+        response.on_hover_cursor(egui::CursorIcon::PointingHand)
     }
 }
 

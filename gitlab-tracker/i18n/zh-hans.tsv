@@ -2375,9 +2375,18 @@ saved view	Restore	恢复
 	Every page, as today. Hide the ones you never use later.	所有页面，与现在一样。之后可隐藏不用的页面。
 	In your rail · {n} of {total} pages	侧栏中 · {total} 个页面中的 {n} 个
 	Opens on {page}	启动时打开 {page}
-	Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked.	灰色页面仍可通过 Ctrl+K 打开。关联工单系统后会显示“工单”页。
-	{page}: in your rail	{page}：在侧栏中
-	{page}: hidden	{page}：已隐藏
+	Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays.	点击页面即可添加或移除。灰色页面仍可通过 Ctrl+K 打开。关联工单系统后始终显示“工单”；起始页始终保留。
+rail	Dev	开发
+rail	Lead	负责人
+rail	Release	发布
+rail	Manager	经理
+	The pages of this role	该角色的页面
+	Show page names in the rail	在侧栏中显示页面名称
+	Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	关闭：仅显示图标，名称在提示中。开启：窗口足够高时，每个图标下显示名称。
+	Group the rail by role	按角色分组侧栏
+	A rule between the groups below; the role's short name under it when page names show.	下方各组之间一条分隔线；显示页面名称时，线下显示角色简称。
+	For everyone	所有人
+	{page}: your start page	{page}：你的起始页
 	Your start page · change it in Startup	你的启动页 · 可在“启动”中更改
 	The start page stays in the rail. Pick another one in Startup to hide it.	启动页始终保留在侧栏。在“启动”中选择其他页面后即可隐藏它。
 	Shown whenever a ticket tracker is linked to the project.	项目关联工单系统时显示。
@@ -2411,7 +2420,7 @@ saved view	Restore	恢复
 	Back	返回
 	Step 2 of 3 · Your window	第 2 步，共 3 步 · 你的窗口
 	Who are you?	你的角色是？
-	The left rail shows the pages for your role. Every page stays one click away, and you can change this any time in Settings › Pages.	左侧栏显示与你的角色相关的页面。所有页面都一键可达，可随时在“设置 › 页面”中更改。
+	The left rail shows the pages for your role, grouped by role. Click a page below to add or remove it; Settings › Pages changes it any time.	左侧栏按角色分组显示你的角色所需页面。点击下方页面即可添加或移除；随时可在 设置 › 页面 中更改。
 	Saved in projects.toml.	已保存到 projects.toml。
 	{span}, every week	每周 {span}
 	{span}, every day	每天 {span}

@@ -357,6 +357,46 @@ async fn a_persona_shapes_the_rail_and_its_pages_change_from_the_settings_and_ct
     });
 }
 
+/// Every page in a short window, names asked for: the rail falls back to
+/// icons, then scrolls; its last page and the settings stay one click away.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_full_rail_on_a_short_window_scrolls_and_keeps_every_page() {
+    use super::persona::{Persona, Rail, Start};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = builder(egui::vec2(960.0, 600.0))
+            .build_eframe(move |cc| GuiApp::new(cc, launch, bevel_window::Frame::Desktop));
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.rail = Rail {
+                persona: Persona::Everything,
+                start: Start::Persona,
+                names: true,
+                ..Rail::default()
+            };
+            g.rail_draft = g.rail.clone();
+        }
+        harness.run_steps(4);
+        // The last group's page, below the fold, is reached from the keyboard.
+        harness
+            .get(
+                by().role(Role::Button)
+                    .label(super::shell::rail_name(Page::Cockpit)),
+            )
+            .focus();
+        harness.run_steps(2);
+        harness.key_press(egui::Key::Enter);
+        harness.run_steps(4);
+        assert_eq!(harness.state().page(), Page::Cockpit);
+        assert!(harness
+            .query_by_label(crate::i18n::tl("Settings"))
+            .is_some());
+    });
+}
+
 /// Settings › Sync: the way new MRs come in as two choices, and "Track every
 /// open MR" asking GitLab at once (the demo answers with its own open MRs).
 #[tokio::test(flavor = "multi_thread")]

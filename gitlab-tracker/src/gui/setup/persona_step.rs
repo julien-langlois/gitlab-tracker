@@ -6,7 +6,7 @@ use super::*;
 use crate::gui::persona::{persona_card, persona_card_height, rail_preview, Persona, Rail, Start};
 
 /// The window's size for this step: five cards side by side.
-pub const PERSONA_STEP_SIZE: [f32; 2] = [980.0, 580.0];
+pub const PERSONA_STEP_SIZE: [f32; 2] = [980.0, 640.0];
 
 /// What the step's buttons asked for.
 pub enum StepOutcome {
@@ -27,9 +27,9 @@ pub fn rail_for(persona: Persona) -> Rail {
     }
 }
 
-/// The step on the whole window: its title, the cards, the rail's preview,
-/// then its footer.
-pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOutcome {
+/// The step on the whole window: its title, the cards, the rail's pages to
+/// switch on or off, then its footer.
+pub fn persona_step(ui: &mut Ui, theme: &Theme, rail: &mut Rail) -> StepOutcome {
     let mut outcome = StepOutcome::Stay;
     egui::Panel::bottom("persona_footer")
         .show_separator_line(false)
@@ -68,7 +68,7 @@ pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOut
             ui.label(semibold(tl("Who are you?"), theme.text_size + 7.0));
             ui.label(
                 RichText::new(tl(
-                    "The left rail shows the pages for your role. Every page stays one click away, and you can change this any time in Settings › Pages.",
+                    "The left rail shows the pages for your role, grouped by role. Click a page below to add or remove it; Settings › Pages changes it any time.",
                 ))
                 .size(theme.text_size - 0.5)
                 .color(theme.palette.text_secondary),
@@ -85,15 +85,17 @@ pub fn persona_step(ui: &mut Ui, theme: &Theme, picked: &mut Persona) -> StepOut
             ui.horizontal_top(|ui| {
                 ui.spacing_mut().item_spacing.x = gap;
                 for persona in Persona::ALL {
-                    if persona_card(ui, theme, persona, *picked == persona, Vec2::new(width, height))
+                    if persona_card(ui, theme, persona, rail.persona == persona, Vec2::new(width, height))
                         .clicked()
                     {
-                        *picked = persona;
+                        rail.set_persona(persona);
                     }
                 }
             });
             ui.add_space(12.0);
-            rail_preview(ui, theme, &rail_for(*picked));
+            if let Some(key) = rail_preview(ui, theme, rail) {
+                rail.toggle(key);
+            }
         });
     outcome
 }

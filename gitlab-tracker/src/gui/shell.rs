@@ -24,6 +24,12 @@ use icon_rail::*;
 pub use tab_strip::*;
 pub use title_bar_view::*;
 
+/// A page's name as the rail gives it to screen readers.
+#[cfg(test)]
+pub(super) fn rail_name(page: Page) -> &'static str {
+    items_label(page)
+}
+
 pub fn draw(g: &mut GuiApp, ui: &mut Ui) {
     let width = ui.max_rect().width();
     let page = g.page();

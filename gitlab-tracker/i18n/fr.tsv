@@ -2375,9 +2375,18 @@ saved view	Restore	Rétablir
 	Every page, as today. Hide the ones you never use later.	Toutes les pages, comme aujourd'hui. Masquez plus tard celles dont vous ne vous servez pas.
 	In your rail · {n} of {total} pages	Dans votre barre · {n} pages sur {total}
 	Opens on {page}	S'ouvre sur {page}
-	Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked.	Les pages grisées restent accessibles avec Ctrl+K. La page Tickets s'affiche dès qu'un outil de tickets est relié.
-	{page}: in your rail	{page} : dans votre barre
-	{page}: hidden	{page} : masquée
+	Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays.	Cliquez sur une page pour l'ajouter ou la retirer. Les pages grisées restent accessibles avec Ctrl+K. La page Tickets s'affiche dès qu'un outil de tickets est relié ; la page d'ouverture reste.
+rail	Dev	Dév
+rail	Lead	Lead
+rail	Release	Release
+rail	Manager	Manager
+	The pages of this role	Les pages de ce rôle
+	Show page names in the rail	Afficher le nom des pages dans la barre
+	Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Désactivé : les icônes seules, leur nom dans les infobulles. Activé : un nom sous chaque icône tant que la fenêtre est assez haute.
+	Group the rail by role	Regrouper la barre par rôle
+	A rule between the groups below; the role's short name under it when page names show.	Un trait entre les groupes ci-dessous ; le nom court du rôle dessous quand le nom des pages s'affiche.
+	For everyone	Pour tout le monde
+	{page}: your start page	{page} : votre page d'ouverture
 	Your start page · change it in Startup	Votre page d'ouverture · à changer dans Démarrage
 	The start page stays in the rail. Pick another one in Startup to hide it.	La page d'ouverture reste dans la barre. Choisissez-en une autre dans Démarrage pour la masquer.
 	Shown whenever a ticket tracker is linked to the project.	Visible dès qu'un outil de tickets est relié au projet.
@@ -2411,7 +2420,7 @@ saved view	Restore	Rétablir
 	Back	Retour
 	Step 2 of 3 · Your window	Étape 2 sur 3 · Votre fenêtre
 	Who are you?	Qui êtes-vous ?
-	The left rail shows the pages for your role. Every page stays one click away, and you can change this any time in Settings › Pages.	La barre de gauche affiche les pages de votre rôle. Toutes les pages restent à un clic, et vous pouvez changer cela à tout moment dans Réglages › Pages.
+	The left rail shows the pages for your role, grouped by role. Click a page below to add or remove it; Settings › Pages changes it any time.	La barre de gauche affiche les pages de votre rôle, regroupées par rôle. Cliquez sur une page ci-dessous pour l'ajouter ou la retirer ; Réglages › Pages permet de changer cela à tout moment.
 	Saved in projects.toml.	Enregistré dans projects.toml.
 	{span}, every week	{span}, chaque semaine
 	{span}, every day	{span}, chaque jour

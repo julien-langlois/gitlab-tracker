@@ -1,7 +1,7 @@
 //! The form in a window of its own, before the main one opens: for the first project, or the tokens a project lacks.
 
 use super::*;
-use crate::gui::persona::Persona;
+use crate::gui::persona::{Persona, Rail};
 use bevel_widgets::kit::paint::Crisp as _;
 
 /// What the form's window ended with.
@@ -61,7 +61,7 @@ pub async fn run(mode: Option<Mode>) -> Result<SetupEnd, crate::gui::WindowError
                     saved: done,
                     first_run,
                     step: Step::Project,
-                    persona: Persona::TechLead,
+                    rail: rail_for(Persona::TechLead),
                     sync: SyncStep::default(),
                     entry: None,
                 };
@@ -98,8 +98,9 @@ pub(super) struct Setup {
     /// No project yet: the persona is asked once the project is saved.
     pub(super) first_run: bool,
     pub(super) step: Step,
-    /// The persona picked on the second step.
-    pub(super) persona: Persona,
+    /// The persona picked on the second step, and the pages shown or hidden
+    /// on top of it.
+    pub(super) rail: Rail,
     /// How the MRs come in, picked on the third step.
     pub(super) sync: SyncStep,
     /// The project saved on the first step.
@@ -128,11 +129,11 @@ impl Setup {
             ));
         }
         self.end(|end| end.track_open_mrs = self.sync.intake == Intake::EveryOpen);
-        let rail = rail_for(self.persona);
+        let rail = &self.rail;
         let mut prefs = super::super::prefs::load();
         prefs.persona = Some(rail.persona.key().to_string());
-        prefs.pages_added.clear();
-        prefs.pages_removed.clear();
+        prefs.pages_added = rail.added.clone();
+        prefs.pages_removed = rail.removed.clone();
         prefs.start = Some(rail.start.key().to_string());
         super::super::prefs::save(&prefs);
         ctx.send_viewport_cmd(egui::ViewportCommand::Close);
@@ -146,7 +147,7 @@ impl eframe::App for Setup {
         let theme = self.theme;
         match self.step {
             Step::Persona => {
-                match persona_step(ui, &theme, &mut self.persona) {
+                match persona_step(ui, &theme, &mut self.rail) {
                     StepOutcome::Stay => {}
                     StepOutcome::Back => self.step = Step::Project,
                     StepOutcome::Open => self.step = Step::Sync,

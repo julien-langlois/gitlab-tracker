@@ -151,7 +151,9 @@ intervals are in **Settings › Sync**; a sentinel at `0` hides its countdown.
 
 The left rail shows the pages of your role, its **persona**; every other page
 stays one `Ctrl+K` away. At the first launch, once the project is added, the
-window asks *Who are you?*:
+window asks *Who are you?*, then lists the pages that persona gives, group by
+group: a click on one adds it to the rail or takes it out (the start page
+stays).
 
 | Persona | Pages in the rail | Opens on |
 | :--- | :--- | :--- |
@@ -161,7 +163,21 @@ window asks *Who are you?*:
 | Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery | Cockpit |
 | Everything | every page | MRs |
 
-![First launch: a card per persona, the rail it gives](assets/desktop/persona-first-run.png)
+![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
+
+**Groups.** The rail lists its pages in groups, a hairline between them: the
+pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
+(Journal, CI, Overlaps, Stacks), *Lead* (Team, Stats), *Release* (Promote,
+Envs, Plan, Releases, Delivery), *Manager* (Cockpit). A page sits in the group
+of the role it serves first; another persona that shows it shows it in the same
+place. Hovering a rule names the role.
+
+**Page names.** By default the rail shows the icons alone, each one named in its
+tooltip (and for screen readers). *Show page names in the rail* puts a caption
+under each icon, and the role's short name under each rule, while the window is
+tall enough; a shorter window drops the captions, then packs the icons tighter,
+then lets the pages scroll between the home button and the settings, a fade
+showing where more of them hide.
 
 A persona only picks the rail's pages and the start page: the data, filters and
 notifications are the same for everyone. The **Tracker** page shows whenever a
@@ -170,11 +186,13 @@ up before personas), the rail shows every page and each tab opens where it was
 left, as before.
 
 **Settings › Pages** changes the persona, and shows or hides each page on top of
-it: the persona then reads *Tech lead (customised)*, with what changed and a way
-back to the persona's pages. The start page's switch is greyed: it stays in the
-rail while it is the start page.
+it, the switches grouped as in the rail: the persona then reads *Tech lead
+(customised)*, with what changed and a way back to the persona's pages. The
+start page's switch is greyed: it stays in the rail while it is the start page.
+Two switches above them: *Show page names in the rail* (off by default) and
+*Group the rail by role* (on; off, a single rule under the pages for everyone).
 
-![Settings › Pages: the persona, a switch per page, the start page greyed](assets/desktop/settings-pages.png)
+![Settings › Pages: the persona, the rail's options, a switch per page grouped by role](assets/desktop/settings-pages.png)
 
 **Settings › Startup** sets the page the window, and a project opened in a new
 tab, opens on: the persona's, always the same page (among those of the rail), or
@@ -195,7 +213,7 @@ changes — after a restart too: what each page flagged when last open is kept
 with the window's preferences. Its tooltip says what it counts. In `Ctrl+K`, a hidden page says so under its name, with a button to
 show it in the rail again.
 
-![A Release manager's rail, and Overlaps found with Ctrl+K](assets/desktop/persona-rail-palette.png)
+![A Release manager's rail with page names, grouped by role, and Overlaps found with Ctrl+K](assets/desktop/persona-rail-palette.png)
 
 ## How merge requests come in
 

@@ -177,3 +177,41 @@ fn a_new_token_page_is_named_and_scoped() {
         "https://gitlab.example/-/user_settings/personal_access_tokens?name=gitlab-tracker&scopes=read_api"
     );
 }
+
+/// The first run's second step: a persona card picks the rail, then a click
+/// on a page adds it or takes it out, but never the start page.
+#[test]
+fn the_persona_step_switches_pages_on_and_off() {
+    use crate::gui::persona::{page_label, Persona};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{by, Queryable};
+    let theme = Theme::dark();
+    let mut harness = egui_kittest::Harness::builder()
+        .with_size(egui::vec2(PERSONA_STEP_SIZE[0], PERSONA_STEP_SIZE[1]))
+        .with_context_setup(move |ctx| {
+            bevel_theme::fonts::install(ctx);
+            theme.apply(ctx);
+        })
+        .build_ui_state(
+            move |ui, rail: &mut crate::gui::persona::Rail| {
+                persona_step(ui, &theme, rail);
+            },
+            rail_for(Persona::Developer),
+        );
+    harness.run();
+    assert!(!harness.state().shows("releases"));
+    harness
+        .get(by().role(Role::CheckBox).label(page_label("releases")))
+        .click();
+    harness
+        .get(by().role(Role::CheckBox).label(page_label("stacks")))
+        .click();
+    harness.run();
+    assert!(harness.state().shows("releases") && !harness.state().shows("stacks"));
+    assert!(harness.state().customised());
+    // Today opens the window: its page stays.
+    let start = crate::i18n::tf("{page}: your start page", &[("page", page_label("today"))]);
+    harness.get(by().label(&start)).click();
+    harness.run();
+    assert!(harness.state().shows("today"));
+}

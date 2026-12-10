@@ -14,24 +14,56 @@ mod view;
 pub use view::*;
 
 /// The rail's pages a persona shows or hides, by their key in the window's
-/// preferences, in the rail's order.
+/// preferences, in the rail's order: group after group (see [`GROUPS`]).
 pub const PAGES: &[&str] = &[
     "today",
     "mrs",
-    "cockpit",
-    "promote",
     "tracker",
-    "stats",
-    "team",
     "journal",
-    "environments",
     "ci",
-    "milestones",
     "overlaps",
-    "delivery",
-    "releases",
     "stacks",
+    "team",
+    "stats",
+    "promote",
+    "environments",
+    "milestones",
+    "releases",
+    "delivery",
+    "cockpit",
 ];
+
+/// The rail's groups, in its order: the pages for everyone, then those of
+/// each role. A page sits in the group of the role it serves first; another
+/// persona that shows it shows it in that same place.
+pub const GROUPS: &[(Option<Persona>, &[&str])] = &[
+    (None, &["today", "mrs", "tracker"]),
+    (
+        Some(Persona::Developer),
+        &["journal", "ci", "overlaps", "stacks"],
+    ),
+    (Some(Persona::TechLead), &["team", "stats"]),
+    (
+        Some(Persona::ReleaseManager),
+        &[
+            "promote",
+            "environments",
+            "milestones",
+            "releases",
+            "delivery",
+        ],
+    ),
+    (Some(Persona::EngineeringManager), &["cockpit"]),
+];
+
+/// The index in [`GROUPS`] of the group `key` belongs to (the first, for an
+/// unknown key).
+pub fn group_of(key: &str) -> usize {
+    GROUPS
+        .iter()
+        .position(|(_, pages)| pages.contains(&key))
+        .unwrap_or(0)
+}
 
 /// The ticket tracker's page shows while one is linked, whatever the persona.
 pub const TRACKER: &str = "tracker";
@@ -129,6 +161,17 @@ impl Persona {
             Persona::EngineeringManager => "Engineering manager",
             Persona::Everything => "Everything",
         })
+    }
+
+    /// The role's short name, under the rule of its group in the rail.
+    pub fn short_label(self) -> &'static str {
+        match self {
+            Persona::Developer => tc("rail", "Dev"),
+            Persona::TechLead => tc("rail", "Lead"),
+            Persona::ReleaseManager => tc("rail", "Release"),
+            Persona::EngineeringManager => tc("rail", "Manager"),
+            Persona::Everything => "",
+        }
     }
 
     /// What the role looks at, under its name on the first launch.
@@ -252,6 +295,11 @@ pub struct Rail {
     /// Pages hidden that the persona shows.
     pub removed: Vec<String>,
     pub start: Start,
+    /// A caption under each icon while the window is tall enough (Settings ›
+    /// Pages); off by default: the icons alone, their names in the tooltips.
+    pub names: bool,
+    /// One rule under the pages for everyone, not one per role's group.
+    pub ungrouped: bool,
 }
 
 impl Rail {
@@ -307,6 +355,24 @@ impl Rail {
         self.persona = persona;
         self.added.clear();
         self.removed.clear();
+    }
+
+    /// The pages the rail shows among `keys`, in the rail's order, each with
+    /// the index of its group in [`GROUPS`] (all in the first two when the
+    /// rail is not grouped by role: everyone's pages, then the rest).
+    pub fn grouped<'a>(&self, keys: &[&'a str]) -> Vec<(usize, &'a str)> {
+        let mut shown: Vec<(usize, &'a str)> = keys
+            .iter()
+            .filter(|k| self.shows(k))
+            .map(|k| (group_of(k), *k))
+            .collect();
+        shown.sort_by_key(|(_, k)| PAGES.iter().position(|p| p == k));
+        if self.ungrouped {
+            for entry in &mut shown {
+                entry.0 = entry.0.min(1);
+            }
+        }
+        shown
     }
 
     /// Whether pages were shown or hidden on top of the persona.
@@ -373,6 +439,38 @@ mod tests {
         rail.set_persona(Persona::Developer);
         assert!(!rail.customised());
         assert_eq!(rail.shown_count(), Persona::Developer.pages().len());
+    }
+
+    #[test]
+    fn every_page_is_in_one_group_and_the_rail_follows_their_order() {
+        let grouped: Vec<&str> = GROUPS
+            .iter()
+            .flat_map(|(_, pages)| pages.iter().copied())
+            .collect();
+        assert_eq!(
+            grouped, PAGES,
+            "the groups list every page once, in the rail's order"
+        );
+        assert!(GROUPS[0].0.is_none(), "everyone's pages come first");
+        let mut rail = Rail {
+            persona: Persona::TechLead,
+            start: Start::Persona,
+            ..Rail::default()
+        };
+        // Asked in any order, the pages come back in the rail's, with their group.
+        let shown = rail.grouped(&["cockpit", "team", "today", "ci", "releases"]);
+        assert_eq!(
+            shown,
+            vec![(0, "today"), (1, "ci"), (2, "team"), (4, "cockpit")]
+        );
+        rail.ungrouped = true;
+        let shown = rail.grouped(&["cockpit", "team", "today", "ci"]);
+        assert_eq!(
+            shown,
+            vec![(0, "today"), (1, "ci"), (1, "team"), (1, "cockpit")]
+        );
+        assert_eq!(group_of("unknown"), 0);
+        assert!(!Rail::default().names, "the icons alone by default");
     }
 
     #[test]

@@ -99,8 +99,6 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                 }
                 #[cfg(feature = "stats")]
                 items.push((Page::Stats, Icon::Stats, tl("Stats"), tl("Statistics (G)")));
-                // The pages that look at the project from one angle, under a rule.
-                let first_extra = items.len();
                 items.extend([
                     (
                         Page::Team,
@@ -159,66 +157,108 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                     ),
                 ]);
                 // The pages of the persona, and those shown on top of it
-                // (Settings › Pages); the others stay one Ctrl+K away.
-                let first_extra = items[..first_extra]
+                // (Settings › Pages), in the rail's order and grouped by role;
+                // the others stay one Ctrl+K away.
+                let keys: Vec<&str> = items
                     .iter()
-                    .filter(|item| g.rail.shows(super::super::prefs::page_name(item.0)))
-                    .count();
-                items.retain(|item| g.rail.shows(super::super::prefs::page_name(item.0)));
-                // Captions while every entry fits with them, else icons alone,
-                // smaller still on a short window.
+                    .map(|item| super::super::prefs::page_name(item.0))
+                    .collect();
+                let shown: Vec<(usize, RailEntry)> = g
+                    .rail
+                    .grouped(&keys)
+                    .into_iter()
+                    .filter_map(|(group, key)| {
+                        let item = items
+                            .iter()
+                            .find(|item| super::super::prefs::page_name(item.0) == key)?;
+                        Some((group, *item))
+                    })
+                    .collect();
+                let rules = shown.windows(2).filter(|w| w[0].0 != w[1].0).count();
+                // Captions (when asked for) while every entry fits with them,
+                // else icons alone, smaller still on a short window; past that
+                // the pages scroll between the home and the settings.
                 let room = ui.available_height() - 2.0 * (34.0 + 6.0) - 16.0;
-                let needed = |height: f32| items.len() as f32 * (height + 6.0) + 9.0;
-                let size = if needed(46.0) <= room {
-                    RailSize::Labeled
-                } else if needed(34.0) <= room {
-                    RailSize::Icon
-                } else {
-                    RailSize::Small
+                let names = g.rail.names;
+                let needed = |size: RailSize| {
+                    shown.len() as f32 * (size.height() + 6.0)
+                        + rules as f32 * (rule_height(size, names && !g.rail.ungrouped) + 6.0)
+                        + 9.0
                 };
-                for (index, (target, icon, label, hint)) in items.into_iter().enumerate() {
-                    if index == first_extra {
-                        let (rect, _) =
-                            ui.allocate_exact_size(Vec2::new(28.0, 3.0), Sense::hover());
-                        ui.painter().hairline_h(
-                            rect.x_range(),
-                            rect.center().y,
-                            theme.palette.border,
+                let size = [RailSize::Labeled, RailSize::Icon, RailSize::Small]
+                    .into_iter()
+                    .filter(|size| names || *size != RailSize::Labeled)
+                    .find(|size| needed(*size) <= room)
+                    .unwrap_or(RailSize::Small);
+                let scrolls = needed(size) > room;
+                let ungrouped = g.rail.ungrouped;
+                let entries = |ui: &mut Ui| {
+                    let mut previous = None;
+                    for (group, (target, icon, label, hint)) in shown {
+                        if previous.is_some_and(|before| before != group) {
+                            group_rule(ui, &theme, group, size, names && !ungrouped);
+                        }
+                        previous = Some(group);
+                        let label = (size == RailSize::Labeled).then_some(label);
+                        let badge = badges
+                            .iter()
+                            .find(|b| b.0 == target)
+                            .map(|b| (b.1, b.2, b.3.clone()));
+                        let mut hint = Tip::new().title(items_label(target)).text(hint);
+                        if let Some((_, tone, what)) = &badge {
+                            hint = hint.dot(tone.fg, what.as_str());
+                        }
+                        let response = rail_item(
+                            ui,
+                            &theme,
+                            icon,
+                            label,
+                            items_label(target),
+                            size.height(),
+                            page == target,
                         );
-                    }
-                    let label = (size == RailSize::Labeled).then_some(label);
-                    let badge = badges
-                        .iter()
-                        .find(|b| b.0 == target)
-                        .map(|b| (b.1, b.2, b.3.clone()));
-                    let mut hint = Tip::new().title(items_label(target)).text(hint);
-                    if let Some((_, tone, what)) = &badge {
-                        hint = hint.dot(tone.fg, what.as_str());
-                    }
-                    let response = rail_item(
-                        ui,
-                        &theme,
-                        icon,
-                        label,
-                        items_label(target),
-                        size.height(),
-                        page == target,
-                    );
-                    match badge {
-                        Some((n, tone, _)) if target == Page::Today => {
-                            rail_badge(ui, &theme, response.rect, n, tone);
+                        if scrolls && page == target {
+                            // The open page brought into view once, when it opens.
+                            let id = egui::Id::unique("rail_scrolled_to");
+                            if ui.ctx().data(|d| d.get_temp::<Page>(id)) != Some(target) {
+                                response.scroll_to_me(Some(Align::Center));
+                                ui.ctx().data_mut(|d| d.insert_temp(id, target));
+                            }
                         }
-                        Some((_, tone, what))
-                            if g.rail_seen.get(&(project.clone(), target)) != Some(&what) =>
-                        {
-                            rail_dot(ui, &theme, response.rect, tone);
+                        match badge {
+                            Some((n, tone, _)) if target == Page::Today => {
+                                rail_badge(ui, &theme, response.rect, n, tone);
+                            }
+                            Some((_, tone, what))
+                                if g.rail_seen.get(&(project.clone(), target)) != Some(&what) =>
+                            {
+                                rail_dot(ui, &theme, response.rect, tone);
+                            }
+                            Some(_) => {}
+                            None => {}
                         }
-                        Some(_) => {}
-                        None => {}
+                        if response.rich(hint).clicked() {
+                            g.open_page(target);
+                        }
                     }
-                    if response.rich(hint).clicked() {
-                        g.open_page(target);
-                    }
+                };
+                if scrolls {
+                    let out = egui::ScrollArea::vertical()
+                        .id_salt("rail_pages")
+                        .max_height(room.max(0.0))
+                        .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
+                        .show(ui, |ui| {
+                            ui.vertical_centered(|ui| {
+                                ui.spacing_mut().item_spacing.y = 6.0;
+                                entries(ui);
+                            });
+                        });
+                    let hidden_above = out.state.clamped_offset().y > 0.5;
+                    let hidden_below = out.state.clamped_offset().y + out.inner_rect.height()
+                        < out.content_size.y - 0.5;
+                    scroll_fades(ui, &theme, out.inner_rect, hidden_above, hidden_below);
+                } else {
+                    entries(ui);
                 }
                 ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
                     if rail_item(
@@ -294,6 +334,85 @@ pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::To
     let center = egui::pos2(item.right() - 3.0, item.top() + 3.0);
     ui.painter().circle_filled(center, 5.5, theme.palette.rail);
     ui.painter().circle_filled(center, 4.0, tone.fg);
+}
+
+/// A rail entry: its page, icon, caption and what its tooltip says.
+type RailEntry = (Page, Icon, &'static str, &'static str);
+
+/// The height of the rule between two groups: with the role's short name
+/// under it while captions show.
+fn rule_height(size: RailSize, names: bool) -> f32 {
+    if size == RailSize::Labeled && names {
+        13.0
+    } else {
+        3.0
+    }
+}
+
+/// The rule before the pages of `group` (see [`super::super::persona::GROUPS`]): a
+/// hairline, the role's short name under it when `captioned`; hovered, it
+/// names the role.
+fn group_rule(ui: &mut Ui, theme: &Theme, group: usize, size: RailSize, captioned: bool) {
+    let p = &theme.palette;
+    let persona = super::super::persona::GROUPS
+        .get(group)
+        .and_then(|(persona, _)| *persona);
+    let captioned = captioned && size == RailSize::Labeled && persona.is_some();
+    let height = rule_height(size, captioned);
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(40.0, height), Sense::hover());
+    let width = 28.0;
+    let line = egui::Rangef::new(rect.center().x - width / 2.0, rect.center().x + width / 2.0);
+    let y = if captioned {
+        rect.top() + 1.0
+    } else {
+        rect.center().y
+    };
+    ui.painter().hairline_h(line, y, p.border);
+    let Some(persona) = persona else {
+        return;
+    };
+    if captioned {
+        let galley = super::super::board::one_line(
+            ui,
+            persona.short_label(),
+            fonts::medium(8.5),
+            p.text_muted,
+            RAIL_WIDTH - 6.0,
+        );
+        ui.painter().galley(
+            egui::pos2(rect.center().x - galley.size().x / 2.0, rect.top() + 2.5),
+            galley,
+            p.text_muted,
+        );
+    }
+    response.rich(
+        Tip::new()
+            .title(persona.label())
+            .text(tl("The pages of this role")),
+    );
+}
+
+/// Fades over the scrolling pages where more of them hide, above and below.
+fn scroll_fades(ui: &Ui, theme: &Theme, area: Rect, above: bool, below: bool) {
+    let solid = theme.palette.rail;
+    let clear = Color32::from_rgba_unmultiplied(solid.r(), solid.g(), solid.b(), 0);
+    let fade = |top: f32, from: Color32, to: Color32| {
+        let rect = Rect::from_x_y_ranges(area.x_range(), top..=top + 22.0);
+        let mut mesh = egui::Mesh::default();
+        mesh.colored_vertex(rect.left_top(), from);
+        mesh.colored_vertex(rect.right_top(), from);
+        mesh.colored_vertex(rect.left_bottom(), to);
+        mesh.colored_vertex(rect.right_bottom(), to);
+        mesh.add_triangle(0, 1, 2);
+        mesh.add_triangle(1, 3, 2);
+        ui.painter().add(egui::Shape::mesh(mesh));
+    };
+    if above {
+        fade(area.top(), solid, clear);
+    }
+    if below {
+        fade(area.bottom() - 22.0, clear, solid);
+    }
 }
 
 /// How the rail's entries fit the window's height.
