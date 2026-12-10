@@ -265,6 +265,7 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     ├── config.rs        # AppConfig, label colours & wildcard matching, VisibleColumns, activity badge
     ├── settings.rs      # Settings dashboard editor state ([,])
     ├── settings_core.rs # inventory::submit! — built-in project settings
+    ├── team_calendar.rs # The Availability page's team calendar: ICS link in the keyring, read, parse, match
     ├── utils.rs         # Fuzzy matching, git clone command, terminal restore
     ├── demo/            # Demo mode (--demo): scenarios (orbit_api, orbit_mobile) played by engine/ (play,
     │                    # answers, snapshots) through the real key handler, read-only
@@ -278,7 +279,8 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │                    # delivery_note/ (Environments' and Tracker's note: model, Markdown, panel),
     │                    # present/ (Milestones' full-screen presentation: deck model, slides and keys),
     │                    # mr_pipelines/, promote/, stacks/, availability/ (who is away: model.rs the calendar and the cards
-    │                    # from Team's people, Code knowledge and the absences in tracker.db, timeline, cards),
+    │                    # from Team's people, Code knowledge and the absences in tracker.db, the GitLab statuses
+    │                    # and the team calendar (calendar.rs), timeline, cards),
     │                    # portfolio/ (every open tab side by side:
     │                    # model.rs the rows from each tab's App and project overview, table, lane), persona/ (the rail's pages per role and the
     │                    # start page, the rail's groups by role: persona.rs the model, kept in prefs.rs; view.rs its pieces)

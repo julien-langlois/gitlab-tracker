@@ -290,6 +290,7 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
                 card(ui, &theme, |ui| setting_rows(g, ui, &rows));
                 super::settings_availability::status_line(g, ui);
             }
+            super::settings_availability::calendar_block(g, ui);
         }
         _ => {
             let rows = section.rows.clone();

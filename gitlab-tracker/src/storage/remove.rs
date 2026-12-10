@@ -86,7 +86,14 @@ pub async fn remove_project(
                 })
         });
     let url = url.to_string();
+    #[cfg(feature = "gui")]
+    let project = id.to_string();
     let deleted = tokio::task::spawn_blocking(move || {
+        // The project's team calendar link is its own: it goes with it.
+        #[cfg(feature = "gui")]
+        if let Err(error) = crate::team_calendar::delete_link(&url, &project) {
+            tracing::warn!(%error, "Could not delete the team calendar link from the keyring");
+        }
         if gitlab {
             if let Err(error) =
                 gitlab_tracker_core::secrets::delete_secret(KEYRING_SERVICE, &account_for(&url))

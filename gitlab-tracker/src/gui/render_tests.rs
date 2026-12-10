@@ -453,6 +453,13 @@ async fn settings_availability_lists_the_absences_and_says_what_the_statuses_tel
             crate::i18n::tn(1, "{n} status says away", "{n} statuses say away"),
         );
         harness.get(by().label(&read));
+        // The demo's team calendar: one absence found, one event naming nobody.
+        let calendar = format!(
+            "{} · {}",
+            crate::i18n::tf("Read {n} min ago", &[("n", "0")]),
+            crate::i18n::tn(1, "{n} absence found", "{n} absences found"),
+        );
+        harness.get(by().label(&calendar));
         let here =
             |h: &egui_kittest::Harness<'_, GuiApp>| super::availability::absences_here(h.state());
         let before = here(&harness);

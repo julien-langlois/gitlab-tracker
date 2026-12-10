@@ -11,6 +11,8 @@ pub enum Source {
     Here,
     /// The person's GitLab status says so.
     Gitlab,
+    /// An all-day event of the team calendar names them.
+    Calendar,
 }
 
 /// The emoji of a GitLab status that say "away".

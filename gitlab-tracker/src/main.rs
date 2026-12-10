@@ -33,6 +33,8 @@ mod settings_core;
 mod shortcuts_core;
 mod status;
 mod storage;
+#[cfg(feature = "gui")]
+mod team_calendar;
 mod ui;
 #[cfg(feature = "gui")]
 mod update_check;

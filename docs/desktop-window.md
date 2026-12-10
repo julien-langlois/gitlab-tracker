@@ -115,8 +115,9 @@ one shown.
   afterwards, so the rows do not linger in the file. Adding it again starts from
   nothing. The GitLab token and the tracker's key stay in the keyring while
   another project uses them; for the last one, a box (off by default) deletes
-  them too. The project shown can only go once another tab is open to take its
-  place.
+  them too. A [team calendar](#availability) link, the project's own, is
+  deleted with it. The project shown can only go once another tab is open to
+  take its place.
 
 ![A project's Edit and Remove in the project list](assets/desktop/projects-edit-remove.png)
 
@@ -731,6 +732,20 @@ many say away — or that the token may not read them (*Status*, in the token's
 User tab, see [GitLab token](gitlab-token.md#user-tab-optional)): the source is
 then skipped and the rest works.
 
+A **team calendar** can be linked too (*Team calendar*, below, optional): the
+ICS link of a shared Google Calendar, Outlook or Nextcloud calendar
+(`webcal://` works). Its all-day events that name someone of the project — full
+name, login, or an e-mail such as `alex.devries@…` in the title or among the
+attendees — count as away, in a third tone; timed events (meetings) and
+cancelled ones do not, and a repeating event counts once. Only the days are
+kept, never the title. The link opens the calendar to whoever has it, so it is
+kept in the OS keyring, for this project only, never in `projects.toml`, and
+never shown back: *Replace the link* or *Remove the link*. The calendar is read
+every hour from its own server — the one call, with the update check below,
+not made to your GitLab or your tracker. The settings say when it was last read
+and how many absences it gave, and the days of the all-day events that name
+nobody of the project, to spot a name written differently.
+
 ![Availability: who is away in the next two weeks, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
 
 ## Journal
@@ -873,8 +888,9 @@ while it is off.
 ![Settings: a tab per section, the search, the signed commits' options](assets/desktop/settings.png)
 
 **New versions.** Once a day at most, the window reads the latest release of
-gitlab-tracker on GitHub (`api.github.com`, without a token; the only call not
-made to your GitLab or your tracker). When a newer one is out, a pill with its
+gitlab-tracker on GitHub (`api.github.com`, without a token; with a linked
+[team calendar](#availability), the only call not made to your GitLab or your
+tracker). When a newer one is out, a pill with its
 number appears left of the bell, and one notification in the bell; either opens
 the release's page. Nothing is downloaded or installed: updating stays yours.
 Settings › Interface › *New versions* turns the check off. The demo shows the

@@ -21,10 +21,12 @@ use crate::app::App;
 use crate::i18n::{tf, tl, tn};
 use crate::utils::day_text;
 
+mod calendar;
 mod cards;
 mod model;
 mod timeline;
 
+pub use calendar::{calendar_read, link_saving, set_link, unmatched, CalendarRead};
 pub use model::*;
 
 /// The settings section the absences are added in.
@@ -40,6 +42,12 @@ pub struct State {
     pub form: Form,
     /// The people's GitLab statuses, by project, and when they were asked.
     statuses: HashMap<(String, String), (std::time::Instant, Fetch<StatusRead>)>,
+    /// The team calendars, by project, and when they were read.
+    calendars: HashMap<(String, String), (std::time::Instant, Fetch<CalendarRead>)>,
+    /// Settings' calendar link being typed (kept in the keyring once saved).
+    pub link: String,
+    /// A link being kept in (or taken out of) the keyring.
+    link_saving: Option<Fetch<()>>,
 }
 
 /// How often the people's GitLab statuses are read again.
@@ -180,6 +188,7 @@ pub fn absences(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<Away>> {
         Fetch::Loading(_) => return None,
     };
     list.extend(status_absences(g, ctx));
+    list.extend(calendar::calendar_absences(g, ctx));
     list.sort_by(|a, b| (a.first, &a.login, a.source).cmp(&(b.first, &b.login, b.source)));
     Some(list)
 }

@@ -32,6 +32,14 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                     .size(theme.text_size - 1.5),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let calendar = model
+                        .lines
+                        .iter()
+                        .any(|l| l.away.iter().any(|a| a.source == Source::Calendar));
+                    if calendar {
+                        legend(ui, theme, tl("Team calendar"), tone_of(theme, Source::Calendar).fg.gamma_multiply(0.55));
+                        ui.add_space(8.0);
+                    }
                     legend(ui, theme, tl("GitLab status"), tone_of(theme, Source::Gitlab).fg.gamma_multiply(0.55));
                     ui.add_space(8.0);
                     legend(ui, theme, tl("Added here"), tone_of(theme, Source::Here).fg.gamma_multiply(0.55));
@@ -93,6 +101,7 @@ fn tone_of(theme: &Theme, source: Source) -> bevel_theme::Tone {
     match source {
         Source::Here => theme.tones.blue,
         Source::Gitlab => theme.tones.teal,
+        Source::Calendar => theme.tones.purple,
     }
 }
 
@@ -202,6 +211,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
                 .text(match away.source {
                     Source::Here => tl("Added here"),
                     Source::Gitlab => tl("From their GitLab status"),
+                    Source::Calendar => tl("From the team calendar"),
                 }),
         );
     }

@@ -2876,3 +2876,19 @@ rail	Away	Absences
 	In a GitLab status message, separated by commas, any case.	Dans un message de statut GitLab, séparés par des virgules, sans tenir compte de la casse.
 	“Busy”, or a status that says away (a palm tree or a plane, or a message with one of the words below), until it clears. Read every 30 minutes, only for the people of this project. If the token may not read statuses, this source is skipped.	« Occupé », ou un statut qui dit absent (un palmier ou un avion, ou un message avec l'un des mots ci-dessous), jusqu'à ce qu'il s'efface. Lu toutes les 30 minutes, seulement pour les personnes de ce projet. Si le jeton ne peut pas lire les statuts, cette source est ignorée.
 @plural	{n} status says away|{n} statuses say away	{n} statut dit absent|{n} statuts disent absent
+	From the team calendar	D'après le calendrier de l'équipe
+	Team calendar	Calendrier de l'équipe
+	The demo keeps its own calendar	La démo garde son propre calendrier
+	The link could not be kept: {error}	Le lien n'a pas pu être conservé : {error}
+	optional · link kept in the keyring	facultatif · lien conservé dans le trousseau
+	An ICS link (Google Calendar, Outlook, Nextcloud…). Its all-day events that name someone of the project — full name, login or e-mail — count as away; only the days are kept, never the title. Read every hour, from the calendar's server.	Un lien ICS (Google Agenda, Outlook, Nextcloud…). Ses événements sur la journée entière qui nomment quelqu'un du projet — nom complet, identifiant ou e-mail — comptent comme absences ; seuls les jours sont conservés, jamais le titre. Lu toutes les heures, depuis le serveur du calendrier.
+	Reading the team calendar…	Lecture du calendrier de l'équipe…
+	No calendar linked.	Aucun calendrier lié.
+	Not read: {error}	Non lu : {error}
+	Replace the link	Remplacer le lien
+	Calendar link (ICS)	Lien du calendrier (ICS)
+	Save the link	Enregistrer le lien
+	Remove the link	Retirer le lien
+	Forget the calendar: its absences go away	Oublier le calendrier : ses absences disparaissent
+@plural	{n} absence found|{n} absences found	{n} absence trouvée|{n} absences trouvées
+@plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} événement sur la journée ne nomme personne du projet :|{n} événements sur la journée ne nomment personne du projet :

@@ -245,3 +245,136 @@ pub(super) fn status_line(g: &GuiApp, ui: &mut Ui) {
     ui.add_space(6.0);
     ui.label(RichText::new(text).color(color).size(theme.text_size - 1.5));
 }
+
+/// The team calendar: what its last read found, and its link (kept in the
+/// keyring, never shown back) to set, replace or remove.
+pub(super) fn calendar_block(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    let saving = availability::link_saving(g);
+    let unmatched = availability::unmatched(g);
+    ui.add_space(18.0);
+    ui.horizontal(|ui| {
+        ui.label(semibold(tl("Team calendar"), theme.text_size - 0.5));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            ui.label(
+                muted(&theme, tl("optional · link kept in the keyring"))
+                    .size(theme.text_size - 1.5),
+            );
+        });
+    });
+    ui.add_space(6.0);
+    let read = availability::calendar_read(g).map(|(at, read)| (at, read.clone()));
+    let linked = matches!(
+        read,
+        Some((
+            _,
+            availability::CalendarRead::Read(_) | availability::CalendarRead::Failed(_)
+        ))
+    );
+    let mut save = None;
+    card(ui, &theme, |ui| {
+        egui::Frame::new()
+            .inner_margin(Margin::symmetric(14, 12))
+            .show(ui, |ui| {
+                ui.label(
+                    muted(
+                        &theme,
+                        tl("An ICS link (Google Calendar, Outlook, Nextcloud…). Its all-day events that name someone of the project — full name, login or e-mail — count as away; only the days are kept, never the title. Read every hour, from the calendar's server."),
+                    )
+                    .size(theme.text_size - 1.5),
+                );
+                ui.add_space(8.0);
+                let (text, color) = match &read {
+                    None => (tl("Reading the team calendar…").to_string(), theme.palette.text_muted),
+                    Some((_, availability::CalendarRead::NoLink)) => {
+                        (tl("No calendar linked.").to_string(), theme.palette.text_muted)
+                    }
+                    Some((_, availability::CalendarRead::Failed(error))) => (
+                        tf("Not read: {error}", &[("error", error)]),
+                        theme.tones.amber.fg,
+                    ),
+                    Some((at, availability::CalendarRead::Read(_))) => {
+                        let found = availability::absences(g, ui.ctx())
+                            .unwrap_or_default()
+                            .iter()
+                            .filter(|a| a.source == Source::Calendar)
+                            .count();
+                        let minutes = (at.elapsed().as_secs() / 60).to_string();
+                        (
+                            format!(
+                                "{} · {}",
+                                tf("Read {n} min ago", &[("n", &minutes)]),
+                                tn(found as u64, "{n} absence found", "{n} absences found"),
+                            ),
+                            theme.tones.green.fg,
+                        )
+                    }
+                };
+                ui.label(RichText::new(text).color(color).size(theme.text_size - 1.5));
+                if !unmatched.is_empty() {
+                    let days: Vec<String> = unmatched
+                        .iter()
+                        .take(5)
+                        .map(|d| availability::days_text(*d, *d))
+                        .collect();
+                    ui.label(
+                        muted(
+                            &theme,
+                            format!(
+                                "{} {}",
+                                tn(
+                                    unmatched.len() as u64,
+                                    "{n} all-day event names nobody of the project:",
+                                    "{n} all-day events name nobody of the project:",
+                                ),
+                                days.join(", "),
+                            ),
+                        )
+                        .size(theme.text_size - 1.5),
+                    );
+                }
+                ui.add_space(10.0);
+                ui.horizontal_top(|ui| {
+                    ui.spacing_mut().item_spacing.x = 12.0;
+                    let label = if linked {
+                        tl("Replace the link")
+                    } else {
+                        tl("Calendar link (ICS)")
+                    };
+                    bevel_widgets::kit::FormField::new(label).show(ui, |ui| {
+                        bevel_widgets::kit::Field::new(&mut g.availability.link)
+                            .hint("https://…/calendar.ics")
+                            .password(true)
+                            .width(340.0)
+                            .id_salt("team_calendar_link")
+                            .show(ui)
+                    });
+                    ui.vertical(|ui| {
+                        ui.add_space(theme.text_size + 14.0);
+                        ui.horizontal(|ui| {
+                            if saving {
+                                spinner(ui, 14.0, theme.palette.text_muted);
+                                return;
+                            }
+                            let ok = crate::team_calendar::is_link(&g.availability.link);
+                            ui.add_enabled_ui(ok, |ui| {
+                                if button(ui, &theme, None, tl("Save the link"), false).clicked() {
+                                    save = Some(Some(g.availability.link.trim().to_string()));
+                                }
+                            });
+                            if linked
+                                && super::super::widgets::ghost_button(ui, tl("Remove the link"))
+                                    .tip(tl("Forget the calendar: its absences go away"))
+                                    .clicked()
+                            {
+                                save = Some(None);
+                            }
+                        });
+                    });
+                });
+            });
+    });
+    if let Some(link) = save {
+        availability::set_link(g, ui.ctx(), link);
+    }
+}
