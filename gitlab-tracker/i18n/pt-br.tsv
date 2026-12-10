@@ -2749,3 +2749,4 @@ action	Open	Abrir
 	leave	sair
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Tela cheia, um slide por ticket entregue, para uma demo da sprint (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Marcos: apresentar o marco exibido (← / →, N: notas, Esc: sair)
+	Delivered to	Entregue em

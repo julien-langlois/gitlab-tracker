@@ -2749,3 +2749,4 @@ action	Open	Ouvrir
 	leave	quitter
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Plein écran, une diapo par ticket livré, pour une démo de sprint (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Jalons : présenter le jalon affiché (← / →, N : notes, Échap : quitter)
+	Delivered to	Livré en

@@ -114,8 +114,8 @@ pub struct Memos {
     pub delivery_before: Memo<(i64, bool), super::delivery::Delivery>,
     /// Milestones.
     pub milestones: Memo<(), Vec<super::milestones::Milestone>>,
-    /// The presentation of a milestone, by its title.
-    pub present: Memo<String, super::present::Deck>,
+    /// The presentation of a milestone: (its title, the branch counted).
+    pub present: Memo<(String, String), super::present::Deck>,
     /// Stacked MRs.
     pub stacks: Memo<(), Vec<super::stacks::Stack>>,
     /// How long each job usually runs, over the tracked MRs' pipelines.

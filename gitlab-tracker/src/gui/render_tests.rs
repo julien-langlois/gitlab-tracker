@@ -672,6 +672,18 @@ async fn a_milestone_is_presented_slide_by_slide() {
             Some(("Security audit".to_string(), 0))
         );
         harness.get_by_label_contains("ticket delivered to");
+        // The branch counted can be picked: an earlier one, then back.
+        harness.get_by_label("development").click();
+        harness.run_steps(3);
+        let branch = harness
+            .state()
+            .present
+            .show
+            .as_ref()
+            .map(|s| s.branch.clone());
+        assert_eq!(branch.as_deref(), Some("main"));
+        harness.get_by_label("production").click();
+        harness.run_steps(3);
         harness.key_press(egui::Key::ArrowRight);
         harness.run_steps(3);
         assert_eq!(

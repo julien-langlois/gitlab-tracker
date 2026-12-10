@@ -30,6 +30,9 @@ pub struct Show {
     pub milestone: String,
     /// 0: the opening slide; then one per delivered ticket.
     pub slide: usize,
+    /// The branch a ticket must have reached to count as delivered: the
+    /// furthest the milestone reached, or the one picked on the opening slide.
+    pub branch: String,
 }
 
 /// A presenter's note, as the preferences keep it.
@@ -132,7 +135,7 @@ pub struct Slide {
 pub struct Deck {
     pub milestone: String,
     pub due: Option<NaiveDate>,
-    /// The last branch of the flow.
+    /// The branch the deck counts as delivered to.
     pub last: String,
     /// Tickets every MR of which is on the last branch.
     pub tickets: usize,
@@ -162,6 +165,40 @@ fn parse(at: &str) -> Option<DateTime<Utc>> {
 
 fn days(from: DateTime<Utc>, to: DateTime<Utc>) -> f64 {
     ((to - from).num_seconds().max(0) as f64) / 86_400.0
+}
+
+/// Where a presentation of `milestone` starts: the furthest branch of
+/// `ordered` (the flow, in order) where a ticket of it is complete, else the
+/// furthest an MR of it reached, else the last one.
+pub fn furthest(app: &App, milestone: &str, ordered: &[String]) -> String {
+    let mrs: Vec<&TrackedMr> = app
+        .mrs
+        .iter()
+        .filter(|m| !m.title.is_empty() && m.state != GitlabMrState::Closed)
+        .filter(|m| m.milestone.as_deref().unwrap_or_default() == milestone)
+        .collect();
+    let there = |m: &TrackedMr, b: &str| {
+        m.state == GitlabMrState::Merged
+            && app.branch_presence(m, b).is_some_and(|p| !p.is_missing())
+    };
+    let complete = |b: &str| {
+        mrs.iter()
+            .filter_map(|m| m.linked_ticket.as_ref())
+            .any(|t| {
+                mrs.iter()
+                    .filter(|m| m.linked_ticket.as_ref().is_some_and(|x| x.id == t.id))
+                    .all(|m| there(m, b))
+            })
+    };
+    let reached = |b: &str| mrs.iter().any(|m| there(m, b));
+    ordered
+        .iter()
+        .rev()
+        .find(|b| complete(b))
+        .or_else(|| ordered.iter().rev().find(|b| reached(b)))
+        .or(ordered.last())
+        .cloned()
+        .unwrap_or_default()
 }
 
 /// The first paragraph of a description: its first block of text, past the

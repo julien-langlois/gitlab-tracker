@@ -9,7 +9,7 @@ use egui::{Align, Event, Key, Layout, Margin, RichText, Ui, Vec2};
 use super::{build, Deck, Show, Slide};
 use crate::gui::board;
 use crate::gui::milestones::{arrived, flow_of, milestones};
-use crate::gui::widgets::{avatar, badge, button, muted, semibold, split_person};
+use crate::gui::widgets::{avatar, badge, button, muted, pill_toggle, semibold, split_person};
 use crate::gui::GuiApp;
 use crate::i18n::{tf, tl, tn};
 
@@ -18,9 +18,11 @@ const MOST_WIDTH: f32 = 980.0;
 
 /// Starts presenting `milestone` (its title; "" for the MRs without one).
 pub fn open(g: &mut GuiApp, ctx: &egui::Context, milestone: &str) {
+    let (_, ordered) = flow_of(&g.app);
     g.present.show = Some(Show {
         milestone: milestone.to_string(),
         slide: 0,
+        branch: super::furthest(&g.app, milestone, &ordered),
     });
     // Development aid (debug builds): a screenshot keeps the window's size.
     #[cfg(debug_assertions)]
@@ -31,7 +33,8 @@ pub fn open(g: &mut GuiApp, ctx: &egui::Context, milestone: &str) {
 }
 
 /// Development aid (debug builds): `GITLAB_TRACKER_GUI_PAGE=present` presents
-/// the milestone with the most tickets delivered, at the slide
+/// the milestone with the most tickets delivered (or
+/// `GITLAB_TRACKER_GUI_MILESTONE`), at the slide
 /// `GITLAB_TRACKER_GUI_SLIDE` gives.
 #[cfg(debug_assertions)]
 pub fn for_development(g: &mut GuiApp, ctx: &egui::Context) {
@@ -46,8 +49,12 @@ pub fn for_development(g: &mut GuiApp, ctx: &egui::Context) {
                 .filter(|i| i.stand == Stand::Delivered && i.ticket.is_some())
                 .count()
         });
-    let Some(best) = best else { return };
-    open(g, ctx, &best.title);
+    // `GITLAB_TRACKER_GUI_MILESTONE` picks another one.
+    let title = std::env::var("GITLAB_TRACKER_GUI_MILESTONE")
+        .ok()
+        .or(best.map(|m| m.title));
+    let Some(title) = title else { return };
+    open(g, ctx, &title);
     let slide = std::env::var("GITLAB_TRACKER_GUI_SLIDE").ok();
     if let (Some(show), Some(n)) = (&mut g.present.show, slide.and_then(|n| n.parse().ok())) {
         show.slide = n;
@@ -69,30 +76,30 @@ fn save(g: &GuiApp) {
 }
 
 /// The deck of the milestone presented, memoized.
-fn deck(g: &GuiApp, milestone: &str) -> Rc<Deck> {
-    g.memo
-        .present
-        .get(&g.app.project_id, milestone.to_string(), || {
-            let (last, _) = flow_of(&g.app);
-            let due = milestones(&g.app)
-                .into_iter()
-                .find(|m| m.title == milestone)
-                .and_then(|m| m.due);
-            let app = &g.app;
-            build(
-                app,
-                milestone,
-                due,
-                &last,
-                &|mr| {
-                    last.is_empty()
-                        || app
-                            .branch_presence(mr, &last)
-                            .is_some_and(|p| !p.is_missing())
-                },
-                &|mr| arrived(app, mr, &last).or_else(|| board::time_of(mr.merged_at.as_deref())),
-            )
-        })
+fn deck(g: &GuiApp, show: &Show) -> Rc<Deck> {
+    let milestone = show.milestone.as_str();
+    let key = (show.milestone.clone(), show.branch.clone());
+    g.memo.present.get(&g.app.project_id, key, || {
+        let last = show.branch.clone();
+        let due = milestones(&g.app)
+            .into_iter()
+            .find(|m| m.title == milestone)
+            .and_then(|m| m.due);
+        let app = &g.app;
+        build(
+            app,
+            milestone,
+            due,
+            &last,
+            &|mr| {
+                last.is_empty()
+                    || app
+                        .branch_presence(mr, &last)
+                        .is_some_and(|p| !p.is_missing())
+            },
+            &|mr| arrived(app, mr, &last).or_else(|| board::time_of(mr.merged_at.as_deref())),
+        )
+    })
 }
 
 /// The presentation's keys: `←` / `→` (or Page Up / Down, Space) move, Home
@@ -105,7 +112,7 @@ pub fn keys(g: &mut GuiApp, ctx: &egui::Context) {
     if ctx.memory(|m| m.focused().is_some()) {
         return;
     }
-    let count = deck(g, &show.milestone).len();
+    let count = deck(g, &show).len();
     let mut slide = show.slide;
     let mut leave = false;
     let mut open_url = None;
@@ -128,7 +135,7 @@ pub fn keys(g: &mut GuiApp, ctx: &egui::Context) {
                         'o' | 'O' => {
                             open_url = slide
                                 .checked_sub(1)
-                                .and_then(|i| deck(g, &show.milestone).slides.get(i).cloned())
+                                .and_then(|i| deck(g, &show).slides.get(i).cloned())
                                 .map(|s| s.url)
                         }
                         _ => {}
@@ -154,7 +161,7 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui) {
         return;
     };
     let theme = g.theme;
-    let deck = deck(g, &show.milestone);
+    let deck = deck(g, &show);
     let slide = show.slide.min(deck.len() - 1);
     let ctx = ui.ctx().clone();
     let overview = g.details.project(&g.app, &ctx).cloned();
@@ -167,6 +174,17 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui) {
         deck.milestone.clone()
     };
     let current = slide.checked_sub(1).and_then(|i| deck.slides.get(i));
+    // The flow's branches, by their environment's name when they have one.
+    let (_, ordered) = flow_of(&g.app);
+    let branches: Vec<(String, String)> = ordered
+        .iter()
+        .map(|b| {
+            let name = crate::gui::delivery_note::environment_of(overview.as_ref(), b)
+                .unwrap_or_else(|| b.clone());
+            (b.clone(), name)
+        })
+        .collect();
+    let mut picked: Option<String> = None;
 
     let mut go: Option<usize> = None;
     let mut leave = false;
@@ -232,7 +250,11 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui) {
                                     ui.set_width(width);
                                     ui.add_space(28.0);
                                     match current {
-                                        None => opening(ui, &theme, &deck, &milestone, &env),
+                                        None => {
+                                            picked = opening(
+                                                ui, &theme, &deck, &milestone, &env, &branches,
+                                            )
+                                        }
                                         Some(s) => {
                                             let next = deck.slides.get(slide);
                                             ticket(g, ui, &theme, s, next, &env)
@@ -250,13 +272,26 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui) {
             show.slide = slide;
         }
     }
+    if let (Some(branch), Some(show)) = (picked, &mut g.present.show) {
+        show.branch = branch;
+        show.slide = 0;
+    }
     if leave {
         close(g, &ctx);
     }
 }
 
 /// The opening slide: the milestone, its figures, what is on the agenda.
-fn opening(ui: &mut Ui, theme: &Theme, deck: &Deck, milestone: &str, env: &str) {
+/// A branch picked among `branches` (branch, name) when there are several.
+fn opening(
+    ui: &mut Ui,
+    theme: &Theme,
+    deck: &Deck,
+    milestone: &str,
+    env: &str,
+    branches: &[(String, String)],
+) -> Option<String> {
+    let mut picked = None;
     ui.label(muted(theme, tl("Milestone").to_uppercase()).size(theme.text_size - 1.0));
     ui.add_space(4.0);
     ui.label(semibold(milestone, 46.0).color(theme.palette.text));
@@ -269,7 +304,21 @@ fn opening(ui: &mut Ui, theme: &Theme, deck: &Deck, milestone: &str, env: &str) 
             .size(theme.text_size + 2.0),
         );
     }
-    ui.add_space(36.0);
+    if branches.len() > 1 {
+        ui.add_space(14.0);
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+            ui.label(muted(theme, tl("Delivered to")).size(theme.text_size));
+            for (branch, name) in branches {
+                let on = *branch == deck.last;
+                let chip = pill_toggle(ui, theme, name, theme.tones.green, on);
+                if chip.clicked() && !on {
+                    picked = Some(branch.clone());
+                }
+            }
+        });
+    }
+    ui.add_space(30.0);
     let median = deck
         .median_days
         .map_or_else(|| board::dash().to_string(), board::duration_text);
@@ -325,7 +374,7 @@ fn opening(ui: &mut Ui, theme: &Theme, deck: &Deck, milestone: &str, env: &str) 
             )
             .size(theme.text_size + 2.0),
         );
-        return;
+        return picked;
     }
     ui.label(semibold(tl("On the agenda"), theme.text_size + 3.0).color(theme.palette.text));
     ui.add_space(10.0);
@@ -354,6 +403,7 @@ fn opening(ui: &mut Ui, theme: &Theme, deck: &Deck, milestone: &str, env: &str) 
                 });
         }
     });
+    picked
 }
 
 /// A delivered ticket's slide.

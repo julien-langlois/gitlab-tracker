@@ -474,10 +474,12 @@ the **Next version** says how much of its milestone is delivered.
 
 ![Milestones: progress, due-date forecast, burn-up](assets/desktop/milestones.png)
 
-**Present** (or `F5`) shows the milestone full screen, for a sprint demo. The
-opening slide gives the tickets that reached production, the MRs merged, those
-still under way and the median time from ready for review to production, then
-the agenda by ticket type. Each ticket whose MRs are all in production gets a
+**Present** (or `F5`) shows the milestone full screen, for a sprint demo. It
+counts what reached the furthest branch of the flow where one of its tickets is
+complete (staging, say, before the release); the opening slide can pick another
+branch. That slide gives the tickets delivered there, the MRs merged, those
+still under way and the median time from ready for review to that branch, then
+the agenda by ticket type. Each ticket whose MRs are all on the branch gets a
 slide: its tracker status and type, the first paragraph of its MR's
 description, how long it spent in review and then on its way, its MRs and who
 reviewed them. An MR without a ticket gets its own slide. Beside it, notes for

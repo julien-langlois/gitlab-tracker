@@ -5,7 +5,10 @@ async fn demo() -> App {
 }
 
 fn deck(app: &App, milestone: &str) -> Deck {
-    let last = "production";
+    deck_to(app, milestone, "production")
+}
+
+fn deck_to(app: &App, milestone: &str, last: &str) -> Deck {
     build(
         app,
         milestone,
@@ -98,4 +101,35 @@ fn notes_are_kept_by_project_and_ticket_empty_ones_dropped() {
             .map(String::as_str),
         Some("Show the export")
     );
+}
+
+#[tokio::test]
+async fn a_milestone_not_in_production_yet_is_presented_from_an_earlier_branch() {
+    let app = demo().await;
+    let ordered: Vec<String> = app
+        .branch_flow()
+        .in_order()
+        .iter()
+        .map(|b| b.name.clone())
+        .collect();
+    assert!(ordered.len() > 1, "the demo has a flow");
+    // The presentation starts where a ticket of it is complete.
+    for m in crate::gui::milestones::milestones(&app) {
+        let branch = furthest(&app, &m.title, &ordered);
+        let d = deck_to(&app, &m.title, &branch);
+        let anywhere = ordered
+            .iter()
+            .any(|b| deck_to(&app, &m.title, b).tickets > 0);
+        assert_eq!(d.tickets > 0, anywhere, "{}", m.title);
+    }
+    // An earlier branch counts at least what the last one does.
+    let last = ordered.last().unwrap();
+    let first = &ordered[0];
+    for title in ["Security audit", "v2.4.0"] {
+        let there = deck_to(&app, title, last).slides.len();
+        let before = deck_to(&app, title, first).slides.len();
+        assert!(before >= there, "{title}: {before} < {there}");
+    }
+    // A milestone with no MR merged starts from the last branch.
+    assert_eq!(furthest(&app, "No such milestone", &ordered), *last);
 }

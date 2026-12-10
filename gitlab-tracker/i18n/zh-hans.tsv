@@ -2749,3 +2749,4 @@ action	Open	打开
 	leave	退出
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	全屏，每个已交付工单一张幻灯片，用于迭代演示（F5）
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	里程碑：演示当前里程碑（← / →，N：笔记，Esc：退出）
+	Delivered to	交付到
