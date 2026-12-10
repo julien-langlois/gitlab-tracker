@@ -2726,3 +2726,26 @@ action	Open	Abrir
 	Who knows each folder: those only one person knows first	Quem conhece cada pasta: primeiro as que só uma pessoa conhece
 	Only one or two people	Só uma ou duas pessoas
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Alguém conhece uma pasta quando escreveu, revisou ou aprovou uma MR mesclada que a alterou. Uma pasta conhecida por uma só pessoa espera quando ela está ausente.
+	{project} · Sprint demo	{project} · Demo da sprint
+	Leave	Sair
+	Previous	Anterior
+	due {day}	vence {day}
+@plural	ticket delivered to {env}|tickets delivered to {env}	ticket entregue em {env}|tickets entregues em {env}
+@plural	MR merged|MRs merged	MR mesclada|MRs mescladas
+@plural	MR still under way|MRs still under way	MR ainda em andamento|MRs ainda em andamento
+	median from ready to {env}	mediana de pronta até {env}
+	Nothing of {milestone} has reached {env} yet.	Nada de {milestone} chegou a {env} ainda.
+	On the agenda	Na pauta
+	First paragraph of {mr}'s description	Primeiro parágrafo da descrição de {mr}
+	Its way to {env}	Seu caminho até {env}
+	Merged, then on its way	Mesclada, depois a caminho
+	{author} · reviewed by {names}	{author} · revisada por {names}
+	Next: {name}	A seguir: {name}
+	What to show, what to say	O que mostrar, o que dizer
+	Local notes, never sent to GitLab.	Notas locais, nunca enviadas ao GitLab.
+	slides	slides
+	notes	notas
+	open the ticket	abrir o ticket
+	leave	sair
+	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Tela cheia, um slide por ticket entregue, para uma demo da sprint (F5)
+	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Marcos: apresentar o marco exibido (← / →, N: notas, Esc: sair)

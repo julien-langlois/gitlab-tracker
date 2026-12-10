@@ -42,6 +42,7 @@ mod person;
 mod persona;
 mod pipeline_timeline;
 mod prefs;
+mod present;
 mod project_admin;
 mod promote;
 mod rail_badges;
@@ -256,6 +257,8 @@ struct GuiApp {
     standup: standup::Settings,
     /// The delivery note's choices, and when each branch was last delivered.
     delivery_note: delivery_note::State,
+    /// The milestone presented full screen, if any, and the presenter's notes.
+    present: present::State,
     bell_open: bool,
     /// The URLs of the desktop notifications clicked: the window shows their MR.
     clicks: std::sync::mpsc::Receiver<String>,
@@ -447,6 +450,7 @@ impl GuiApp {
             export: export::State::default(),
             standup: standup::Settings::default(),
             delivery_note: delivery_note::State::default(),
+            present: present::State::default(),
             bell_open: false,
             compact: false,
             hide_next_column: false,
@@ -506,6 +510,7 @@ impl GuiApp {
                 (gui.app.project_id.clone(), "staging".to_string()),
                 six_days_ago,
             );
+            present::seed_demo(&mut gui.present, &gui.app.project_id);
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
                     seed_demo_bell(&mut tab.toasts, &tab.app, &tones);
@@ -609,6 +614,7 @@ impl eframe::App for GuiApp {
                     self.team.open = true;
                 }
                 // Team › Code knowledge.
+                Ok("present") => present::for_development(self, &ui.ctx().clone()),
                 Ok("knowledge") => {
                     self.open_page(Page::Team);
                     self.team.view = team::View::Knowledge;
@@ -865,7 +871,11 @@ impl eframe::App for GuiApp {
         // Snapshot the visible list for this frame (see `App::begin_render_cache`):
         // drawing records actions instead of changing the list.
         self.app.begin_render_cache();
-        shell::draw(self, ui);
+        if self.present.show.is_some() {
+            present::screen(self, ui);
+        } else {
+            shell::draw(self, ui);
+        }
         self.app.end_render_cache();
         self.app.focus_suspended = false;
         // Last, over the window's edges: an undecorated window (GNOME) resizes from them.

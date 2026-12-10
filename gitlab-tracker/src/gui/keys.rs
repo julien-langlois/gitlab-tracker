@@ -13,6 +13,10 @@ pub fn handle(g: &mut GuiApp, ctx: &egui::Context) {
         super::palette::toggle(g);
         return;
     }
+    if g.present.show.is_some() {
+        super::present::keys(g, ctx);
+        return;
+    }
     if tab_keys(g, ctx) {
         return;
     }
@@ -121,6 +125,8 @@ fn named_key(g: &mut GuiApp, key: Key, modifiers: Modifiers) {
         // Enter opens the page of the person shown, Esc goes back to the team,
         // the arrows move to the next or previous person.
         Key::Enter if g.page() == Page::Team => g.team.open = true,
+        // F5 presents the milestone shown, as in a slide deck.
+        Key::F5 if g.page() == Page::Milestones => g.milestones.present = true,
         Key::Escape if on_person => g.open_page(Page::Team),
         Key::ArrowDown if on_person => g.team.step += 1,
         Key::ArrowUp if on_person => g.team.step -= 1,

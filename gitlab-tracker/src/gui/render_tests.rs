@@ -653,3 +653,43 @@ async fn team_code_knowledge_lists_the_folders_few_people_know() {
         }
     });
 }
+
+/// Milestones › Present shows the milestone full screen: the arrows move
+/// between its slides, N hides the notes, Esc gives the page back.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_milestone_is_presented_slide_by_slide() {
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        harness.state_mut().milestones.selected = Some("Security audit".into());
+        show(&mut harness, Page::Milestones);
+        harness.get_by_label("Present").click();
+        harness.run_steps(4);
+        let shown = harness.state().present.show.clone();
+        assert_eq!(
+            shown.map(|s| (s.milestone, s.slide)),
+            Some(("Security audit".to_string(), 0))
+        );
+        harness.get_by_label_contains("ticket delivered to");
+        harness.key_press(egui::Key::ArrowRight);
+        harness.run_steps(3);
+        assert_eq!(
+            harness.state().present.show.as_ref().map(|s| s.slide),
+            Some(1)
+        );
+        harness.get_by_label("Notes");
+        harness.event(egui::Event::Text("n".into()));
+        harness.run_steps(3);
+        assert!(!harness.state().present.notes_shown);
+        assert!(harness.query_by_label("Notes").is_none());
+        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+            harness.state_mut().set_theme(theme);
+            harness.run_steps(3);
+        }
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        assert!(harness.state().present.show.is_none());
+        harness.get_by_label("Present");
+    });
+}

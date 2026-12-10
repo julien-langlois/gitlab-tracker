@@ -2726,3 +2726,26 @@ action	Open	Ouvrir
 	Who knows each folder: those only one person knows first	Qui connaît chaque dossier : ceux qu'une seule personne connaît d'abord
 	Only one or two people	Une ou deux personnes seulement
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Une personne connaît un dossier quand elle a écrit, relu ou approuvé une MR fusionnée qui l'a modifié. Un dossier connu d'une seule personne attend quand elle est absente.
+	{project} · Sprint demo	{project} · Démo de sprint
+	Leave	Quitter
+	Previous	Précédente
+	due {day}	échéance {day}
+@plural	ticket delivered to {env}|tickets delivered to {env}	ticket livré en {env}|tickets livrés en {env}
+@plural	MR merged|MRs merged	MR fusionnée|MR fusionnées
+@plural	MR still under way|MRs still under way	MR encore en cours|MR encore en cours
+	median from ready to {env}	médiane de prête à {env}
+	Nothing of {milestone} has reached {env} yet.	Rien de {milestone} n'est encore arrivé en {env}.
+	On the agenda	Au programme
+	First paragraph of {mr}'s description	Premier paragraphe de la description de {mr}
+	Its way to {env}	Son chemin jusqu'en {env}
+	Merged, then on its way	Fusionnée, puis en route
+	{author} · reviewed by {names}	{author} · relue par {names}
+	Next: {name}	À suivre : {name}
+	What to show, what to say	Quoi montrer, quoi dire
+	Local notes, never sent to GitLab.	Notes locales, jamais envoyées à GitLab.
+	slides	diapos
+	notes	notes
+	open the ticket	ouvrir le ticket
+	leave	quitter
+	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Plein écran, une diapo par ticket livré, pour une démo de sprint (F5)
+	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Jalons : présenter le jalon affiché (← / →, N : notes, Échap : quitter)

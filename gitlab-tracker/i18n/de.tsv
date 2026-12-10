@@ -2726,3 +2726,26 @@ action	Open	Öffnen
 	Who knows each folder: those only one person knows first	Wer welchen Ordner kennt: die nur einer Person bekannten zuerst
 	Only one or two people	Nur eine oder zwei Personen
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Jemand kennt einen Ordner, wenn er eine gemergte MR geschrieben, reviewt oder genehmigt hat, die ihn geändert hat. Ein Ordner, den nur eine Person kennt, wartet, wenn sie weg ist.
+	{project} · Sprint demo	{project} · Sprint-Demo
+	Leave	Beenden
+	Previous	Zurück
+	due {day}	fällig {day}
+@plural	ticket delivered to {env}|tickets delivered to {env}	Ticket nach {env} geliefert|Tickets nach {env} geliefert
+@plural	MR merged|MRs merged	MR gemergt|MRs gemergt
+@plural	MR still under way|MRs still under way	MR noch unterwegs|MRs noch unterwegs
+	median from ready to {env}	Median von bereit bis {env}
+	Nothing of {milestone} has reached {env} yet.	Von {milestone} ist noch nichts in {env} angekommen.
+	On the agenda	Auf dem Programm
+	First paragraph of {mr}'s description	Erster Absatz der Beschreibung von {mr}
+	Its way to {env}	Sein Weg nach {env}
+	Merged, then on its way	Gemergt, dann unterwegs
+	{author} · reviewed by {names}	{author} · reviewt von {names}
+	Next: {name}	Als Nächstes: {name}
+	What to show, what to say	Was zeigen, was sagen
+	Local notes, never sent to GitLab.	Lokale Notizen, nie an GitLab gesendet.
+	slides	Folien
+	notes	Notizen
+	open the ticket	Ticket öffnen
+	leave	beenden
+	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Vollbild, eine Folie pro geliefertem Ticket, für eine Sprint-Demo (F5)
+	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Meilensteine: den gezeigten Meilenstein präsentieren (← / →, N: Notizen, Esc: beenden)

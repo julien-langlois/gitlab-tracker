@@ -2726,3 +2726,26 @@ action	Open	打开
 	Who knows each folder: those only one person knows first	谁了解各个目录：只有一人了解的排在前面
 	Only one or two people	仅一到两人
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	编写、审查或批准过修改某目录的已合并 MR，即视为了解该目录。只有一人了解的目录，在其缺席时会停滞。
+	{project} · Sprint demo	{project} · 迭代演示
+	Leave	退出
+	Previous	上一张
+	due {day}	截止 {day}
+@plural	ticket delivered to {env}|tickets delivered to {env}	个工单已交付到 {env}
+@plural	MR merged|MRs merged	个 MR 已合并
+@plural	MR still under way|MRs still under way	个 MR 仍在进行中
+	median from ready to {env}	从就绪到 {env} 的中位数
+	Nothing of {milestone} has reached {env} yet.	{milestone} 还没有任何内容到达 {env}。
+	On the agenda	议程
+	First paragraph of {mr}'s description	{mr} 描述的第一段
+	Its way to {env}	到达 {env} 的过程
+	Merged, then on its way	已合并，随后在途
+	{author} · reviewed by {names}	{author} · 由 {names} 审查
+	Next: {name}	下一个：{name}
+	What to show, what to say	要展示什么，要说什么
+	Local notes, never sent to GitLab.	本地笔记，绝不会发送到 GitLab。
+	slides	幻灯片
+	notes	笔记
+	open the ticket	打开工单
+	leave	退出
+	Full screen, one slide per ticket delivered, for a sprint demo (F5)	全屏，每个已交付工单一张幻灯片，用于迭代演示（F5）
+	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	里程碑：演示当前里程碑（← / →，N：笔记，Esc：退出）

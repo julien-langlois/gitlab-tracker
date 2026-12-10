@@ -40,6 +40,8 @@ pub struct State {
     /// The milestone shown, by title; `Some("")` for the MRs without one.
     pub selected: Option<String>,
     pub show_done: bool,
+    /// Asked by `F5`: present the milestone shown.
+    pub present: bool,
 }
 
 pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
@@ -308,10 +310,16 @@ fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, weekly: &[u32], now:
     let mut notes = false;
     let mut show = false;
     let mut changelog = false;
+    let mut present = std::mem::take(&mut g.milestones.present);
     // Offered when the project's repository holds a git-cliff config.
     let cliff = super::changelog::config(g, ui.ctx());
     board::heading(ui, &theme, &m.name(), &subtitle.join(" · "), |ui| {
         show = primary_button(ui, &theme, tl("Show in the table")).clicked();
+        present |= button(ui, &theme, None, tl("Present"), false)
+            .tip(tl(
+                "Full screen, one slide per ticket delivered, for a sprint demo (F5)",
+            ))
+            .clicked();
         if release.is_some() {
             to_releases = button(ui, &theme, None, tl("See in Releases"), false).clicked();
         }
@@ -337,6 +345,10 @@ fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, weekly: &[u32], now:
             .clicked();
         }
     });
+    if present {
+        let ctx = ui.ctx().clone();
+        super::present::open(g, &ctx, &m.title);
+    }
     if to_releases {
         let tag = release.flatten().map(|r| r.tag);
         super::releases::open_on(g, tag);
