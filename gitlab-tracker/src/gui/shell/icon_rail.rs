@@ -113,6 +113,12 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         tl("Who waits on whom, and who can take the next review"),
                     ),
                     (
+                        Page::Availability,
+                        Icon::Calendar,
+                        crate::i18n::tc("rail", "Away"),
+                        tl("Availability: who is away, and what waits on them"),
+                    ),
+                    (
                         Page::Journal,
                         Icon::History,
                         tl("Journal"),
@@ -462,6 +468,7 @@ pub(super) fn items_label(page: Page) -> &'static str {
         Page::Releases => tl("Releases"),
         Page::Stacks => tl("Stacked MRs"),
         Page::Portfolio => tl("Portfolio"),
+        Page::Availability => tl("Availability"),
     }
 }
 

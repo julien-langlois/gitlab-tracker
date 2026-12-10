@@ -70,6 +70,11 @@ pub fn draw(g: &mut GuiApp, ui: &mut Ui) {
                 .frame(content.inner_margin(Margin::symmetric(24, 16)))
                 .show(ui, |ui| super::mr_page::page(g, ui));
         }
+        Page::Availability => {
+            egui::CentralPanel::default()
+                .frame(content.inner_margin(Margin::symmetric(24, 20)))
+                .show(ui, |ui| super::availability::page(g, ui));
+        }
         Page::Portfolio => {
             egui::CentralPanel::default()
                 .frame(content.inner_margin(Margin::symmetric(24, 20)))

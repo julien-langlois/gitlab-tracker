@@ -66,6 +66,34 @@ impl ProjectStore {
         }
     }
 
+    /// The absences added on the Availability page; none when they cannot be read.
+    pub async fn load_absences(
+        &self,
+    ) -> Result<Vec<crate::state_db::Absence>, crate::state_db::StoreError> {
+        let db = crate::state_db::open_in(&self.dir).await?;
+        db.load_absences(&self.gitlab_url, &self.project_id).await
+    }
+
+    /// Adds an absence (one of the same person from the same day is replaced).
+    pub async fn add_absence(&self, absence: &crate::state_db::Absence) {
+        if let Some(db) = log_err(crate::state_db::open_in(&self.dir).await) {
+            log_err(
+                db.add_absence(&self.gitlab_url, &self.project_id, absence)
+                    .await,
+            );
+        }
+    }
+
+    /// Removes the absence of `login` from `first_day`.
+    pub async fn remove_absence(&self, login: &str, first_day: &str) {
+        if let Some(db) = log_err(crate::state_db::open_in(&self.dir).await) {
+            log_err(
+                db.remove_absence(&self.gitlab_url, &self.project_id, login, first_day)
+                    .await,
+            );
+        }
+    }
+
     /// The merged MRs saved by earlier launches, over any period.
     pub async fn load_owners(&self) -> Option<crate::owners::History> {
         let db = log_err(crate::state_db::open_in(&self.dir).await)?;

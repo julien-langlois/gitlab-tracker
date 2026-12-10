@@ -24,6 +24,7 @@ pub const PAGES: &[&str] = &[
     "overlaps",
     "stacks",
     "team",
+    "availability",
     "stats",
     "promote",
     "environments",
@@ -43,7 +44,7 @@ pub const GROUPS: &[(Option<Persona>, &[&str])] = &[
         Some(Persona::Developer),
         &["journal", "ci", "overlaps", "stacks"],
     ),
-    (Some(Persona::TechLead), &["team", "stats"]),
+    (Some(Persona::TechLead), &["team", "availability", "stats"]),
     (
         Some(Persona::ReleaseManager),
         &[
@@ -92,6 +93,7 @@ pub fn page_label(key: &str) -> &'static str {
         "tracker" => tl("Tracker"),
         "stats" => tl("Stats"),
         "team" => tl("Team"),
+        "availability" => tc("rail", "Away"),
         "journal" => tl("Journal"),
         "environments" => tl("Envs"),
         "ci" => tl("CI"),
@@ -115,6 +117,7 @@ pub fn page_about(key: &str) -> &'static str {
         "tracker" => "Linked tickets · shown while a tracker is linked",
         "stats" => "Local statistics over time",
         "team" => "What waits on whom",
+        "availability" => "Who is away, and what waits on them",
         "journal" => "What moved, in order",
         "environments" => "Environments and deployments",
         "ci" => "Pipelines and slow jobs",
@@ -214,8 +217,17 @@ impl Persona {
         match self {
             Persona::Developer => &["today", "mrs", "journal", "ci", "overlaps", "stacks"],
             Persona::TechLead => &[
-                "today", "mrs", "cockpit", "stats", "team", "journal", "ci", "overlaps",
-                "delivery", "stacks",
+                "today",
+                "mrs",
+                "cockpit",
+                "stats",
+                "team",
+                "availability",
+                "journal",
+                "ci",
+                "overlaps",
+                "delivery",
+                "stacks",
             ],
             Persona::ReleaseManager => &[
                 "today",
@@ -229,6 +241,7 @@ impl Persona {
                 "milestones",
                 "delivery",
                 "releases",
+                "availability",
                 "portfolio",
             ],
             Persona::EngineeringManager => &[
@@ -240,6 +253,7 @@ impl Persona {
                 "journal",
                 "milestones",
                 "delivery",
+                "availability",
                 "portfolio",
             ],
             Persona::Everything => &[
@@ -258,6 +272,7 @@ impl Persona {
                 "releases",
                 "stacks",
                 "portfolio",
+                "availability",
             ],
         }
     }

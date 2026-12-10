@@ -275,6 +275,7 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
     match section.key {
         "Pages" => pages_page(g, ui),
         "Startup" => startup_page(g, ui),
+        super::super::availability::SETTINGS_TAB => super::settings_availability::page(g, ui),
         _ => {
             let rows = section.rows.clone();
             card(ui, &theme, |ui| setting_rows(g, ui, &rows));
@@ -435,7 +436,7 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
             false,
         ),
         // Drawn by their own pages (see `settings_pages`).
-        Row::Persona | Row::RailPages | Row::Start => 0.0,
+        Row::Persona | Row::RailPages | Row::Start | Row::Absences => 0.0,
     }
 }
 
@@ -448,7 +449,7 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
             }
         }
         Row::Language => language_control(ui, &mut g.language_draft),
-        Row::Persona | Row::RailPages | Row::Start => {}
+        Row::Persona | Row::RailPages | Row::Start | Row::Absences => {}
         Row::Theme => {
             ui.allocate_ui_with_layout(
                 Vec2::new(CONTROL_WIDTH, 28.0),

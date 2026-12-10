@@ -5,6 +5,7 @@
 //! keys into [`Action`]s handled by [`dispatch`]. Popups follow `App::input_mode`,
 //! as in the TUI. Only the drawing lives here.
 
+mod availability;
 mod board;
 mod calendar;
 mod changelog;
@@ -133,6 +134,8 @@ enum Page {
     Stacks,
     /// Every project open in a tab, side by side.
     Portfolio,
+    /// Who of the project is away, and what waits on them.
+    Availability,
 }
 
 /// An inspector section a shortcut brings into view.
@@ -260,6 +263,8 @@ struct GuiApp {
     standup: standup::Settings,
     /// The delivery note's choices, and when each branch was last delivered.
     delivery_note: delivery_note::State,
+    /// The Availability page: its period, the absences, the settings' form.
+    availability: availability::State,
     /// How the Portfolio sorts its projects.
     portfolio_order: portfolio::Order,
     /// The milestone presented full screen, if any, and the presenter's notes.
@@ -456,6 +461,7 @@ impl GuiApp {
             standup: standup::Settings::default(),
             delivery_note: delivery_note::State::default(),
             portfolio_order: portfolio::Order::default(),
+            availability: availability::State::default(),
             present: present::State::default(),
             bell_open: false,
             compact: false,
@@ -518,6 +524,7 @@ impl GuiApp {
             );
             present::seed_demo(&mut gui.present, &gui.app.project_id);
             team::knowledge::seed_demo(&mut gui.team, &gui.app.project_id);
+            availability::seed_demo(&mut gui.availability, &gui.app);
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
                     seed_demo_bell(&mut tab.toasts, &tab.app, &tones);
@@ -637,6 +644,7 @@ impl eframe::App for GuiApp {
                 Ok("releases") => self.open_page(Page::Releases),
                 Ok("stacks") => self.open_page(Page::Stacks),
                 Ok("portfolio") => self.open_page(Page::Portfolio),
+                Ok("availability") => self.open_page(Page::Availability),
                 #[cfg(feature = "stats")]
                 Ok("stats") => self.open_page(Page::Stats),
                 // The bell's panel stays open (see `toasts`): the demo fills it.

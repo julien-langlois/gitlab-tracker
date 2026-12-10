@@ -46,11 +46,13 @@ pub enum StoreError {
 /// What every [`StateDb`] operation returns.
 pub type StoreResult<T> = Result<T, StoreError>;
 
+mod absences;
 mod caches;
 mod events;
 mod tracked;
 mod writes;
 
+pub use absences::Absence;
 pub use events::*;
 use writes::*;
 
@@ -62,6 +64,7 @@ pub const DB_FILE: &str = "tracker.db";
 const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_tracker_state.sql"),
     include_str!("../migrations/0002_project_history.sql"),
+    include_str!("../migrations/0003_absences.sql"),
 ];
 
 /// The schema this version writes: the number of its migrations.

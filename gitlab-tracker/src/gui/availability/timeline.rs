@@ -1,0 +1,283 @@
+//! The period's calendar: a line per person of the project with their
+//! absences, then the milestones' due dates and the deploy freezes.
+
+use super::*;
+
+/// The names' column.
+const NAMES: f32 = 170.0;
+/// A person's line.
+const LINE: f32 = 30.0;
+
+/// The calendar in a card.
+pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
+    let p = &theme.palette;
+    card_frame(ui, theme)
+        .inner_margin(egui::Margin::symmetric(16, 14))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.label(semibold(
+                    tn(
+                        model.days.len() as u64,
+                        "Away · next {n} day",
+                        "Away · next {n} days",
+                    ),
+                    theme.text_size,
+                ));
+                ui.label(
+                    muted(
+                        theme,
+                        tl("the people of this project: those active in its MRs over the last 90 days"),
+                    )
+                    .size(theme.text_size - 1.5),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    legend(ui, theme, tl("Added here"), theme.tones.blue.fg.gamma_multiply(0.55));
+                });
+            });
+            ui.add_space(10.0);
+            if model.lines.is_empty() {
+                ui.label(muted(
+                    theme,
+                    tl("Nobody yet: the people appear once the project's MRs are read."),
+                ));
+                return;
+            }
+            let width = ui.available_width();
+            let day_width = (width - NAMES) / model.days.len().max(1) as f32;
+            let today = model.days.first().copied().unwrap_or_default();
+            let x_of = |rect: Rect, day: NaiveDate| {
+                rect.left() + NAMES + (day - today).num_days() as f32 * day_width
+            };
+            // The days.
+            let (head, _) = ui.allocate_exact_size(Vec2::new(width, 18.0), Sense::hover());
+            let short = day_width < 52.0;
+            for day in &model.days {
+                let left = x_of(head, *day);
+                let color = if *day == today {
+                    p.accent
+                } else if !working(*day) {
+                    p.text_muted.gamma_multiply(0.7)
+                } else {
+                    p.text_muted
+                };
+                ui.painter()
+                    .hairline_v(left + 0.5, head.y_range(), p.border_soft);
+                let label = if short {
+                    day.format("%d").to_string()
+                } else {
+                    day_text(*day)
+                };
+                let galley = super::super::board::one_line(
+                    ui,
+                    &label,
+                    egui::FontId::proportional(theme.text_size - 3.0),
+                    color,
+                    day_width - 6.0,
+                );
+                ui.painter()
+                    .galley(egui::pos2(left + 4.0, head.top() + 1.0), galley, color);
+            }
+            for line in &model.lines {
+                person(ui, theme, line, today, day_width);
+            }
+            dates(ui, theme, model, today, day_width, false);
+            dates(ui, theme, model, today, day_width, true);
+        });
+}
+
+/// A legend's swatch and words.
+fn legend(ui: &mut Ui, theme: &Theme, text: &str, color: Color32) {
+    ui.label(muted(theme, text).size(theme.text_size - 2.0));
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(12.0, 10.0), Sense::hover());
+    ui.painter().rect_filled(rect, CornerRadius::same(3), color);
+}
+
+/// The weekends of the period, shaded under a line.
+fn weekends(ui: &Ui, theme: &Theme, rect: Rect, today: NaiveDate, days: usize, day_width: f32) {
+    for i in 0..days {
+        let day = today + Duration::days(i as i64);
+        if !working(day) {
+            let left = rect.left() + NAMES + i as f32 * day_width;
+            ui.painter().rect_filled(
+                Rect::from_min_max(
+                    egui::pos2(left, rect.top()),
+                    egui::pos2(left + day_width, rect.bottom()),
+                ),
+                0.0,
+                theme.palette.panel.gamma_multiply(0.5),
+            );
+        }
+    }
+}
+
+/// A person's line: their name, then their absences as bars.
+fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: f32) {
+    let p = &theme.palette;
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, LINE), Sense::hover());
+    let days = ((width - NAMES) / day_width).round() as usize;
+    weekends(ui, theme, rect, today, days, day_width);
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.top() + 0.5, p.border_soft);
+    // Their initials in a disc, then their name.
+    let disc = Rect::from_center_size(
+        egui::pos2(rect.left() + 11.0, rect.center().y),
+        Vec2::splat(22.0),
+    );
+    ui.scope_builder(egui::UiBuilder::new().max_rect(disc), |ui| {
+        super::super::widgets::avatar(ui, theme, &line.name, 22.0)
+    });
+    let galley = super::super::board::one_line(
+        ui,
+        &line.name,
+        egui::FontId::proportional(theme.text_size - 1.0),
+        p.text,
+        NAMES - 36.0,
+    );
+    ui.painter().galley(
+        egui::pos2(rect.left() + 28.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        p.text,
+    );
+    let last_day = today + Duration::days(days as i64 - 1);
+    for away in &line.away {
+        let first = away.first.max(today);
+        let last = away.last.min(last_day);
+        let left = rect.left() + NAMES + (first - today).num_days() as f32 * day_width;
+        let right = rect.left() + NAMES + ((last - today).num_days() + 1) as f32 * day_width;
+        let bar = Rect::from_min_max(
+            egui::pos2(left + 1.0, rect.top() + 5.0),
+            egui::pos2(right - 1.0, rect.bottom() - 5.0),
+        );
+        let tone = theme.tones.blue;
+        ui.painter()
+            .rect_filled(bar, CornerRadius::same(5), tone.bg);
+        let back = (away.last + Duration::days(1))
+            .iter_days()
+            .find(|d| working(*d))
+            .unwrap_or(away.last);
+        let text = if away.last > last_day {
+            tf("Away · until {day}", &[("day", &day_text(away.last))])
+        } else {
+            tf("Away · back {day}", &[("day", &day_text(back))])
+        };
+        let shown = if bar.width() > 130.0 {
+            text.clone()
+        } else {
+            tl("Away").to_string()
+        };
+        let galley = super::super::board::one_line(
+            ui,
+            &shown,
+            egui::FontId::proportional(theme.text_size - 2.5),
+            tone.fg,
+            (bar.width() - 10.0).max(0.0),
+        );
+        ui.painter().galley(
+            egui::pos2(bar.left() + 6.0, bar.center().y - galley.size().y / 2.0),
+            galley,
+            tone.fg,
+        );
+        ui.interact(
+            bar,
+            ui.scope_id().with(("away", &away.login, away.first)),
+            Sense::hover(),
+        )
+        .rich(
+            Tip::new()
+                .title(&line.name)
+                .text(days_text(away.first, away.last))
+                .text(text.as_str())
+                .text(tl("Added here")),
+        );
+    }
+}
+
+/// The milestones' due dates, or the deploy freezes, on one line.
+fn dates(
+    ui: &mut Ui,
+    theme: &Theme,
+    model: &Model,
+    today: NaiveDate,
+    day_width: f32,
+    freeze: bool,
+) {
+    let marks: Vec<&Mark> = model.marks.iter().filter(|m| m.freeze == freeze).collect();
+    let p = &theme.palette;
+    let width = ui.available_width();
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 26.0), Sense::hover());
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.top() + 0.5, p.border_soft);
+    let galley = super::super::board::one_line(
+        ui,
+        if freeze {
+            tl("Deploy freezes")
+        } else {
+            tl("Milestones due")
+        },
+        egui::FontId::proportional(theme.text_size - 1.5),
+        p.text_muted,
+        NAMES - 8.0,
+    );
+    ui.painter().galley(
+        egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0),
+        galley,
+        p.text_muted,
+    );
+    if marks.is_empty() {
+        let galley = super::super::board::one_line(
+            ui,
+            tl("none in the period"),
+            egui::FontId::proportional(theme.text_size - 2.0),
+            p.text_muted,
+            width - NAMES,
+        );
+        ui.painter().galley(
+            egui::pos2(
+                rect.left() + NAMES + 4.0,
+                rect.center().y - galley.size().y / 2.0,
+            ),
+            galley,
+            p.text_muted,
+        );
+    }
+    for mark in marks {
+        let left = rect.left() + NAMES + (mark.first - today).num_days() as f32 * day_width;
+        let right = rect.left() + NAMES + ((mark.last - today).num_days() + 1) as f32 * day_width;
+        let bar = Rect::from_min_max(
+            egui::pos2(left + 1.0, rect.top() + 4.0),
+            egui::pos2(right - 1.0, rect.bottom() - 4.0),
+        );
+        let tone = if mark.freeze {
+            theme.tones.purple
+        } else {
+            theme.tones.amber
+        };
+        ui.painter()
+            .rect_filled(bar, CornerRadius::same(5), tone.bg);
+        let text = mark.text.clone();
+        let galley = super::super::board::one_line(
+            ui,
+            &text,
+            egui::FontId::proportional(theme.text_size - 2.5),
+            tone.fg,
+            (bar.width() - 8.0).max(0.0),
+        );
+        ui.painter().galley(
+            egui::pos2(bar.left() + 5.0, bar.center().y - galley.size().y / 2.0),
+            galley,
+            tone.fg,
+        );
+        ui.interact(
+            bar,
+            ui.scope_id().with(("mark", mark.first, mark.freeze)),
+            Sense::hover(),
+        )
+        .rich(
+            Tip::new()
+                .title(mark.text.as_str())
+                .text(days_text(mark.first, mark.last)),
+        );
+    }
+}

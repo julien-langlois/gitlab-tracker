@@ -158,16 +158,16 @@ stays).
 | Persona | Pages in the rail | Opens on |
 | :--- | :--- | :--- |
 | Developer | Today, MRs, Journal, CI, Overlaps, Stacks | Today |
-| Tech lead | Today, MRs, Cockpit, Stats, Team, Journal, CI, Overlaps, Delivery, Stacks | Today |
-| Release manager | Today, MRs, Cockpit, Promote, Stats, Journal, Envs, CI, Plan, Delivery, Releases, Portfolio | Cockpit |
-| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery, Portfolio | Portfolio (Cockpit with a single project open) |
+| Tech lead | Today, MRs, Cockpit, Stats, Team, Availability, Journal, CI, Overlaps, Delivery, Stacks | Today |
+| Release manager | Today, MRs, Cockpit, Promote, Stats, Journal, Envs, CI, Plan, Delivery, Releases, Availability, Portfolio | Cockpit |
+| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery, Availability, Portfolio | Portfolio (Cockpit with a single project open) |
 | Everything | every page | MRs |
 
 ![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
 
 **Groups.** The rail lists its pages in groups, a hairline between them: the
 pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
-(Journal, CI, Overlaps, Stacks), *Lead* (Team, Stats), *Release* (Promote,
+(Journal, CI, Overlaps, Stacks), *Lead* (Team, Availability, Stats), *Release* (Promote,
 Envs, Plan, Releases, Delivery), *Manager* (Portfolio, Cockpit). A page sits in the group
 of the role it serves first; another persona that shows it shows it in the same
 place. Hovering a rule names the role.
@@ -696,6 +696,33 @@ often does not show, and someone who knew it before is not counted. It is
 never a ranking of people.
 
 ![Team › Code knowledge: folders by how many people know them](assets/desktop/code-knowledge.png)
+
+## Availability
+
+Who of the project is away in the next weeks, and what waits on them meanwhile.
+Only "away" and the days are kept: never a reason. The period is **2 weeks**,
+**4 weeks** or **Until the milestone** (up to the next milestone's due date).
+
+The calendar has a line per person of the project (those active in its MRs over
+the last 90 days, as on Team), their absences as bars ("Away · back Mon 21/12"),
+then the milestones' due dates and the deploy freezes. Under it, three cards:
+
+* **Reviews waiting on someone away**: the reviews asked of someone away in the
+  period, how long they have waited, and who else knows their files (from
+  Code knowledge), to ask instead.
+* **Code only someone away knows**: the folders only one person knows that an
+  open MR changes, while that person is away, with who could learn them.
+* **Before the next dates**: for the next milestones and the next deploy
+  freeze, the team's working days left (weekends left out, absences counted),
+  and how many of the open MRs wait on someone away — their author, or a
+  reviewer who has not approved yet.
+
+A click on an MR opens it. **Add an absence** opens *Settings › This project ›
+Availability*: who, from which day to which (a calendar), and the list of the
+absences added, each with its *Remove*. They are kept on this machine, in
+`tracker.db`, for this project only, and saved as they are added.
+
+![Availability: who is away in the next two weeks, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
 
 ## Journal
 

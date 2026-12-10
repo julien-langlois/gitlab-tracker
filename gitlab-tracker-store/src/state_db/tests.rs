@@ -252,3 +252,47 @@ async fn forgetting_a_project_deletes_its_rows_and_leaves_the_others() {
     assert!(!db.forget_project(URL, "1").await.unwrap());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn absences_are_kept_by_project_replaced_by_first_day_and_go_with_it() {
+    let (db, dir) = db().await;
+    let away = |login: &str, first: &str, last: &str| Absence {
+        login: login.into(),
+        first_day: first.into(),
+        last_day: last.into(),
+    };
+    assert!(db.load_absences(URL, "1").await.unwrap().is_empty());
+    db.add_absence(URL, "1", &away("bob", "2026-12-14", "2026-12-18"))
+        .await
+        .unwrap();
+    db.add_absence(URL, "1", &away("ann", "2026-12-11", "2026-12-11"))
+        .await
+        .unwrap();
+    // The same person from the same day: the new end replaces the old.
+    db.add_absence(URL, "1", &away("bob", "2026-12-14", "2026-12-21"))
+        .await
+        .unwrap();
+    db.add_absence(URL, "2", &away("cid", "2026-12-14", "2026-12-14"))
+        .await
+        .unwrap();
+    assert_eq!(
+        db.load_absences(URL, "1").await.unwrap(),
+        vec![
+            away("ann", "2026-12-11", "2026-12-11"),
+            away("bob", "2026-12-14", "2026-12-21")
+        ]
+    );
+    assert!(db
+        .remove_absence(URL, "1", "ann", "2026-12-11")
+        .await
+        .unwrap());
+    assert!(!db
+        .remove_absence(URL, "1", "ann", "2026-12-11")
+        .await
+        .unwrap());
+    assert_eq!(db.load_absences(URL, "1").await.unwrap().len(), 1);
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db.load_absences(URL, "1").await.unwrap().is_empty());
+    assert_eq!(db.load_absences(URL, "2").await.unwrap().len(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}

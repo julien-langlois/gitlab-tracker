@@ -2808,3 +2808,60 @@ rail	Portfolio	Projets
 @plural	{n} MR blocked|{n} MRs blocked	{n} MR bloquée|{n} MR bloquées
 @plural	{n} blocked|{n} blocked	{n} bloquée|{n} bloquées
 @plural	{release} is {n} day late|{release} is {n} days late	{release} a {n} jour de retard|{release} a {n} jours de retard
+# Availability: who is away, and what waits on them
+	2 weeks	2 semaines
+	Absence added: {name}, {days}	Absence ajoutée : {name}, {days}
+	Absences added here	Absences ajoutées ici
+	Absences added here stay on this machine, for this project only.	Les absences ajoutées ici restent sur cette machine, pour ce projet seulement.
+	Add an absence	Ajouter une absence
+	Added here	Ajoutée ici
+	Also knows these files: {names}	Connaît aussi ces fichiers : {names}
+	Availability	Disponibilités
+	Availability: who is away, and what waits on them	Disponibilités : qui est absent, et ce qui l'attend
+	Away	Absent
+	Away · back {day}	Absent · de retour {day}
+	Away · until {day}	Absent · jusqu'au {day}
+	Before the next dates	Avant les prochaines dates
+	Changed by	Modifié par
+	Code knowledge is being read…	Lecture de la connaissance du code…
+	Code only someone away knows	Code que seule une personne absente connaît
+	Could learn it: {names}	Pourraient l'apprendre : {names}
+	Deploy freeze	Gel de déploiement
+	Folders one person knows in Code knowledge, that an open MR changes	Dossiers qu'une seule personne connaît dans Connaissance du code, modifiés par une MR ouverte
+	Milestones due	Échéances des jalons
+	No absence added yet.	Aucune absence ajoutée pour l'instant.
+	No milestone due date and no freeze ahead.	Aucune échéance de jalon et aucun gel à venir.
+	No open MR changes code that only someone away knows.	Aucune MR ouverte ne modifie du code que seule une personne absente connaît.
+	No open MR in it	Aucune MR ouverte dedans
+	No review waits on someone away in the period.	Aucune relecture n'attend une personne absente sur la période.
+	Nobody else changed these files in 90 days	Personne d'autre n'a modifié ces fichiers en 90 jours
+	Nobody yet: the people appear once the project's MRs are read.	Personne pour l'instant : les personnes apparaissent une fois les MR du projet lues.
+	Only {name}, away {days}	Seulement {name}, absent·e {days}
+	Opens the MR	Ouvre la MR
+	Pick a day	Choisir un jour
+	Reading the absences…	Lecture des absences…
+	Remove the absence of {name}, {days}	Retirer l'absence de {name}, {days}
+	Reviewer {name} is away {days}	Relecteur·rice {name} absent·e {days}
+	Reviews waiting on someone away	Relectures qui attendent une personne absente
+	Settings › This project › Availability	Paramètres › Ce projet › Disponibilités
+	The people appear once the project's MRs are read.	Les personnes apparaissent une fois les MR du projet lues.
+	The team's working days left, absences counted	Les jours ouvrés restants de l'équipe, absences déduites
+	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	Serré : {waiting} de ses {open} MR ouvertes attendent une personne absente ({names})
+	Until the milestone	Jusqu'au jalon
+	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	D'où la page Disponibilités de ce projet sait qui est absent. Seuls « absent » et les jours sont gardés, jamais un motif.
+	Who	Qui
+	Who else knows their files, from Code knowledge	Qui d'autre connaît leurs fichiers, d'après Connaissance du code
+	Who is away, and what waits on them	Qui est absent, et ce qui l'attend
+	Who is away, and what waits on them meanwhile · only “away” and the days, never a reason	Qui est absent, et ce qui l'attend pendant ce temps · seulement « absent » et les jours, jamais un motif
+	Who of the project is away, and which days: kept on this machine, saved as you add them.	Qui du projet est absent, et quels jours : gardé sur cette machine, enregistré dès l'ajout.
+	none in the period	aucun sur la période
+	starts {day}	commence {day}
+	the people of this project: those active in its MRs over the last 90 days	les personnes de ce projet : celles actives dans ses MR sur les 90 derniers jours
+	this project · kept on this machine	ce projet · gardé sur cette machine
+	waiting for {time}	en attente depuis {time}
+	{left} of {total} person-days left	{left} jours-personne restants sur {total}
+	{milestone} due	échéance {milestone}
+rail	Away	Absences
+@plural	Away · next {n} day|Away · next {n} days	Absences · {n} prochain jour|Absences · {n} prochains jours
+@plural	{n} open MR, waiting on nobody away|{n} open MRs, none waiting on someone away	{n} MR ouverte, qui n'attend personne d'absent|{n} MR ouvertes, aucune n'attend une personne absente
+@plural	{n} working day|{n} working days	{n} jour ouvré|{n} jours ouvrés

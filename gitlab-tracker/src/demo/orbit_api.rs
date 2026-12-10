@@ -1644,6 +1644,14 @@ async fn follow(mut socket: WebSocket, hub: PositionHub, number: String) {
          .route("/public/track/:number", get(public::track))
 +        .route("/ws/shipments/:number", get(tracking::ws::upgrade))
 "#)]))
+        // DHL's handhelds report positions too: the carrier publishes them.
+        .file(patch("src/carriers/dhl/events.rs", &[(61, r#"
+         DhlEvent::OutForDelivery { courier, .. } => Status::OutForDelivery(courier),
++        DhlEvent::Position { courier, lat, lon } => {
++            hub.publish(courier, GeoPoint::new(lat, lon));
++            return None;
++        }
+"#)]))
         .file(round_fixture())
         .at(d(5, 9, 0), Open)
         .at(d(5, 9, 1), Push(&["feat(tracking): WebSocket endpoint for courier positions", "test(tracking): Replay a recorded round"], Ci::Pass))

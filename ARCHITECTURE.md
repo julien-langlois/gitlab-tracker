@@ -277,7 +277,9 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │                    # board/ (the pages' shared blocks), journal/, cockpit/, person/, standup/,
     │                    # delivery_note/ (Environments' and Tracker's note: model, Markdown, panel),
     │                    # present/ (Milestones' full-screen presentation: deck model, slides and keys),
-    │                    # mr_pipelines/, promote/, stacks/, portfolio/ (every open tab side by side:
+    │                    # mr_pipelines/, promote/, stacks/, availability/ (who is away: model.rs the calendar and the cards
+    │                    # from Team's people, Code knowledge and the absences in tracker.db, timeline, cards),
+    │                    # portfolio/ (every open tab side by side:
     │                    # model.rs the rows from each tab's App and project overview, table, lane), persona/ (the rail's pages per role and the
     │                    # start page, the rail's groups by role: persona.rs the model, kept in prefs.rs; view.rs its pieces)
     ├── shortcuts_core.rs# inventory::submit! — built-in keyboard shortcut block (Core section)

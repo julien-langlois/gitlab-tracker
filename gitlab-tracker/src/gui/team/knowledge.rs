@@ -12,14 +12,14 @@ use crate::gui::widgets::spinner;
 use crate::owners::{Area, Knowledge, Spread};
 
 /// What the view works from, or why it cannot yet.
-pub(super) enum Read {
+pub(in crate::gui) enum Read {
     Loading,
     Ready(std::rc::Rc<Knowledge>),
 }
 
 /// The analysis, from the merged MRs and `CODEOWNERS` read for reviewer
 /// suggestions; kept between frames.
-pub(super) fn read(g: &mut GuiApp, ctx: &egui::Context) -> Read {
+pub(in crate::gui) fn read(g: &mut GuiApp, ctx: &egui::Context) -> Read {
     // `CODEOWNERS` as on the branch at the end of the flow, as GitLab reads it
     // for the MRs into it.
     let branch = g

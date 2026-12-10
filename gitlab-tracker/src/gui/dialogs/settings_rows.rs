@@ -36,6 +36,8 @@ pub(super) enum Row {
     Start,
     /// Track every MR open on GitLab, once (Settings › Sync).
     OpenMrs,
+    /// The absences added by hand (Settings › Availability).
+    Absences,
     /// A project setting, by its index in the settings editor.
     Item(usize),
 }
@@ -74,6 +76,10 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
             }),
         }
     }
+    sections.push(Section {
+        key: super::super::availability::SETTINGS_TAB,
+        rows: vec![Row::Absences],
+    });
     // The project's own first; the plug-ins' (statistics…) last.
     const ORDER: &[&str] = &[
         "Interface",
@@ -84,6 +90,7 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
         "Signed commits",
         "Delivery",
         "Releases",
+        "Availability",
         "Redmine",
         "Stats",
     ];
@@ -113,6 +120,7 @@ pub(super) fn section_icon(key: &str) -> Icon {
         "Signed commits" => Icon::Shield,
         "Delivery" => Icon::Gauge,
         "Releases" => Icon::Tag,
+        "Availability" => Icon::Calendar,
         "Redmine" => Icon::Ticket,
         #[cfg(feature = "stats")]
         "Stats" => Icon::Stats,
@@ -131,6 +139,7 @@ pub(super) fn section_about(key: &str) -> Option<&str> {
         "Signed commits" => "Warn about the commits of the open MRs that are not signed.",
         "Delivery" => "Hotfixes and deploy freezes.",
         "Releases" => "The draft release notes.",
+        "Availability" => "Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.",
         "Stats" => "The local statistics: how long they are kept, how sprints are cut.",
         _ => return None,
     };
@@ -139,6 +148,9 @@ pub(super) fn section_about(key: &str) -> Option<&str> {
 
 pub(super) const PERSONA_HELP: &str =
     "Your role: the pages the left rail shows for it (developer, tech lead, release manager…).";
+pub(super) const ABSENCES_LABEL: &str = "Absences added here";
+pub(super) const ABSENCES_HELP: &str =
+    "Who of the project is away, and which days: kept on this machine, saved as you add them.";
 pub(super) const PAGES_HELP: &str = "Show or hide each page of the left rail.";
 pub(super) const START_HELP: &str =
     "The page the window opens on: your persona's, always the same one, or where you left off.";
@@ -170,6 +182,7 @@ pub(super) fn row_text(g: &GuiApp, row: Row) -> (&'static str, &'static str) {
         Row::RailPages => (tl("Pages"), tl(PAGES_HELP)),
         Row::Start => (tl("Opens on"), tl(START_HELP)),
         Row::OpenMrs => (tl(OPEN_MRS_LABEL), tl(OPEN_MRS_HELP)),
+        Row::Absences => (tl(ABSENCES_LABEL), tl(ABSENCES_HELP)),
         Row::Item(i) => {
             let def = &g.app.settings_editor.items[i].def;
             let label = if def.id == DISCOVER_SETTING {
@@ -198,6 +211,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
         Row::RailPages => ["Pages", PAGES_HELP],
         Row::Start => ["Opens on", START_HELP],
         Row::OpenMrs => [OPEN_MRS_LABEL, OPEN_MRS_HELP],
+        Row::Absences => [ABSENCES_LABEL, ABSENCES_HELP],
     };
     [label, help, english[0], english[1]]
         .iter()
@@ -208,7 +222,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
 pub(super) fn row_modified(g: &GuiApp, row: Row) -> bool {
     match row {
         Row::Language => g.language_draft != g.language,
-        Row::Theme | Row::UpdateCheck | Row::OpenMrs => false,
+        Row::Theme | Row::UpdateCheck | Row::OpenMrs | Row::Absences => false,
         Row::Persona => g.rail_draft.persona != g.rail.persona,
         Row::RailPages => {
             g.rail_draft.added != g.rail.added || g.rail_draft.removed != g.rail.removed

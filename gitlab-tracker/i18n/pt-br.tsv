@@ -2808,3 +2808,60 @@ rail	Portfolio	Portfólio
 @plural	{n} MR blocked|{n} MRs blocked	{n} MR bloqueada|{n} MRs bloqueadas
 @plural	{n} blocked|{n} blocked	{n} bloqueada|{n} bloqueadas
 @plural	{release} is {n} day late|{release} is {n} days late	{release} está {n} dia atrasada|{release} está {n} dias atrasada
+# Availability: who is away, and what waits on them
+	2 weeks	2 semanas
+	Absence added: {name}, {days}	Ausência adicionada: {name}, {days}
+	Absences added here	Ausências adicionadas aqui
+	Absences added here stay on this machine, for this project only.	As ausências adicionadas aqui ficam nesta máquina, só para este projeto.
+	Add an absence	Adicionar uma ausência
+	Added here	Adicionada aqui
+	Also knows these files: {names}	Também conhece estes arquivos: {names}
+	Availability	Disponibilidade
+	Availability: who is away, and what waits on them	Disponibilidade: quem está ausente e o que espera por essa pessoa
+	Away	Ausente
+	Away · back {day}	Ausente · volta {day}
+	Away · until {day}	Ausente · até {day}
+	Before the next dates	Antes das próximas datas
+	Changed by	Alterado por
+	Code knowledge is being read…	Lendo o conhecimento do código…
+	Code only someone away knows	Código que só alguém ausente conhece
+	Could learn it: {names}	Poderiam aprendê-lo: {names}
+	Deploy freeze	Congelamento de deploy
+	Folders one person knows in Code knowledge, that an open MR changes	Pastas que só uma pessoa conhece em Conhecimento do código e que um MR aberto altera
+	Milestones due	Marcos com prazo
+	No absence added yet.	Nenhuma ausência adicionada ainda.
+	No milestone due date and no freeze ahead.	Nenhum prazo de marco e nenhum congelamento pela frente.
+	No open MR changes code that only someone away knows.	Nenhum MR aberto altera código que só alguém ausente conhece.
+	No open MR in it	Nenhum MR aberto nele
+	No review waits on someone away in the period.	Nenhuma revisão espera alguém ausente no período.
+	Nobody else changed these files in 90 days	Ninguém mais alterou estes arquivos em 90 dias
+	Nobody yet: the people appear once the project's MRs are read.	Ninguém ainda: as pessoas aparecem quando os MRs do projeto forem lidos.
+	Only {name}, away {days}	Só {name}, ausente {days}
+	Opens the MR	Abre o MR
+	Pick a day	Escolher um dia
+	Reading the absences…	Lendo as ausências…
+	Remove the absence of {name}, {days}	Remover a ausência de {name}, {days}
+	Reviewer {name} is away {days}	O revisor {name} está ausente {days}
+	Reviews waiting on someone away	Revisões esperando alguém ausente
+	Settings › This project › Availability	Configurações › Este projeto › Disponibilidade
+	The people appear once the project's MRs are read.	As pessoas aparecem quando os MRs do projeto forem lidos.
+	The team's working days left, absences counted	Os dias úteis restantes do time, descontadas as ausências
+	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	Apertado: {waiting} dos seus {open} MRs abertos esperam alguém ausente ({names})
+	Until the milestone	Até o marco
+	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	De onde a página Disponibilidade deste projeto sabe quem está ausente. Só “ausente” e os dias são guardados, nunca um motivo.
+	Who	Quem
+	Who else knows their files, from Code knowledge	Quem mais conhece os arquivos, segundo Conhecimento do código
+	Who is away, and what waits on them	Quem está ausente e o que espera por essa pessoa
+	Who is away, and what waits on them meanwhile · only “away” and the days, never a reason	Quem está ausente e o que espera por essa pessoa enquanto isso · só “ausente” e os dias, nunca um motivo
+	Who of the project is away, and which days: kept on this machine, saved as you add them.	Quem do projeto está ausente e em quais dias: guardado nesta máquina assim que adicionado.
+	none in the period	nenhum no período
+	starts {day}	começa {day}
+	the people of this project: those active in its MRs over the last 90 days	as pessoas deste projeto: as ativas nos seus MRs nos últimos 90 dias
+	this project · kept on this machine	este projeto · guardado nesta máquina
+	waiting for {time}	esperando há {time}
+	{left} of {total} person-days left	restam {left} de {total} dias-pessoa
+	{milestone} due	prazo {milestone}
+rail	Away	Ausências
+@plural	Away · next {n} day|Away · next {n} days	Ausências · próximo {n} dia|Ausências · próximos {n} dias
+@plural	{n} open MR, waiting on nobody away|{n} open MRs, none waiting on someone away	{n} MR aberto, sem esperar ninguém ausente|{n} MRs abertos, nenhum espera alguém ausente
+@plural	{n} working day|{n} working days	{n} dia útil|{n} dias úteis

@@ -2808,3 +2808,60 @@ rail	Portfolio	组合
 @plural	{n} MR blocked|{n} MRs blocked	{n} 个 MR 被阻塞
 @plural	{n} blocked|{n} blocked	{n} 个阻塞
 @plural	{release} is {n} day late|{release} is {n} days late	{release} 已延期 {n} 天
+# Availability: who is away, and what waits on them
+	2 weeks	2 周
+	Absence added: {name}, {days}	已添加缺席：{name}，{days}
+	Absences added here	在此添加的缺席
+	Absences added here stay on this machine, for this project only.	在此添加的缺席仅保存在本机，且只用于本项目。
+	Add an absence	添加缺席
+	Added here	在此添加
+	Also knows these files: {names}	也熟悉这些文件：{names}
+	Availability	可用性
+	Availability: who is away, and what waits on them	可用性：谁不在，以及什么在等他们
+	Away	不在
+	Away · back {day}	不在 · {day} 返回
+	Away · until {day}	不在 · 直到 {day}
+	Before the next dates	下一个日期之前
+	Changed by	被以下 MR 修改
+	Code knowledge is being read…	正在读取代码熟悉度…
+	Code only someone away knows	只有缺席者熟悉的代码
+	Could learn it: {names}	可以学习它的人：{names}
+	Deploy freeze	部署冻结
+	Folders one person knows in Code knowledge, that an open MR changes	代码熟悉度中只有一人熟悉、且被打开的 MR 修改的文件夹
+	Milestones due	里程碑到期
+	No absence added yet.	尚未添加缺席。
+	No milestone due date and no freeze ahead.	前方没有里程碑到期日，也没有冻结。
+	No open MR changes code that only someone away knows.	没有打开的 MR 修改只有缺席者熟悉的代码。
+	No open MR in it	其中没有打开的 MR
+	No review waits on someone away in the period.	该期间没有评审在等待缺席者。
+	Nobody else changed these files in 90 days	90 天内没有其他人修改过这些文件
+	Nobody yet: the people appear once the project's MRs are read.	暂无人员：读取项目的 MR 后人员会出现。
+	Only {name}, away {days}	仅 {name}，{days} 不在
+	Opens the MR	打开该 MR
+	Pick a day	选择日期
+	Reading the absences…	正在读取缺席…
+	Remove the absence of {name}, {days}	移除 {name} 的缺席，{days}
+	Reviewer {name} is away {days}	评审人 {name} {days} 不在
+	Reviews waiting on someone away	等待缺席者的评审
+	Settings › This project › Availability	设置 › 本项目 › 可用性
+	The people appear once the project's MRs are read.	读取项目的 MR 后人员会出现。
+	The team's working days left, absences counted	团队剩余的工作日，已扣除缺席
+	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	紧张：其 {open} 个打开的 MR 中有 {waiting} 个在等待缺席者（{names}）
+	Until the milestone	直到里程碑
+	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	本项目的可用性页面从哪里得知谁不在。只保存“不在”和日期，从不保存原因。
+	Who	谁
+	Who else knows their files, from Code knowledge	还有谁熟悉这些文件（来自代码熟悉度）
+	Who is away, and what waits on them	谁不在，以及什么在等他们
+	Who is away, and what waits on them meanwhile · only “away” and the days, never a reason	谁不在，以及期间什么在等他们 · 只有“不在”和日期，从不记录原因
+	Who of the project is away, and which days: kept on this machine, saved as you add them.	项目中谁不在、哪些天：保存在本机，添加即保存。
+	none in the period	该期间没有
+	starts {day}	{day} 开始
+	the people of this project: those active in its MRs over the last 90 days	本项目的人员：过去 90 天在其 MR 中活跃的人
+	this project · kept on this machine	本项目 · 保存在本机
+	waiting for {time}	已等待 {time}
+	{left} of {total} person-days left	剩余 {left}/{total} 人日
+	{milestone} due	{milestone} 到期
+rail	Away	缺席
+@plural	Away · next {n} day|Away · next {n} days	缺席 · 未来 {n} 天
+@plural	{n} open MR, waiting on nobody away|{n} open MRs, none waiting on someone away	{n} 个打开的 MR，都不在等待缺席者
+@plural	{n} working day|{n} working days	{n} 个工作日
