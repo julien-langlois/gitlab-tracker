@@ -41,6 +41,7 @@ mod palette;
 mod person;
 mod persona;
 mod pipeline_timeline;
+mod portfolio;
 mod prefs;
 mod present;
 mod project_admin;
@@ -130,6 +131,8 @@ enum Page {
     Releases,
     /// MRs opened on another MR's branch.
     Stacks,
+    /// Every project open in a tab, side by side.
+    Portfolio,
 }
 
 /// An inspector section a shortcut brings into view.
@@ -257,6 +260,8 @@ struct GuiApp {
     standup: standup::Settings,
     /// The delivery note's choices, and when each branch was last delivered.
     delivery_note: delivery_note::State,
+    /// How the Portfolio sorts its projects.
+    portfolio_order: portfolio::Order,
     /// The milestone presented full screen, if any, and the presenter's notes.
     present: present::State,
     bell_open: bool,
@@ -450,6 +455,7 @@ impl GuiApp {
             export: export::State::default(),
             standup: standup::Settings::default(),
             delivery_note: delivery_note::State::default(),
+            portfolio_order: portfolio::Order::default(),
             present: present::State::default(),
             bell_open: false,
             compact: false,
@@ -630,6 +636,7 @@ impl eframe::App for GuiApp {
                 Ok("delivery") => self.open_page(Page::Delivery),
                 Ok("releases") => self.open_page(Page::Releases),
                 Ok("stacks") => self.open_page(Page::Stacks),
+                Ok("portfolio") => self.open_page(Page::Portfolio),
                 #[cfg(feature = "stats")]
                 Ok("stats") => self.open_page(Page::Stats),
                 // The bell's panel stays open (see `toasts`): the demo fills it.

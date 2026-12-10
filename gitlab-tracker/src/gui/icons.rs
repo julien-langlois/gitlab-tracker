@@ -62,6 +62,8 @@ pub enum Icon {
     Download,
     /// A price tag: the releases.
     Tag,
+    /// Four tiles: every project at a glance.
+    Grid,
     /// A snowflake: a deploy freeze.
     Snowflake,
     /// An "i" in a circle: Settings › About.
@@ -374,6 +376,14 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                 vec![p(4.5, 16.0), p(4.5, 20.0), p(19.5, 20.0), p(19.5, 16.0)],
                 stroke,
             ));
+        }
+        Icon::Grid => {
+            for (x, y) in [(3.5, 3.5), (13.0, 3.5), (3.5, 13.0), (13.0, 13.0)] {
+                painter.add(Shape::closed_line(
+                    vec![p(x, y), p(x + 7.5, y), p(x + 7.5, y + 7.5), p(x, y + 7.5)],
+                    stroke,
+                ));
+            }
         }
         Icon::Tag => {
             painter.add(Shape::closed_line(

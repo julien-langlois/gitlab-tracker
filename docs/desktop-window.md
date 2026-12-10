@@ -159,8 +159,8 @@ stays).
 | :--- | :--- | :--- |
 | Developer | Today, MRs, Journal, CI, Overlaps, Stacks | Today |
 | Tech lead | Today, MRs, Cockpit, Stats, Team, Journal, CI, Overlaps, Delivery, Stacks | Today |
-| Release manager | Today, MRs, Cockpit, Promote, Stats, Journal, Envs, CI, Plan, Delivery, Releases | Cockpit |
-| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery | Cockpit |
+| Release manager | Today, MRs, Cockpit, Promote, Stats, Journal, Envs, CI, Plan, Delivery, Releases, Portfolio | Cockpit |
+| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery, Portfolio | Portfolio (Cockpit with a single project open) |
 | Everything | every page | MRs |
 
 ![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
@@ -168,7 +168,7 @@ stays).
 **Groups.** The rail lists its pages in groups, a hairline between them: the
 pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
 (Journal, CI, Overlaps, Stacks), *Lead* (Team, Stats), *Release* (Promote,
-Envs, Plan, Releases, Delivery), *Manager* (Cockpit). A page sits in the group
+Envs, Plan, Releases, Delivery), *Manager* (Portfolio, Cockpit). A page sits in the group
 of the role it serves first; another persona that shows it shows it in the same
 place. Hovering a rule names the role.
 
@@ -415,6 +415,35 @@ merge day); its tooltip says how many, and when the stats count more, a banner
 over the table says so: "Merged this week: 12 of the 18 MRs are tracked here".
 
 ![Cockpit: where MRs wait, the counters, the attention and delivery cards](assets/desktop/cockpit.png)
+
+## Portfolio
+
+Every project open in a tab, side by side, for whoever looks after several:
+the one that needs attention most comes first (**Needs attention**), or the one
+whose next date is nearest (**Next date**), or the tabs' order (**Tab order**).
+
+Four figures sit on top: the projects open and how many need attention, what
+waits for you across them (reviews and fixes), the releases due in the next 14
+days (a late one named in red) and the next deploy freeze. Then a line per
+project: what needs attention, worst first (a branch red for several pipelines,
+a late release or one that may miss its date, blocked MRs, a freeze), the
+latest pipeline of its first tracked branch, its open and blocked MRs, what
+waits for you, the next release and what is left to merge, the version on its
+last tracked branch, the last delivery note, and its merges of the last six
+weeks. A project with no merge for three weeks says it is quiet. A click on a
+line opens that project's tab on the Cockpit.
+
+**Coming up** puts the next 14 days of every project on one lane each: the
+releases' due dates (green, amber when at risk, red when late) and the deploy
+freezes. **Copy as Markdown** copies the table, for a status mail or a chat.
+
+The page reads only what each tab already reads for its own pages (the MRs,
+the project's pipelines, deployments and freezes, kept for the refresh
+interval): no other call to GitLab. With a single project open it suggests
+opening another; the Engineering manager persona opens on it only from two
+projects up, on the Cockpit otherwise.
+
+![Portfolio: two projects side by side, the worst first, and their next two weeks](assets/desktop/portfolio.png)
 
 ## Promote
 

@@ -154,7 +154,7 @@ impl Model {
 /// before that deployment and are not on production yet (the last tracked
 /// branch, where releases are made). `None` without a release, or without a
 /// deployment.
-pub(super) fn version_of(
+pub(in crate::gui) fn version_of(
     app: &App,
     overview: &ProjectOverview,
     branch: &str,

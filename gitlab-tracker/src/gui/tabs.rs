@@ -396,6 +396,7 @@ impl GuiApp {
     pub(super) fn poll_tabs(&mut self, now: f64) {
         let mut show = None;
         let mut tokens = None;
+        let open = self.tabs.len();
         for index in 0..self.tabs.len() {
             let slot = &mut self.tabs[index];
             let SlotState::Loading { rx, show: wanted } = &slot.state else {
@@ -412,7 +413,8 @@ impl GuiApp {
                     // Its start page (Settings › Startup): where it was left,
                     // or the persona's, or the one always opened.
                     let left_off = self.left_off.remove(&(slot.url.clone(), slot.id.clone()));
-                    let opening = self.rail.opening_page(left_off.as_deref());
+                    let opening =
+                        persona::for_tabs(self.rail.opening_page(left_off.as_deref()), open);
                     tab.page = match prefs::page_of(opening) {
                         #[cfg(feature = "stats")]
                         Some(Page::Stats) => Page::MergeRequests,

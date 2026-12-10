@@ -2371,7 +2371,7 @@ saved view	Restore	恢复
 	My MRs, what breaks, what collides with mine, my stacked branches.	我的 MR、出错的内容、与我冲突的变更、我的堆叠分支。
 	The developer view, plus the team’s review load, the risks and the flow.	开发者视图，外加团队的评审负载、风险和交付流。
 	What goes out, where and when: promotions, pipelines, environments, releases, freezes.	发布什么、何处、何时：推进、流水线、环境、发布、冻结期。
-	The overview and what blocks the team. What waits on whom, never who works how much.	全局视图与阻塞团队的事项。谁在等谁，而不是谁工作了多少。
+	Every project at a glance, and what blocks the team. What waits on whom, never who works how much.	一眼看清每个项目，以及阻碍团队的事项。谁在等谁，绝不统计谁工作了多少。
 	Every page, as today. Hide the ones you never use later.	所有页面，与现在一样。之后可隐藏不用的页面。
 	In your rail · {n} of {total} pages	侧栏中 · {total} 个页面中的 {n} 个
 	Opens on {page}	启动时打开 {page}
@@ -2766,3 +2766,45 @@ action	Open	打开
 	Fold everything	全部折叠
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	编写、审查或批准过修改某目录内容的已合并 MR，即视为了解该目录。重点排查：只显示一到两人了解的目录及通往它们的路径，并自动展开。目录上的红色或琥珀色 +n：其中有一到两人了解的目录。展开状态按项目保存。
 	Only the MRs merged in the last {days} days are read: a folder changed less often does not show, and someone who knew it before is not counted.	只读取最近 {days} 天合并的 MR：修改较少的目录不会显示，之前了解它的人也不计入。
+# Portfolio: every open project side by side
+	Coming up · next {n} days	即将到来 · 未来 {n} 天
+	Copy as Markdown	复制为 Markdown
+	Every project open in a tab, side by side · a click opens its tab on the Cockpit	每个在标签页中打开的项目并排显示 · 点击即在驾驶舱中打开其标签页
+	Every project open in a tab, side by side: open another project in a tab to compare them	每个在标签页中打开的项目并排显示：在标签页中再打开一个项目即可比较
+	For you	待你处理
+	Freeze	冻结
+	Freeze until {day}	冻结至 {day}
+	Last delivery note	最近交付单
+	Merges · 6 weeks	合并 · 6 周
+	Next date	下一个日期
+	Next freeze	下次冻结
+	No release due and no freeze in the next {n} days.	未来 {n} 天内没有到期的发布，也没有冻结。
+	Nothing urgent	没有紧急事项
+	Opens its tab on the Cockpit	在驾驶舱中打开其标签页
+	Portfolio	项目组合
+	Portfolio copied as Markdown	项目组合已复制为 Markdown
+	Portfolio: every open project side by side	项目组合：所有打开的项目并排显示
+	Quiet: no merge for 3 weeks	平静：3 周没有合并
+	Releases in the next {n} days	未来 {n} 天的发布
+	Tab order	标签页顺序
+	What needs attention	需要关注的事项
+	failing	失败
+	no release planned	未计划发布
+	no tracked production branch	未跟踪生产分支
+	none in the next {n} days	未来 {n} 天内没有
+	none late	无延期
+	not read yet	尚未读取
+	passing	通过
+	releases' due dates and deploy freezes of every project, on one line	每个项目的发布到期日和部署冻结，一行显示
+	{branch} red since {mr}	{branch} 自 {mr} 起变红
+	{branch} · {day}	{branch} · {day}
+	{release} late	{release} 已延期
+	{release} may miss its date	{release} 可能赶不上日期
+rail	Portfolio	组合
+	Every open project side by side	所有打开的项目并排显示
+@plural	open in tabs · {n} needs attention|open in tabs · {n} need attention	在标签页中打开 · {n} 个需要关注
+@plural	reviews and fixes, in {n} project|reviews and fixes, in {n} projects	评审和修复，分布在 {n} 个项目
+@plural	{branch} red: {n} failed pipeline in a row|{branch} red: {n} failed pipelines in a row	{branch} 变红：连续 {n} 个流水线失败
+@plural	{n} MR blocked|{n} MRs blocked	{n} 个 MR 被阻塞
+@plural	{n} blocked|{n} blocked	{n} 个阻塞
+@plural	{release} is {n} day late|{release} is {n} days late	{release} 已延期 {n} 天

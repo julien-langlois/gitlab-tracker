@@ -2371,7 +2371,7 @@ saved view	Restore	Rétablir
 	My MRs, what breaks, what collides with mine, my stacked branches.	Mes MR, ce qui casse, ce qui entre en conflit avec les miennes, mes branches empilées.
 	The developer view, plus the team’s review load, the risks and the flow.	La vue développeur, plus la charge de relecture de l'équipe, les risques et le flux.
 	What goes out, where and when: promotions, pipelines, environments, releases, freezes.	Ce qui part, où et quand : promotions, pipelines, environnements, releases, gels.
-	The overview and what blocks the team. What waits on whom, never who works how much.	La vue d'ensemble et ce qui bloque l'équipe. Qui attend qui, jamais qui travaille combien.
+	Every project at a glance, and what blocks the team. What waits on whom, never who works how much.	Chaque projet d'un coup d'œil, et ce qui bloque l'équipe. Qui attend qui, jamais qui travaille combien.
 	Every page, as today. Hide the ones you never use later.	Toutes les pages, comme aujourd'hui. Masquez plus tard celles dont vous ne vous servez pas.
 	In your rail · {n} of {total} pages	Dans votre barre · {n} pages sur {total}
 	Opens on {page}	S'ouvre sur {page}
@@ -2766,3 +2766,45 @@ action	Open	Ouvrir
 	Fold everything	Tout replier
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Une personne connaît un dossier quand elle a écrit, relu ou approuvé une MR fusionnée qui y a modifié quelque chose. Où creuser : seulement les dossiers connus d'une ou deux personnes, et le chemin jusqu'à eux, déplié. Un +n rouge ou ambre sur un dossier : des dossiers à l'intérieur connus d'une ou deux personnes. Ce qui est déplié est gardé pour chaque projet.
 	Only the MRs merged in the last {days} days are read: a folder changed less often does not show, and someone who knew it before is not counted.	Seules les MR fusionnées ces {days} derniers jours sont lues : un dossier modifié moins souvent n'apparaît pas, et une personne qui le connaissait avant n'est pas comptée.
+# Portfolio: every open project side by side
+	Coming up · next {n} days	À venir · {n} prochains jours
+	Copy as Markdown	Copier en Markdown
+	Every project open in a tab, side by side · a click opens its tab on the Cockpit	Chaque projet ouvert dans un onglet, côte à côte · un clic ouvre son onglet sur le Cockpit
+	Every project open in a tab, side by side: open another project in a tab to compare them	Chaque projet ouvert dans un onglet, côte à côte : ouvrez un autre projet dans un onglet pour les comparer
+	For you	Pour vous
+	Freeze	Gel
+	Freeze until {day}	Gel jusqu'au {day}
+	Last delivery note	Dernier bon de livraison
+	Merges · 6 weeks	Fusions · 6 semaines
+	Next date	Prochaine date
+	Next freeze	Prochain gel
+	No release due and no freeze in the next {n} days.	Aucune release prévue et aucun gel dans les {n} prochains jours.
+	Nothing urgent	Rien d'urgent
+	Opens its tab on the Cockpit	Ouvre son onglet sur le Cockpit
+	Portfolio	Portefeuille
+	Portfolio copied as Markdown	Portefeuille copié en Markdown
+	Portfolio: every open project side by side	Portefeuille : chaque projet ouvert, côte à côte
+	Quiet: no merge for 3 weeks	Calme : aucune fusion depuis 3 semaines
+	Releases in the next {n} days	Releases dans les {n} prochains jours
+	Tab order	Ordre des onglets
+	What needs attention	Ce qui demande de l'attention
+	failing	en échec
+	no release planned	aucune release prévue
+	no tracked production branch	aucune branche de production suivie
+	none in the next {n} days	aucun dans les {n} prochains jours
+	none late	aucune en retard
+	not read yet	pas encore lu
+	passing	réussi
+	releases' due dates and deploy freezes of every project, on one line	échéances des releases et gels de déploiement de chaque projet, sur une ligne
+	{branch} red since {mr}	{branch} rouge depuis {mr}
+	{branch} · {day}	{branch} · {day}
+	{release} late	{release} en retard
+	{release} may miss its date	{release} risque de manquer sa date
+rail	Portfolio	Projets
+	Every open project side by side	Chaque projet ouvert, côte à côte
+@plural	open in tabs · {n} needs attention|open in tabs · {n} need attention	ouverts en onglets · {n} demande de l'attention|ouverts en onglets · {n} demandent de l'attention
+@plural	reviews and fixes, in {n} project|reviews and fixes, in {n} projects	relectures et corrections, dans {n} projet|relectures et corrections, dans {n} projets
+@plural	{branch} red: {n} failed pipeline in a row|{branch} red: {n} failed pipelines in a row	{branch} rouge : {n} pipeline en échec d'affilée|{branch} rouge : {n} pipelines en échec d'affilée
+@plural	{n} MR blocked|{n} MRs blocked	{n} MR bloquée|{n} MR bloquées
+@plural	{n} blocked|{n} blocked	{n} bloquée|{n} bloquées
+@plural	{release} is {n} day late|{release} is {n} days late	{release} a {n} jour de retard|{release} a {n} jours de retard

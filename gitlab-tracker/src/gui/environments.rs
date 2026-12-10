@@ -33,8 +33,8 @@ mod side_panel;
 use cards::*;
 use deployments::*;
 use matrix::*;
-pub(in crate::gui) use model::Model;
 use model::*;
+pub(in crate::gui) use model::{version_of, Model};
 pub use side_panel::*;
 
 /// The environments page's choices.

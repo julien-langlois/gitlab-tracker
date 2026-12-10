@@ -2371,7 +2371,7 @@ saved view	Restore	Restaurar
 	My MRs, what breaks, what collides with mine, my stacked branches.	Meus MRs, o que quebra, o que conflita com os meus, meus branches empilhados.
 	The developer view, plus the team’s review load, the risks and the flow.	A visão de desenvolvedor, mais a carga de revisão da equipe, os riscos e o fluxo.
 	What goes out, where and when: promotions, pipelines, environments, releases, freezes.	O que sai, onde e quando: promoções, pipelines, ambientes, releases, congelamentos.
-	The overview and what blocks the team. What waits on whom, never who works how much.	A visão geral e o que bloqueia a equipe. Quem espera por quem, nunca quem trabalha quanto.
+	Every project at a glance, and what blocks the team. What waits on whom, never who works how much.	Cada projeto num relance, e o que trava o time. Quem espera por quem, nunca quem trabalha quanto.
 	Every page, as today. Hide the ones you never use later.	Todas as páginas, como hoje. Oculte depois as que você não usa.
 	In your rail · {n} of {total} pages	Na sua barra · {n} de {total} páginas
 	Opens on {page}	Abre em {page}
@@ -2766,3 +2766,45 @@ action	Open	Abrir
 	Fold everything	Recolher tudo
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Alguém conhece uma pasta quando escreveu, revisou ou aprovou uma MR mesclada que alterou algo nela. Onde investigar: só as pastas que uma ou duas pessoas conhecem, e o caminho até elas, expandido. Um +n vermelho ou âmbar numa pasta: pastas dentro que uma ou duas pessoas conhecem. O que está expandido é guardado para cada projeto.
 	Only the MRs merged in the last {days} days are read: a folder changed less often does not show, and someone who knew it before is not counted.	Só as MRs mescladas nos últimos {days} dias são lidas: uma pasta alterada com menos frequência não aparece, e quem a conhecia antes não é contado.
+# Portfolio: every open project side by side
+	Coming up · next {n} days	Em breve · próximos {n} dias
+	Copy as Markdown	Copiar como Markdown
+	Every project open in a tab, side by side · a click opens its tab on the Cockpit	Cada projeto aberto numa aba, lado a lado · um clique abre a aba dele no Cockpit
+	Every project open in a tab, side by side: open another project in a tab to compare them	Cada projeto aberto numa aba, lado a lado: abra outro projeto numa aba para compará-los
+	For you	Para você
+	Freeze	Congelamento
+	Freeze until {day}	Congelamento até {day}
+	Last delivery note	Última nota de entrega
+	Merges · 6 weeks	Merges · 6 semanas
+	Next date	Próxima data
+	Next freeze	Próximo congelamento
+	No release due and no freeze in the next {n} days.	Nenhuma release prevista e nenhum congelamento nos próximos {n} dias.
+	Nothing urgent	Nada urgente
+	Opens its tab on the Cockpit	Abre a aba dele no Cockpit
+	Portfolio	Portfólio
+	Portfolio copied as Markdown	Portfólio copiado como Markdown
+	Portfolio: every open project side by side	Portfólio: cada projeto aberto, lado a lado
+	Quiet: no merge for 3 weeks	Tranquilo: nenhum merge há 3 semanas
+	Releases in the next {n} days	Releases nos próximos {n} dias
+	Tab order	Ordem das abas
+	What needs attention	O que precisa de atenção
+	failing	falhando
+	no release planned	nenhuma release prevista
+	no tracked production branch	nenhum branch de produção acompanhado
+	none in the next {n} days	nenhum nos próximos {n} dias
+	none late	nenhuma atrasada
+	not read yet	ainda não lido
+	passing	passando
+	releases' due dates and deploy freezes of every project, on one line	prazos das releases e congelamentos de deploy de cada projeto, numa linha
+	{branch} red since {mr}	{branch} vermelho desde {mr}
+	{branch} · {day}	{branch} · {day}
+	{release} late	{release} atrasada
+	{release} may miss its date	{release} pode perder a data
+rail	Portfolio	Portfólio
+	Every open project side by side	Cada projeto aberto, lado a lado
+@plural	open in tabs · {n} needs attention|open in tabs · {n} need attention	abertos em abas · {n} precisa de atenção|abertos em abas · {n} precisam de atenção
+@plural	reviews and fixes, in {n} project|reviews and fixes, in {n} projects	revisões e correções, em {n} projeto|revisões e correções, em {n} projetos
+@plural	{branch} red: {n} failed pipeline in a row|{branch} red: {n} failed pipelines in a row	{branch} vermelho: {n} pipeline com falha seguida|{branch} vermelho: {n} pipelines com falha seguidas
+@plural	{n} MR blocked|{n} MRs blocked	{n} MR bloqueada|{n} MRs bloqueadas
+@plural	{n} blocked|{n} blocked	{n} bloqueada|{n} bloqueadas
+@plural	{release} is {n} day late|{release} is {n} days late	{release} está {n} dia atrasada|{release} está {n} dias atrasada

@@ -114,6 +114,7 @@ pub(super) fn page_name(page: Page) -> &'static str {
         Page::Delivery => "delivery",
         Page::Releases => "releases",
         Page::Stacks => "stacks",
+        Page::Portfolio => "portfolio",
     }
 }
 
@@ -137,6 +138,7 @@ pub(super) fn page_of(key: &str) -> Option<Page> {
         "delivery" => Page::Delivery,
         "releases" => Page::Releases,
         "stacks" => Page::Stacks,
+        "portfolio" => Page::Portfolio,
         _ => return None,
     })
 }
@@ -184,7 +186,9 @@ fn group_name(group: GroupBy) -> &'static str {
 pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.rail = rail(prefs);
     g.rail_draft = g.rail.clone();
-    let opening = g.rail.opening_page(prefs.page.as_deref()).to_string();
+    let opening =
+        super::persona::for_tabs(g.rail.opening_page(prefs.page.as_deref()), prefs.tabs.len())
+            .to_string();
     // The stats open through their action once the window runs.
     g.page = match page_of(&opening) {
         #[cfg(feature = "stats")]

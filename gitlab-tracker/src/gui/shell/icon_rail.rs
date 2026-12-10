@@ -80,6 +80,12 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         tl("Merge requests"),
                     ),
                     (Page::Cockpit, Icon::Cockpit, tl("Cockpit"), tl("Cockpit")),
+                    (
+                        Page::Portfolio,
+                        Icon::Grid,
+                        crate::i18n::tc("rail", "Portfolio"),
+                        tl("Portfolio: every open project side by side"),
+                    ),
                 ];
                 if g.app.branches.len() >= 2 {
                     items.push((
@@ -455,6 +461,7 @@ pub(super) fn items_label(page: Page) -> &'static str {
         Page::Delivery => tl("Delivery"),
         Page::Releases => tl("Releases"),
         Page::Stacks => tl("Stacked MRs"),
+        Page::Portfolio => tl("Portfolio"),
     }
 }
 

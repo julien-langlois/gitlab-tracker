@@ -30,6 +30,7 @@ pub const PAGES: &[&str] = &[
     "milestones",
     "releases",
     "delivery",
+    "portfolio",
     "cockpit",
 ];
 
@@ -53,7 +54,7 @@ pub const GROUPS: &[(Option<Persona>, &[&str])] = &[
             "delivery",
         ],
     ),
-    (Some(Persona::EngineeringManager), &["cockpit"]),
+    (Some(Persona::EngineeringManager), &["portfolio", "cockpit"]),
 ];
 
 /// The index in [`GROUPS`] of the group `key` belongs to (the first, for an
@@ -63,6 +64,19 @@ pub fn group_of(key: &str) -> usize {
         .iter()
         .position(|(_, pages)| pages.contains(&key))
         .unwrap_or(0)
+}
+
+/// The Portfolio's page: a start page only with two projects open or more.
+pub const PORTFOLIO: &str = "portfolio";
+
+/// `page`, unless it is the Portfolio with fewer than two projects `open`:
+/// the Cockpit then, one project being no portfolio.
+pub fn for_tabs(page: &str, open: usize) -> &str {
+    if page == PORTFOLIO && open < 2 {
+        "cockpit"
+    } else {
+        page
+    }
 }
 
 /// The ticket tracker's page shows while one is linked, whatever the persona.
@@ -86,6 +100,7 @@ pub fn page_label(key: &str) -> &'static str {
         "delivery" => tc("rail", "Delivery"),
         "releases" => tc("rail", "Releases"),
         "stacks" => tc("rail", "Stacks"),
+        "portfolio" => tc("rail", "Portfolio"),
         _ => "",
     }
 }
@@ -108,6 +123,7 @@ pub fn page_about(key: &str) -> &'static str {
         "delivery" => "Flow: lead time, deploys, failures",
         "releases" => "Draft release notes",
         "stacks" => "Stacked MRs",
+        "portfolio" => "Every open project side by side",
         _ => "",
     })
 }
@@ -187,7 +203,7 @@ impl Persona {
                 "What goes out, where and when: promotions, pipelines, environments, releases, freezes."
             }
             Persona::EngineeringManager => {
-                "The overview and what blocks the team. What waits on whom, never who works how much."
+                "Every project at a glance, and what blocks the team. What waits on whom, never who works how much."
             }
             Persona::Everything => "Every page, as today. Hide the ones you never use later.",
         })
@@ -213,6 +229,7 @@ impl Persona {
                 "milestones",
                 "delivery",
                 "releases",
+                "portfolio",
             ],
             Persona::EngineeringManager => &[
                 "today",
@@ -223,6 +240,7 @@ impl Persona {
                 "journal",
                 "milestones",
                 "delivery",
+                "portfolio",
             ],
             Persona::Everything => &[
                 "today",
@@ -239,6 +257,7 @@ impl Persona {
                 "delivery",
                 "releases",
                 "stacks",
+                "portfolio",
             ],
         }
     }
@@ -247,7 +266,8 @@ impl Persona {
     pub fn start(self) -> &'static str {
         match self {
             Persona::Developer | Persona::TechLead => "today",
-            Persona::ReleaseManager | Persona::EngineeringManager => "cockpit",
+            Persona::ReleaseManager => "cockpit",
+            Persona::EngineeringManager => PORTFOLIO,
             Persona::Everything => "mrs",
         }
     }
