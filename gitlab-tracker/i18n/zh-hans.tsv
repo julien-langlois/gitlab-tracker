@@ -2757,3 +2757,4 @@ action	Open	打开
 	Where to dig	重点排查
 	Fold everything	全部折叠
 	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	编写、审查或批准过修改某目录内容的已合并 MR，即视为了解该目录。重点排查：只显示一到两人了解的目录及通往它们的路径，并自动展开。目录上的红色或琥珀色 +n：其中有一到两人了解的目录。展开状态按项目保存。
+	Only the MRs merged in the last {days} days are read: a folder changed less often does not show, and someone who knew it before is not counted.	只读取最近 {days} 天合并的 MR：修改较少的目录不会显示，之前了解它的人也不计入。

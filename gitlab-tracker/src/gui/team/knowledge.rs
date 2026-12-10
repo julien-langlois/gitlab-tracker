@@ -290,6 +290,8 @@ pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
                     );
                 }
             });
+            ui.add_space(8.0);
+            period_note(ui, &theme);
             ui.add_space(10.0);
             header_row(ui, &theme);
             if list.is_empty() {
@@ -336,6 +338,29 @@ pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
         }
         save(g);
     }
+}
+
+/// What the period leaves out: said once, calmly, above the folders.
+fn period_note(ui: &mut Ui, theme: &Theme) {
+    let days = crate::owners::HISTORY_DAYS.to_string();
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let (icon, _) = ui.allocate_exact_size(Vec2::splat(14.0), Sense::hover());
+        crate::gui::icons::paint(ui.painter(), icon, Icon::Info, theme.palette.text_muted);
+        ui.add(
+            egui::Label::new(
+                muted(
+                    theme,
+                    tf(
+                        "Only the MRs merged in the last {days} days are read: a folder changed less often does not show, and someone who knew it before is not counted.",
+                        &[("days", &days)],
+                    ),
+                )
+                .size(theme.text_size - 1.5),
+            )
+            .wrap(),
+        );
+    });
 }
 
 /// The columns' positions in a row's rectangle: folder, MRs, people, owners, risk.

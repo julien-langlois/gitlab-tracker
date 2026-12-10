@@ -643,8 +643,10 @@ The picked folder shows who knows it and their `CODEOWNERS` owners (an owner
 who did not work on it is pointed out). It also shows who could review its next
 MRs, taken from the people who know the code around it; without a `CODEOWNERS`
 owner, it gives a line to start the file from. It reads the same history and
-`CODEOWNERS` as the reviewer suggestions, with no call of its own. It is never
-a ranking of people.
+`CODEOWNERS` as the reviewer suggestions, with no call of its own, and says so
+above the folders: only the last 90 days are read, so a folder changed less
+often does not show, and someone who knew it before is not counted. It is
+never a ranking of people.
 
 ![Team › Code knowledge: folders by how many people know them](assets/desktop/code-knowledge.png)
 
