@@ -275,7 +275,22 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
     match section.key {
         "Pages" => pages_page(g, ui),
         "Startup" => startup_page(g, ui),
-        super::super::availability::SETTINGS_TAB => super::settings_availability::page(g, ui),
+        super::super::availability::SETTINGS_TAB => {
+            super::settings_availability::page(g, ui);
+            let rows: Vec<Row> = section
+                .rows
+                .iter()
+                .copied()
+                .filter(|r| matches!(r, Row::Item(_)))
+                .collect();
+            if !rows.is_empty() {
+                ui.add_space(18.0);
+                ui.label(semibold(tl("Read from GitLab"), theme.text_size - 0.5));
+                ui.add_space(6.0);
+                card(ui, &theme, |ui| setting_rows(g, ui, &rows));
+                super::settings_availability::status_line(g, ui);
+            }
+        }
         _ => {
             let rows = section.rows.clone();
             card(ui, &theme, |ui| setting_rows(g, ui, &rows));

@@ -2865,3 +2865,14 @@ rail	Away	Absences
 @plural	Away · next {n} day|Away · next {n} days	Absences · {n} prochain jour|Absences · {n} prochains jours
 @plural	{n} open MR, waiting on nobody away|{n} open MRs, none waiting on someone away	{n} MR ouverte, qui n'attend personne d'absent|{n} MR ouvertes, aucune n'attend une personne absente
 @plural	{n} working day|{n} working days	{n} jour ouvré|{n} jours ouvrés
+	GitLab status	Statut GitLab
+	From their GitLab status	D'après son statut GitLab
+	Read from GitLab	Lu depuis GitLab
+	Reading the GitLab statuses…	Lecture des statuts GitLab…
+	The token may not read statuses (Status, in the token's User tab): this source is skipped, the rest works.	Le jeton ne peut pas lire les statuts (Status, onglet User du jeton) : cette source est ignorée, le reste fonctionne.
+	Read {n} min ago	Lu il y a {n} min
+	Read the members' GitLab status	Lire le statut GitLab des membres
+	Words that mean away	Mots qui signifient absent
+	In a GitLab status message, separated by commas, any case.	Dans un message de statut GitLab, séparés par des virgules, sans tenir compte de la casse.
+	“Busy”, or a status that says away (a palm tree or a plane, or a message with one of the words below), until it clears. Read every 30 minutes, only for the people of this project. If the token may not read statuses, this source is skipped.	« Occupé », ou un statut qui dit absent (un palmier ou un avion, ou un message avec l'un des mots ci-dessous), jusqu'à ce qu'il s'efface. Lu toutes les 30 minutes, seulement pour les personnes de ce projet. Si le jeton ne peut pas lire les statuts, cette source est ignorée.
+@plural	{n} status says away|{n} statuses say away	{n} statut dit absent|{n} statuts disent absent

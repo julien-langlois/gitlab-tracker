@@ -441,6 +441,65 @@ fn release_note_tickets_setting() -> ProjectSettingDef {
     }
 }
 
+fn gitlab_status_setting() -> ProjectSettingDef {
+    ProjectSettingDef {
+        id: "availability.gitlab_status",
+        section: "Availability",
+        label: "Read the members' GitLab status",
+        help: "“Busy”, or a status that says away (a palm tree or a plane, or a message \
+               with one of the words below), until it clears. Read every 30 minutes, \
+               only for the people of this project. If the token may not read \
+               statuses, this source is skipped.",
+        priority: 320,
+        kind: ProjectSettingKind::Bool,
+        default_value: ProjectSettingValue::Bool(true),
+        read: |project| read_bool(project, "gitlab_status_absences", true),
+        write: |project, value| {
+            // On is the default: not written.
+            match value {
+                ProjectSettingValue::Bool(false) => {
+                    project.insert("gitlab_status_absences".into(), toml::Value::Boolean(false));
+                }
+                _ => {
+                    project.remove("gitlab_status_absences");
+                }
+            }
+        },
+    }
+}
+
+fn away_words_setting() -> ProjectSettingDef {
+    ProjectSettingDef {
+        id: "availability.away_words",
+        section: "Availability",
+        label: "Words that mean away",
+        help: "In a GitLab status message, separated by commas, any case.",
+        priority: 321,
+        kind: ProjectSettingKind::Text,
+        default_value: ProjectSettingValue::Text(crate::config::DEFAULT_AWAY_WORDS.into()),
+        read: |project| {
+            ProjectSettingValue::Text(
+                project
+                    .get("away_words")
+                    .and_then(toml::Value::as_str)
+                    .unwrap_or(crate::config::DEFAULT_AWAY_WORDS)
+                    .to_string(),
+            )
+        },
+        write: |project, value| {
+            let ProjectSettingValue::Text(text) = value else {
+                return;
+            };
+            let text = text.trim();
+            if text == crate::config::DEFAULT_AWAY_WORDS {
+                project.remove("away_words");
+            } else {
+                project.insert("away_words".into(), toml::Value::String(text.into()));
+            }
+        },
+    }
+}
+
 fn freeze_periods_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "delivery.freeze_periods",
@@ -479,6 +538,8 @@ fn freeze_periods_setting() -> ProjectSettingDef {
 inventory::submit!(ProjectSettingFactory(hotfix_branches_setting));
 inventory::submit!(ProjectSettingFactory(freeze_periods_setting));
 inventory::submit!(ProjectSettingFactory(release_note_tickets_setting));
+inventory::submit!(ProjectSettingFactory(gitlab_status_setting));
+inventory::submit!(ProjectSettingFactory(away_words_setting));
 inventory::submit!(ProjectSettingFactory(signed_enforce_setting));
 inventory::submit!(ProjectSettingFactory(signed_rebase_setting));
 inventory::submit!(ProjectSettingFactory(signed_patch_setting));

@@ -98,7 +98,7 @@ Building from source on Linux needs the D-Bus and OpenSSL headers, for the OS ke
 `gitlab-tracker` only reads. Create a [fine-grained personal access token](https://docs.gitlab.com/auth/tokens/fine_grained_access_tokens/) (GitLab 19.2+) limited to the projects you track, and give **Read** — nothing else — to:
 
 * **Group and project** tab: Deployment, Freeze Period, Job, Merge Train, Pipeline Schedule, Pipeline, Label, Work Item, Event, Project, Release, Commit, Merge Request, Repository, Repository Tag.
-* **User** tab *(optional)*: User — or set `gitlab_username` in `projects.toml` instead.
+* **User** tab *(optional)*: User — or set `gitlab_username` in `projects.toml` instead —, and Status, for the GitLab statuses on the Availability page.
 
 Step-by-step creation, what each permission is used for, a script to check the token, replacing it and older GitLab versions: **[docs/gitlab-token.md](docs/gitlab-token.md)**.
 

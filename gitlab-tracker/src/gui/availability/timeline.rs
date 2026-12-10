@@ -32,7 +32,9 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                     .size(theme.text_size - 1.5),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    legend(ui, theme, tl("Added here"), theme.tones.blue.fg.gamma_multiply(0.55));
+                    legend(ui, theme, tl("GitLab status"), tone_of(theme, Source::Gitlab).fg.gamma_multiply(0.55));
+                    ui.add_space(8.0);
+                    legend(ui, theme, tl("Added here"), tone_of(theme, Source::Here).fg.gamma_multiply(0.55));
                 });
             });
             ui.add_space(10.0);
@@ -84,6 +86,14 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
             dates(ui, theme, model, today, day_width, false);
             dates(ui, theme, model, today, day_width, true);
         });
+}
+
+/// The tone of an absence, by where it comes from.
+fn tone_of(theme: &Theme, source: Source) -> bevel_theme::Tone {
+    match source {
+        Source::Here => theme.tones.blue,
+        Source::Gitlab => theme.tones.teal,
+    }
 }
 
 /// A legend's swatch and words.
@@ -150,7 +160,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
             egui::pos2(left + 1.0, rect.top() + 5.0),
             egui::pos2(right - 1.0, rect.bottom() - 5.0),
         );
-        let tone = theme.tones.blue;
+        let tone = tone_of(theme, away.source);
         ui.painter()
             .rect_filled(bar, CornerRadius::same(5), tone.bg);
         let back = (away.last + Duration::days(1))
@@ -189,7 +199,10 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
                 .title(&line.name)
                 .text(days_text(away.first, away.last))
                 .text(text.as_str())
-                .text(tl("Added here")),
+                .text(match away.source {
+                    Source::Here => tl("Added here"),
+                    Source::Gitlab => tl("From their GitLab status"),
+                }),
         );
     }
 }

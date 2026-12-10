@@ -103,6 +103,18 @@ pub struct ProjectEntry {
     /// linked (`[Feature #123](…) - Title (!42)`). Absent: off.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub release_note_tickets: Option<bool>,
+    /// The Availability page reads the people's GitLab status (busy, or a
+    /// status that says away). Absent: on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub gitlab_status_absences: Option<bool>,
+    /// Words that make a GitLab status message mean "away", separated by
+    /// commas, any case. Absent: [`crate::config::DEFAULT_AWAY_WORDS`].
+    ///
+    /// ```toml
+    /// away_words = "OOO, away, vacation, congés"
+    /// ```
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub away_words: Option<String>,
     /// Deploy freezes declared in the app, used when GitLab has none for the
     /// project: a start cron, `->`, an end cron and an optional IANA zone (the
     /// machine's when left out), several separated by `;`.

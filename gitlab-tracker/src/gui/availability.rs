@@ -38,6 +38,110 @@ pub struct State {
     /// By (GitLab URL, project id).
     absences: HashMap<(String, String), Fetch<Vec<Away>>>,
     pub form: Form,
+    /// The people's GitLab statuses, by project, and when they were asked.
+    statuses: HashMap<(String, String), (std::time::Instant, Fetch<StatusRead>)>,
+}
+
+/// How often the people's GitLab statuses are read again.
+const STATUSES_EVERY: std::time::Duration = std::time::Duration::from_secs(30 * 60);
+
+pub use gitlab_tracker_gitlab::gitlab::StatusRead;
+
+/// How the GitLab statuses were read, for Settings: `None` when the source is
+/// off or not read yet.
+pub fn statuses_read(g: &GuiApp) -> Option<(std::time::Instant, &StatusRead)> {
+    match g.availability.statuses.get(&key(&g.app)) {
+        Some((at, Fetch::Ready(read))) => Some((*at, read)),
+        _ => None,
+    }
+}
+
+/// The absences the people's GitLab statuses tell, read again every half
+/// hour (the demo's are canned). Empty while read, or with the source off.
+fn status_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away> {
+    if !g.app.config.gitlab_status_absences {
+        g.availability.statuses.remove(&key(&g.app));
+        return Vec::new();
+    }
+    let now = Utc::now();
+    let people = g.memo.team.get(&g.app.project_id, (90, false), || {
+        super::team::analyze(&g.app, now, 90, false)
+    });
+    let logins: Vec<String> = people
+        .people
+        .iter()
+        .map(|p| p.login.clone())
+        .filter(|l| !gitlab_tracker_gitlab::is_bot(l))
+        .collect();
+    let stale = match g.availability.statuses.get(&key(&g.app)) {
+        None => true,
+        Some((_, Fetch::Loading(_))) => false,
+        Some((at, _)) => at.elapsed() > STATUSES_EVERY,
+    };
+    if stale && !logins.is_empty() {
+        let fetch = if g.app.read_only {
+            Fetch::Ready(demo_statuses(&logins))
+        } else {
+            let base = g.app.base_url.clone();
+            let token = g.app.token.clone();
+            Fetch::spawn(ctx, async move {
+                let read =
+                    gitlab_tracker_gitlab::gitlab::user_statuses(&base, token.as_str(), &logins)
+                        .await;
+                if read == StatusRead::Refused {
+                    tracing::info!(
+                        "the token may not read the people's GitLab status: Availability skips it"
+                    );
+                }
+                Ok::<_, std::convert::Infallible>(read)
+            })
+        };
+        g.availability
+            .statuses
+            .insert(key(&g.app), (std::time::Instant::now(), fetch));
+    }
+    let Some((_, fetch)) = g.availability.statuses.get_mut(&key(&g.app)) else {
+        return Vec::new();
+    };
+    fetch.poll();
+    let today = chrono::Local::now().date_naive();
+    match fetch {
+        Fetch::Ready(StatusRead::Read(read)) => read
+            .iter()
+            .filter_map(|(login, status)| {
+                away_of_status(login, status, &g.app.config.away_words, today)
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+/// The demo's statuses: the last person away on holiday until the day after
+/// tomorrow, the others with none.
+fn demo_statuses(logins: &[String]) -> StatusRead {
+    let clears = (chrono::Local::now().date_naive() + Duration::days(3))
+        .and_hms_opt(0, 0, 0)
+        .and_then(|d| d.and_local_timezone(chrono::Local).single())
+        .map(|d| d.to_rfc3339());
+    StatusRead::Read(
+        logins
+            .iter()
+            .enumerate()
+            .map(|(i, login)| {
+                let status = if i + 1 == logins.len() {
+                    gitlab_tracker_gitlab::gitlab::UserStatus {
+                        emoji: Some("palm_tree".into()),
+                        availability: Some("busy".into()),
+                        message: Some("Back soon".into()),
+                        clear_status_at: clears.clone(),
+                    }
+                } else {
+                    gitlab_tracker_gitlab::gitlab::UserStatus::default()
+                };
+                (login.clone(), status)
+            })
+            .collect(),
+    )
 }
 
 /// Settings › Availability's form: who (an index in the people) and the days.
@@ -67,13 +171,25 @@ pub fn absences(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<Away>> {
         }
     });
     fetch.poll();
-    match fetch {
-        Fetch::Ready(list) => Some(list.clone()),
+    let mut list = match fetch {
+        Fetch::Ready(list) => list.clone(),
         Fetch::Failed(e) => {
             tracing::warn!("absences not read: {e}");
-            Some(Vec::new())
+            Vec::new()
         }
-        Fetch::Loading(_) => None,
+        Fetch::Loading(_) => return None,
+    };
+    list.extend(status_absences(g, ctx));
+    list.sort_by(|a, b| (a.first, &a.login, a.source).cmp(&(b.first, &b.login, b.source)));
+    Some(list)
+}
+
+/// How many absences were added by hand to the shown project (for the tests).
+#[cfg(test)]
+pub fn absences_here(g: &GuiApp) -> usize {
+    match g.availability.absences.get(&key(&g.app)) {
+        Some(Fetch::Ready(list)) => list.iter().filter(|a| a.source == Source::Here).count(),
+        _ => 0,
     }
 }
 

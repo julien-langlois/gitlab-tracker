@@ -76,10 +76,15 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
             }),
         }
     }
-    sections.push(Section {
-        key: super::super::availability::SETTINGS_TAB,
-        rows: vec![Row::Absences],
-    });
+    // The absences added by hand first, over the sources' settings.
+    let availability = super::super::availability::SETTINGS_TAB;
+    match sections.iter_mut().find(|s| s.key == availability) {
+        Some(section) => section.rows.insert(0, Row::Absences),
+        None => sections.push(Section {
+            key: availability,
+            rows: vec![Row::Absences],
+        }),
+    }
     // The project's own first; the plug-ins' (statistics…) last.
     const ORDER: &[&str] = &[
         "Interface",

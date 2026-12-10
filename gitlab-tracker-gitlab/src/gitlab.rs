@@ -22,6 +22,7 @@ mod on_demand;
 mod pages;
 mod pipelines;
 mod review;
+mod user_status;
 
 pub use branch_scan::*;
 pub use context::*;
@@ -34,6 +35,7 @@ pub use on_demand::*;
 pub use pages::*;
 use pipelines::*;
 use review::*;
+pub use user_status::*;
 
 /// Why fetching a MR from GitLab failed. Its message is what the Inspector shows
 /// (`MrStatus::Error`), so each variant embeds the underlying detail.

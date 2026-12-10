@@ -119,3 +119,74 @@ async fn someone_with_an_absence_but_no_mr_still_gets_a_line() {
     assert_eq!(model.lines[0].away.len(), 1);
     assert!(model.reviews.is_empty() && model.lonely.is_empty() && model.dues.is_empty());
 }
+
+#[test]
+fn a_status_says_away_when_busy_on_holiday_or_in_words_and_only_until_it_clears() {
+    use gitlab_tracker_gitlab::gitlab::UserStatus;
+    let today = day("2026-12-10");
+    let words = crate::config::DEFAULT_AWAY_WORDS;
+    let status = |emoji: Option<&str>,
+                  availability: Option<&str>,
+                  message: Option<&str>,
+                  clears: Option<&str>| UserStatus {
+        emoji: emoji.map(String::from),
+        availability: availability.map(String::from),
+        message: message.map(String::from),
+        clear_status_at: clears.map(String::from),
+    };
+    // Nothing set, or a mood: not away.
+    assert_eq!(
+        away_of_status("a", &UserStatus::default(), words, today),
+        None
+    );
+    assert_eq!(
+        away_of_status(
+            "a",
+            &status(
+                Some("coffee"),
+                Some("not_set"),
+                Some("Deep in invoices"),
+                None
+            ),
+            words,
+            today
+        ),
+        None
+    );
+    // Busy, a palm tree, or "OOO" in the message (any case): away, today only
+    // without a clear date.
+    for s in [
+        status(None, Some("busy"), None, None),
+        status(Some("palm_tree"), None, None, None),
+        status(None, None, Some("ooo until Monday"), None),
+    ] {
+        let away = away_of_status("a", &s, words, today).expect("away");
+        assert_eq!(
+            (away.first, away.last, away.source),
+            (today, today, Source::Gitlab)
+        );
+    }
+    // Words of the project's own.
+    assert!(away_of_status("a", &status(None, None, Some("En RTT"), None), "rtt", today).is_some());
+    // Until the day before it clears at midnight; a past date is today.
+    let midnight = (day("2026-12-14").and_hms_opt(0, 0, 0).unwrap())
+        .and_local_timezone(chrono::Local)
+        .unwrap()
+        .to_rfc3339();
+    let away = away_of_status(
+        "a",
+        &status(None, Some("busy"), None, Some(&midnight)),
+        words,
+        today,
+    )
+    .unwrap();
+    assert_eq!(away.last, day("2026-12-13"));
+    let away = away_of_status(
+        "a",
+        &status(None, Some("busy"), None, Some("2026-01-01T10:00:00Z")),
+        words,
+        today,
+    )
+    .unwrap();
+    assert_eq!(away.last, today);
+}

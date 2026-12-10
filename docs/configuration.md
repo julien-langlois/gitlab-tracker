@@ -73,6 +73,14 @@ hotfix_branches = "hotfix/*"
 # MRs without a ticket keep the plain line. Default: false. Editable with [,].
 release_note_tickets = false
 
+# The Availability page reads the GitLab status of the project's people: "Busy", or
+# a status that says away (a palm tree or a plane, or a message with one of the
+# away_words, any case), until it clears. Read every 30 minutes; skipped when the
+# token may not read statuses (Status, in the token's User tab). Only the days are
+# kept, never the message. Default: true. Editable with [,] (Availability).
+gitlab_status_absences = true
+away_words = "OOO, out of office, away, vacation, holiday, congés, vacances, absent"
+
 # Deploy freezes, for a project that declares none in GitLab (Settings › CI/CD ›
 # Deploy freezes, which win when there are some): a start cron, "->", an end cron
 # and an IANA time zone (this machine's when left out), several separated by ";".

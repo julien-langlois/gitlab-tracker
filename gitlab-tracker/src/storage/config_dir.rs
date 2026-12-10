@@ -97,6 +97,8 @@ pub(super) fn apply_env_overrides_with_prefix(config: AppConfig, prefix: &str) -
             gitlab_username: config.gitlab_username,
             hotfix_branches: config.hotfix_branches,
             release_note_tickets: config.release_note_tickets,
+            gitlab_status_absences: config.gitlab_status_absences,
+            away_words: config.away_words,
             freeze_periods: config.freeze_periods,
             signed_commits: config.signed_commits,
             ..overridden

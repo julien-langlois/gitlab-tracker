@@ -430,6 +430,43 @@ async fn settings_sync_picks_how_mrs_come_in_and_tracks_the_open_ones() {
     });
 }
 
+/// Settings › Availability: the absences added, each with its Remove, the
+/// form, then the GitLab status source and what its last read found (the
+/// demo's statuses: one says away).
+#[tokio::test(flavor = "multi_thread")]
+async fn settings_availability_lists_the_absences_and_says_what_the_statuses_tell() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.app.input_mode = crate::app::InputMode::Settings;
+            g.settings_tab = super::availability::SETTINGS_TAB.into();
+        }
+        harness.run_steps(6);
+        let read = format!(
+            "{} · {}",
+            crate::i18n::tf("Read {n} min ago", &[("n", "0")]),
+            crate::i18n::tn(1, "{n} status says away", "{n} statuses say away"),
+        );
+        harness.get(by().label(&read));
+        let here =
+            |h: &egui_kittest::Harness<'_, GuiApp>| super::availability::absences_here(h.state());
+        let before = here(&harness);
+        assert!(before >= 4, "{before}");
+        harness
+            .get_all(by().role(Role::Button).label(crate::i18n::tl("Remove")))
+            .next()
+            .expect("a Remove per absence")
+            .click();
+        harness.run_steps(4);
+        assert_eq!(here(&harness), before - 1);
+    });
+}
+
 /// Settings › About: reached from its entry at the foot of the settings' side,
 /// drawn in both themes; "Copy details" says it copied.
 #[tokio::test(flavor = "multi_thread")]

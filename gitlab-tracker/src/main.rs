@@ -206,6 +206,12 @@ fn apply_project_overrides(config: &mut config::AppConfig, project: &ProjectEntr
     if let Some(tickets) = project.release_note_tickets {
         config.release_note_tickets = tickets;
     }
+    if let Some(on) = project.gitlab_status_absences {
+        config.gitlab_status_absences = on;
+    }
+    if let Some(words) = &project.away_words {
+        config.away_words = words.clone();
+    }
     if let Some(periods) = &project.freeze_periods {
         config.freeze_periods = periods.clone();
     }

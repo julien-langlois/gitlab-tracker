@@ -5,6 +5,7 @@ mod batching;
 mod pipelines;
 mod reading;
 mod review;
+mod user_status;
 
 fn ctx(base_url: &str) -> FetchContext {
     FetchContext {
@@ -19,6 +20,8 @@ fn ctx(base_url: &str) -> FetchContext {
 pub const NOT_FOUND: &str = "<404>";
 /// What a route returns for a 500.
 pub const SERVER_ERROR: &str = "<500>";
+/// What a route returns for a 403 (the token may not read it).
+pub const FORBIDDEN: &str = "<403>";
 
 /// A stand-in GitLab answering every request through `route(path, body)`, and
 /// recording the paths it was asked for. A [`NOT_FOUND`] body answers 404, a
@@ -70,6 +73,7 @@ pub async fn fake_gitlab(
                 let (status, body) = match body.as_str() {
                     NOT_FOUND => ("404 Not Found", "{}".to_string()),
                     SERVER_ERROR => ("500 Internal Server Error", "{}".to_string()),
+                    FORBIDDEN => ("403 Forbidden", "{}".to_string()),
                     _ => ("200 OK", body),
                 };
                 let response = format!(

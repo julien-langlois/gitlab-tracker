@@ -207,3 +207,41 @@ pub(super) fn page(g: &mut GuiApp, ui: &mut Ui) {
         }
     }
 }
+
+/// Under the GitLab status settings: when the statuses were read and how many
+/// say away, or that the token may not read them.
+pub(super) fn status_line(g: &GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    if !g.app.config.gitlab_status_absences {
+        return;
+    }
+    let (text, color) = match availability::statuses_read(g) {
+        None => (tl("Reading the GitLab statuses…").to_string(), theme.palette.text_muted),
+        Some((_, availability::StatusRead::Refused)) => (
+            tl("The token may not read statuses (Status, in the token's User tab): this source is skipped, the rest works.")
+                .to_string(),
+            theme.tones.amber.fg,
+        ),
+        Some((at, availability::StatusRead::Read(read))) => {
+            let today = chrono::Local::now().date_naive();
+            let away = read
+                .iter()
+                .filter(|(login, status)| {
+                    availability::away_of_status(login, status, &g.app.config.away_words, today)
+                        .is_some()
+                })
+                .count();
+            let minutes = (at.elapsed().as_secs() / 60).to_string();
+            (
+                format!(
+                    "{} · {}",
+                    tf("Read {n} min ago", &[("n", &minutes)]),
+                    tn(away as u64, "{n} status says away", "{n} statuses say away"),
+                ),
+                theme.tones.green.fg,
+            )
+        }
+    };
+    ui.add_space(6.0);
+    ui.label(RichText::new(text).color(color).size(theme.text_size - 1.5));
+}

@@ -63,9 +63,12 @@ Status* or *Environment* can stay empty.
 | Category | Resource | Endpoint | What it is for |
 | :--- | :--- | :--- | :--- |
 | System Access | **User** | `GET /user` | Your username, for the "me" views (Today, *To review: me*, *Assigned to me*, review reminders) |
+| Groups | **Status** | `GET /users/:user_id/status` | Availability page: the people of the project whose GitLab status says they are away (Settings › This project › Availability) |
 
-Without it the app still works: set your username yourself in `projects.toml`
-and `/user` is never called.
+Both are optional. Without **User** the app still works: set your username
+yourself in `projects.toml` and `/user` is never called. Without **Status**, the
+Availability page skips the GitLab statuses and says so in its settings; the
+absences added by hand still show.
 
 ```toml
 gitlab_username = "jdoe"   # the handle after @ in GitLab, exactly
@@ -87,14 +90,14 @@ read -rsp "Token: " T; echo
 G=https://gitlab.example.com/api/v4; P=<project id>
 for path in "/projects/$P" "/projects/$P/merge_requests" "/projects/$P/pipelines" \
   "/projects/$P/repository/commits" "/projects/$P/repository/tags" "/projects/$P/labels" \
-  "/projects/$P/milestones" "/projects/$P/deployments" "/projects/$P/releases" "/projects/$P/freeze_periods" "/projects/$P/pipeline_schedules" "/projects/$P/merge_trains" "/projects/$P/events" "/user" "/projects/<another project id>"; do
+  "/projects/$P/milestones" "/projects/$P/deployments" "/projects/$P/releases" "/projects/$P/freeze_periods" "/projects/$P/pipeline_schedules" "/projects/$P/merge_trains" "/projects/$P/events" "/user" "/users/<your username>/status" "/projects/<another project id>"; do
   printf '%-45s %s\n' "$path" "$(curl -s -o /dev/null -w '%{http_code}' \
     -H @<(printf 'PRIVATE-TOKEN: %s\n' "$T") "$G$path")"
 done
 unset T
 ```
 
-Expect `200` everywhere (`403` on `/user` if you skipped the User tab), and
+Expect `200` everywhere (`403` on `/user` and `…/status` if you skipped the User tab), and
 `403`/`404` on the last line: the token cannot see another project. A `403`
 elsewhere names the endpoint whose resource is missing in the table above.
 

@@ -722,6 +722,15 @@ Availability*: who, from which day to which (a calendar), and the list of the
 absences added, each with its *Remove*. They are kept on this machine, in
 `tracker.db`, for this project only, and saved as they are added.
 
+The page also reads the people's **GitLab status**, every 30 minutes: "Busy",
+or a status that says away (a palm tree or a plane, or a message with one of
+the *Words that mean away*), from today until the status clears. Those absences
+show in another tone and say where they come from; only the days are kept,
+never the message. The settings say when the statuses were last read and how
+many say away — or that the token may not read them (*Status*, in the token's
+User tab, see [GitLab token](gitlab-token.md#user-tab-optional)): the source is
+then skipped and the rest works.
+
 ![Availability: who is away in the next two weeks, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
 
 ## Journal

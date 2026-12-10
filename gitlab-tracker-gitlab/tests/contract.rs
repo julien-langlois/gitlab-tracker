@@ -517,7 +517,9 @@ async fn the_client_reads_what_real_instances_answer() {
         .map(|d| {
             d.filter_map(Result::ok)
                 .map(|e| e.path())
-                .filter(|p| p.is_dir())
+                // A recorded instance; the other folders hold single answers
+                // read by the crate's own tests (`user-status/`).
+                .filter(|p| p.join("recording.json").is_file())
                 .collect()
         })
         .unwrap_or_default();

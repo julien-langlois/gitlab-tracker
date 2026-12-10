@@ -9,6 +9,57 @@ use super::*;
 pub enum Source {
     /// Added on this machine (Settings › This project › Availability).
     Here,
+    /// The person's GitLab status says so.
+    Gitlab,
+}
+
+/// The emoji of a GitLab status that say "away".
+pub const AWAY_EMOJI: &[&str] = &[
+    "palm_tree",
+    "desert_island",
+    "beach_umbrella",
+    "beach_with_umbrella",
+    "airplane",
+    "airplane_departure",
+];
+
+/// The absence a GitLab status tells, from today until it clears (the day
+/// before, when it clears at midnight), or today alone when it does not:
+/// "busy", an away emoji, or a message with one of `words` (separated by
+/// commas, any case). Only the days are kept.
+pub fn away_of_status(
+    login: &str,
+    status: &gitlab_tracker_gitlab::gitlab::UserStatus,
+    words: &str,
+    today: NaiveDate,
+) -> Option<Away> {
+    let busy = status.availability.as_deref() == Some("busy");
+    let emoji = status
+        .emoji
+        .as_deref()
+        .is_some_and(|e| AWAY_EMOJI.contains(&e));
+    let message = status.message.as_deref().unwrap_or_default().to_lowercase();
+    let said = !message.is_empty()
+        && words
+            .split(',')
+            .map(|w| w.trim().to_lowercase())
+            .filter(|w| !w.is_empty())
+            .any(|w| message.contains(&w));
+    if !(busy || emoji || said) {
+        return None;
+    }
+    let last = status
+        .clear_status_at
+        .as_deref()
+        .and_then(|at| DateTime::parse_from_rfc3339(at).ok())
+        .map(|at| (at.with_timezone(&chrono::Local) - Duration::seconds(1)).date_naive())
+        .map_or(today, |day| day.max(today));
+    Some(Away {
+        login: login.to_string(),
+        first: today,
+        last,
+        source: Source::Gitlab,
+    })
 }
 
 /// Someone away from `first` to `last`, both included.

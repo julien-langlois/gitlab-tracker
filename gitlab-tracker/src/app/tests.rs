@@ -36,6 +36,8 @@ pub(crate) fn test_app() -> App {
             review_reminder_hours: None,
             hotfix_branches: None,
             release_note_tickets: None,
+            gitlab_status_absences: None,
+            away_words: None,
             freeze_periods: None,
             show_cockpit: None,
             hide_merged: None,

@@ -173,6 +173,12 @@ impl SettingsEditorState {
                 ("releases.ticket_links", ProjectSettingValue::Bool(value)) => {
                     app.config.release_note_tickets = *value;
                 }
+                ("availability.gitlab_status", ProjectSettingValue::Bool(value)) => {
+                    app.config.gitlab_status_absences = *value;
+                }
+                ("availability.away_words", ProjectSettingValue::Text(value)) => {
+                    app.config.away_words = value.trim().to_string();
+                }
                 ("delivery.freeze_periods", ProjectSettingValue::Text(value)) => {
                     app.config.freeze_periods = value.trim().to_string();
                 }

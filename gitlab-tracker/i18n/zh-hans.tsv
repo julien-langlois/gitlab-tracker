@@ -2865,3 +2865,14 @@ rail	Away	缺席
 @plural	Away · next {n} day|Away · next {n} days	缺席 · 未来 {n} 天
 @plural	{n} open MR, waiting on nobody away|{n} open MRs, none waiting on someone away	{n} 个打开的 MR，都不在等待缺席者
 @plural	{n} working day|{n} working days	{n} 个工作日
+	GitLab status	GitLab 状态
+	From their GitLab status	来自其 GitLab 状态
+	Read from GitLab	从 GitLab 读取
+	Reading the GitLab statuses…	正在读取 GitLab 状态…
+	The token may not read statuses (Status, in the token's User tab): this source is skipped, the rest works.	令牌无法读取状态（令牌 User 选项卡中的 Status）：跳过此来源，其余功能正常。
+	Read {n} min ago	{n} 分钟前读取
+	Read the members' GitLab status	读取成员的 GitLab 状态
+	Words that mean away	表示不在的词
+	In a GitLab status message, separated by commas, any case.	在 GitLab 状态消息中，以逗号分隔，不区分大小写。
+	“Busy”, or a status that says away (a palm tree or a plane, or a message with one of the words below), until it clears. Read every 30 minutes, only for the people of this project. If the token may not read statuses, this source is skipped.	“忙碌”，或表示不在的状态（棕榈树、飞机，或包含下列词语之一的消息），直到状态清除。每 30 分钟读取一次，仅针对本项目的人员。如果令牌无法读取状态，则跳过此来源。
+@plural	{n} status says away|{n} statuses say away	{n} 个状态表示不在

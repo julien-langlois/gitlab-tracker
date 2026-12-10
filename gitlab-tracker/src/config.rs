@@ -98,6 +98,14 @@ fn default_show_cockpit() -> bool {
     true
 }
 
+/// The words of a GitLab status message that mean "away", by default.
+pub const DEFAULT_AWAY_WORDS: &str =
+    "OOO, out of office, away, vacation, holiday, congés, vacances, absent";
+
+fn default_away_words() -> String {
+    DEFAULT_AWAY_WORDS.to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CockpitThresholds {
     /// Number of days after which an open MR is counted as stale in the cockpit.
@@ -188,6 +196,14 @@ pub struct AppConfig {
     /// linked. Per project, in `projects.toml`.
     #[serde(skip)]
     pub release_note_tickets: bool,
+    /// The Availability page reads the people's GitLab status. Per project, in
+    /// `projects.toml`.
+    #[serde(skip, default = "default_show_cockpit")]
+    pub gitlab_status_absences: bool,
+    /// Words of a status message that mean "away", separated by commas. Per
+    /// project, in `projects.toml`.
+    #[serde(skip, default = "default_away_words")]
+    pub away_words: String,
     /// Deploy freezes declared in the app, for a project that declares none
     /// in GitLab: `start -> end [zone]` crons, separated by `;`. Per project,
     /// in `projects.toml`.
@@ -307,6 +323,8 @@ impl Default for AppConfig {
             review_reminder_hours: default_review_reminder_hours(),
             hotfix_branches: default_hotfix_branches(),
             release_note_tickets: false,
+            gitlab_status_absences: true,
+            away_words: default_away_words(),
             freeze_periods: String::new(),
             show_cockpit: default_show_cockpit(),
             hide_merged: false,

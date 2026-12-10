@@ -114,6 +114,8 @@ fn env_overrides_win_and_keep_runtime_fields() {
         // The per-project settings kept out of config.json.
         hotfix_branches: "fix/prod-*".into(),
         release_note_tickets: true,
+        gitlab_status_absences: false,
+        away_words: "OOO".into(),
         freeze_periods: "0 18 * * 5 -> 0 7 * * 1 Europe/Paris".into(),
         signed_commits: Some(crate::signatures::Policy::default()),
         ..AppConfig::default()
@@ -124,6 +126,8 @@ fn env_overrides_win_and_keep_runtime_fields() {
     assert_eq!(config.gitlab_username.as_deref(), Some("jdoe"));
     assert_eq!(config.hotfix_branches, "fix/prod-*");
     assert!(config.release_note_tickets);
+    assert!(!config.gitlab_status_absences);
+    assert_eq!(config.away_words, "OOO");
     assert_eq!(
         config.freeze_periods,
         "0 18 * * 5 -> 0 7 * * 1 Europe/Paris"
