@@ -626,16 +626,25 @@ latest MRs. Their figures are compared with the team's median, never ranked.
 
 **Code knowledge** (Team › Code) shows the code by folder rather than by
 person: who knows each folder, from the MRs merged in the last 90 days. Knowing
-a folder means having written, reviewed or approved a merged MR that changed it.
-Bots don't count, and a folder needs at least three merged MRs to show. Folders
-are counted three levels deep (`src/billing/invoices/`). The ones only one
-person knows come first, then those two people know, then the shared ones; a
-switch keeps only the first two. The picked folder shows who knows it and their
-`CODEOWNERS` owners (an owner who did not work on it is pointed out). It also
-shows who could review its next MRs, taken from the people who know the code
-around it; without a `CODEOWNERS` owner, it gives a line to start the file from.
-It reads the same history and `CODEOWNERS` as the reviewer suggestions, with no
-call of its own. It is never a ranking of people.
+a folder means having written, reviewed or approved a merged MR that changed
+something in it. Bots don't count; a top folder needs three merged MRs to show,
+a folder inside it two.
+
+The folders form a tree, down to each module: a chevron (or a double click)
+unfolds one, and a chain of folders with a single child is one row
+(`app/modules/custom/`). Folders known by one person come first, then those two
+people know, then the shared ones. A folder that looks shared says what it
+hides: a red **+n** for the folders inside it only one person knows, an amber
+one for two (each counted once, at the module, not at every folder of it).
+**Where to dig** keeps only those folders and the way to them, unfolded. What is
+unfolded is kept for each project; **Fold everything** starts over.
+
+The picked folder shows who knows it and their `CODEOWNERS` owners (an owner
+who did not work on it is pointed out). It also shows who could review its next
+MRs, taken from the people who know the code around it; without a `CODEOWNERS`
+owner, it gives a line to start the file from. It reads the same history and
+`CODEOWNERS` as the reviewer suggestions, with no call of its own. It is never
+a ranking of people.
 
 ![Team › Code knowledge: folders by how many people know them](assets/desktop/code-knowledge.png)
 

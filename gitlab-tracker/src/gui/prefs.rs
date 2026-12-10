@@ -41,6 +41,8 @@ pub struct Prefs {
     pub delivered: Vec<super::delivery_note::Delivered>,
     /// The presenter's notes beside each ticket's slide, by project.
     pub present_notes: Vec<super::present::SavedNote>,
+    /// Team › Code knowledge: the folders unfolded, by project.
+    pub knowledge_unfolded: Vec<super::team::knowledge::SavedUnfolded>,
     /// Inner size in points.
     pub window: Option<[f32; 2]>,
     /// The projects open in tabs, in order.
@@ -212,6 +214,7 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.delivery_note.settings = prefs.delivery_note;
     g.delivery_note.load(&prefs.delivered);
     g.present.load(&prefs.present_notes);
+    super::team::knowledge::load(&mut g.team, &prefs.knowledge_unfolded);
     *super::widgets::folded_sections() = prefs.folded_sections.iter().cloned().collect();
     g.rail_seen = rail_seen(prefs);
 }
@@ -243,6 +246,7 @@ pub fn current(g: &GuiApp) -> Prefs {
         delivery_note: g.delivery_note.settings,
         delivered: g.delivery_note.saved(),
         present_notes: g.present.saved(),
+        knowledge_unfolded: super::team::knowledge::saved(&g.team),
         window: g.window_size.map(|s| [s.x, s.y]),
         tabs: g
             .tabs
@@ -318,6 +322,10 @@ mod tests {
                 key: "#4102".into(),
                 text: "Show a 500 before and after".into(),
             }],
+            knowledge_unfolded: vec![super::super::team::knowledge::SavedUnfolded {
+                project: "42".into(),
+                folders: vec!["app/modules/custom/".into()],
+            }],
             window: Some([1600.0, 1000.0]),
             tabs: vec![SavedTab {
                 url: "https://g.io".into(),
@@ -351,6 +359,7 @@ mod tests {
         assert_eq!(back.delivery_note, prefs.delivery_note);
         assert_eq!(back.delivered, prefs.delivered);
         assert_eq!(back.present_notes, prefs.present_notes);
+        assert_eq!(back.knowledge_unfolded, prefs.knowledge_unfolded);
         assert!(back.no_update_check);
         // The rail read back, an unknown page left out.
         let read = rail(&back);

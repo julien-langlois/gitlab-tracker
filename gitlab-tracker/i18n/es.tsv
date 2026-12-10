@@ -2703,7 +2703,6 @@ action	Open	Abrir
 	Knowing one: having written, reviewed or approved an MR that changed it	Conocer una: haber escrito, revisado o aprobado una MR que la cambió
 	No folder was changed by {n} merged MRs or more in the period.	Ninguna carpeta fue cambiada por {n} MR fusionadas o más en el periodo.
 	Every folder is known by three people or more.	Cada carpeta la conocen tres personas o más.
-	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Por carpeta, nunca un ranking de personas. Se omiten los bots; una carpeta necesita algunas MR fusionadas para aparecer.
 	Folder	Carpeta
 	Who knows it	Quién la conoce
 	Spread	Reparto
@@ -2724,8 +2723,6 @@ action	Open	Abrir
 	Open MRs that change it	MR abiertas que la cambian
 	Code	Código
 	Who knows each folder: those only one person knows first	Quién conoce cada carpeta: primero las que solo conoce una persona
-	Only one or two people	Solo una o dos personas
-	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Alguien conoce una carpeta cuando escribió, revisó o aprobó una MR fusionada que la cambió. Una carpeta que solo conoce una persona espera cuando esa persona no está.
 	{project} · Sprint demo	{project} · Demo del sprint
 	Leave	Salir
 	Previous	Anterior
@@ -2750,3 +2747,13 @@ action	Open	Abrir
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Pantalla completa, una diapositiva por ticket entregado, para una demo del sprint (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Hitos: presentar el hito mostrado (← / →, N: notas, Esc: salir)
 	Delivered to	Entregado en
+	By folder, never a ranking of people. Bots are left out; a top folder needs three merged MRs to show, a folder inside it two.	Por carpeta, nunca un ranking de personas. Se omiten los bots; una carpeta de primer nivel aparece con tres MR fusionadas, una carpeta dentro con dos.
+	Fold {folder}	Plegar {folder}
+	Unfold {folder}	Desplegar {folder}
+	Double click or the arrow: fold / unfold	Doble clic o la flecha: plegar / desplegar
+@plural	{n} folder inside only one person knows|{n} folders inside only one person knows	{n} carpeta dentro que solo conoce una persona|{n} carpetas dentro que solo conoce una persona
+@plural	{n} folder inside only two people know|{n} folders inside only two people know	{n} carpeta dentro que solo conocen dos personas|{n} carpetas dentro que solo conocen dos personas
+	{what}. Unfold it to see them.	{what}. Despliégala para verlas.
+	Where to dig	Dónde indagar
+	Fold everything	Plegar todo
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Alguien conoce una carpeta cuando escribió, revisó o aprobó una MR fusionada que cambió algo en ella. Dónde indagar: solo las carpetas que conocen una o dos personas, y el camino hasta ellas, desplegado. Un +n rojo o ámbar en una carpeta: carpetas dentro que conocen una o dos personas. Lo desplegado se guarda para cada proyecto.

@@ -21,7 +21,7 @@ use crate::models::{Effort, GitlabMrState};
 use crate::next_step::{self, login, median, NextStep, Turn};
 
 mod analysis;
-mod knowledge;
+pub(in crate::gui) mod knowledge;
 mod matrix;
 mod people;
 mod side_panel;
@@ -74,6 +74,9 @@ pub struct State {
     pub at_risk: bool,
     /// Code knowledge: the folder shown in the inspector.
     pub area: Option<String>,
+    /// Code knowledge: the folders unfolded, by project (kept in the
+    /// preferences).
+    pub unfolded: std::collections::HashMap<String, std::collections::BTreeSet<String>>,
 }
 
 impl Default for State {
@@ -88,6 +91,7 @@ impl Default for State {
             step: 0,
             at_risk: false,
             area: None,
+            unfolded: std::collections::HashMap::new(),
         }
     }
 }
@@ -211,14 +215,24 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis) {
     });
     if g.team.view == View::Knowledge {
         board::nav_group(ui, &theme, "", |ui| {
-            if board::nav_switch(ui, &theme, g.team.at_risk, tl("Only one or two people")) {
+            if board::nav_switch(ui, &theme, g.team.at_risk, tl("Where to dig")) {
                 g.team.at_risk = !g.team.at_risk;
+            }
+            let project = g.app.project_id.clone();
+            let any = g.team.unfolded.get(&project).is_some_and(|s| !s.is_empty());
+            if any && !g.team.at_risk {
+                ui.add_space(6.0);
+                if super::widgets::button(ui, &theme, None, tl("Fold everything"), false).clicked()
+                {
+                    g.team.unfolded.remove(&project);
+                    knowledge::save(g);
+                }
             }
         });
         board::nav_note(
             ui,
             &theme,
-            tl("Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away."),
+            tl("Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project."),
         );
         return;
     }

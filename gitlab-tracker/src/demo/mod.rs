@@ -426,7 +426,7 @@ pub fn demo_owner_history(app: &App) -> crate::owners::History {
     // or two people know, for Team › Code knowledge.
     if matches!(world(&app.project_id), Some(w) if std::ptr::eq(w, &worlds()[0])) {
         let now = chrono::Utc::now();
-        let few: [(&str, &[&str], &str, &[&str]); 4] = [
+        let few: &[(&str, &[&str], &str, &[&str])] = &[
             (
                 "sarah_code",
                 &[],
@@ -450,6 +450,26 @@ pub fn demo_owner_history(app: &App) -> crate::owners::History {
                 &["nadia_ok"],
                 "src/notify/",
                 &["sms.rs", "email.rs"],
+            ),
+            // Each carrier kept by one person, deeper down: src/carriers/
+            // looks shared until it is unfolded.
+            (
+                "nadia_ok",
+                &[],
+                "src/carriers/ups/api/",
+                &["rates.rs", "pickup.rs"],
+            ),
+            (
+                "julien_m",
+                &[],
+                "src/carriers/colissimo/",
+                &["client.rs", "relay_points.rs"],
+            ),
+            (
+                "thomas_db",
+                &["marina_gql"],
+                "src/carriers/chronopost/",
+                &["client.rs", "labels.rs"],
             ),
         ];
         let mut iid = 9000;

@@ -2703,7 +2703,6 @@ action	Open	Ouvrir
 	Knowing one: having written, reviewed or approved an MR that changed it	Connaître un dossier : avoir écrit, relu ou approuvé une MR qui l'a modifié
 	No folder was changed by {n} merged MRs or more in the period.	Aucun dossier n'a été modifié par {n} MR fusionnées ou plus sur la période.
 	Every folder is known by three people or more.	Chaque dossier est connu par trois personnes ou plus.
-	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Par dossier, jamais un classement des personnes. Les bots sont ignorés ; un dossier n'apparaît qu'avec quelques MR fusionnées.
 	Folder	Dossier
 	Who knows it	Qui le connaît
 	Spread	Répartition
@@ -2724,8 +2723,6 @@ action	Open	Ouvrir
 	Open MRs that change it	MR ouvertes qui le modifient
 	Code	Code
 	Who knows each folder: those only one person knows first	Qui connaît chaque dossier : ceux qu'une seule personne connaît d'abord
-	Only one or two people	Une ou deux personnes seulement
-	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Une personne connaît un dossier quand elle a écrit, relu ou approuvé une MR fusionnée qui l'a modifié. Un dossier connu d'une seule personne attend quand elle est absente.
 	{project} · Sprint demo	{project} · Démo de sprint
 	Leave	Quitter
 	Previous	Précédente
@@ -2750,3 +2747,13 @@ action	Open	Ouvrir
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Plein écran, une diapo par ticket livré, pour une démo de sprint (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Jalons : présenter le jalon affiché (← / →, N : notes, Échap : quitter)
 	Delivered to	Livré en
+	By folder, never a ranking of people. Bots are left out; a top folder needs three merged MRs to show, a folder inside it two.	Par dossier, jamais un classement des personnes. Les bots sont ignorés ; un dossier de premier niveau apparaît avec trois MR fusionnées, un dossier à l'intérieur avec deux.
+	Fold {folder}	Replier {folder}
+	Unfold {folder}	Déplier {folder}
+	Double click or the arrow: fold / unfold	Double clic ou la flèche : replier / déplier
+@plural	{n} folder inside only one person knows|{n} folders inside only one person knows	{n} dossier à l'intérieur connu d'une seule personne|{n} dossiers à l'intérieur connus d'une seule personne
+@plural	{n} folder inside only two people know|{n} folders inside only two people know	{n} dossier à l'intérieur connu de deux personnes seulement|{n} dossiers à l'intérieur connus de deux personnes seulement
+	{what}. Unfold it to see them.	{what}. Dépliez-le pour les voir.
+	Where to dig	Où creuser
+	Fold everything	Tout replier
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Une personne connaît un dossier quand elle a écrit, relu ou approuvé une MR fusionnée qui y a modifié quelque chose. Où creuser : seulement les dossiers connus d'une ou deux personnes, et le chemin jusqu'à eux, déplié. Un +n rouge ou ambre sur un dossier : des dossiers à l'intérieur connus d'une ou deux personnes. Ce qui est déplié est gardé pour chaque projet.

@@ -511,6 +511,7 @@ impl GuiApp {
                 six_days_ago,
             );
             present::seed_demo(&mut gui.present, &gui.app.project_id);
+            team::knowledge::seed_demo(&mut gui.team, &gui.app.project_id);
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
                     seed_demo_bell(&mut tab.toasts, &tab.app, &tones);

@@ -642,8 +642,35 @@ async fn team_code_knowledge_lists_the_folders_few_people_know() {
             harness.state().team.area.as_deref(),
             Some("src/billing/invoices/")
         );
+        // The demo opens with its carriers unfolded: fold them, then unfold.
+        let project = harness.state().app.project_id.clone();
+        harness.get_by_label("Fold src/carriers/").click();
+        harness.run_steps(3);
+        assert!(harness
+            .query(
+                by().role(Role::Button)
+                    .label_contains("src/carriers/dhl/ ·")
+            )
+            .is_none());
+        let unfolded = |h: &Harness<'_, GuiApp>| h.state().team.unfolded.get(&project).cloned();
+        assert!(!unfolded(&harness).unwrap().contains("src/carriers/"));
+        harness.get_by_label("Unfold src/carriers/").click();
+        harness.run_steps(3);
+        harness.get(
+            by().role(Role::Button)
+                .label_contains("src/carriers/dhl/ ·"),
+        );
+        // Folding src/ folds what is under it too.
+        harness.get_by_label("Fold src/").click();
+        harness.run_steps(3);
+        assert!(unfolded(&harness).unwrap().is_empty());
+        // Where to dig: the way to the folders few people know, unfolded.
         harness.state_mut().team.at_risk = true;
         harness.run_steps(4);
+        harness.get(
+            by().role(Role::Button)
+                .label_contains("src/carriers/dhl/ ·"),
+        );
         assert!(harness
             .query(by().role(Role::Button).label_contains("src/api/ ·"))
             .is_none());

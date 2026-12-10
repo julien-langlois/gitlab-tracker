@@ -2703,7 +2703,6 @@ action	Open	Abrir
 	Knowing one: having written, reviewed or approved an MR that changed it	Conhecer uma: ter escrito, revisado ou aprovado uma MR que a alterou
 	No folder was changed by {n} merged MRs or more in the period.	Nenhuma pasta foi alterada por {n} MRs mescladas ou mais no período.
 	Every folder is known by three people or more.	Cada pasta é conhecida por três pessoas ou mais.
-	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Por pasta, nunca um ranking de pessoas. Bots ficam de fora; uma pasta precisa de algumas MRs mescladas para aparecer.
 	Folder	Pasta
 	Who knows it	Quem a conhece
 	Spread	Distribuição
@@ -2724,8 +2723,6 @@ action	Open	Abrir
 	Open MRs that change it	MRs abertas que a alteram
 	Code	Código
 	Who knows each folder: those only one person knows first	Quem conhece cada pasta: primeiro as que só uma pessoa conhece
-	Only one or two people	Só uma ou duas pessoas
-	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Alguém conhece uma pasta quando escreveu, revisou ou aprovou uma MR mesclada que a alterou. Uma pasta conhecida por uma só pessoa espera quando ela está ausente.
 	{project} · Sprint demo	{project} · Demo da sprint
 	Leave	Sair
 	Previous	Anterior
@@ -2750,3 +2747,13 @@ action	Open	Abrir
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Tela cheia, um slide por ticket entregue, para uma demo da sprint (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Marcos: apresentar o marco exibido (← / →, N: notas, Esc: sair)
 	Delivered to	Entregue em
+	By folder, never a ranking of people. Bots are left out; a top folder needs three merged MRs to show, a folder inside it two.	Por pasta, nunca um ranking de pessoas. Bots ficam de fora; uma pasta de primeiro nível aparece com três MRs mescladas, uma pasta dentro dela com duas.
+	Fold {folder}	Recolher {folder}
+	Unfold {folder}	Expandir {folder}
+	Double click or the arrow: fold / unfold	Clique duplo ou a seta: recolher / expandir
+@plural	{n} folder inside only one person knows|{n} folders inside only one person knows	{n} pasta dentro que só uma pessoa conhece|{n} pastas dentro que só uma pessoa conhece
+@plural	{n} folder inside only two people know|{n} folders inside only two people know	{n} pasta dentro que só duas pessoas conhecem|{n} pastas dentro que só duas pessoas conhecem
+	{what}. Unfold it to see them.	{what}. Expanda-a para vê-las.
+	Where to dig	Onde investigar
+	Fold everything	Recolher tudo
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Alguém conhece uma pasta quando escreveu, revisou ou aprovou uma MR mesclada que alterou algo nela. Onde investigar: só as pastas que uma ou duas pessoas conhecem, e o caminho até elas, expandido. Um +n vermelho ou âmbar numa pasta: pastas dentro que uma ou duas pessoas conhecem. O que está expandido é guardado para cada projeto.

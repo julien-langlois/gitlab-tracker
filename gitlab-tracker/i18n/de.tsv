@@ -2703,7 +2703,6 @@ action	Open	Öffnen
 	Knowing one: having written, reviewed or approved an MR that changed it	Einen kennen: eine MR geschrieben, reviewt oder genehmigt haben, die ihn geändert hat
 	No folder was changed by {n} merged MRs or more in the period.	Kein Ordner wurde im Zeitraum von {n} oder mehr gemergten MRs geändert.
 	Every folder is known by three people or more.	Jeder Ordner ist drei oder mehr Personen bekannt.
-	By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show.	Nach Ordner, nie eine Rangliste von Personen. Bots bleiben außen vor; ein Ordner erscheint erst mit einigen gemergten MRs.
 	Folder	Ordner
 	Who knows it	Wer ihn kennt
 	Spread	Verteilung
@@ -2724,8 +2723,6 @@ action	Open	Öffnen
 	Open MRs that change it	Offene MRs, die ihn ändern
 	Code	Code
 	Who knows each folder: those only one person knows first	Wer welchen Ordner kennt: die nur einer Person bekannten zuerst
-	Only one or two people	Nur eine oder zwei Personen
-	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed it. A folder known by one person waits when they are away.	Jemand kennt einen Ordner, wenn er eine gemergte MR geschrieben, reviewt oder genehmigt hat, die ihn geändert hat. Ein Ordner, den nur eine Person kennt, wartet, wenn sie weg ist.
 	{project} · Sprint demo	{project} · Sprint-Demo
 	Leave	Beenden
 	Previous	Zurück
@@ -2750,3 +2747,13 @@ action	Open	Öffnen
 	Full screen, one slide per ticket delivered, for a sprint demo (F5)	Vollbild, eine Folie pro geliefertem Ticket, für eine Sprint-Demo (F5)
 	Milestones: present the milestone shown (← / →, N: notes, Esc: leave)	Meilensteine: den gezeigten Meilenstein präsentieren (← / →, N: Notizen, Esc: beenden)
 	Delivered to	Geliefert nach
+	By folder, never a ranking of people. Bots are left out; a top folder needs three merged MRs to show, a folder inside it two.	Nach Ordner, nie eine Rangliste von Personen. Bots bleiben außen vor; ein oberster Ordner erscheint ab drei gemergten MRs, ein Ordner darin ab zwei.
+	Fold {folder}	{folder} einklappen
+	Unfold {folder}	{folder} ausklappen
+	Double click or the arrow: fold / unfold	Doppelklick oder der Pfeil: ein-/ausklappen
+@plural	{n} folder inside only one person knows|{n} folders inside only one person knows	{n} Ordner darin, den nur eine Person kennt|{n} Ordner darin, die nur eine Person kennt
+@plural	{n} folder inside only two people know|{n} folders inside only two people know	{n} Ordner darin, den nur zwei Personen kennen|{n} Ordner darin, die nur zwei Personen kennen
+	{what}. Unfold it to see them.	{what}. Klappe ihn aus, um sie zu sehen.
+	Where to dig	Wo nachgraben
+	Fold everything	Alles einklappen
+	Someone knows a folder when they wrote, reviewed or approved a merged MR that changed something in it. Where to dig: only the folders one or two people know, and the way to them, unfolded. A red or amber +n on a folder: folders inside that one or two people know. What is unfolded is kept for each project.	Jemand kennt einen Ordner, wenn er eine gemergte MR geschrieben, reviewt oder genehmigt hat, die darin etwas geändert hat. Wo nachgraben: nur die Ordner, die eine oder zwei Personen kennen, und der Weg dorthin, ausgeklappt. Ein rotes oder gelbes +n an einem Ordner: Ordner darin, die eine oder zwei Personen kennen. Was ausgeklappt ist, bleibt pro Projekt erhalten.

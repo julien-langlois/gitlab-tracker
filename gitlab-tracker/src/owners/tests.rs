@@ -369,17 +369,16 @@ fn read(h: &History, declared: &Declared, open: &[(String, Vec<String>)]) -> Kno
 }
 
 #[test]
-fn folders_count_at_three_levels_with_the_root_apart() {
+fn a_file_counts_in_every_folder_down_to_its_own() {
     assert_eq!(
-        area_of("src/billing/invoices/pdf/render.rs"),
-        "src/billing/invoices/"
+        folders_of("src/billing/invoices/pdf.rs"),
+        ["src/", "src/billing/", "src/billing/invoices/"]
     );
-    assert_eq!(area_of("src/api/x.rs"), "src/api/");
-    assert_eq!(area_of("README.md"), "");
+    assert_eq!(folders_of("README.md"), [""]);
 }
 
 #[test]
-fn a_folder_known_by_one_person_comes_first_with_who_could_learn_it() {
+fn a_folder_known_by_one_person_shows_under_its_parent_with_who_could_learn_it() {
     let h = khistory(vec![
         kmerge("sarah", &[], &["src/billing/invoices/a.rs"]),
         kmerge("sarah", &["renovate_bot"], &["src/billing/invoices/b.rs"]),
@@ -396,29 +395,70 @@ fn a_folder_known_by_one_person_comes_first_with_who_could_learn_it() {
         vec!["src/billing/invoices/c.rs".to_string()],
     )];
     let k = read(&h, &Declared::Absent, &open);
-    let folders: Vec<&str> = k.areas.iter().map(|a| a.folder.as_str()).collect();
-    assert_eq!(folders, ["src/billing/invoices/", "src/api/"]);
-    let billing = &k.areas[0];
+    assert_eq!(k.top, ["src/"]);
+    let src = k.get("src/").unwrap();
+    assert_eq!(src.spread, Spread::Shared);
+    // src/ looks shared, and says what it hides; billing/ › invoices/ is one row.
+    assert_eq!((src.below_one, src.below_two), (1, 0));
+    assert!(src.at_risk());
+    assert_eq!(src.children, ["src/billing/invoices/", "src/api/"]);
+    let billing = k.get("src/billing/invoices/").unwrap();
+    assert_eq!((billing.depth, billing.name()), (1, "billing/invoices/"));
     assert_eq!(billing.spread, Spread::One);
     // The bot is no knower; the name comes from the history.
     assert_eq!(billing.knowers.len(), 1);
     assert_eq!(billing.knowers[0].name, "Sarah");
     assert_eq!(billing.knowers[0].authored, 3);
-    // Nobody else in src/billing/: the helpers come from further up.
+    // Those who know the code around it could learn it.
     let helpers: Vec<&str> = billing.helpers.iter().map(|(l, _)| l.as_str()).collect();
     assert_eq!(helpers, ["alex", "tom"]);
     assert_eq!(billing.open, ["12"]);
+    assert_eq!(src.open, ["12"]);
     assert_eq!(
         codeowners_line(billing),
         "/src/billing/invoices/ @sarah @alex"
     );
-    let api = &k.areas[1];
+    let api = k.get("src/api/").unwrap();
     assert_eq!(api.spread, Spread::Shared);
+    assert!(!api.at_risk());
     // Reviewing one's own MR does not count twice.
     let tom = api.knowers.iter().find(|k| k.login == "tom").unwrap();
     assert_eq!((tom.authored, tom.reviewed), (1, 2));
+    assert!(k.get("docs/").is_none());
     assert_eq!(k.count(Spread::One), 1);
     assert!(!k.declared);
+}
+
+#[test]
+fn a_module_kept_by_one_person_counts_once_however_deep() {
+    let mut merges = Vec::new();
+    for _ in 0..2 {
+        merges.push(kmerge(
+            "ana",
+            &[],
+            &["app/modules/custom/shop/src/Cart.php"],
+        ));
+        merges.push(kmerge("ana", &[], &["app/modules/custom/shop/shop.module"]));
+        merges.push(kmerge(
+            "bob",
+            &["eve"],
+            &["app/modules/custom/blog/blog.module"],
+        ));
+        merges.push(kmerge("eve", &[], &["app/modules/custom/news/news.module"]));
+    }
+    let k = read(&khistory(merges), &Declared::Absent, &[]);
+    // app/ › modules/ › custom/: one row.
+    assert_eq!(k.top, ["app/modules/custom/"]);
+    let custom = k.get("app/modules/custom/").unwrap();
+    // shop/ (and shop/src/ inside it) counts once; news/ too; blog/ is two.
+    assert_eq!((custom.below_one, custom.below_two), (2, 1));
+    let shop = k.get("app/modules/custom/shop/").unwrap();
+    assert_eq!(shop.children, ["app/modules/custom/shop/src/"]);
+    assert_eq!(shop.below_one, 0);
+    // Shown down there with two MRs, not three.
+    assert_eq!(k.get("app/modules/custom/news/").unwrap().mrs, 2);
+    assert_eq!(k.count(Spread::One), 2);
+    assert_eq!(k.count(Spread::Two), 1);
 }
 
 #[test]
@@ -431,6 +471,8 @@ fn codeowners_names_each_folders_owners() {
     let declared = Declared::Found(CodeOwners::parse("CODEOWNERS", "/src/pricing/ @tom\n"));
     let k = read(&h, &declared, &[]);
     assert!(k.declared);
+    // src/ › pricing/: one row.
+    assert_eq!(k.top, ["src/pricing/"]);
     assert_eq!(k.areas[0].declared, ["@tom"]);
     assert_eq!(k.areas[0].spread, Spread::Two);
 }

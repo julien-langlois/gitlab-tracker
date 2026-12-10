@@ -1,7 +1,9 @@
 //! Team › Code knowledge: by folder, who knows the code from the MRs merged in
-//! the last 90 days (wrote, reviewed or approved one that changed it), the
-//! folders only one person knows first; the folder picked in the inspector,
-//! with who could learn it and a `CODEOWNERS` line. Never a ranking of people.
+//! the last 90 days (wrote, reviewed or approved one that changed it), as a
+//! tree to unfold down to each module, the folders only one person knows
+//! first and each parent saying how many it hides; the folder picked in the
+//! inspector, with who could learn it and a `CODEOWNERS` line. What is
+//! unfolded is kept per project. Never a ranking of people.
 
 use super::*;
 use crate::gui::icons::Icon;
@@ -89,28 +91,131 @@ fn folder_text(area: &Area) -> String {
     }
 }
 
-/// The areas shown: those at risk only, when asked.
-fn shown(knowledge: &Knowledge, at_risk: bool) -> Vec<&Area> {
-    knowledge
-        .areas
-        .iter()
-        .filter(|a| !at_risk || a.spread != Spread::Shared)
-        .collect()
+/// Its name in the tree: under its parent, the part below it.
+fn tree_text(area: &Area) -> String {
+    if area.folder.is_empty() {
+        tl("(root files)").to_string()
+    } else {
+        area.name().to_string()
+    }
 }
 
-/// The area picked: the one clicked, else the first.
-pub(super) fn picked<'a>(knowledge: &'a Knowledge, state: &State) -> Option<&'a Area> {
-    let list = shown(knowledge, state.at_risk);
-    state
+/// The preferences' copy of what is unfolded.
+#[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct SavedUnfolded {
+    /// The project's id.
+    pub project: String,
+    pub folders: Vec<String>,
+}
+
+pub fn saved(state: &State) -> Vec<SavedUnfolded> {
+    let mut out: Vec<SavedUnfolded> = state
+        .unfolded
+        .iter()
+        .filter(|(_, f)| !f.is_empty())
+        .map(|(project, folders)| SavedUnfolded {
+            project: project.clone(),
+            folders: folders.iter().cloned().collect(),
+        })
+        .collect();
+    out.sort_by(|a, b| a.project.cmp(&b.project));
+    out
+}
+
+pub fn load(state: &mut State, saved: &[SavedUnfolded]) {
+    state.unfolded = saved
+        .iter()
+        .map(|s| (s.project.clone(), s.folders.iter().cloned().collect()))
+        .collect();
+}
+
+/// Keeps what is unfolded now: a tiny local save.
+pub(super) fn save(g: &GuiApp) {
+    if !g.demo {
+        crate::gui::prefs::save(&crate::gui::prefs::current(g));
+    }
+}
+
+/// The demo opens on its carriers unfolded: shared at the top, each carrier
+/// kept by one person inside.
+pub fn seed_demo(state: &mut State, project: &str) {
+    state.unfolded.insert(
+        project.to_string(),
+        ["src/".to_string(), "src/carriers/".to_string()].into(),
+    );
+    state.area = Some("src/carriers/".to_string());
+}
+
+/// A row of the tree: a folder and whether it is unfolded.
+struct Row<'a> {
+    area: &'a Area,
+    open: bool,
+}
+
+/// The rows shown: the top folders and, under each unfolded one, its
+/// children. Where to dig: only the folders at risk, those hiding some
+/// unfolded down to them.
+fn rows<'a>(
+    knowledge: &'a Knowledge,
+    unfolded: Option<&std::collections::BTreeSet<String>>,
+    at_risk: bool,
+) -> Vec<Row<'a>> {
+    fn visit<'a>(
+        knowledge: &'a Knowledge,
+        folder: &str,
+        unfolded: Option<&std::collections::BTreeSet<String>>,
+        at_risk: bool,
+        out: &mut Vec<Row<'a>>,
+    ) {
+        let Some(area) = knowledge.get(folder) else {
+            return;
+        };
+        if at_risk && !area.at_risk() {
+            return;
+        }
+        let open = if at_risk {
+            // Down to the folders few people know; those open when unfolded.
+            (area.spread == Spread::Shared && area.below_one + area.below_two > 0)
+                || unfolded.is_some_and(|u| u.contains(folder))
+        } else {
+            unfolded.is_some_and(|u| u.contains(folder))
+        } && !area.children.is_empty();
+        out.push(Row { area, open });
+        if open {
+            for child in &area.children {
+                visit(knowledge, child, unfolded, at_risk, out);
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for folder in &knowledge.top {
+        visit(knowledge, folder, unfolded, at_risk, &mut out);
+    }
+    out
+}
+
+/// The area picked: the one clicked, else the first shown.
+pub(super) fn picked<'a>(knowledge: &'a Knowledge, g: &GuiApp) -> Option<&'a Area> {
+    g.team
         .area
-        .as_ref()
-        .and_then(|f| list.iter().copied().find(|a| &a.folder == f))
-        .or_else(|| list.first().copied())
+        .as_deref()
+        .and_then(|f| knowledge.get(f))
+        .or_else(|| {
+            rows(
+                knowledge,
+                g.team.unfolded.get(&g.app.project_id),
+                g.team.at_risk,
+            )
+            .first()
+            .map(|r| r.area)
+        })
 }
 
 const FOLDER_W: f32 = 0.34;
 const MRS_W: f32 = 56.0;
-const RISK_W: f32 = 104.0;
+const RISK_W: f32 = 170.0;
+/// Each level of the tree, its indent.
+const INDENT: f32 = 18.0;
 const OWNERS_W: f32 = 140.0;
 
 pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
@@ -139,9 +244,11 @@ pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
         }
         Read::Ready(k) => k.clone(),
     };
-    let list = shown(&knowledge, g.team.at_risk);
-    let current = picked(&knowledge, &g.team).map(|a| a.folder.clone());
+    let unfolded = g.team.unfolded.get(&g.app.project_id).cloned();
+    let list = rows(&knowledge, unfolded.as_ref(), g.team.at_risk);
+    let current = picked(&knowledge, g).map(|a| a.folder.clone());
     let mut pick = None;
+    let mut toggle = None;
     board::card(
         ui,
         &theme,
@@ -192,21 +299,25 @@ pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
                     tl("Every folder is known by three people or more."),
                 );
             }
-            for area in &list {
-                if area_row(
+            for row in &list {
+                let (clicked, toggled) = area_row(
                     ui,
                     &theme,
-                    area,
-                    current.as_deref() == Some(area.folder.as_str()),
-                ) {
-                    pick = Some(area.folder.clone());
+                    row,
+                    current.as_deref() == Some(row.area.folder.as_str()),
+                );
+                if clicked {
+                    pick = Some(row.area.folder.clone());
+                }
+                if toggled {
+                    toggle = Some((row.area.folder.clone(), row.open));
                 }
             }
             ui.add_space(6.0);
             ui.label(
                 muted(
                     &theme,
-                    tl("By folder, never a ranking of people. Bots are left out; a folder needs a few merged MRs to show."),
+                    tl("By folder, never a ranking of people. Bots are left out; a top folder needs three merged MRs to show, a folder inside it two."),
                 )
                 .size(theme.text_size - 1.5),
             );
@@ -214,6 +325,16 @@ pub(super) fn main(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
     );
     if let Some(folder) = pick {
         g.team.area = Some(folder);
+    }
+    if let Some((folder, open)) = toggle {
+        let set = g.team.unfolded.entry(g.app.project_id.clone()).or_default();
+        if open {
+            // Folding a folder folds what is under it too.
+            set.retain(|f| !f.starts_with(folder.as_str()));
+        } else {
+            set.insert(folder);
+        }
+        save(g);
     }
 }
 
@@ -260,11 +381,31 @@ fn header_row(ui: &mut Ui, theme: &Theme) {
     }
 }
 
-/// A folder's row; whether it was clicked.
-fn area_row(ui: &mut Ui, theme: &Theme, area: &Area, selected: bool) -> bool {
+/// A folder's row: whether it was clicked, and whether it asks to fold or
+/// unfold (its chevron, a double click).
+fn area_row(ui: &mut Ui, theme: &Theme, row: &Row, selected: bool) -> (bool, bool) {
     let p = &theme.palette;
+    let area = row.area;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 32.0), Sense::click());
+    let inner = rect.shrink2(Vec2::new(8.0, 0.0));
+    let cols = columns(inner);
+    let indent = area.depth as f32 * INDENT;
+    let chevron = Rect::from_center_size(
+        egui::pos2(cols[0].left() + indent + 7.0, rect.center().y),
+        Vec2::splat(18.0),
+    );
+    let folds = !area.children.is_empty();
+    let chevron_response = folds.then(|| {
+        let r = ui.interact(chevron, response.id.with("fold"), Sense::click());
+        let name = if row.open {
+            tf("Fold {folder}", &[("folder", &folder_text(area))])
+        } else {
+            tf("Unfold {folder}", &[("folder", &folder_text(area))])
+        };
+        r.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name.clone()));
+        r.on_hover_cursor(egui::CursorIcon::PointingHand)
+    });
     if ui.is_rect_visible(rect) {
         let fill = if selected {
             p.selection
@@ -275,16 +416,39 @@ fn area_row(ui: &mut Ui, theme: &Theme, area: &Area, selected: bool) -> bool {
         };
         ui.painter()
             .rect_filled(rect, CornerRadius::same(theme.radii.medium), fill);
-        let cols = columns(rect.shrink2(Vec2::new(8.0, 0.0)));
         let y = rect.center().y;
+        if folds {
+            let hot = chevron_response.as_ref().is_some_and(|r| r.hovered());
+            let color = if hot { p.text } else { p.text_muted };
+            let c = chevron.center();
+            let points = if row.open {
+                vec![
+                    egui::pos2(c.x - 4.0, c.y - 2.0),
+                    egui::pos2(c.x + 4.0, c.y - 2.0),
+                    egui::pos2(c.x, c.y + 3.0),
+                ]
+            } else {
+                vec![
+                    egui::pos2(c.x - 2.0, c.y - 4.0),
+                    egui::pos2(c.x + 3.0, c.y),
+                    egui::pos2(c.x - 2.0, c.y + 4.0),
+                ]
+            };
+            ui.painter().add(egui::Shape::convex_polygon(
+                points,
+                color,
+                egui::Stroke::NONE,
+            ));
+        }
+        let text_left = cols[0].left() + indent + 18.0;
         board::paint_text(
             ui,
-            egui::pos2(cols[0].left(), y),
+            egui::pos2(text_left, y),
             Align2::LEFT_CENTER,
-            &folder_text(area),
+            &tree_text(area),
             FontId::monospace(theme.text_size - 1.5),
             p.text,
-            cols[0].width(),
+            (cols[0].right() - text_left).max(20.0),
         );
         board::paint_text(
             ui,
@@ -327,26 +491,68 @@ fn area_row(ui: &mut Ui, theme: &Theme, area: &Area, selected: bool) -> bool {
             p.text_muted,
             cols[3].width(),
         );
-        let mut chip = ui.new_child(
+        let mut chips = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(cols[4])
                 .layout(egui::Layout::left_to_right(egui::Align::Center)),
         );
-        chip.add(bevel_widgets::kit::Badge::new(
+        chips.spacing_mut().item_spacing.x = 4.0;
+        chips.add(bevel_widgets::kit::Badge::new(
             spread_label(area.spread),
             spread_tone(area.spread, theme),
         ));
+        for (n, tone) in [
+            (area.below_one, theme.tones.red),
+            (area.below_two, theme.tones.amber),
+        ] {
+            if n > 0 {
+                chips.add(bevel_widgets::kit::Badge::new(&format!("+{n}"), tone));
+            }
+        }
     }
-    let name = format!("{} · {}", folder_text(area), spread_label(area.spread));
+    let mut name = format!("{} · {}", folder_text(area), spread_label(area.spread));
+    if area.below_one + area.below_two > 0 {
+        name.push_str(" · ");
+        name.push_str(&hidden_text(area));
+    }
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name.clone()));
     super::super::widgets::focus_ring(ui, theme, &response, theme.radii.medium);
+    let mut tip = Tip::new().text(tf(
+        "{folder}: who knows it",
+        &[("folder", &folder_text(area))],
+    ));
+    if area.below_one + area.below_two > 0 {
+        tip = tip.text(hidden_text(area));
+    }
+    if folds {
+        tip = tip.hint(tl("Double click or the arrow: fold / unfold"));
+    }
     let response = response
         .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .tip(tf(
-            "{folder}: who knows it",
-            &[("folder", &folder_text(area))],
+        .rich(tip);
+    let toggled =
+        folds && (response.double_clicked() || chevron_response.is_some_and(|r| r.clicked()));
+    (response.clicked() && !toggled, toggled)
+}
+
+/// "3 folders inside only one person knows · 1 two people".
+fn hidden_text(area: &Area) -> String {
+    let mut parts = Vec::new();
+    if area.below_one > 0 {
+        parts.push(tn(
+            area.below_one as u64,
+            "{n} folder inside only one person knows",
+            "{n} folders inside only one person knows",
         ));
-    response.clicked()
+    }
+    if area.below_two > 0 {
+        parts.push(tn(
+            area.below_two as u64,
+            "{n} folder inside only two people know",
+            "{n} folders inside only two people know",
+        ));
+    }
+    parts.join(" · ")
 }
 
 /// What one says of a folder's spread.
@@ -378,7 +584,7 @@ pub(super) fn inspector(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
         board::inspector_empty(ui, &theme, tl("Reading CODEOWNERS and the merged MRs…"));
         return;
     };
-    let Some(area) = picked(knowledge, &g.team) else {
+    let Some(area) = picked(knowledge, g) else {
         board::inspector_empty(ui, &theme, tl("Pick a folder to see who knows it."));
         return;
     };
@@ -397,6 +603,22 @@ pub(super) fn inspector(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
             );
             board::chip(ui, &theme, spread_label(area.spread), spread_tone(area.spread, &theme));
             ui.add(egui::Label::new(muted(&theme, story(area))).wrap());
+            if area.below_one + area.below_two > 0 {
+                ui.add(
+                    egui::Label::new(
+                        RichText::new(tf(
+                            "{what}. Unfold it to see them.",
+                            &[("what", &hidden_text(area))],
+                        ))
+                        .color(if area.below_one > 0 {
+                            theme.tones.red.fg
+                        } else {
+                            theme.tones.amber.fg
+                        }),
+                    )
+                    .wrap(),
+                );
+            }
             // Owners in CODEOWNERS who have not been near it.
             let away: Vec<&str> = area
                 .declared
