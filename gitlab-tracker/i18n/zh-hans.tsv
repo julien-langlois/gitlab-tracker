@@ -2892,3 +2892,58 @@ rail	Away	缺席
 	Forget the calendar: its absences go away	忘记该日历：其中的不在记录将消失
 @plural	{n} absence found|{n} absences found	找到 {n} 个不在记录
 @plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} 个全天事件未提到项目中的任何人：
+	Retro	回顾
+rail	Retro	回顾
+	How a milestone went, in facts for the team’s retrospective · team figures only, never a person’s	里程碑的进展情况，以事实呈现，供团队回顾使用 · 仅团队数据，绝不针对个人
+	No milestone yet: the page fills in once a milestone of this project has a merged MR.	暂无里程碑：一旦本项目的某个里程碑有已合并的 MR，此页面就会填充。
+	The retro is copied as Markdown	回顾已复制为 Markdown
+	Read from the MRs already loaded, their milestone history included, and Delivery’s reverts · no GitLab call	读取自已加载的 MR（含里程碑历史）和交付页的回滚 · 不调用 GitLab
+	{title} · ended {day}	{title} · 结束于 {day}
+	Compared with	对比
+	Opened → up for review	创建 → 待审查
+	Up for review → first review	待审查 → 首次审查
+	First review → approved	首次审查 → 已批准
+	Approved → merged	已批准 → 已合并
+	Merged → on production	已合并 → 上线生产
+	reverted by !{id}	被 !{id} 回滚
+	faster than {time} in {name}	比 {name} 的 {time} 更快
+	slower than {time} in {name}	比 {name} 的 {time} 更慢
+	First reviews came after {time} (median, from up for review): {against}.	首次审查在 {time} 后到来（中位数，从待审查起算）：{against}。
+	Every merged MR had a ticket ({name}: {n} without).	每个已合并的 MR 都有工单（{name}：{n} 个没有）。
+	Every merged MR had a ticket.	每个已合并的 MR 都有工单。
+	Approved MRs waited {time} to be merged (median).	已批准的 MR 等待了 {time} 才合并（中位数）。
+	{late} in its last {days} days.	{late}，在其最后 {days} 天内。
+	!{id} was reverted by !{by}, {time} after its merge.	!{id} 在合并 {time} 后被 !{by} 回滚。
+@plural	{n} review round|{n} review rounds	{n} 轮审查
+@plural	{n} merged MR had no ticket.|{n} merged MRs had no ticket.	{n} 个已合并的 MR 没有工单。
+@plural	{n} MR joined the milestone|{n} MRs joined the milestone	{n} 个 MR 加入了里程碑
+@plural	{n} MR went through 3 review rounds or more.|{n} MRs went through 3 review rounds or more.	{n} 个 MR 经历了 3 轮或更多审查。
+@plural	{n} MR of the milestone is still open.|{n} MRs of the milestone are still open.	该里程碑仍有 {n} 个 MR 未关闭。
+@plural	{n} MR was moved out of it.|{n} MRs were moved out of it.	{n} 个 MR 被移出。
+	from up for review	从待审查起算
+	of the merged MRs	已合并的 MR
+	{n} joined in its last {days} days	最后 {days} 天加入 {n} 个
+	{n} moved out	移出 {n} 个
+	Nothing	无
+	!{id}, by !{by}	!{id}，由 !{by}
+	no revert	无回滚
+	First review (median)	首次审查（中位数）
+	Approved → merged (median)	已批准 → 已合并（中位数）
+	Undone	已撤销
+	How it went · day by day	进展 · 逐日
+	Worth discussing	值得讨论
+	Nothing stands out.	没有突出的问题。
+	MRs in the milestone	里程碑中的 MR
+	Revert merged	回滚已合并
+	Too short to draw.	时间太短，无法绘制。
+	MRs that came back	被退回的 MR
+	None: no revert, no MR sent back twice.	无：没有回滚，也没有被退回两次的 MR。
+	Longest waits · from up for review	最长等待 · 从待审查起算
+	No step took half a day or more.	没有任何步骤耗时半天或以上。
+@plural	{n} still open|{n} still open	{n} 个仍未关闭
+@plural	{n} revert|{n} reverts	{n} 次回滚
+@plural	{n} hotfix|{n} hotfixes	{n} 个热修复
+@plural	{n} MR in the milestone|{n} MRs in the milestone	里程碑中有 {n} 个 MR
+	Retro · {title}	回顾 · {title}
+	Retro: how a milestone went, in facts	回顾：里程碑的进展，以事实呈现
+	How a milestone went, in facts	里程碑的进展，以事实呈现

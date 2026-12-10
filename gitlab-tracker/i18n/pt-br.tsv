@@ -2892,3 +2892,58 @@ rail	Away	Ausências
 	Forget the calendar: its absences go away	Esquecer o calendário: as ausências dele somem
 @plural	{n} absence found|{n} absences found	{n} ausência encontrada|{n} ausências encontradas
 @plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} evento de dia inteiro não cita ninguém do projeto:|{n} eventos de dia inteiro não citam ninguém do projeto:
+	Retro	Retro
+rail	Retro	Retro
+	How a milestone went, in facts for the team’s retrospective · team figures only, never a person’s	Como foi um marco, em fatos para a retrospectiva da equipe · só números da equipe, nunca de uma pessoa
+	No milestone yet: the page fills in once a milestone of this project has a merged MR.	Ainda não há marcos: a página se preenche quando um marco deste projeto tiver um MR mesclado.
+	The retro is copied as Markdown	A retro foi copiada como Markdown
+	Read from the MRs already loaded, their milestone history included, and Delivery’s reverts · no GitLab call	Lido dos MRs já carregados, com o histórico de marcos, e dos reverts de Entrega · nenhuma chamada ao GitLab
+	{title} · ended {day}	{title} · terminou em {day}
+	Compared with	Comparado com
+	Opened → up for review	Aberto → pronto para revisão
+	Up for review → first review	Pronto para revisão → primeira revisão
+	First review → approved	Primeira revisão → aprovado
+	Approved → merged	Aprovado → mesclado
+	Merged → on production	Mesclado → em produção
+	reverted by !{id}	revertido por !{id}
+	faster than {time} in {name}	mais rápido que {time} em {name}
+	slower than {time} in {name}	mais lento que {time} em {name}
+	First reviews came after {time} (median, from up for review): {against}.	As primeiras revisões chegaram após {time} (mediana, desde pronto para revisão): {against}.
+	Every merged MR had a ticket ({name}: {n} without).	Todo MR mesclado tinha um ticket ({name}: {n} sem).
+	Every merged MR had a ticket.	Todo MR mesclado tinha um ticket.
+	Approved MRs waited {time} to be merged (median).	Os MRs aprovados esperaram {time} para serem mesclados (mediana).
+	{late} in its last {days} days.	{late} nos seus últimos {days} dias.
+	!{id} was reverted by !{by}, {time} after its merge.	!{id} foi revertido por !{by}, {time} depois de ser mesclado.
+@plural	{n} review round|{n} review rounds	{n} rodada de revisão|{n} rodadas de revisão
+@plural	{n} merged MR had no ticket.|{n} merged MRs had no ticket.	{n} MR mesclado não tinha ticket.|{n} MRs mesclados não tinham ticket.
+@plural	{n} MR joined the milestone|{n} MRs joined the milestone	{n} MR entrou no marco|{n} MRs entraram no marco
+@plural	{n} MR went through 3 review rounds or more.|{n} MRs went through 3 review rounds or more.	{n} MR passou por 3 rodadas de revisão ou mais.|{n} MRs passaram por 3 rodadas de revisão ou mais.
+@plural	{n} MR of the milestone is still open.|{n} MRs of the milestone are still open.	{n} MR do marco ainda está aberto.|{n} MRs do marco ainda estão abertos.
+@plural	{n} MR was moved out of it.|{n} MRs were moved out of it.	{n} MR foi retirado dele.|{n} MRs foram retirados dele.
+	from up for review	desde pronto para revisão
+	of the merged MRs	dos MRs mesclados
+	{n} joined in its last {days} days	{n} entraram nos últimos {days} dias
+	{n} moved out	{n} retirados
+	Nothing	Nada
+	!{id}, by !{by}	!{id}, por !{by}
+	no revert	nenhum revert
+	First review (median)	Primeira revisão (mediana)
+	Approved → merged (median)	Aprovado → mesclado (mediana)
+	Undone	Desfeito
+	How it went · day by day	Como foi · dia a dia
+	Worth discussing	Vale discutir
+	Nothing stands out.	Nada se destaca.
+	MRs in the milestone	MRs no marco
+	Revert merged	Revert mesclado
+	Too short to draw.	Curto demais para desenhar.
+	MRs that came back	MRs que voltaram
+	None: no revert, no MR sent back twice.	Nenhum: nenhum revert, nenhum MR devolvido duas vezes.
+	Longest waits · from up for review	Maiores esperas · desde pronto para revisão
+	No step took half a day or more.	Nenhuma etapa levou meio dia ou mais.
+@plural	{n} still open|{n} still open	{n} ainda aberto|{n} ainda abertos
+@plural	{n} revert|{n} reverts	{n} revert|{n} reverts
+@plural	{n} hotfix|{n} hotfixes	{n} hotfix|{n} hotfixes
+@plural	{n} MR in the milestone|{n} MRs in the milestone	{n} MR no marco|{n} MRs no marco
+	Retro · {title}	Retro · {title}
+	Retro: how a milestone went, in facts	Retro: como foi um marco, em fatos
+	How a milestone went, in facts	Como foi um marco, em fatos

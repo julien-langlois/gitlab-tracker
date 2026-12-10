@@ -278,7 +278,8 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │                    # board/ (the pages' shared blocks), journal/, cockpit/, person/, standup/,
     │                    # delivery_note/ (Environments' and Tracker's note: model, Markdown, panel),
     │                    # present/ (Milestones' full-screen presentation: deck model, slides and keys),
-    │                    # mr_pipelines/, promote/, stacks/, availability/ (who is away: model.rs the calendar and the cards
+    │                    # mr_pipelines/, promote/, stacks/, retro/ (a milestone in facts: model.rs choices, scope from
+    │                    # the milestone history, figures, facts; view, markdown), availability/ (who is away: model.rs the calendar and the cards
     │                    # from Team's people, Code knowledge and the absences in tracker.db, the GitLab statuses
     │                    # and the team calendar (calendar.rs), timeline, cards),
     │                    # portfolio/ (every open tab side by side:

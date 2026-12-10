@@ -26,6 +26,7 @@ pub const PAGES: &[&str] = &[
     "team",
     "availability",
     "stats",
+    "retro",
     "promote",
     "environments",
     "milestones",
@@ -44,7 +45,10 @@ pub const GROUPS: &[(Option<Persona>, &[&str])] = &[
         Some(Persona::Developer),
         &["journal", "ci", "overlaps", "stacks"],
     ),
-    (Some(Persona::TechLead), &["team", "availability", "stats"]),
+    (
+        Some(Persona::TechLead),
+        &["team", "availability", "stats", "retro"],
+    ),
     (
         Some(Persona::ReleaseManager),
         &[
@@ -103,6 +107,7 @@ pub fn page_label(key: &str) -> &'static str {
         "releases" => tc("rail", "Releases"),
         "stacks" => tc("rail", "Stacks"),
         "portfolio" => tc("rail", "Portfolio"),
+        "retro" => tc("rail", "Retro"),
         _ => "",
     }
 }
@@ -127,6 +132,7 @@ pub fn page_about(key: &str) -> &'static str {
         "releases" => "Draft release notes",
         "stacks" => "Stacked MRs",
         "portfolio" => "Every open project side by side",
+        "retro" => "How a milestone went, in facts",
         _ => "",
     })
 }
@@ -223,6 +229,7 @@ impl Persona {
                 "stats",
                 "team",
                 "availability",
+                "retro",
                 "journal",
                 "ci",
                 "overlaps",
@@ -254,6 +261,7 @@ impl Persona {
                 "milestones",
                 "delivery",
                 "availability",
+                "retro",
                 "portfolio",
             ],
             Persona::Everything => &[
@@ -273,6 +281,7 @@ impl Persona {
                 "stacks",
                 "portfolio",
                 "availability",
+                "retro",
             ],
         }
     }

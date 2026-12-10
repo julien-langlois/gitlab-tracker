@@ -531,6 +531,7 @@ async fn a_re_dated_milestone_reaches_its_mrs() {
         due_date: Some(due.into()),
         description: Some("Cyber 01/12".into()),
         state: None,
+        start_date: None,
     };
 
     let persist = app.apply_event(
@@ -571,6 +572,7 @@ async fn a_sentinel_check_carries_a_re_dated_milestone() {
         due_date: Some(due.into()),
         description: None,
         state: None,
+        start_date: None,
     };
     app.milestones = vec![known("3.6.0", "2026-11-19"), known("3.7.0", "2027-01-12")];
     let (tx, _rx) = tokio::sync::mpsc::unbounded_channel();

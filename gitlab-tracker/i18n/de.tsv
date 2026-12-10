@@ -2892,3 +2892,58 @@ rail	Away	Abwesend
 	Forget the calendar: its absences go away	Kalender vergessen: Seine Abwesenheiten verschwinden
 @plural	{n} absence found|{n} absences found	{n} Abwesenheit gefunden|{n} Abwesenheiten gefunden
 @plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} ganztägiger Termin nennt niemanden aus dem Projekt:|{n} ganztägige Termine nennen niemanden aus dem Projekt:
+	Retro	Retro
+rail	Retro	Retro
+	How a milestone went, in facts for the team’s retrospective · team figures only, never a person’s	Wie ein Meilenstein lief, in Fakten für die Retrospektive des Teams · nur Teamzahlen, nie die einer Person
+	No milestone yet: the page fills in once a milestone of this project has a merged MR.	Noch kein Meilenstein: Die Seite füllt sich, sobald ein Meilenstein dieses Projekts einen gemergten MR hat.
+	The retro is copied as Markdown	Die Retro ist als Markdown kopiert
+	Read from the MRs already loaded, their milestone history included, and Delivery’s reverts · no GitLab call	Aus den bereits geladenen MRs gelesen, samt Meilenstein-Verlauf, und den Reverts von Delivery · kein GitLab-Aufruf
+	{title} · ended {day}	{title} · endete {day}
+	Compared with	Verglichen mit
+	Opened → up for review	Eröffnet → bereit zum Review
+	Up for review → first review	Bereit zum Review → erstes Review
+	First review → approved	Erstes Review → genehmigt
+	Approved → merged	Genehmigt → gemergt
+	Merged → on production	Gemergt → in Produktion
+	reverted by !{id}	zurückgenommen durch !{id}
+	faster than {time} in {name}	schneller als {time} in {name}
+	slower than {time} in {name}	langsamer als {time} in {name}
+	First reviews came after {time} (median, from up for review): {against}.	Erste Reviews kamen nach {time} (Median, ab bereit zum Review): {against}.
+	Every merged MR had a ticket ({name}: {n} without).	Jeder gemergte MR hatte ein Ticket ({name}: {n} ohne).
+	Every merged MR had a ticket.	Jeder gemergte MR hatte ein Ticket.
+	Approved MRs waited {time} to be merged (median).	Genehmigte MRs warteten {time} auf den Merge (Median).
+	{late} in its last {days} days.	{late} in seinen letzten {days} Tagen.
+	!{id} was reverted by !{by}, {time} after its merge.	!{id} wurde durch !{by} zurückgenommen, {time} nach dem Merge.
+@plural	{n} review round|{n} review rounds	{n} Review-Runde|{n} Review-Runden
+@plural	{n} merged MR had no ticket.|{n} merged MRs had no ticket.	{n} gemergter MR hatte kein Ticket.|{n} gemergte MRs hatten kein Ticket.
+@plural	{n} MR joined the milestone|{n} MRs joined the milestone	{n} MR kam zum Meilenstein hinzu|{n} MRs kamen zum Meilenstein hinzu
+@plural	{n} MR went through 3 review rounds or more.|{n} MRs went through 3 review rounds or more.	{n} MR ging durch 3 oder mehr Review-Runden.|{n} MRs gingen durch 3 oder mehr Review-Runden.
+@plural	{n} MR of the milestone is still open.|{n} MRs of the milestone are still open.	{n} MR des Meilensteins ist noch offen.|{n} MRs des Meilensteins sind noch offen.
+@plural	{n} MR was moved out of it.|{n} MRs were moved out of it.	{n} MR wurde herausgenommen.|{n} MRs wurden herausgenommen.
+	from up for review	ab bereit zum Review
+	of the merged MRs	der gemergten MRs
+	{n} joined in its last {days} days	{n} in den letzten {days} Tagen hinzugekommen
+	{n} moved out	{n} herausgenommen
+	Nothing	Nichts
+	!{id}, by !{by}	!{id}, durch !{by}
+	no revert	kein Revert
+	First review (median)	Erstes Review (Median)
+	Approved → merged (median)	Genehmigt → gemergt (Median)
+	Undone	Zurückgenommen
+	How it went · day by day	Wie es lief · Tag für Tag
+	Worth discussing	Gesprächsstoff
+	Nothing stands out.	Nichts sticht hervor.
+	MRs in the milestone	MRs im Meilenstein
+	Revert merged	Revert gemergt
+	Too short to draw.	Zu kurz zum Zeichnen.
+	MRs that came back	Zurückgekommene MRs
+	None: no revert, no MR sent back twice.	Keine: kein Revert, kein MR zweimal zurückgeschickt.
+	Longest waits · from up for review	Längste Wartezeiten · ab bereit zum Review
+	No step took half a day or more.	Kein Schritt dauerte einen halben Tag oder länger.
+@plural	{n} still open|{n} still open	{n} noch offen|{n} noch offen
+@plural	{n} revert|{n} reverts	{n} Revert|{n} Reverts
+@plural	{n} hotfix|{n} hotfixes	{n} Hotfix|{n} Hotfixes
+@plural	{n} MR in the milestone|{n} MRs in the milestone	{n} MR im Meilenstein|{n} MRs im Meilenstein
+	Retro · {title}	Retro · {title}
+	Retro: how a milestone went, in facts	Retro: wie ein Meilenstein lief, in Fakten
+	How a milestone went, in facts	Wie ein Meilenstein lief, in Fakten

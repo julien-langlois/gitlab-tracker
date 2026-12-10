@@ -320,6 +320,7 @@ fn history() -> Vec<MrSpec> {
     vec![
         MrSpec::new("shipments-v2", "feat(api): Shipments v2 endpoints", &MARINA)
             .branch("feat/3902-shipments-v2", "main")
+            .milestone("v2.2.0")
             .labels(&["feature", "api"])
             .about("The v2 list and detail endpoints for shipments: cursor-ready, with the carrier and the last scan inlined.")
             .file(patch("src/api/shipments/handler.rs", &[(12, r#"
@@ -339,6 +340,7 @@ fn history() -> Vec<MrSpec> {
                 Some("fix(api): Leave archived shipments out of the v2 list")),
         MrSpec::new("duplicate-scans", "fix(scan): Duplicate scans when the handheld retries", &JULIEN)
             .branch("fix/3921-duplicate-scans", "main")
+            .milestone("v2.2.0")
             .labels(&["bug"])
             .about("Handhelds retry a scan when the network drops after the server answered: the scan was stored twice. Scans now carry an idempotency key.")
             .file(patch("src/scan/ingest.rs", &[(40, r#"
@@ -364,6 +366,7 @@ fn history() -> Vec<MrSpec> {
             .file(cargo_lock(2210, &[("sqlx", "0.8.1", "0.8.2"), ("sqlx-core", "0.8.1", "0.8.2"), ("sqlx-macros", "0.8.1", "0.8.2"), ("sqlx-macros-core", "0.8.1", "0.8.2"), ("sqlx-postgres", "0.8.1", "0.8.2")])),
         MrSpec::new("island-rates", "feat(pricing): Zone-based rates for the islands", &SARAH)
             .branch("feat/3940-island-rates", "main")
+            .milestone("v2.2.0")
             .labels(&["feature", "pricing"])
             .about("Deliveries to the islands are priced by zone instead of by distance: the ferry is most of the cost.")
             .file(patch("src/pricing/zones.rs", &[(8, r#"

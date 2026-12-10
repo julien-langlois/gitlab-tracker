@@ -56,6 +56,7 @@ pub(super) const PAGES: &[Page] = &[
     Page::Stacks,
     Page::Portfolio,
     Page::Availability,
+    Page::Retro,
 ];
 
 /// The demo window, as `gitlab-tracker --demo gui` opens it.

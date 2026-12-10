@@ -66,6 +66,8 @@ pub enum Icon {
     Grid,
     /// A snowflake: a deploy freeze.
     Snowflake,
+    /// A loop back on itself: the retrospective.
+    Retro,
     /// An "i" in a circle: Settings › About.
     Info,
     /// A page with lines and a folded corner: the changelog.
@@ -416,6 +418,17 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                     line(p(tip.0, tip.1), p(tip.0 + back.0 - bx, tip.1 + back.1 - by));
                 }
             }
+        }
+        Icon::Retro => {
+            painter.add(Shape::line(
+                arc(p(12.0, 12.0), 8.0, 8.0, 40.0, 320.0, scale),
+                stroke,
+            ));
+            painter.add(Shape::line(
+                vec![p(18.6, 2.8), p(18.6, 7.2), p(14.4, 7.2)],
+                stroke,
+            ));
+            circle(p(12.0, 12.0), 1.6);
         }
         Icon::Calendar => {
             let page = Rect::from_min_max(p(3.5, 5.0), p(20.5, 20.5));

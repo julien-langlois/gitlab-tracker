@@ -183,6 +183,7 @@ fn the_due_date_is_gitlabs_and_says_how_close_it_is() {
         due_date: Some("2026-12-20".into()),
         description: None,
         state: Some("closed".into()),
+        start_date: None,
     };
     assert!(due(&v1, "2026-12-09", &[closed]).is_none());
     assert!(due(&Scope::NoMilestone, "2026-12-09", &[]).is_none());

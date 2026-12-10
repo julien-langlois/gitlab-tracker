@@ -216,6 +216,7 @@ fn entries(g: &GuiApp) -> Vec<Entry> {
         (Page::Stacks, tl("Stacked MRs"), Icon::Stack),
         (Page::Portfolio, tl("Portfolio"), Icon::Grid),
         (Page::Availability, tl("Availability"), Icon::Calendar),
+        (Page::Retro, tl("Retro"), Icon::Retro),
     ]);
     for (page, name, icon) in pages {
         let key = super::prefs::page_name(page);

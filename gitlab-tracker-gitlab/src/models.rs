@@ -33,6 +33,9 @@ pub struct GitLabMilestone {
     /// `active` or `closed` (`None`: not given).
     #[serde(default)]
     pub state: Option<String>,
+    /// Start date in `YYYY-MM-DD` format, or `None` when not set.
+    #[serde(default)]
+    pub start_date: Option<String>,
 }
 
 impl GitLabMilestone {

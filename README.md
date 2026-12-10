@@ -26,6 +26,7 @@
 * 🚀 **Promote & Environments** — what is ready to go to the next branch, the commands to bring it there, the deploy freezes, and a delivery note by ticket for the client.
 * 📅 **Milestones** — will the release make its date? A forecast from your team's real pace, and a full-screen presentation for the sprint demo.
 * 🌴 **Availability** — who is away in the next weeks, the reviews and the code only they know that wait on them, and the team's days left before the next dates; absences added by hand, read from GitLab statuses or from a team calendar (ICS).
+* 🔁 **Retro** — how a milestone went, in facts for the team's retrospective: scope and how it moved, delivery, review and merge times compared with the milestone before, what came back; copied as Markdown.
 * 🗺️ **Portfolio** — every project open in a tab side by side, the one that needs you first, and their next two weeks on one lane.
 * 🏷️ **Releases** — what each release holds, read from git, what waits for the next one, its version and draft notes.
 * 📈 **Delivery, CI, Team** — DORA measures, flaky jobs, CI budget and scheduled pipelines, review load, who reviews whom, and the folders only one person knows.

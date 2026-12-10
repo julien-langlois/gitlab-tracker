@@ -156,6 +156,7 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
             due_date: m.due.map(|due| clock::date(clock::clock().at(due))),
             description: Some(m.description.into()),
             state: Some("active".into()),
+            start_date: None,
         })
         .collect();
 

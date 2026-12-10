@@ -116,6 +116,7 @@ pub(super) fn page_name(page: Page) -> &'static str {
         Page::Stacks => "stacks",
         Page::Portfolio => "portfolio",
         Page::Availability => "availability",
+        Page::Retro => "retro",
     }
 }
 
@@ -141,6 +142,7 @@ pub(super) fn page_of(key: &str) -> Option<Page> {
         "stacks" => Page::Stacks,
         "portfolio" => Page::Portfolio,
         "availability" => Page::Availability,
+        "retro" => Page::Retro,
         _ => return None,
     })
 }

@@ -113,6 +113,11 @@ pub struct Memos {
         ),
         super::availability::Model,
     >,
+    /// Retro: the milestones to pick from.
+    pub retro_choices: Memo<(), Vec<super::retro::Choice>>,
+    /// Retro: by (milestone, compared with); the page and its comparison lines.
+    #[allow(clippy::type_complexity)]
+    pub retro: Memo<(String, Option<String>), (super::retro::Model, [Option<(bool, String)>; 2])>,
     /// Team › Code knowledge: (merges read, read up to, CODEOWNERS found).
     pub knowledge: Memo<(usize, Option<String>, bool), crate::owners::Knowledge>,
     /// CI: days.

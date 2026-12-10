@@ -2892,3 +2892,58 @@ rail	Away	Ausencias
 	Forget the calendar: its absences go away	Olvidar el calendario: sus ausencias desaparecen
 @plural	{n} absence found|{n} absences found	{n} ausencia encontrada|{n} ausencias encontradas
 @plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} evento de día completo no nombra a nadie del proyecto:|{n} eventos de día completo no nombran a nadie del proyecto:
+	Retro	Retro
+rail	Retro	Retro
+	How a milestone went, in facts for the team’s retrospective · team figures only, never a person’s	Cómo fue un hito, en hechos para la retrospectiva del equipo · solo cifras del equipo, nunca de una persona
+	No milestone yet: the page fills in once a milestone of this project has a merged MR.	Aún no hay hitos: la página se llena cuando un hito de este proyecto tiene un MR fusionado.
+	The retro is copied as Markdown	La retro se copió como Markdown
+	Read from the MRs already loaded, their milestone history included, and Delivery’s reverts · no GitLab call	Leído de los MR ya cargados, con su historial de hitos, y de los reverts de Entrega · ninguna llamada a GitLab
+	{title} · ended {day}	{title} · terminó el {day}
+	Compared with	Comparado con
+	Opened → up for review	Abierto → listo para revisión
+	Up for review → first review	Listo para revisión → primera revisión
+	First review → approved	Primera revisión → aprobado
+	Approved → merged	Aprobado → fusionado
+	Merged → on production	Fusionado → en producción
+	reverted by !{id}	revertido por !{id}
+	faster than {time} in {name}	más rápido que {time} en {name}
+	slower than {time} in {name}	más lento que {time} en {name}
+	First reviews came after {time} (median, from up for review): {against}.	Las primeras revisiones llegaron tras {time} (mediana, desde listo para revisión): {against}.
+	Every merged MR had a ticket ({name}: {n} without).	Cada MR fusionado tenía un ticket ({name}: {n} sin él).
+	Every merged MR had a ticket.	Cada MR fusionado tenía un ticket.
+	Approved MRs waited {time} to be merged (median).	Los MR aprobados esperaron {time} para fusionarse (mediana).
+	{late} in its last {days} days.	{late} en sus últimos {days} días.
+	!{id} was reverted by !{by}, {time} after its merge.	!{id} fue revertido por !{by}, {time} después de su fusión.
+@plural	{n} review round|{n} review rounds	{n} ronda de revisión|{n} rondas de revisión
+@plural	{n} merged MR had no ticket.|{n} merged MRs had no ticket.	{n} MR fusionado no tenía ticket.|{n} MR fusionados no tenían ticket.
+@plural	{n} MR joined the milestone|{n} MRs joined the milestone	{n} MR se unió al hito|{n} MR se unieron al hito
+@plural	{n} MR went through 3 review rounds or more.|{n} MRs went through 3 review rounds or more.	{n} MR pasó por 3 rondas de revisión o más.|{n} MR pasaron por 3 rondas de revisión o más.
+@plural	{n} MR of the milestone is still open.|{n} MRs of the milestone are still open.	{n} MR del hito sigue abierto.|{n} MR del hito siguen abiertos.
+@plural	{n} MR was moved out of it.|{n} MRs were moved out of it.	{n} MR fue sacado de él.|{n} MR fueron sacados de él.
+	from up for review	desde listo para revisión
+	of the merged MRs	de los MR fusionados
+	{n} joined in its last {days} days	{n} llegados en sus últimos {days} días
+	{n} moved out	{n} sacados
+	Nothing	Nada
+	!{id}, by !{by}	!{id}, por !{by}
+	no revert	ningún revert
+	First review (median)	Primera revisión (mediana)
+	Approved → merged (median)	Aprobado → fusionado (mediana)
+	Undone	Deshecho
+	How it went · day by day	Cómo fue · día a día
+	Worth discussing	Para comentar
+	Nothing stands out.	Nada destaca.
+	MRs in the milestone	MR en el hito
+	Revert merged	Revert fusionado
+	Too short to draw.	Demasiado corto para dibujarlo.
+	MRs that came back	MR que volvieron
+	None: no revert, no MR sent back twice.	Ninguno: ni reverts ni MR devueltos dos veces.
+	Longest waits · from up for review	Esperas más largas · desde listo para revisión
+	No step took half a day or more.	Ningún paso tardó medio día o más.
+@plural	{n} still open|{n} still open	{n} sigue abierto|{n} siguen abiertos
+@plural	{n} revert|{n} reverts	{n} revert|{n} reverts
+@plural	{n} hotfix|{n} hotfixes	{n} hotfix|{n} hotfixes
+@plural	{n} MR in the milestone|{n} MRs in the milestone	{n} MR en el hito|{n} MR en el hito
+	Retro · {title}	Retro · {title}
+	Retro: how a milestone went, in facts	Retro: cómo fue un hito, en hechos
+	How a milestone went, in facts	Cómo fue un hito, en hechos

@@ -2892,3 +2892,58 @@ rail	Away	Absences
 	Forget the calendar: its absences go away	Oublier le calendrier : ses absences disparaissent
 @plural	{n} absence found|{n} absences found	{n} absence trouvée|{n} absences trouvées
 @plural	{n} all-day event names nobody of the project:|{n} all-day events name nobody of the project:	{n} événement sur la journée ne nomme personne du projet :|{n} événements sur la journée ne nomment personne du projet :
+	Retro	Rétro
+rail	Retro	Rétro
+	How a milestone went, in facts for the team’s retrospective · team figures only, never a person’s	Comment s'est passé un jalon, en faits pour la rétrospective de l'équipe · chiffres d'équipe seulement, jamais d'une personne
+	No milestone yet: the page fills in once a milestone of this project has a merged MR.	Aucun jalon pour l'instant : la page se remplit dès qu'un jalon de ce projet a une MR fusionnée.
+	The retro is copied as Markdown	La rétro est copiée en Markdown
+	Read from the MRs already loaded, their milestone history included, and Delivery’s reverts · no GitLab call	Lu dans les MR déjà chargées, historique des jalons compris, et les reverts de Livraison · aucun appel à GitLab
+	{title} · ended {day}	{title} · terminé le {day}
+	Compared with	Comparé à
+	Opened → up for review	Ouverte → prête pour relecture
+	Up for review → first review	Prête pour relecture → première relecture
+	First review → approved	Première relecture → approuvée
+	Approved → merged	Approuvée → fusionnée
+	Merged → on production	Fusionnée → en production
+	reverted by !{id}	annulée par !{id}
+	faster than {time} in {name}	plus rapide que {time} dans {name}
+	slower than {time} in {name}	plus lent que {time} dans {name}
+	First reviews came after {time} (median, from up for review): {against}.	Les premières relectures sont arrivées après {time} (médiane, depuis prête pour relecture) : {against}.
+	Every merged MR had a ticket ({name}: {n} without).	Chaque MR fusionnée avait un ticket ({name} : {n} sans).
+	Every merged MR had a ticket.	Chaque MR fusionnée avait un ticket.
+	Approved MRs waited {time} to be merged (median).	Les MR approuvées ont attendu {time} avant fusion (médiane).
+	{late} in its last {days} days.	{late} dans ses {days} derniers jours.
+	!{id} was reverted by !{by}, {time} after its merge.	!{id} a été annulée par !{by}, {time} après sa fusion.
+@plural	{n} review round|{n} review rounds	{n} tour de relecture|{n} tours de relecture
+@plural	{n} merged MR had no ticket.|{n} merged MRs had no ticket.	{n} MR fusionnée n’avait pas de ticket.|{n} MR fusionnées n’avaient pas de ticket.
+@plural	{n} MR joined the milestone|{n} MRs joined the milestone	{n} MR a rejoint le jalon|{n} MR ont rejoint le jalon
+@plural	{n} MR went through 3 review rounds or more.|{n} MRs went through 3 review rounds or more.	{n} MR a passé 3 tours de relecture ou plus.|{n} MR ont passé 3 tours de relecture ou plus.
+@plural	{n} MR of the milestone is still open.|{n} MRs of the milestone are still open.	{n} MR du jalon est encore ouverte.|{n} MR du jalon sont encore ouvertes.
+@plural	{n} MR was moved out of it.|{n} MRs were moved out of it.	{n} MR en a été retirée.|{n} MR en ont été retirées.
+	from up for review	depuis prête pour relecture
+	of the merged MRs	des MR fusionnées
+	{n} joined in its last {days} days	{n} arrivées dans ses {days} derniers jours
+	{n} moved out	{n} retirées
+	Nothing	Rien
+	!{id}, by !{by}	!{id}, par !{by}
+	no revert	aucun revert
+	First review (median)	Première relecture (médiane)
+	Approved → merged (median)	Approuvée → fusionnée (médiane)
+	Undone	Annulé
+	How it went · day by day	Comment ça s’est passé · jour par jour
+	Worth discussing	À discuter
+	Nothing stands out.	Rien ne ressort.
+	MRs in the milestone	MR dans le jalon
+	Revert merged	Revert fusionné
+	Too short to draw.	Trop court pour être tracé.
+	MRs that came back	MR revenues
+	None: no revert, no MR sent back twice.	Aucune : pas de revert, pas de MR renvoyée deux fois.
+	Longest waits · from up for review	Plus longues attentes · depuis prête pour relecture
+	No step took half a day or more.	Aucune étape n'a pris une demi-journée ou plus.
+@plural	{n} still open|{n} still open	{n} encore ouverte|{n} encore ouvertes
+@plural	{n} revert|{n} reverts	{n} revert|{n} reverts
+@plural	{n} hotfix|{n} hotfixes	{n} hotfix|{n} hotfixes
+@plural	{n} MR in the milestone|{n} MRs in the milestone	{n} MR dans le jalon|{n} MR dans le jalon
+	Retro · {title}	Rétro · {title}
+	Retro: how a milestone went, in facts	Rétro : comment s'est passé un jalon, en faits
+	How a milestone went, in facts	Comment s'est passé un jalon, en faits

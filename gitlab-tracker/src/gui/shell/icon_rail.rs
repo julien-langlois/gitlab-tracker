@@ -119,6 +119,12 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         tl("Availability: who is away, and what waits on them"),
                     ),
                     (
+                        Page::Retro,
+                        Icon::Retro,
+                        crate::i18n::tc("rail", "Retro"),
+                        tl("Retro: how a milestone went, in facts"),
+                    ),
+                    (
                         Page::Journal,
                         Icon::History,
                         tl("Journal"),
@@ -469,6 +475,7 @@ pub(super) fn items_label(page: Page) -> &'static str {
         Page::Stacks => tl("Stacked MRs"),
         Page::Portfolio => tl("Portfolio"),
         Page::Availability => tl("Availability"),
+        Page::Retro => tl("Retro"),
     }
 }
 

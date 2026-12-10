@@ -51,6 +51,7 @@ mod rail_badges;
 mod releases;
 #[cfg(test)]
 mod render_tests;
+mod retro;
 mod reviewers;
 mod schedules;
 mod setup;
@@ -136,6 +137,8 @@ enum Page {
     Portfolio,
     /// Who of the project is away, and what waits on them.
     Availability,
+    /// How a milestone went, in facts for the team's retrospective.
+    Retro,
 }
 
 /// An inspector section a shortcut brings into view.
@@ -265,6 +268,8 @@ struct GuiApp {
     delivery_note: delivery_note::State,
     /// The Availability page: its period, the absences, the settings' form.
     availability: availability::State,
+    /// The Retro page's milestones.
+    retro: retro::State,
     /// How the Portfolio sorts its projects.
     portfolio_order: portfolio::Order,
     /// The milestone presented full screen, if any, and the presenter's notes.
@@ -462,6 +467,7 @@ impl GuiApp {
             delivery_note: delivery_note::State::default(),
             portfolio_order: portfolio::Order::default(),
             availability: availability::State::default(),
+            retro: retro::State::default(),
             present: present::State::default(),
             bell_open: false,
             compact: false,
@@ -645,6 +651,7 @@ impl eframe::App for GuiApp {
                 Ok("stacks") => self.open_page(Page::Stacks),
                 Ok("portfolio") => self.open_page(Page::Portfolio),
                 Ok("availability") => self.open_page(Page::Availability),
+                Ok("retro") => self.open_page(Page::Retro),
                 #[cfg(feature = "stats")]
                 Ok("stats") => self.open_page(Page::Stats),
                 // The bell's panel stays open (see `toasts`): the demo fills it.

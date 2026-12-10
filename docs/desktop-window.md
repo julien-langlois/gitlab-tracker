@@ -159,16 +159,16 @@ stays).
 | Persona | Pages in the rail | Opens on |
 | :--- | :--- | :--- |
 | Developer | Today, MRs, Journal, CI, Overlaps, Stacks | Today |
-| Tech lead | Today, MRs, Cockpit, Stats, Team, Availability, Journal, CI, Overlaps, Delivery, Stacks | Today |
+| Tech lead | Today, MRs, Cockpit, Stats, Team, Availability, Retro, Journal, CI, Overlaps, Delivery, Stacks | Today |
 | Release manager | Today, MRs, Cockpit, Promote, Stats, Journal, Envs, CI, Plan, Delivery, Releases, Availability, Portfolio | Cockpit |
-| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery, Availability, Portfolio | Portfolio (Cockpit with a single project open) |
+| Engineering manager | Today, MRs, Cockpit, Stats, Team, Journal, Plan, Delivery, Availability, Retro, Portfolio | Portfolio (Cockpit with a single project open) |
 | Everything | every page | MRs |
 
 ![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
 
 **Groups.** The rail lists its pages in groups, a hairline between them: the
 pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
-(Journal, CI, Overlaps, Stacks), *Lead* (Team, Availability, Stats), *Release* (Promote,
+(Journal, CI, Overlaps, Stacks), *Lead* (Team, Availability, Stats, Retro), *Release* (Promote,
 Envs, Plan, Releases, Delivery), *Manager* (Portfolio, Cockpit). A page sits in the group
 of the role it serves first; another persona that shows it shows it in the same
 place. Hovering a rule names the role.
@@ -747,6 +747,37 @@ and how many absences it gave, and the days of the all-day events that name
 nobody of the project, to spot a name written differently.
 
 ![Availability: who is away in the next two weeks, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
+
+## Retro
+
+How a milestone went, in facts for the team's retrospective: figures of the
+team, never of a person. It opens on the latest milestone that ended with all
+its MRs merged or closed, compared with the one that ended before it; both are
+picked at the top. A milestone's days run from its GitLab start date (else its
+first MR's opening) to its due date (else its last merge); one GitLab no longer
+lists as active counts as ended.
+
+- **The figures:** what was delivered (tickets with a ticket tracker, else
+  MRs merged, and those still open); the scope (MRs in it, those that joined
+  in its last third — two weeks at most — and those moved out to another
+  milestone, read from each MR's milestone history); the median time to a
+  first review and from approval to merge, both from up for review
+  ([drafts](how-it-works.md#the-review-timeline-and-drafts)) and compared with
+  the other milestone; the reverts of its MRs and its hotfixes.
+- **How it went · day by day:** the MRs in the milestone each day (dashed) and
+  those merged, a dot where a revert was merged; hovering a day gives both.
+- **Worth discussing:** the facts that stand out — reviews faster or slower
+  than last time, merged MRs without a ticket, approved MRs waiting to be
+  merged, late additions, MRs sent back three times or more, reverts, MRs still
+  open or moved out.
+- **MRs that came back** (reverted, or two review rounds and more) and the
+  **longest waits**: each MR once, at its longest step from up for review.
+
+**Copy as Markdown** puts it all in the clipboard for the team's notes. It is
+read from the MRs already loaded and Delivery's reverts: no call to GitLab. An
+older milestone needs its MRs tracked to show (merged ones stay tracked).
+
+![Retro: a milestone's figures compared with the one before, its day by day, the facts worth discussing, what came back and the longest waits](assets/desktop/retro.png)
 
 ## Journal
 

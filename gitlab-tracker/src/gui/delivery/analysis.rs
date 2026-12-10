@@ -14,7 +14,7 @@ pub(super) fn percentile(mut values: Vec<f64>, p: f64) -> Option<f64> {
 /// Rounds of review an MR went through: its pushes after the first review
 /// (at least one when its last push followed the first review, for MRs read
 /// before the count existed).
-pub(super) fn rounds_of(mr: &TrackedMr) -> Option<u32> {
+pub(in crate::gui) fn rounds_of(mr: &TrackedMr) -> Option<u32> {
     let review = mr.review.as_ref()?;
     let first = board::time_of(review.first_review_at.as_deref())?;
     let late_push = board::time_of(review.last_push_at.as_deref()).is_some_and(|p| p > first);
@@ -75,7 +75,7 @@ pub(super) fn is_revert(title: &str) -> bool {
 
 /// Whether an MR is a fix rushed to production: a hotfix label, or a source
 /// branch among the project's hotfix branches (`hotfix/*` unless set).
-pub(super) fn is_hotfix(app: &App, mr: &TrackedMr) -> bool {
+pub(in crate::gui) fn is_hotfix(app: &App, mr: &TrackedMr) -> bool {
     mr.labels
         .iter()
         .any(|l| l.to_lowercase().contains("hotfix"))
