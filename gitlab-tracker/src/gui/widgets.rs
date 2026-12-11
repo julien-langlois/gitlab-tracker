@@ -733,3 +733,31 @@ pub fn utc_offset(seconds: i32) -> String {
         m => format!("UTC{sign}{}:{m:02}", minutes / 60),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A long milestone title fits its select, beside the chevron, instead of
+    /// being cut by a fixed width (Retro's "Compared with" was 150 points).
+    #[test]
+    fn a_select_is_as_wide_as_its_longest_option_up_to_a_cap() {
+        let ctx = egui::Context::default();
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let kit = kit::Kit::for_ui(ui);
+            let text = |s: &str| {
+                ui.painter()
+                    .layout_no_wrap(s.to_owned(), kit.font(0.0), Color32::PLACEHOLDER)
+                    .size()
+                    .x
+            };
+            let long = "Sleek Signal - 3.6.0 · ended Tue 24/11";
+            let width = select_width(ui, &["None", long], 150.0);
+            // 10 points before the text, 38 for the chevron and its gaps.
+            assert!(width >= text(long) + 38.0, "{width}");
+            assert_eq!(select_width(ui, &["None"], 150.0), 150.0);
+            assert_eq!(select_width(ui, &[&"x".repeat(200)], 150.0), 320.0);
+        });
+        output.textures_delta.clear();
+    }
+}

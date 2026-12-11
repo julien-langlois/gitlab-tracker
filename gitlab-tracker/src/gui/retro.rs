@@ -188,7 +188,7 @@ fn pickers(
     bevel_widgets::kit::FormField::new(tl("Milestone")).show(ui, |ui| {
         bevel_widgets::kit::Select::new(&mut shown, &labels)
             .name(tl("Milestone"))
-            .width(220.0)
+            .width(crate::gui::widgets::select_width(ui, &labels, 220.0))
             .id_salt("retro_pick")
             .show(ui)
     });
@@ -208,7 +208,7 @@ fn pickers(
     bevel_widgets::kit::FormField::new(tl("Compared with")).show(ui, |ui| {
         bevel_widgets::kit::Select::new(&mut against, &names)
             .name(tl("Compared with"))
-            .width(150.0)
+            .width(crate::gui::widgets::select_width(ui, &names, 150.0))
             .id_salt("retro_compare")
             .show(ui)
     });
