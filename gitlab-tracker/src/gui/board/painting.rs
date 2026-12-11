@@ -18,6 +18,29 @@ pub fn one_line(ui: &Ui, text: &str, font: FontId, color: Color32, max_width: f3
     ui.painter().layout_job(job)
 }
 
+/// The top at which to paint a one-line `galley` so that its capitals sit
+/// centred on `center_y`. Centring the galley's box puts the letters a little
+/// high, the box keeping room for the descenders under them.
+pub fn optical_top(galley: &Galley, center_y: f32) -> f32 {
+    let baseline = galley
+        .rows
+        .first()
+        .and_then(|row| row.glyphs.first().map(|g| row.pos.y + g.pos.y));
+    match baseline {
+        // The capitals are about 0.73 of the font's size (Inter): their
+        // middle is half of that above the baseline.
+        Some(baseline) => {
+            let size = galley
+                .job
+                .sections
+                .first()
+                .map_or(0.0, |s| s.format.font_id.size);
+            center_y - (baseline - 0.365 * size)
+        }
+        None => center_y - galley.size().y / 2.0,
+    }
+}
+
 /// Paints `text` cut to `max_width`, anchored at `pos` by `align`; its width.
 pub fn paint_text(
     ui: &Ui,

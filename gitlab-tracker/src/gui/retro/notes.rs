@@ -163,7 +163,7 @@ pub fn commit(g: &mut GuiApp) {
         .then(|| crate::storage::project_store(&g.app.base_url, &g.app.project_id))
         .flatten();
     match editing.id {
-        Some(id) if text.is_empty() => return remove(g, &editing.milestone, id),
+        Some(id) if text.is_empty() => remove(g, &editing.milestone, id),
         Some(id) => {
             if let Some(store) = &store {
                 super::super::block_on(store.edit_retro_note(id, &text));

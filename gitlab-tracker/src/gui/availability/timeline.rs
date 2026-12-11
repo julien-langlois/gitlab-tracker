@@ -1,12 +1,15 @@
 //! The period's calendar: a line per person of the project with their
 //! absences, then the milestones' due dates and the deploy freezes.
 
+use super::super::board::optical_top;
 use super::*;
 
 /// The names' column.
 const NAMES: f32 = 170.0;
 /// A person's line.
-const LINE: f32 = 30.0;
+const LINE: f32 = 32.0;
+/// The line of the milestones' due dates, and the one of the freezes.
+const DATES: f32 = 30.0;
 
 /// The calendar in a card.
 pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
@@ -88,6 +91,10 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                 ui.painter()
                     .galley(egui::pos2(left + 4.0, head.top() + 1.0), galley, color);
             }
+            // The lines touch: each is a cell between two rules, its text
+            // and bars centred in it.
+            ui.spacing_mut().item_spacing.y = 0.0;
+            ui.add_space(4.0);
             for line in &model.lines {
                 person(ui, theme, line, today, day_width);
             }
@@ -144,9 +151,9 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
         egui::pos2(rect.left() + 11.0, rect.center().y),
         Vec2::splat(22.0),
     );
-    ui.scope_builder(egui::UiBuilder::new().max_rect(disc), |ui| {
-        super::super::widgets::avatar(ui, theme, &line.name, 22.0)
-    });
+    // A child, so that the disc leaves the lines' cursor where it is.
+    let mut child = ui.new_child(egui::UiBuilder::new().max_rect(disc));
+    super::super::widgets::avatar(&mut child, theme, &line.name, 22.0);
     let galley = super::super::board::one_line(
         ui,
         &line.name,
@@ -155,7 +162,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
         NAMES - 36.0,
     );
     ui.painter().galley(
-        egui::pos2(rect.left() + 28.0, rect.center().y - galley.size().y / 2.0),
+        egui::pos2(rect.left() + 28.0, optical_top(&galley, rect.center().y)),
         galley,
         p.text,
     );
@@ -194,7 +201,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
             (bar.width() - 10.0).max(0.0),
         );
         ui.painter().galley(
-            egui::pos2(bar.left() + 6.0, bar.center().y - galley.size().y / 2.0),
+            egui::pos2(bar.left() + 6.0, optical_top(&galley, bar.center().y)),
             galley,
             tone.fg,
         );
@@ -229,7 +236,7 @@ fn dates(
     let marks: Vec<&Mark> = model.marks.iter().filter(|m| m.freeze == freeze).collect();
     let p = &theme.palette;
     let width = ui.available_width();
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 26.0), Sense::hover());
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, DATES), Sense::hover());
     ui.painter()
         .hairline_h(rect.x_range(), rect.top() + 0.5, p.border_soft);
     let galley = super::super::board::one_line(
@@ -244,7 +251,7 @@ fn dates(
         NAMES - 8.0,
     );
     ui.painter().galley(
-        egui::pos2(rect.left(), rect.center().y - galley.size().y / 2.0),
+        egui::pos2(rect.left(), optical_top(&galley, rect.center().y)),
         galley,
         p.text_muted,
     );
@@ -259,7 +266,7 @@ fn dates(
         ui.painter().galley(
             egui::pos2(
                 rect.left() + NAMES + 4.0,
-                rect.center().y - galley.size().y / 2.0,
+                optical_top(&galley, rect.center().y),
             ),
             galley,
             p.text_muted,
@@ -288,7 +295,7 @@ fn dates(
             (bar.width() - 8.0).max(0.0),
         );
         ui.painter().galley(
-            egui::pos2(bar.left() + 5.0, bar.center().y - galley.size().y / 2.0),
+            egui::pos2(bar.left() + 5.0, optical_top(&galley, bar.center().y)),
             galley,
             tone.fg,
         );
