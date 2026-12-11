@@ -475,6 +475,52 @@ async fn settings_availability_lists_the_absences_and_says_what_the_statuses_tel
     });
 }
 
+/// Retro's team notes: "+ Add" opens a field, Enter keeps the note, its ×
+/// removes it (the demo's stay in memory).
+#[tokio::test(flavor = "multi_thread")]
+async fn retro_team_notes_are_added_with_enter_and_removed_with_their_cross() {
+    use super::retro::{written, Kind};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = builder(egui::vec2(1440.0, 1300.0))
+            .build_eframe(move |cc| GuiApp::new(cc, launch, bevel_window::Frame::Desktop));
+        harness.run_steps(10);
+        harness.state_mut().open_page(Page::Retro);
+        harness.run_steps(6);
+        assert_eq!(written(harness.state(), "v2.3.0").len(), 3);
+        let add = format!("+ {}", crate::i18n::tl("Add"));
+        harness
+            .get_all(by().label(&add))
+            .next()
+            .expect("an Add per column")
+            .click();
+        harness.run_steps(3);
+        harness
+            .get(by().label(crate::i18n::tl("A note, then Enter")))
+            .type_text("Demo on Friday");
+        harness.run_steps(1);
+        harness.key_press(egui::Key::Enter);
+        harness.run_steps(3);
+        let notes = written(harness.state(), "v2.3.0");
+        assert!(
+            notes.contains(&(Kind::Keep, "Demo on Friday".to_string())),
+            "{notes:?}"
+        );
+        harness
+            .get_all(
+                by().role(Role::Button)
+                    .label(crate::i18n::tl("Remove the note")),
+            )
+            .next()
+            .expect("a cross per note")
+            .click();
+        harness.run_steps(3);
+        assert_eq!(written(harness.state(), "v2.3.0").len(), 3);
+    });
+}
+
 /// Settings › About: reached from its entry at the foot of the settings' side,
 /// drawn in both themes; "Copy details" says it copied.
 #[tokio::test(flavor = "multi_thread")]
@@ -765,6 +811,37 @@ async fn team_code_knowledge_lists_the_folders_few_people_know() {
             harness.state_mut().set_theme(theme);
             harness.run_steps(3);
         }
+    });
+}
+
+/// Retro › F5 presents the retro full screen: the arrows move, N goes to the
+/// team notes, Esc gives the page back.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_retro_is_presented_slide_by_slide_with_its_team_notes() {
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        show(&mut harness, Page::Retro);
+        harness.key_press(egui::Key::F5);
+        harness.run_steps(4);
+        assert_eq!(harness.state().retro.show, Some(0));
+        harness.get_by_label("v2.3.0");
+        harness.key_press(egui::Key::ArrowRight);
+        harness.run_steps(3);
+        assert_eq!(harness.state().retro.show, Some(1));
+        harness.event(egui::Event::Text("n".into()));
+        harness.run_steps(3);
+        assert_eq!(harness.state().retro.show, Some(3));
+        harness.get_by_label("Merge approved MRs the same day");
+        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+            harness.state_mut().set_theme(theme);
+            harness.run_steps(3);
+        }
+        harness.key_press(egui::Key::Escape);
+        harness.run_steps(3);
+        assert!(harness.state().retro.show.is_none());
+        harness.get_by_label("Present");
     });
 }
 

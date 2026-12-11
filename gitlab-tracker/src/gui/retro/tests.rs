@@ -63,10 +63,19 @@ async fn the_demo_retro_opens_on_the_finished_milestone_with_its_revert_compared
     ids.dedup();
     assert_eq!(ids.len(), model.waits.len());
     // The Markdown copy holds the figures and the facts.
-    let text = markdown::markdown(&model, &compared(&model, against));
+    let team = [Note {
+        id: 1,
+        kind: Kind::Change,
+        text: "Merge approved MRs the same day".into(),
+    }];
+    let text = markdown::markdown(&model, &compared(&model, against), &team);
     assert!(text.starts_with("## Retro · v2.3.0"), "{text}");
     assert!(text.contains(&tl("Worth discussing").to_string()));
     assert!(text.contains("reverted by !"), "{text}");
+    assert!(
+        text.ends_with("**Change**\n\n- Merge approved MRs the same day\n"),
+        "{text}"
+    );
 }
 
 #[test]

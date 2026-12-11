@@ -772,12 +772,26 @@ lists as active counts as ended.
   open or moved out.
 - **MRs that came back** (reverted, or two review rounds and more) and the
   **longest waits**: each MR once, at its longest step from up for review.
+- **Team notes:** what to keep, change and try, written during the
+  retrospective: *+ Add* opens a field in its column, Enter keeps the note,
+  Esc drops it; a click on a note edits it (emptied, it goes), its × removes
+  it. They are kept on this machine, in `tracker.db`, for this project and
+  milestone, and go with the project when it is removed.
 
-**Copy as Markdown** puts it all in the clipboard for the team's notes. It is
+**Copy as Markdown** puts it all in the clipboard, team notes included. It is
 read from the MRs already loaded and Delivery's reverts: no call to GitLab. An
 older milestone needs its MRs tracked to show (merged ones stay tracked).
 
-![Retro: a milestone's figures compared with the one before, its day by day, the facts worth discussing, what came back and the longest waits](assets/desktop/retro.png)
+![Retro: a milestone's figures compared with the one before, its day by day, the facts worth discussing, what came back, the longest waits and the team notes](assets/desktop/retro.png)
+
+**Present** (or `F5`) shows the retro full screen, for the meeting, in four
+slides: the milestone with its dates and figures, how it went day by day, the
+facts worth discussing (what came back and the longest waits beside them),
+then the team notes, written there as on the page. `←` / `→` move, `Home`
+goes back to the first slide, `N` to the team notes, `Esc` leaves (while a
+note is written, it first leaves the field).
+
+![Retro presented: the facts worth discussing in large type, what came back and the longest waits beside them](assets/desktop/retro-present.png)
 
 ## Journal
 

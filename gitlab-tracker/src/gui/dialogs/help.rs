@@ -60,6 +60,10 @@ pub(super) const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
                 "F5",
                 "Milestones: present the milestone shown (← / →, N: notes, Esc: leave)",
             ),
+            (
+                "F5",
+                "Retro: present the retrospective (← / →, N: team notes, Esc: leave)",
+            ),
             ("G", "Statistics (Tab: next tab, W: time window)"),
             (",", "Settings"),
             ("?", "This list"),

@@ -5,6 +5,8 @@
 //! (their milestone history included) and Delivery's reverts: no GitLab call.
 //! Team figures only, never a person's.
 
+use std::rc::Rc;
+
 use bevel_theme::Theme;
 use chrono::{DateTime, Duration, NaiveDate, Utc};
 use egui::{Align, Color32, Layout, Sense, Ui, Vec2};
@@ -12,6 +14,7 @@ use gitlab_tracker_gitlab::models::{GitlabMrState, TrackedMr};
 
 use super::board;
 use super::delivery::{self, Stage};
+use super::details::Fetch;
 use super::icons::Icon;
 use super::tip::{Tip, TipExt};
 use super::widgets::{button, card_frame, muted, page_title, semibold};
@@ -21,20 +24,30 @@ use crate::i18n::{tf, tl, tn};
 
 mod markdown;
 mod model;
+mod notes;
+pub mod present;
 mod view;
 
 pub use model::*;
+#[cfg(test)]
+pub use notes::written;
+pub use notes::{Kind, Note};
 
 /// The milestones picked: shown, and compared with (`Some(None)`: with none).
-#[derive(Debug, Clone, Default)]
+#[derive(Default)]
 pub struct State {
     pub pick: Option<String>,
     pub compare: Option<Option<String>>,
+    /// The team notes read, and the one being written.
+    pub notes: notes::Notes,
+    /// Asked by `F5` or the Present button: present the milestone shown.
+    pub present: bool,
+    /// The slide shown while presenting.
+    pub show: Option<usize>,
 }
 
-/// The page.
-pub fn page(g: &mut GuiApp, ui: &mut Ui) {
-    let theme = g.theme;
+/// The milestones of the project, the one shown and the one it is compared with.
+fn chosen(g: &GuiApp) -> (Rc<Vec<Choice>>, Option<Choice>, Option<Choice>) {
     let today = chrono::Local::now().date_naive();
     let choices = g
         .memo
@@ -55,7 +68,27 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         (None, Some(pick)) => default_compare(&choices, pick).cloned(),
         (None, None) => None,
     };
+    (choices, pick, compare)
+}
 
+/// The retro of `pick` compared with `compare`, and its comparison lines, memoized.
+fn analysed(g: &GuiApp, pick: &Choice, compare: Option<&Choice>) -> Rc<Analysed> {
+    let key = (pick.title.clone(), compare.map(|c| c.title.clone()));
+    g.memo.retro.get(&g.app.project_id, key, || {
+        let against = compare.map(|c| (c.title.as_str(), figures(&g.app, &c.title)));
+        let model = model(&g.app, pick, against);
+        let lines = compared(&model, against);
+        (model, lines)
+    })
+}
+
+/// A retro and its two comparison lines.
+pub type Analysed = (Model, [Option<(bool, String)>; 2]);
+
+/// The page.
+pub fn page(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    let (choices, pick, compare) = chosen(g);
     let mut copy = false;
     page_title(
         ui,
@@ -71,6 +104,12 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
                 copy =
                     button(ui, &theme, Some(Icon::Copy), tl("Copy as Markdown"), false).clicked();
+                if button(ui, &theme, None, tl("Present"), false)
+                    .tip(tl("Full screen, for the team’s retrospective: the figures, how it went, what to discuss, the team notes (F5)"))
+                    .clicked()
+                {
+                    g.retro.present = true;
+                }
             });
         });
     }
@@ -82,21 +121,14 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         ));
         return;
     };
-    let key = (
-        pick.title.clone(),
-        compare.as_ref().map(|c| c.title.clone()),
-    );
-    let model = g.memo.retro.get(&g.app.project_id, key, || {
-        let against = compare
-            .as_ref()
-            .map(|c| (c.title.as_str(), figures(&g.app, &c.title)));
-        let model = model(&g.app, &pick, against);
-        let lines = compared(&model, against);
-        (model, lines)
-    });
+    if std::mem::take(&mut g.retro.present) {
+        present::open(g, ui.ctx());
+    }
+    let model = analysed(g, &pick, compare.as_ref());
     let (model, lines) = (&model.0, &model.1);
     if copy {
-        let text = markdown::markdown(model, lines);
+        let team = notes::notes(g, ui.ctx(), &model.title).unwrap_or_default();
+        let text = markdown::markdown(model, lines, &team);
         ui.ctx().copy_text(text);
         g.app.flash(
             format!("✔ {}", tl("The retro is copied as Markdown")),
@@ -112,7 +144,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             ui.add_space(12.0);
             open = view::middle(ui, &theme, model);
             ui.add_space(12.0);
-            if let Some(id) = view::bottom(ui, &theme, model) {
+            if let Some(id) = view::bottom(g, ui, &theme, model) {
                 open = Some(id);
             }
             ui.add_space(10.0);

@@ -94,6 +94,45 @@ impl ProjectStore {
         }
     }
 
+    /// The Retro page's team notes of `milestone`, oldest first.
+    pub async fn load_retro_notes(
+        &self,
+        milestone: &str,
+    ) -> Result<Vec<crate::state_db::RetroNote>, crate::state_db::StoreError> {
+        let db = crate::state_db::open_in(&self.dir).await?;
+        db.load_retro_notes(&self.gitlab_url, &self.project_id, milestone)
+            .await
+    }
+
+    /// Adds a team note to `milestone`; its id, `None` when it could not be saved.
+    pub async fn add_retro_note(&self, milestone: &str, kind: &str, text: &str) -> Option<i64> {
+        let db = log_err(crate::state_db::open_in(&self.dir).await)?;
+        log_err(
+            db.add_retro_note(&self.gitlab_url, &self.project_id, milestone, kind, text)
+                .await,
+        )
+    }
+
+    /// Writes a team note anew.
+    pub async fn edit_retro_note(&self, id: i64, text: &str) {
+        if let Some(db) = log_err(crate::state_db::open_in(&self.dir).await) {
+            log_err(
+                db.edit_retro_note(&self.gitlab_url, &self.project_id, id, text)
+                    .await,
+            );
+        }
+    }
+
+    /// Removes a team note.
+    pub async fn remove_retro_note(&self, id: i64) {
+        if let Some(db) = log_err(crate::state_db::open_in(&self.dir).await) {
+            log_err(
+                db.remove_retro_note(&self.gitlab_url, &self.project_id, id)
+                    .await,
+            );
+        }
+    }
+
     /// The merged MRs saved by earlier launches, over any period.
     pub async fn load_owners(&self) -> Option<crate::owners::History> {
         let db = log_err(crate::state_db::open_in(&self.dir).await)?;

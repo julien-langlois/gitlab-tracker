@@ -49,11 +49,13 @@ pub type StoreResult<T> = Result<T, StoreError>;
 mod absences;
 mod caches;
 mod events;
+mod retro_notes;
 mod tracked;
 mod writes;
 
 pub use absences::Absence;
 pub use events::*;
+pub use retro_notes::RetroNote;
 use writes::*;
 
 /// The database file, in the config directory.
@@ -65,6 +67,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0001_tracker_state.sql"),
     include_str!("../migrations/0002_project_history.sql"),
     include_str!("../migrations/0003_absences.sql"),
+    include_str!("../migrations/0004_retro_notes.sql"),
 ];
 
 /// The schema this version writes: the number of its migrations.

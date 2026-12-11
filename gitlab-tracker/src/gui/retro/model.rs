@@ -343,7 +343,7 @@ pub fn model(app: &App, pick: &Choice, compare: Option<(&str, Figures)>) -> Mode
             })
         })
         .collect();
-    undone.sort_by(|a, b| a.day.cmp(&b.day));
+    undone.sort_by_key(|u| u.day);
     let hotfixes = merged
         .iter()
         .filter(|m| delivery::is_hotfix(app, m))

@@ -32,16 +32,16 @@ pub(super) fn figures(
         Some(n) => tn(n as u64, "{n} ticket", "{n} tickets"),
         None => tn(model.merged as u64, "{n} MR", "{n} MRs"),
     };
-    let delivered_caption = {
+    let still = (model.still_open > 0)
+        .then(|| tn(model.still_open as u64, "{n} still open", "{n} still open"));
+    let delivered_caption = if model.tickets.is_some_and(|n| n > 0) {
         let merged = tn(model.merged as u64, "{n} MR merged", "{n} MRs merged");
-        if model.still_open > 0 {
-            format!(
-                "{merged} · {}",
-                tn(model.still_open as u64, "{n} still open", "{n} still open")
-            )
-        } else {
-            merged
+        match still {
+            Some(still) => format!("{merged} · {still}"),
+            None => merged,
         }
+    } else {
+        still.unwrap_or_else(|| tl("all merged").to_string())
     };
     let scope_caption = format!(
         "{} · {}",
@@ -121,7 +121,13 @@ pub(super) fn figures(
 }
 
 /// A card at `width`, with its title.
-fn card(ui: &mut Ui, theme: &Theme, width: f32, title: &str, body: impl FnOnce(&mut Ui)) {
+pub(super) fn card(
+    ui: &mut Ui,
+    theme: &Theme,
+    width: f32,
+    title: &str,
+    body: impl FnOnce(&mut Ui),
+) {
     ui.allocate_ui_with_layout(Vec2::new(width, 0.0), Layout::top_down(Align::Min), |ui| {
         card_frame(ui, theme)
             .inner_margin(egui::Margin::symmetric(16, 14))
@@ -170,49 +176,55 @@ pub(super) fn middle(ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String
         0.6,
         |ui, w| {
             card(ui, theme, w, tl("How it went · day by day"), |ui| {
-                chart(ui, theme, model)
+                chart(ui, theme, model, 200.0)
             })
         },
         |ui, w| {
             card(ui, theme, w, tl("Worth discussing"), |ui| {
-                if model.facts.is_empty() {
-                    ui.label(muted(theme, tl("Nothing stands out.")));
-                }
-                for fact in &model.facts {
-                    ui.horizontal_top(|ui| {
-                        let t = tone(theme, fact.mark);
-                        let (rect, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
-                        ui.painter().circle_filled(rect.center(), 7.0, t.bg);
-                        let sign = match fact.mark {
-                            Mark::Good => "+",
-                            Mark::Watch | Mark::Bad => "!",
-                            Mark::Plain => "·",
-                        };
-                        ui.painter().text(
-                            rect.center(),
-                            egui::Align2::CENTER_CENTER,
-                            sign,
-                            egui::FontId::proportional(11.0),
-                            t.fg,
-                        );
-                        ui.add(
-                            egui::Label::new(
-                                egui::RichText::new(&fact.text)
-                                    .color(theme.palette.text)
-                                    .size(theme.text_size - 0.5),
-                            )
-                            .wrap(),
-                        );
-                    });
-                }
+                facts(ui, theme, model, theme.text_size - 0.5);
             });
         },
     );
     None
 }
 
+/// The facts worth discussing, their text at `size`.
+pub(super) fn facts(ui: &mut Ui, theme: &Theme, model: &Model, size: f32) {
+    if model.facts.is_empty() {
+        ui.label(muted(theme, tl("Nothing stands out.")));
+    }
+    for fact in &model.facts {
+        ui.horizontal_top(|ui| {
+            let t = tone(theme, fact.mark);
+            let (rect, _) = ui.allocate_exact_size(Vec2::splat(size + 3.0), Sense::hover());
+            ui.painter()
+                .circle_filled(rect.center(), (size + 3.0) / 2.0 - 1.0, t.bg);
+            let sign = match fact.mark {
+                Mark::Good => "+",
+                Mark::Watch | Mark::Bad => "!",
+                Mark::Plain => "·",
+            };
+            ui.painter().text(
+                rect.center(),
+                egui::Align2::CENTER_CENTER,
+                sign,
+                egui::FontId::proportional(size - 2.0),
+                t.fg,
+            );
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(&fact.text)
+                        .color(theme.palette.text)
+                        .size(size),
+                )
+                .wrap(),
+            );
+        });
+    }
+}
+
 /// The burn-up: the MRs in the milestone each day, those merged, the reverts.
-fn chart(ui: &mut Ui, theme: &Theme, model: &Model) {
+pub(super) fn chart(ui: &mut Ui, theme: &Theme, model: &Model, height: f32) {
     let scope_color = theme.palette.text_muted;
     let merged_color = theme.tones.blue.fg;
     ui.horizontal(|ui| {
@@ -222,7 +234,6 @@ fn chart(ui: &mut Ui, theme: &Theme, model: &Model) {
         ui.add_space(10.0);
         legend(ui, theme, theme.tones.red.fg, tl("Revert merged"));
     });
-    let height = 200.0;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
     let days = &model.days;
@@ -377,58 +388,85 @@ fn row(
     clicked
 }
 
-/// What came back and the longest waits; the MR clicked.
-pub(super) fn bottom(ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String> {
+/// What came back, the longest waits and the team notes; the MR clicked.
+pub(super) fn bottom(g: &mut GuiApp, ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String> {
     let mut back = None;
     let mut wait = None;
-    pair(
-        ui,
-        0.5,
-        |ui, w| {
-            card(ui, theme, w, tl("MRs that came back"), |ui| {
-                if model.back.is_empty() {
-                    ui.label(muted(theme, tl("None: no revert, no MR sent back twice.")));
-                }
-                for b in &model.back {
-                    let t = tone(theme, b.mark);
-                    if row(ui, theme, &b.id, &b.title, &b.title, &b.what, t.fg) {
-                        back = Some(b.id.clone());
-                    }
-                }
-            });
-        },
-        |ui, w| {
-            card(
-                ui,
-                theme,
-                w,
-                tl("Longest waits · from up for review"),
-                |ui| {
-                    if model.waits.is_empty() {
-                        ui.label(muted(theme, tl("No step took half a day or more.")));
-                    }
-                    for w in &model.waits {
-                        let color = if w.days >= 2.0 {
-                            theme.tones.red.fg
-                        } else {
-                            theme.tones.amber.fg
-                        };
-                        let value = board::duration_text(w.days);
-                        if row(
-                            ui,
-                            theme,
-                            &w.id,
-                            &w.title,
-                            stage_name(w.stage),
-                            &value,
-                            color,
-                        ) {
-                            wait = Some(w.id.clone());
-                        }
-                    }
-                },
+    let gap = 12.0;
+    let total = ui.available_width();
+    let narrow = total < 1100.0;
+    let (lists, notes_width) = if narrow {
+        (total, total)
+    } else {
+        ((total - 2.0 * gap) * 0.3, (total - 2.0 * gap) * 0.4)
+    };
+    let layout = if narrow {
+        Layout::top_down(Align::Min)
+    } else {
+        Layout::left_to_right(Align::Min)
+    };
+    ui.with_layout(layout, |ui| {
+        ui.spacing_mut().item_spacing = Vec2::splat(gap);
+        pair_cards(ui, theme, model, lists, &mut back, &mut wait);
+        card(ui, theme, notes_width, tl("Team notes"), |ui| {
+            ui.label(
+                muted(theme, tl("kept on this machine · in the Markdown copy"))
+                    .size(theme.text_size - 2.0),
             );
+            notes::columns(g, ui, &model.title, false);
+        });
+    });
+    back.or(wait)
+}
+
+/// The two list cards: what came back, the longest waits.
+pub(super) fn pair_cards(
+    ui: &mut Ui,
+    theme: &Theme,
+    model: &Model,
+    width: f32,
+    back: &mut Option<String>,
+    wait: &mut Option<String>,
+) {
+    card(ui, theme, width, tl("MRs that came back"), |ui| {
+        if model.back.is_empty() {
+            ui.label(muted(theme, tl("None: no revert, no MR sent back twice.")));
+        }
+        for b in &model.back {
+            let t = tone(theme, b.mark);
+            if row(ui, theme, &b.id, &b.title, &b.title, &b.what, t.fg) {
+                *back = Some(b.id.clone());
+            }
+        }
+    });
+    card(
+        ui,
+        theme,
+        width,
+        tl("Longest waits · from up for review"),
+        |ui| {
+            if model.waits.is_empty() {
+                ui.label(muted(theme, tl("No step took half a day or more.")));
+            }
+            for w in &model.waits {
+                let color = if w.days >= 2.0 {
+                    theme.tones.red.fg
+                } else {
+                    theme.tones.amber.fg
+                };
+                let value = board::duration_text(w.days);
+                if row(
+                    ui,
+                    theme,
+                    &w.id,
+                    &w.title,
+                    stage_name(w.stage),
+                    &value,
+                    color,
+                ) {
+                    *wait = Some(w.id.clone());
+                }
+            }
         },
     );
-    back.or(wait)
 }

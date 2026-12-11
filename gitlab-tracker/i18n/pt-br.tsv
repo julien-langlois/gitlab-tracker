@@ -2947,3 +2947,27 @@ rail	Retro	Retro
 	Retro · {title}	Retro · {title}
 	Retro: how a milestone went, in facts	Retro: como foi um marco, em fatos
 	How a milestone went, in facts	Como foi um marco, em fatos
+	Keep	Manter
+	Change	Mudar
+	Try	Experimentar
+	Team notes	Notas da equipe
+	kept on this machine · in the Markdown copy	guardadas nesta máquina · na cópia em Markdown
+	Reading the notes…	Lendo as notas…
+	Edit the note	Editar a nota
+	Remove the note	Remover a nota
+	Add a note to {kind}	Adicionar uma nota a {kind}
+	A note, then Enter	Uma nota e depois Enter
+	The note could not be saved	Não foi possível salvar a nota
+	all merged	todos mesclados
+	Full screen, for the team’s retrospective: the figures, how it went, what to discuss, the team notes (F5)	Tela cheia, para a retrospectiva da equipe: os números, como foi, o que discutir, as notas da equipe (F5)
+	Opening	Abertura
+	How it went	Como foi
+	{project} · Retro	{project} · Retro
+	What to keep, change and try · kept on this machine, in the Markdown copy	O que manter, mudar e experimentar · guardado nesta máquina, na cópia em Markdown
+	Retrospective	Retrospectiva
+	compared with {title}	comparado com {title}
+	keeps the note	guarda a nota
+	leaves the field, then the presentation	sai do campo e depois da apresentação
+	first slide	primeiro slide
+	team notes	notas da equipe
+	Retro: present the retrospective (← / →, N: team notes, Esc: leave)	Retro: apresentar a retrospectiva (← / →, N: notas da equipe, Esc: sair)

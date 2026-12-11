@@ -4,7 +4,11 @@ use super::*;
 
 /// The milestone's retro: its figures, the facts, what came back, the
 /// longest waits.
-pub(super) fn markdown(model: &Model, lines: &[Option<(bool, String)>; 2]) -> String {
+pub(super) fn markdown(
+    model: &Model,
+    lines: &[Option<(bool, String)>; 2],
+    team: &[Note],
+) -> String {
     let mut out = String::new();
     let days = match (model.start, model.end) {
         (Some(s), Some(e)) => format!(
@@ -95,6 +99,19 @@ pub(super) fn markdown(model: &Model, lines: &[Option<(bool, String)>; 2]) -> St
                 stage_name(w.stage),
                 board::duration_text(w.days)
             ));
+        }
+    }
+    if !team.is_empty() {
+        out.push_str(&format!("\n### {}\n", tl("Team notes")));
+        for kind in Kind::ALL {
+            let mut written = team.iter().filter(|n| n.kind == kind).peekable();
+            if written.peek().is_none() {
+                continue;
+            }
+            out.push_str(&format!("\n**{}**\n\n", kind.title()));
+            for note in written {
+                out.push_str(&format!("- {}\n", note.text));
+            }
         }
     }
     out

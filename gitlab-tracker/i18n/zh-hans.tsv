@@ -2947,3 +2947,27 @@ rail	Retro	回顾
 	Retro · {title}	回顾 · {title}
 	Retro: how a milestone went, in facts	回顾：里程碑的进展，以事实呈现
 	How a milestone went, in facts	里程碑的进展，以事实呈现
+	Keep	保持
+	Change	改变
+	Try	尝试
+	Team notes	团队笔记
+	kept on this machine · in the Markdown copy	保存在本机 · 包含在 Markdown 副本中
+	Reading the notes…	正在读取笔记…
+	Edit the note	编辑笔记
+	Remove the note	删除笔记
+	Add a note to {kind}	向“{kind}”添加笔记
+	A note, then Enter	输入笔记，然后按 Enter
+	The note could not be saved	无法保存笔记
+	all merged	全部已合并
+	Full screen, for the team’s retrospective: the figures, how it went, what to discuss, the team notes (F5)	全屏，用于团队回顾：数据、进展、值得讨论的内容、团队笔记（F5）
+	Opening	开场
+	How it went	进展
+	{project} · Retro	{project} · 回顾
+	What to keep, change and try · kept on this machine, in the Markdown copy	要保持、改变和尝试的事 · 保存在本机，包含在 Markdown 副本中
+	Retrospective	回顾
+	compared with {title}	对比 {title}
+	keeps the note	保存笔记
+	leaves the field, then the presentation	先离开输入框，再退出演示
+	first slide	第一张
+	team notes	团队笔记
+	Retro: present the retrospective (← / →, N: team notes, Esc: leave)	回顾：演示回顾（← / →，N：团队笔记，Esc：退出）

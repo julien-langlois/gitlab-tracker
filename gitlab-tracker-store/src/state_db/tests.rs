@@ -296,3 +296,56 @@ async fn absences_are_kept_by_project_replaced_by_first_day_and_go_with_it() {
     assert_eq!(db.load_absences(URL, "2").await.unwrap().len(), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn retro_notes_are_kept_by_milestone_in_order_edited_removed_and_go_with_the_project() {
+    let (db, dir) = db().await;
+    assert!(db
+        .load_retro_notes(URL, "1", "v2")
+        .await
+        .unwrap()
+        .is_empty());
+    let keep = db
+        .add_retro_note(URL, "1", "v2", "keep", "Pairing on reviews")
+        .await
+        .unwrap();
+    let change = db
+        .add_retro_note(URL, "1", "v2", "change", "Merge the same day")
+        .await
+        .unwrap();
+    db.add_retro_note(URL, "1", "v1", "try", "Another milestone")
+        .await
+        .unwrap();
+    // Only the known kinds.
+    assert!(db
+        .add_retro_note(URL, "1", "v2", "blame", "No")
+        .await
+        .is_err());
+    assert!(db
+        .edit_retro_note(URL, "1", change, "Merge approved MRs the same day")
+        .await
+        .unwrap());
+    let notes = db.load_retro_notes(URL, "1", "v2").await.unwrap();
+    let read: Vec<(i64, &str, &str)> = notes
+        .iter()
+        .map(|n| (n.id, n.kind.as_str(), n.text.as_str()))
+        .collect();
+    assert_eq!(
+        read,
+        [
+            (keep, "keep", "Pairing on reviews"),
+            (change, "change", "Merge approved MRs the same day")
+        ]
+    );
+    assert!(db.remove_retro_note(URL, "1", keep).await.unwrap());
+    assert!(!db.remove_retro_note(URL, "1", keep).await.unwrap());
+    // Another project's note is not this one's to touch.
+    assert!(!db.edit_retro_note(URL, "2", change, "x").await.unwrap());
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db
+        .load_retro_notes(URL, "1", "v2")
+        .await
+        .unwrap()
+        .is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}

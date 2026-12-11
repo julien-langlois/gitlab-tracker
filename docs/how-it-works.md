@@ -39,6 +39,7 @@ The tracked MRs live in a SQLite database, `tracker.db`, in the config directory
 * **`mr_pipelines`**, **`mr_threads`**: every pipeline and review thread seen, kept after GitLab's lists move on; **`mr_labels`**, **`mr_people`**: current labels, reviewers and approvers, to query.
 * **`project_merges`**: when each MR of the project merged, tracked or not (Delivery's pace). **`merged_mrs`**, **`merged_mr_people`**, **`merged_mr_paths`**, **`people`**: the project's merged MRs, their reviewers, approvers and changed files (the reviewer suggestions). The window reads them over their period (8 weeks, 90 days); the rows stay after it.
 * **`absences`**: the absences added on the Availability page, by project: who, the first and the last day. Never a reason.
+* **`retro_notes`**: the team notes of the Retro page (Keep, Change, Try), by project and milestone, in the order they were written.
 * **`settings`**: the window's preferences (page, theme, open tabs…).
 
 Only the files you edit by hand stay files: `projects.toml` and `config.json`.

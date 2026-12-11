@@ -652,6 +652,7 @@ impl eframe::App for GuiApp {
                 Ok("portfolio") => self.open_page(Page::Portfolio),
                 Ok("availability") => self.open_page(Page::Availability),
                 Ok("retro") => self.open_page(Page::Retro),
+                Ok("retro_present") => retro::present::for_development(self, &ui.ctx().clone()),
                 #[cfg(feature = "stats")]
                 Ok("stats") => self.open_page(Page::Stats),
                 // The bell's panel stays open (see `toasts`): the demo fills it.
@@ -901,6 +902,8 @@ impl eframe::App for GuiApp {
         self.app.begin_render_cache();
         if self.present.show.is_some() {
             present::screen(self, ui);
+        } else if self.retro.show.is_some() {
+            retro::present::screen(self, ui);
         } else {
             shell::draw(self, ui);
         }
