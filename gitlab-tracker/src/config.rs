@@ -204,6 +204,10 @@ pub struct AppConfig {
     /// project, in `projects.toml`.
     #[serde(skip, default = "default_away_words")]
     pub away_words: String,
+    /// Where the team's public holidays come from (`fr/FR-57`, `none`);
+    /// empty: the system's region. Per project, in `projects.toml`.
+    #[serde(skip)]
+    pub public_holidays: String,
     /// Deploy freezes declared in the app, for a project that declares none
     /// in GitLab: `start -> end [zone]` crons, separated by `;`. Per project,
     /// in `projects.toml`.
@@ -325,6 +329,7 @@ impl Default for AppConfig {
             release_note_tickets: false,
             gitlab_status_absences: true,
             away_words: default_away_words(),
+            public_holidays: String::new(),
             freeze_periods: String::new(),
             show_cockpit: default_show_cockpit(),
             hide_merged: false,

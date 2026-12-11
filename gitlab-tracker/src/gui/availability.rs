@@ -18,6 +18,7 @@ use super::tip::{Tip, TipExt};
 use super::widgets::{button, card_frame, muted, page_title, semibold};
 use super::GuiApp;
 use crate::app::App;
+use crate::holidays::{Place, TeamPlace};
 use crate::i18n::{tf, tl, tn};
 use crate::utils::day_text;
 
@@ -31,6 +32,9 @@ pub use model::*;
 
 /// The settings section the absences are added in.
 pub const SETTINGS_TAB: &str = "Availability";
+
+/// The people of a project who work from elsewhere: (login, place).
+type PeoplePlaces = Vec<(String, Place)>;
 
 /// The page's state: its period, the absences read by project, the form that
 /// adds one.
@@ -48,6 +52,20 @@ pub struct State {
     pub link: String,
     /// A link being kept in (or taken out of) the keyring.
     link_saving: Option<Fetch<()>>,
+    /// The people working from elsewhere than the team, by project:
+    /// (login, place).
+    places: HashMap<(String, String), Fetch<PeoplePlaces>>,
+    /// Settings' form adding someone who works from elsewhere.
+    pub place_form: PlaceForm,
+}
+
+/// Settings › Availability's form: who (an index in the people), the
+/// country and the region.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct PlaceForm {
+    pub who: usize,
+    pub country: Option<String>,
+    pub region: Option<String>,
 }
 
 /// How often the people's GitLab statuses are read again.
@@ -202,6 +220,15 @@ pub fn absences_here(g: &GuiApp) -> usize {
     }
 }
 
+/// How many people of the shown project work from elsewhere (for the tests).
+#[cfg(test)]
+pub fn places_here(g: &GuiApp) -> usize {
+    match g.availability.places.get(&key(&g.app)) {
+        Some(Fetch::Ready(list)) => list.len(),
+        _ => 0,
+    }
+}
+
 /// Adds an absence to the project; saved at once (the demo keeps it in memory).
 pub fn add(g: &mut GuiApp, away: Away) {
     let key = key(&g.app);
@@ -231,6 +258,103 @@ pub fn remove(g: &mut GuiApp, away: &Away) {
         }
     }
     super::memo::changed();
+}
+
+/// The people of the project working from elsewhere than the team: `None`
+/// while they are read.
+pub fn holiday_places(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<(String, Place)>> {
+    let key = key(&g.app);
+    let fetch = g.availability.places.entry(key).or_insert_with(|| {
+        match crate::storage::project_store(&g.app.base_url, &g.app.project_id) {
+            Some(store) => Fetch::spawn(ctx, async move {
+                let stored = store.load_holiday_places().await?;
+                Ok::<_, crate::state_db::StoreError>(
+                    stored
+                        .iter()
+                        .filter_map(|(login, place)| {
+                            let read = Place::parse(place);
+                            if read.is_none() {
+                                tracing::warn!(place = %place, "unknown country: left out");
+                            }
+                            Some((login.clone(), read?))
+                        })
+                        .collect(),
+                )
+            }),
+            None => Fetch::Ready(Vec::new()),
+        }
+    });
+    fetch.poll();
+    match fetch {
+        Fetch::Ready(list) => Some(list.clone()),
+        Fetch::Failed(e) => {
+            tracing::warn!("holiday places not read: {e}");
+            Some(Vec::new())
+        }
+        Fetch::Loading(_) => None,
+    }
+}
+
+/// Sets where `login` works from; `None`: where the team does. Saved at once
+/// (the demo keeps it in memory).
+pub fn set_place(g: &mut GuiApp, login: &str, place: Option<Place>) {
+    let key = key(&g.app);
+    if let Some(Fetch::Ready(list)) = g.availability.places.get_mut(&key) {
+        list.retain(|(l, _)| l != login);
+        if let Some(place) = &place {
+            list.push((login.to_string(), place.clone()));
+            list.sort();
+        }
+    }
+    if !g.demo {
+        if let Some(store) = crate::storage::project_store(&g.app.base_url, &g.app.project_id) {
+            let place = place.as_ref().map(Place::key);
+            super::block_on(store.set_holiday_place(login, place.as_deref()));
+        }
+    }
+    super::memo::changed();
+}
+
+/// A holiday's name as the bundled fonts can draw it: without a part in
+/// brackets in a script they lack ("Amazigh New Year (ⵉⴹ…)"), else "Public
+/// holiday" (a name in a script none of them has).
+pub fn drawable_name(ctx: &egui::Context, name: &str) -> String {
+    let font = egui::FontId::proportional(13.0);
+    let drawable = |text: &str| ctx.fonts_mut(|f| f.has_glyphs(&font, text));
+    if drawable(name) {
+        return name.to_string();
+    }
+    let mut kept = String::new();
+    let mut depth = 0usize;
+    for c in name.chars() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth = depth.saturating_sub(1),
+            c if depth == 0 => kept.push(c),
+            _ => {}
+        }
+    }
+    let kept = kept.trim();
+    if !kept.is_empty() && drawable(kept) {
+        kept.to_string()
+    } else {
+        tl("Public holiday").to_string()
+    }
+}
+
+/// The team's place, from the project's setting (the system's region when
+/// not set).
+pub fn team_place(app: &App) -> Option<Place> {
+    TeamPlace::parse(&app.config.public_holidays).resolve()
+}
+
+/// Where the holidays come from, for the model.
+pub fn places(g: &mut GuiApp, ctx: &egui::Context) -> Places {
+    Places {
+        team: team_place(&g.app),
+        people: holiday_places(g, ctx).unwrap_or_default(),
+        locale: crate::holidays::locale_for(super::i18n::current_code()).to_string(),
+    }
 }
 
 /// The demo's absences, around today.
@@ -299,6 +423,15 @@ pub fn seed_demo(state: &mut State, app: &App) {
     .flatten()
     .collect();
     state.absences.insert(key(app), Fetch::Ready(list));
+    // One of the team works from Morocco (nearshore): their holidays differ.
+    let nearshore: Vec<(String, Place)> = logins
+        .get(5)
+        .or(logins.last())
+        .zip(Place::parse("ma"))
+        .map(|(l, p)| (l.to_string(), p))
+        .into_iter()
+        .collect();
+    state.places.insert(key(app), Fetch::Ready(nearshore));
 }
 
 /// The page, on the central panel.
@@ -387,7 +520,13 @@ fn read(g: &mut GuiApp, ctx: &egui::Context, absences: Vec<Away>) -> std::rc::Rc
         super::team::analyze(&g.app, now, 90, false)
     });
     let freezes = super::freeze::of(&g.app, g.details.project_ready());
-    let key = (g.availability.period, absences.clone(), knowledge.is_some());
+    let places = places(g, ctx);
+    let key = (
+        g.availability.period,
+        absences.clone(),
+        knowledge.is_some(),
+        places.clone(),
+    );
     g.memo.availability.get(&g.app.project_id, key, || {
         model::model(&Input {
             app: &g.app,
@@ -396,6 +535,7 @@ fn read(g: &mut GuiApp, ctx: &egui::Context, absences: Vec<Away>) -> std::rc::Rc
             freezes: &freezes,
             absences: &absences,
             period: g.availability.period,
+            places: &places,
             now,
         })
     })

@@ -266,6 +266,9 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     ├── settings.rs      # Settings dashboard editor state ([,])
     ├── settings_core.rs # inventory::submit! — built-in project settings
     ├── team_calendar.rs # The Availability page's team calendar: ICS link in the keyring, read, parse, match
+    ├── holidays.rs      # Public holidays (feature `gui`, spatie-holidays, offline): places (country/region),
+    │                    # the system's country (bevel-i18n), a project's Calendars (team + people elsewhere); holidays/names.rs
+    │                    # the countries and regions (names from bevel-i18n's CLDR table, `territories`)
     ├── utils.rs         # Fuzzy matching, git clone command, terminal restore
     ├── demo/            # Demo mode (--demo): scenarios (orbit_api, orbit_mobile) played by engine/ (play,
     │                    # answers, snapshots) through the real key handler, read-only
@@ -328,7 +331,8 @@ gitlab-tracker-store/            # Library crate — tracker.db
 └── src/
     ├── lib.rs           # Re-exports
     └── state_db.rs      # Rows, opening the database, keys, migrations; state_db/: tracked (load, save,
-                         # import), caches (merges, owners, settings), events (an MR's history), writes
+                         # import), caches (merges, owners, settings), events (an MR's history), writes,
+                         # absences, retro_notes, holiday_places (Availability's people working from elsewhere)
 
 gitlab-tracker-redmine/          # Library crate — optional Redmine integration plugin
 └── src/

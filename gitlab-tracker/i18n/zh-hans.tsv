@@ -2845,7 +2845,6 @@ rail	Portfolio	组合
 	Reviews waiting on someone away	等待缺席者的评审
 	Settings › This project › Availability	设置 › 本项目 › 可用性
 	The people appear once the project's MRs are read.	读取项目的 MR 后人员会出现。
-	The team's working days left, absences counted	团队剩余的工作日，已扣除缺席
 	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	紧张：其 {open} 个打开的 MR 中有 {waiting} 个在等待缺席者（{names}）
 	Until the milestone	直到里程碑
 	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	本项目的可用性页面从哪里得知谁不在。只保存“不在”和日期，从不保存原因。
@@ -2971,3 +2970,34 @@ rail	Retro	回顾
 	first slide	第一张
 	team notes	团队笔记
 	Retro: present the retrospective (← / →, N: team notes, Esc: leave)	回顾：演示回顾（← / →，N：团队笔记，Esc：退出）
+	The team's working days left, absences and public holidays counted	团队剩余的工作日（已扣除缺勤和公共假日）
+	Public holidays left out: {days}	已扣除的公共假日：{days}
+	Public holiday	公共假日
+	Public holiday · {place}	公共假日 · {place}
+	Works from {place}: its public holidays are theirs	在 {place} 工作：适用当地的公共假日
+	The system's region ({place})	系统的地区（{place}）
+	The system's region (none: weekends only)	系统的地区（无：仅周末）
+	None: weekends only	无：仅周末
+	Country	国家/地区
+	The whole country	全国
+	Region	地区
+	Public holidays	公共假日
+	computed on this machine, nothing is sent	在本机计算，不发送任何内容
+	No public holiday: only the weekends are left out.	无公共假日：仅扣除周末。
+	Next in {place}: {days}	{place} 接下来的假日：{days}
+	Working from elsewhere	在其他地方工作
+	Offshore, nearshore: their country's public holidays are theirs, not the team's. Kept on this machine, saved as you add them.	离岸、近岸：适用其所在国家的公共假日，而非团队的。保存在本机，添加即保存。
+	Reading the places…	正在读取地点…
+	{name} works from where the team does again	{name} 重新在团队所在地工作
+	Pick a country	选择国家/地区
+	{name} works from {place}	{name} 在 {place} 工作
+	catholic communes	天主教市镇
+	reformed communes	新教市镇
+	Where the team works	团队工作地点
+	Its public holidays are left out of the working days, like the weekends. In projects.toml: a country or country/region (fr, fr/FR-57, ch/ch-ge), none for weekends only, empty for the system's region.	其公共假日与周末一样从工作日中扣除。在 projects.toml 中：国家或国家/地区（fr、fr/FR-57、ch/ch-ge），none 表示仅周末，留空则使用系统的地区。
+country	England	英格兰
+country	Northern Ireland	北爱尔兰
+country	Scotland	苏格兰
+country	Wales	威尔士
+	Type to search	输入以搜索
+	No match for “{query}”	没有与“{query}”匹配的结果

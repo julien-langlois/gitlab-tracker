@@ -49,6 +49,7 @@ pub type StoreResult<T> = Result<T, StoreError>;
 mod absences;
 mod caches;
 mod events;
+mod holiday_places;
 mod retro_notes;
 mod tracked;
 mod writes;
@@ -68,6 +69,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0002_project_history.sql"),
     include_str!("../migrations/0003_absences.sql"),
     include_str!("../migrations/0004_retro_notes.sql"),
+    include_str!("../migrations/0005_holiday_places.sql"),
 ];
 
 /// The schema this version writes: the number of its migrations.

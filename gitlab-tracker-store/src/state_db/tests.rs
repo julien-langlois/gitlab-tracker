@@ -254,6 +254,33 @@ async fn forgetting_a_project_deletes_its_rows_and_leaves_the_others() {
 }
 
 #[tokio::test]
+async fn holiday_places_are_kept_by_project_one_per_person_and_go_with_it() {
+    let (db, dir) = db().await;
+    assert!(db.load_holiday_places(URL, "1").await.unwrap().is_empty());
+    db.set_holiday_place(URL, "1", "zoe", "ma").await.unwrap();
+    db.set_holiday_place(URL, "1", "bob", "ch/ch-ge")
+        .await
+        .unwrap();
+    // Set again: the new place replaces the old.
+    db.set_holiday_place(URL, "1", "zoe", "tn").await.unwrap();
+    db.set_holiday_place(URL, "2", "cid", "in").await.unwrap();
+    assert_eq!(
+        db.load_holiday_places(URL, "1").await.unwrap(),
+        vec![
+            ("bob".to_string(), "ch/ch-ge".to_string()),
+            ("zoe".to_string(), "tn".to_string())
+        ]
+    );
+    assert!(db.remove_holiday_place(URL, "1", "bob").await.unwrap());
+    assert!(!db.remove_holiday_place(URL, "1", "bob").await.unwrap());
+    assert!(!db.remove_holiday_place(URL, "3", "bob").await.unwrap());
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db.load_holiday_places(URL, "1").await.unwrap().is_empty());
+    assert_eq!(db.load_holiday_places(URL, "2").await.unwrap().len(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[tokio::test]
 async fn absences_are_kept_by_project_replaced_by_first_day_and_go_with_it() {
     let (db, dir) = db().await;
     let away = |login: &str, first: &str, last: &str| Absence {

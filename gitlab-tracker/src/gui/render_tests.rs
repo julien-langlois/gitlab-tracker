@@ -106,6 +106,8 @@ async fn every_page_draws_on_the_demo_data_in_both_themes() {
             !harness.state().app.mrs.is_empty(),
             "the demo project has MRs"
         );
+        // Availability over four weeks: past the year's end holidays in December.
+        harness.state_mut().availability.period = super::availability::Period::FourWeeks;
         for dark in [true, false] {
             harness.ctx.set_theme(if dark {
                 egui::Theme::Dark
@@ -472,6 +474,26 @@ async fn settings_availability_lists_the_absences_and_says_what_the_statuses_tel
             .click();
         harness.run_steps(4);
         assert_eq!(here(&harness), before - 1);
+        // Public holidays: the demo's team in France, one of them in Morocco;
+        // the last Remove sends them back to the team's.
+        harness.get(by().label("Morocco"));
+        let places =
+            |h: &egui_kittest::Harness<'_, GuiApp>| super::availability::places_here(h.state());
+        assert_eq!(places(&harness), 1);
+        harness
+            .get_all(by().role(Role::Button).label(crate::i18n::tl("Remove")))
+            .last()
+            .expect("a Remove for the person working from elsewhere")
+            .scroll_to_me();
+        harness.run_steps(4);
+        harness
+            .get_all(by().role(Role::Button).label(crate::i18n::tl("Remove")))
+            .last()
+            .expect("a Remove for the person working from elsewhere")
+            .click();
+        harness.run_steps(4);
+        assert_eq!(here(&harness), before - 1, "the absences stay");
+        assert_eq!(places(&harness), 0);
     });
 }
 

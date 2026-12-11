@@ -3,6 +3,7 @@
 //! the days: never a reason.
 
 use super::*;
+use crate::holidays::{Calendars, Place};
 
 /// Where an absence comes from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -115,6 +116,8 @@ pub struct Line {
     pub login: String,
     pub name: String,
     pub away: Vec<Away>,
+    /// Where they work from, when not where the team does.
+    pub elsewhere: Option<Place>,
 }
 
 /// A date on the "Milestones and freezes" line.
@@ -157,8 +160,10 @@ pub struct Due {
     /// A deploy freeze's start, else a milestone's due date.
     pub freeze: bool,
     pub day: NaiveDate,
-    /// Working days from today to the day before it.
+    /// The team's working days from today to the day before it.
     pub working_days: i64,
+    /// The team's public holidays on weekdays until then: (day, name).
+    pub holidays: Vec<(NaiveDate, String)>,
     /// The people's working days until then, and those they are away.
     pub person_days: i64,
     pub away_days: i64,
@@ -181,6 +186,17 @@ pub struct Model {
     pub dues: Vec<Due>,
     /// Absences in the period, all sources.
     pub away_count: usize,
+    /// The public holidays of the team and of the people working elsewhere.
+    pub calendars: Calendars,
+}
+
+/// Where the public holidays come from: the team's place, the people working
+/// from elsewhere, and the language their names are read in.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Places {
+    pub team: Option<Place>,
+    pub people: Vec<(String, Place)>,
+    pub locale: String,
 }
 
 /// What the model is worked out of.
@@ -191,20 +207,13 @@ pub struct Input<'a> {
     pub freezes: &'a crate::freeze::Freezes,
     pub absences: &'a [Away],
     pub period: Period,
+    pub places: &'a Places,
     pub now: DateTime<Utc>,
 }
 
-/// Whether `day` is a working day (Monday to Friday).
-pub fn working(day: NaiveDate) -> bool {
+/// Whether `day` is a weekday (Monday to Friday).
+pub fn weekday(day: NaiveDate) -> bool {
     day.weekday().number_from_monday() <= 5
-}
-
-/// The working days in `from..to` (`to` excluded).
-pub(super) fn working_days(from: NaiveDate, to: NaiveDate) -> i64 {
-    from.iter_days()
-        .take_while(|d| *d < to)
-        .filter(|d| working(*d))
-        .count() as i64
 }
 
 /// The open milestones' due dates, soonest first.
@@ -247,6 +256,20 @@ pub fn model(input: &Input<'_>) -> Model {
     };
     let end = today + Duration::days(length - 1);
     let days: Vec<NaiveDate> = today.iter_days().take(length as usize).collect();
+    // The public holidays, over the period and up to the next dates.
+    let reach = dates
+        .iter()
+        .take(2)
+        .map(|(_, d)| *d)
+        .fold(end, NaiveDate::max)
+        + Duration::days(60);
+    let calendars = Calendars::new(
+        input.places.team.clone(),
+        input.places.people.iter().cloned().collect(),
+        today,
+        reach,
+        &input.places.locale,
+    );
 
     // The people: the Team page's, and anyone with an absence added.
     let mut lines: Vec<Line> = input
@@ -261,6 +284,7 @@ pub fn model(input: &Input<'_>) -> Model {
                 p.name.clone()
             },
             away: Vec::new(),
+            elsewhere: None,
         })
         .collect();
     for a in input.absences {
@@ -269,6 +293,7 @@ pub fn model(input: &Input<'_>) -> Model {
                 login: a.login.clone(),
                 name: a.login.clone(),
                 away: Vec::new(),
+                elsewhere: None,
             });
         }
     }
@@ -283,6 +308,7 @@ pub fn model(input: &Input<'_>) -> Model {
             .collect();
         line.away.sort();
         away_count += line.away.len();
+        line.elsewhere = calendars.elsewhere(&line.login).cloned();
     }
     let name_of = |login: &str| {
         lines
@@ -437,8 +463,18 @@ pub fn model(input: &Input<'_>) -> Model {
     targets.sort_by_key(|(_, d, _)| *d);
     let mut dues = Vec::new();
     for (name, day, freeze) in targets {
-        let wd = working_days(today, day);
-        let people = lines.len() as i64;
+        let wd = calendars.working_days(None, today, day);
+        let holidays: Vec<(NaiveDate, String)> = today
+            .iter_days()
+            .take_while(|d| *d < day)
+            .filter(|d| weekday(*d))
+            .filter_map(|d| calendars.holiday(None, d).map(|n| (d, n.to_string())))
+            .collect();
+        // Each person's working days, from where they work.
+        let person_days: i64 = lines
+            .iter()
+            .map(|l| calendars.working_days(Some(&l.login), today, day))
+            .sum();
         let away_days: i64 = lines
             .iter()
             .map(|l| {
@@ -446,7 +482,7 @@ pub fn model(input: &Input<'_>) -> Model {
                     .iter_days()
                     .take_while(|d| *d < day)
                     .filter(|d| {
-                        working(*d)
+                        calendars.working(Some(&l.login), *d)
                             && input
                                 .absences
                                 .iter()
@@ -492,7 +528,8 @@ pub fn model(input: &Input<'_>) -> Model {
             freeze,
             day,
             working_days: wd,
-            person_days: wd * people,
+            holidays,
+            person_days,
             away_days,
             open: open.len(),
             waiting,
@@ -508,5 +545,6 @@ pub fn model(input: &Input<'_>) -> Model {
         lonely,
         dues,
         away_count,
+        calendars,
     }
 }

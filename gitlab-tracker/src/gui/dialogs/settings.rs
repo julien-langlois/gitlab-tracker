@@ -277,11 +277,13 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
         "Startup" => startup_page(g, ui),
         super::super::availability::SETTINGS_TAB => {
             super::settings_availability::page(g, ui);
+            super::settings_holidays::block(g, ui);
+            let holidays = super::settings_holidays::setting_index(g);
             let rows: Vec<Row> = section
                 .rows
                 .iter()
                 .copied()
-                .filter(|r| matches!(r, Row::Item(_)))
+                .filter(|r| matches!(r, Row::Item(i) if Some(*i) != holidays))
                 .collect();
             if !rows.is_empty() {
                 ui.add_space(18.0);
@@ -359,7 +361,10 @@ pub(super) fn setting(g: &mut GuiApp, ui: &mut Ui, row: Row) {
     let (label, help) = row_text(g, row);
     let modified = row_modified(g, row);
     let (enabled, nested) = row_state(g, row);
-    let stacked = matches!(row, Row::Item(i) if g.app.settings_editor.items[i].def.kind == ProjectSettingKind::Text);
+    // A text runs under its help, except the team's place: two lists beside it.
+    let stacked = matches!(row, Row::Item(i)
+        if g.app.settings_editor.items[i].def.kind == ProjectSettingKind::Text
+            && g.app.settings_editor.items[i].def.id != crate::settings_core::PUBLIC_HOLIDAYS_SETTING);
     let indent: i8 = if nested { 20 } else { 0 };
     egui::Frame::new()
         .inner_margin(Margin {
@@ -435,6 +440,12 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
         Row::Item(i) if g.app.settings_editor.items[i].def.id == DISCOVER_SETTING => {
             super::super::board::segmented_width(ui, &discover_labels())
         }
+        Row::Item(i)
+            if g.app.settings_editor.items[i].def.id
+                == crate::settings_core::PUBLIC_HOLIDAYS_SETTING =>
+        {
+            super::settings_holidays::control_width()
+        }
         Row::Item(i) => match g.app.settings_editor.items[i].def.kind {
             ProjectSettingKind::Bool => 40.0,
             ProjectSettingKind::U64 { .. } => {
@@ -459,6 +470,12 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
 pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
     let theme = g.theme;
     match row {
+        Row::Item(i)
+            if g.app.settings_editor.items[i].def.id
+                == crate::settings_core::PUBLIC_HOLIDAYS_SETTING =>
+        {
+            super::settings_holidays::team_control(g, ui, i);
+        }
         Row::UpdateCheck => {
             if switch(ui, &theme, g.update_check, "").clicked() {
                 g.set_update_check(!g.update_check);

@@ -2845,7 +2845,6 @@ rail	Portfolio	Portfólio
 	Reviews waiting on someone away	Revisões esperando alguém ausente
 	Settings › This project › Availability	Configurações › Este projeto › Disponibilidade
 	The people appear once the project's MRs are read.	As pessoas aparecem quando os MRs do projeto forem lidos.
-	The team's working days left, absences counted	Os dias úteis restantes do time, descontadas as ausências
 	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	Apertado: {waiting} dos seus {open} MRs abertos esperam alguém ausente ({names})
 	Until the milestone	Até o marco
 	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	De onde a página Disponibilidade deste projeto sabe quem está ausente. Só “ausente” e os dias são guardados, nunca um motivo.
@@ -2971,3 +2970,34 @@ rail	Retro	Retro
 	first slide	primeiro slide
 	team notes	notas da equipe
 	Retro: present the retrospective (← / →, N: team notes, Esc: leave)	Retro: apresentar a retrospectiva (← / →, N: notas da equipe, Esc: sair)
+	The team's working days left, absences and public holidays counted	Os dias úteis restantes da equipe, descontando ausências e feriados
+	Public holidays left out: {days}	Feriados descontados: {days}
+	Public holiday	Feriado
+	Public holiday · {place}	Feriado · {place}
+	Works from {place}: its public holidays are theirs	Local de trabalho: {place}, com os feriados de lá
+	The system's region ({place})	A região do sistema ({place})
+	The system's region (none: weekends only)	A região do sistema (nenhuma: só fins de semana)
+	None: weekends only	Nenhum: só fins de semana
+	Country	País
+	The whole country	O país inteiro
+	Region	Região
+	Public holidays	Feriados
+	computed on this machine, nothing is sent	calculados nesta máquina, nada é enviado
+	No public holiday: only the weekends are left out.	Nenhum feriado: só os fins de semana são descontados.
+	Next in {place}: {days}	Próximos · {place}: {days}
+	Working from elsewhere	Trabalha de outro lugar
+	Offshore, nearshore: their country's public holidays are theirs, not the team's. Kept on this machine, saved as you add them.	Offshore, nearshore: os feriados do país deles valem para eles, não os da equipe. Guardado nesta máquina ao adicionar.
+	Reading the places…	Lendo os lugares…
+	{name} works from where the team does again	{name} volta a trabalhar de onde a equipe trabalha
+	Pick a country	Escolha um país
+	{name} works from {place}	{name} · local de trabalho: {place}
+	catholic communes	municípios católicos
+	reformed communes	municípios reformados
+	Where the team works	Onde a equipe trabalha
+	Its public holidays are left out of the working days, like the weekends. In projects.toml: a country or country/region (fr, fr/FR-57, ch/ch-ge), none for weekends only, empty for the system's region.	Os feriados dele são descontados dos dias úteis, como os fins de semana. Em projects.toml: um país ou país/região (fr, fr/FR-57, ch/ch-ge), none só para fins de semana, vazio para a região do sistema.
+country	England	Inglaterra
+country	Northern Ireland	Irlanda do Norte
+country	Scotland	Escócia
+country	Wales	País de Gales
+	Type to search	Digite para buscar
+	No match for “{query}”	Nenhum resultado para “{query}”

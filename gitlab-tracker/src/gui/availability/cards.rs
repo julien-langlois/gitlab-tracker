@@ -248,7 +248,7 @@ fn dues(ui: &mut Ui, theme: &Theme, model: &Model) {
         ui,
         theme,
         tl("Before the next dates"),
-        tl("The team's working days left, absences counted"),
+        tl("The team's working days left, absences and public holidays counted"),
     );
     if model.dues.is_empty() {
         nothing(ui, theme, tl("No milestone due date and no freeze ahead."));
@@ -311,6 +311,23 @@ fn dues(ui: &mut Ui, theme: &Theme, model: &Model) {
                     .color(p.text_secondary)
                     .size(theme.text_size - 1.5),
                 );
+                if !d.holidays.is_empty() {
+                    let days: Vec<String> = d
+                        .holidays
+                        .iter()
+                        .map(|(day, name)| {
+                            format!("{} ({})", day_text(*day), drawable_name(ui.ctx(), name))
+                        })
+                        .collect();
+                    ui.label(
+                        egui::RichText::new(tf(
+                            "Public holidays left out: {days}",
+                            &[("days", &days.join(", "))],
+                        ))
+                        .color(theme.tones.amber.fg)
+                        .size(theme.text_size - 1.5),
+                    );
+                }
                 let (verdict, color) = if d.waiting > 0 {
                     (
                         tf(

@@ -20,6 +20,8 @@ mod freeze;
 mod gitlab_detail;
 #[cfg(feature = "gui")]
 mod gui;
+#[cfg(feature = "gui")]
+mod holidays;
 mod merged_range;
 mod models;
 #[cfg(feature = "gui")]
@@ -213,6 +215,9 @@ fn apply_project_overrides(config: &mut config::AppConfig, project: &ProjectEntr
     }
     if let Some(words) = &project.away_words {
         config.away_words = words.clone();
+    }
+    if let Some(place) = &project.public_holidays {
+        config.public_holidays = place.clone();
     }
     if let Some(periods) = &project.freeze_periods {
         config.freeze_periods = periods.clone();

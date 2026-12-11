@@ -40,6 +40,7 @@ gui = [
   "dep:bevel-widgets",
   "dep:bevel-window",
   "dep:rfd",
+  "dep:spatie-holidays",
 ]
 
 [dependencies]
@@ -117,10 +118,14 @@ egui_extras = { version = "0.37", optional = true, default-features = false }
 git-cliff-core = { version = "2.14", optional = true, default-features = false }
 # Same version as egui_commonmark: the description is rewritten before it is shown.
 pulldown-cmark = { version = "0.13", optional = true, default-features = false }
-bevel-i18n = { version = "0.1.4", optional = true }
-bevel-theme = { version = "0.1.4", optional = true, features = ["fonts"] }
-bevel-widgets = { version = "0.1.4", optional = true }
-bevel-window = { version = "0.1.4", optional = true, features = ["egui"] }
+# The Availability page's public holidays, by country and region: computed
+# from rules on this machine, no network call.
+spatie-holidays = { version = "1.0.4", optional = true }
+# `territories`: the countries' names (Availability's public holidays).
+bevel-i18n = { version = "0.1.5", optional = true, features = ["territories"] }
+bevel-theme = { version = "0.1.5", optional = true, features = ["fonts"] }
+bevel-widgets = { version = "0.1.5", optional = true }
+bevel-window = { version = "0.1.5", optional = true, features = ["egui"] }
 
 # Releasing the console a Start-menu launch of the window opens (cli.rs).
 [target.'cfg(windows)'.dependencies]

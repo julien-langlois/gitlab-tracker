@@ -500,6 +500,44 @@ fn away_words_setting() -> ProjectSettingDef {
     }
 }
 
+/// The setting of where the team's public holidays come from.
+pub const PUBLIC_HOLIDAYS_SETTING: &str = "availability.public_holidays";
+
+fn public_holidays_setting() -> ProjectSettingDef {
+    ProjectSettingDef {
+        id: PUBLIC_HOLIDAYS_SETTING,
+        section: "Availability",
+        label: "Where the team works",
+        help: "Its public holidays are left out of the working days, like the weekends. In \
+               projects.toml: a country or country/region (fr, fr/FR-57, ch/ch-ge), none \
+               for weekends only, empty for the system's region.",
+        priority: 322,
+        kind: ProjectSettingKind::Text,
+        default_value: ProjectSettingValue::Text(String::new()),
+        read: |project| {
+            ProjectSettingValue::Text(
+                project
+                    .get("public_holidays")
+                    .and_then(toml::Value::as_str)
+                    .unwrap_or_default()
+                    .to_string(),
+            )
+        },
+        write: |project, value| {
+            let ProjectSettingValue::Text(text) = value else {
+                return;
+            };
+            let text = text.trim();
+            // The system's region is the default: not written.
+            if text.is_empty() {
+                project.remove("public_holidays");
+            } else {
+                project.insert("public_holidays".into(), toml::Value::String(text.into()));
+            }
+        },
+    }
+}
+
 fn freeze_periods_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "delivery.freeze_periods",
@@ -539,6 +577,7 @@ inventory::submit!(ProjectSettingFactory(hotfix_branches_setting));
 inventory::submit!(ProjectSettingFactory(freeze_periods_setting));
 inventory::submit!(ProjectSettingFactory(release_note_tickets_setting));
 inventory::submit!(ProjectSettingFactory(gitlab_status_setting));
+inventory::submit!(ProjectSettingFactory(public_holidays_setting));
 inventory::submit!(ProjectSettingFactory(away_words_setting));
 inventory::submit!(ProjectSettingFactory(signed_enforce_setting));
 inventory::submit!(ProjectSettingFactory(signed_rebase_setting));
@@ -619,6 +658,27 @@ mod tests {
         assert_eq!((def.read)(&table), ProjectSettingValue::Text(String::new()));
         (def.write)(&mut table, ProjectSettingValue::Text("hotfix/*".into()));
         assert!(table.get("hotfix_branches").is_none());
+    }
+
+    #[test]
+    fn public_holidays_keep_the_system_s_region_out_of_the_file() {
+        let def = public_holidays_setting();
+        let mut table = entry();
+        assert_eq!((def.read)(&table), ProjectSettingValue::Text(String::new()));
+        (def.write)(&mut table, ProjectSettingValue::Text(" ch/ch-ge ".into()));
+        assert_eq!(
+            table.get("public_holidays").and_then(toml::Value::as_str),
+            Some("ch/ch-ge")
+        );
+        assert_eq!(
+            (def.read)(&table),
+            ProjectSettingValue::Text("ch/ch-ge".into())
+        );
+        (def.write)(&mut table, ProjectSettingValue::Text("none".into()));
+        assert_eq!((def.read)(&table), ProjectSettingValue::Text("none".into()));
+        // Empty: the system's region, the default, not written.
+        (def.write)(&mut table, ProjectSettingValue::Text(String::new()));
+        assert!(table.get("public_holidays").is_none());
     }
 
     #[test]

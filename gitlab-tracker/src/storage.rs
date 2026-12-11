@@ -115,6 +115,16 @@ pub struct ProjectEntry {
     /// ```
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub away_words: Option<String>,
+    /// Where the team's public holidays come from, for the Availability
+    /// page: a country, or `country/region`, in the codes the Settings list
+    /// (`fr`, `fr/FR-57`, `ch/ch-ge`, `de/DE-BY`); `none` for weekends only.
+    /// Absent: the country of the system's region.
+    ///
+    /// ```toml
+    /// public_holidays = "ch/ch-ge"
+    /// ```
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub public_holidays: Option<String>,
     /// Deploy freezes declared in the app, used when GitLab has none for the
     /// project: a start cron, `->`, an end cron and an optional IANA zone (the
     /// machine's when left out), several separated by `;`.

@@ -22,7 +22,7 @@ mod flow;
 mod freeze;
 mod history;
 mod hotspots;
-mod i18n;
+pub(crate) mod i18n;
 mod icons;
 mod inspector;
 mod journal;
@@ -651,6 +651,11 @@ impl eframe::App for GuiApp {
                 Ok("stacks") => self.open_page(Page::Stacks),
                 Ok("portfolio") => self.open_page(Page::Portfolio),
                 Ok("availability") => self.open_page(Page::Availability),
+                // Four weeks ahead: past the year's end holidays in December.
+                Ok("availability_4w") => {
+                    self.open_page(Page::Availability);
+                    self.availability.period = availability::Period::FourWeeks;
+                }
                 Ok("retro") => self.open_page(Page::Retro),
                 Ok("retro_present") => retro::present::for_development(self, &ui.ctx().clone()),
                 #[cfg(feature = "stats")]

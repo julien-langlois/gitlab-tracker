@@ -94,6 +94,35 @@ impl ProjectStore {
         }
     }
 
+    /// The people working from elsewhere than the team: (login, place).
+    pub async fn load_holiday_places(
+        &self,
+    ) -> Result<Vec<(String, String)>, crate::state_db::StoreError> {
+        let db = crate::state_db::open_in(&self.dir).await?;
+        db.load_holiday_places(&self.gitlab_url, &self.project_id)
+            .await
+    }
+
+    /// Sets where `login` works from; `None`: where the team does again.
+    pub async fn set_holiday_place(&self, login: &str, place: Option<&str>) {
+        if let Some(db) = log_err(crate::state_db::open_in(&self.dir).await) {
+            match place {
+                Some(place) => {
+                    log_err(
+                        db.set_holiday_place(&self.gitlab_url, &self.project_id, login, place)
+                            .await,
+                    );
+                }
+                None => {
+                    log_err(
+                        db.remove_holiday_place(&self.gitlab_url, &self.project_id, login)
+                            .await,
+                    );
+                }
+            }
+        }
+    }
+
     /// The Retro page's team notes of `milestone`, oldest first.
     pub async fn load_retro_notes(
         &self,

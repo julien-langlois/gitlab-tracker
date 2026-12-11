@@ -104,12 +104,14 @@ pub struct Memos {
     pub spots: Memo<(bool, bool), Vec<super::hotspots::Spot>>,
     /// Team: (days, bots).
     pub team: Memo<(i64, bool), super::team::Analysis>,
-    /// Availability: by (period, absences, Code knowledge read).
+    /// Availability: by (period, absences, Code knowledge read, the places
+    /// of the public holidays).
     pub availability: Memo<
         (
             super::availability::Period,
             Vec<super::availability::Away>,
             bool,
+            super::availability::Places,
         ),
         super::availability::Model,
     >,

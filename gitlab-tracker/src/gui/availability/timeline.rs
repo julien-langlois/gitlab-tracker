@@ -3,6 +3,7 @@
 
 use super::super::board::optical_top;
 use super::*;
+use crate::holidays::Calendars;
 
 /// The names' column.
 const NAMES: f32 = 170.0;
@@ -35,6 +36,17 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                     .size(theme.text_size - 1.5),
                 );
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let holidays = model.days.iter().any(|d| {
+                        weekday(*d)
+                            && model
+                                .lines
+                                .iter()
+                                .any(|l| model.calendars.holiday(Some(&l.login), *d).is_some())
+                    });
+                    if holidays {
+                        legend(ui, theme, tl("Public holiday"), theme.tones.amber.fg.gamma_multiply(0.55));
+                        ui.add_space(8.0);
+                    }
                     let calendar = model
                         .lines
                         .iter()
@@ -67,13 +79,33 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
             let short = day_width < 52.0;
             for day in &model.days {
                 let left = x_of(head, *day);
+                let holiday = model.calendars.holiday(None, *day);
                 let color = if *day == today {
                     p.accent
-                } else if !working(*day) {
+                } else if holiday.is_some() && weekday(*day) {
+                    theme.tones.amber.fg
+                } else if !weekday(*day) {
                     p.text_muted.gamma_multiply(0.7)
                 } else {
                     p.text_muted
                 };
+                if let (Some(name), Some(place)) = (holiday, model.calendars.team()) {
+                    let cell = Rect::from_min_size(
+                        egui::pos2(left, head.top()),
+                        Vec2::new(day_width, head.height()),
+                    );
+                    let name = drawable_name(ui.ctx(), name);
+                    ui.interact(cell, ui.scope_id().with(("holiday", *day)), Sense::hover())
+                        .rich(
+                            Tip::new()
+                                .title(day_text(*day))
+                                .text(name.as_str())
+                                .text(tf(
+                                    "Public holiday · {place}",
+                                    &[("place", &place.name())],
+                                )),
+                        );
+                }
                 ui.painter()
                     .hairline_v(left + 0.5, head.y_range(), p.border_soft);
                 let label = if short {
@@ -96,7 +128,7 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
             ui.spacing_mut().item_spacing.y = 0.0;
             ui.add_space(4.0);
             for line in &model.lines {
-                person(ui, theme, line, today, day_width);
+                person(ui, theme, line, &model.calendars, today, day_width);
             }
             dates(ui, theme, model, today, day_width, false);
             dates(ui, theme, model, today, day_width, true);
@@ -123,7 +155,7 @@ fn legend(ui: &mut Ui, theme: &Theme, text: &str, color: Color32) {
 fn weekends(ui: &Ui, theme: &Theme, rect: Rect, today: NaiveDate, days: usize, day_width: f32) {
     for i in 0..days {
         let day = today + Duration::days(i as i64);
-        if !working(day) {
+        if !weekday(day) {
             let left = rect.left() + NAMES + i as f32 * day_width;
             ui.painter().rect_filled(
                 Rect::from_min_max(
@@ -137,8 +169,16 @@ fn weekends(ui: &Ui, theme: &Theme, rect: Rect, today: NaiveDate, days: usize, d
     }
 }
 
-/// A person's line: their name, then their absences as bars.
-fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: f32) {
+/// A person's line: their name, their public holidays, then their absences
+/// as bars.
+fn person(
+    ui: &mut Ui,
+    theme: &Theme,
+    line: &Line,
+    calendars: &Calendars,
+    today: NaiveDate,
+    day_width: f32,
+) {
     let p = &theme.palette;
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, LINE), Sense::hover());
@@ -154,18 +194,85 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
     // A child, so that the disc leaves the lines' cursor where it is.
     let mut child = ui.new_child(egui::UiBuilder::new().max_rect(disc));
     super::super::widgets::avatar(&mut child, theme, &line.name, 22.0);
+    // Someone working from elsewhere: their country's code after the name.
+    let code = line.elsewhere.as_ref().map(|place| {
+        super::super::board::one_line(
+            ui,
+            &place.short(),
+            egui::FontId::proportional(theme.text_size - 3.0),
+            p.text_muted,
+            60.0,
+        )
+    });
+    let code_width = code.as_ref().map_or(0.0, |c| c.size().x + 6.0);
     let galley = super::super::board::one_line(
         ui,
         &line.name,
         egui::FontId::proportional(theme.text_size - 1.0),
         p.text,
-        NAMES - 36.0,
+        NAMES - 36.0 - code_width,
     );
+    let name_end = rect.left() + 28.0 + galley.size().x;
     ui.painter().galley(
         egui::pos2(rect.left() + 28.0, optical_top(&galley, rect.center().y)),
         galley,
         p.text,
     );
+    if let (Some(code), Some(place)) = (code, &line.elsewhere) {
+        let chip = Rect::from_min_size(
+            egui::pos2(name_end + 5.0, rect.center().y - 8.0),
+            Vec2::new(code.size().x + 6.0, 16.0),
+        );
+        ui.painter()
+            .rect_filled(chip, CornerRadius::same(4), theme.tones.gray.bg);
+        ui.painter().galley(
+            egui::pos2(chip.left() + 3.0, optical_top(&code, chip.center().y)),
+            code,
+            p.text_muted,
+        );
+        ui.interact(
+            chip,
+            ui.scope_id().with(("place", &line.login)),
+            Sense::hover(),
+        )
+        .rich(Tip::new().title(&line.name).text(tf(
+            "Works from {place}: its public holidays are theirs",
+            &[("place", &place.name())],
+        )));
+    }
+    // Their public holidays on weekdays.
+    for i in 0..days {
+        let day = today + Duration::days(i as i64);
+        let Some(name) = calendars.holiday(Some(&line.login), day) else {
+            continue;
+        };
+        if !weekday(day) {
+            continue;
+        }
+        let left = rect.left() + NAMES + i as f32 * day_width;
+        let cell = Rect::from_min_max(
+            egui::pos2(left + 1.0, rect.top() + 3.0),
+            egui::pos2(left + day_width - 1.0, rect.bottom() - 3.0),
+        );
+        ui.painter()
+            .rect_filled(cell, CornerRadius::same(4), theme.tones.amber.bg);
+        let place = calendars
+            .place_of(&line.login)
+            .map(|p| p.name())
+            .unwrap_or_default();
+        ui.interact(
+            cell,
+            ui.scope_id().with(("off", &line.login, day)),
+            Sense::hover(),
+        )
+        .rich(
+            Tip::new()
+                .title(&line.name)
+                .text(day_text(day))
+                .text(drawable_name(ui.ctx(), name).as_str())
+                .text(tf("Public holiday · {place}", &[("place", &place)])),
+        );
+    }
     let last_day = today + Duration::days(days as i64 - 1);
     for away in &line.away {
         let first = away.first.max(today);
@@ -181,7 +288,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, today: NaiveDate, day_width: 
             .rect_filled(bar, CornerRadius::same(5), tone.bg);
         let back = (away.last + Duration::days(1))
             .iter_days()
-            .find(|d| working(*d))
+            .find(|d| calendars.working(Some(&line.login), *d))
             .unwrap_or(away.last);
         let text = if away.last > last_day {
             tf("Away · until {day}", &[("day", &day_text(away.last))])

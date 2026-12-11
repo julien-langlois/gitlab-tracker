@@ -81,6 +81,14 @@ release_note_tickets = false
 gitlab_status_absences = true
 away_words = "OOO, out of office, away, vacation, holiday, congés, vacances, absent"
 
+# Where the team works, for the Availability page: its public holidays are left out of
+# the working days, like the weekends. A country ("fr"), or a country and a region
+# ("fr/FR-57", "ch/ch-ge", "de/de-by"); "none" for weekends only. Computed on this
+# machine, nothing is sent. Default: empty, this machine's region. People who work
+# from elsewhere are set in the window (Settings › Availability), not in this file.
+# Editable with [,] (Availability).
+# public_holidays = "ch/ch-ge"
+
 # Deploy freezes, for a project that declares none in GitLab (Settings › CI/CD ›
 # Deploy freezes, which win when there are some): a start cron, "->", an end cron
 # and an IANA time zone (this machine's when left out), several separated by ";".

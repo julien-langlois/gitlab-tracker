@@ -28,6 +28,7 @@ mod help;
 mod projects;
 mod settings;
 mod settings_availability;
+mod settings_holidays;
 mod settings_pages;
 mod settings_rows;
 

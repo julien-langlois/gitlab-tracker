@@ -29,11 +29,11 @@ fn an_absence_meets_the_days_it_overlaps_and_reads_back_as_stored() {
 }
 
 #[test]
-fn working_days_leave_the_weekends_out() {
-    // Thu 10/12/2026 → Mon 21/12/2026 (excluded): Thu, Fri, then Mon–Fri.
-    assert_eq!(working_days(day("2026-12-10"), day("2026-12-21")), 7);
-    assert!(!working(day("2026-12-12")));
-    assert!(working(day("2026-12-14")));
+fn weekdays_are_monday_to_friday() {
+    assert!(!weekday(day("2026-12-12")));
+    assert!(!weekday(day("2026-12-13")));
+    assert!(weekday(day("2026-12-14")));
+    assert!(weekday(day("2026-12-18")));
 }
 
 /// The demo's project, with its absences around today: the calendar lists
@@ -60,6 +60,7 @@ async fn the_demo_shows_who_is_away_and_what_waits_on_them() {
         freezes: &freezes,
         absences: &absences,
         period: Period::FourWeeks,
+        places: &Places::default(),
         now,
     });
     assert_eq!(model.days.len(), 28);
@@ -88,10 +89,48 @@ async fn the_demo_shows_who_is_away_and_what_waits_on_them() {
         knowledge: None,
         freezes: &freezes,
         absences: &absences,
+        places: &Places::default(),
         now,
     });
     assert_eq!(short.days.len(), 14);
     assert_eq!(short.lines.len(), model.lines.len());
+
+    // With the team in France and one of them in Morocco: each counts the
+    // days they work, and a date's card names the team's holidays it skips.
+    let ma = crate::holidays::Place::parse("ma").unwrap();
+    let nearshore = model.lines[0].login.clone();
+    let places = Places {
+        team: crate::holidays::Place::parse("fr"),
+        people: vec![(nearshore.clone(), ma.clone())],
+        locale: "en".into(),
+    };
+    let with = model::model(&Input {
+        period: Period::FourWeeks,
+        app: &app,
+        people: &people,
+        knowledge: None,
+        freezes: &freezes,
+        absences: &absences,
+        places: &places,
+        now,
+    });
+    assert_eq!(with.lines[0].elsewhere, Some(ma));
+    assert!(with.lines[1..].iter().all(|l| l.elsewhere.is_none()));
+    for (d, plain) in with.dues.iter().zip(&model.dues) {
+        let today = now.with_timezone(&chrono::Local).date_naive();
+        let expected: i64 = with
+            .lines
+            .iter()
+            .map(|l| with.calendars.working_days(Some(&l.login), today, d.day))
+            .sum();
+        assert_eq!(d.person_days, expected);
+        assert!(d.person_days <= plain.person_days);
+        assert_eq!(d.working_days + d.holidays.len() as i64, plain.working_days);
+        assert!(d
+            .holidays
+            .iter()
+            .all(|(day, _)| weekday(*day) && with.calendars.holiday(None, *day).is_some()));
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -113,6 +152,7 @@ async fn someone_with_an_absence_but_no_mr_still_gets_a_line() {
         freezes: &freezes,
         absences: &absences,
         period: Period::TwoWeeks,
+        places: &Places::default(),
         now: Utc::now(),
     });
     assert_eq!(model.lines.len(), 1);
@@ -189,4 +229,19 @@ fn a_status_says_away_when_busy_on_holiday_or_in_words_and_only_until_it_clears(
     )
     .unwrap();
     assert_eq!(away.last, today);
+}
+
+#[test]
+fn a_holiday_name_in_a_script_the_fonts_lack_is_shortened_or_named_plainly() {
+    let ctx = egui::Context::default();
+    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let ctx = ui.ctx();
+        assert_eq!(drawable_name(ctx, "Christmas Day"), "Christmas Day");
+        assert_eq!(
+            drawable_name(ctx, "Amazigh New Year (ⵉⴹ ⵏ ⵢⵉⵏⵏⴰⵢⵔ)"),
+            "Amazigh New Year"
+        );
+        assert_eq!(drawable_name(ctx, "ⵉⴹ ⵏ ⵢⵉⵏⵏⴰⵢⵔ"), "Public holiday");
+    });
+    output.textures_delta.clear();
 }

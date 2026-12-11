@@ -179,6 +179,9 @@ impl SettingsEditorState {
                 ("availability.away_words", ProjectSettingValue::Text(value)) => {
                     app.config.away_words = value.trim().to_string();
                 }
+                ("availability.public_holidays", ProjectSettingValue::Text(value)) => {
+                    app.config.public_holidays = value.trim().to_string();
+                }
                 ("delivery.freeze_periods", ProjectSettingValue::Text(value)) => {
                     app.config.freeze_periods = value.trim().to_string();
                 }

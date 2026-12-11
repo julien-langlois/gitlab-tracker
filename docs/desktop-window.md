@@ -714,7 +714,8 @@ then the milestones' due dates and the deploy freezes. Under it, three cards:
 * **Code only someone away knows**: the folders only one person knows that an
   open MR changes, while that person is away, with who could learn them.
 * **Before the next dates**: for the next milestones and the next deploy
-  freeze, the team's working days left (weekends left out, absences counted),
+  freeze, the team's working days left (weekends and public holidays left
+  out, absences counted) and the public holidays before them,
   and how many of the open MRs wait on someone away — their author, or a
   reviewer who has not approved yet.
 
@@ -746,7 +747,20 @@ not made to your GitLab or your tracker. The settings say when it was last read
 and how many absences it gave, and the days of the all-day events that name
 nobody of the project, to spot a name written differently.
 
-![Availability: who is away in the next two weeks, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
+**Public holidays** are left out of the working days, like the weekends. They
+are computed on this machine, from a bundled table — nothing is sent. *Settings
+› This project › Availability › Public holidays* sets **Where the team works**:
+a country and, where they differ (Swiss cantons, German Länder, Spanish
+communities, Alsace-Moselle…), a region; *None* for weekends only. Left empty,
+it follows this machine's region. The next ones are listed under it. People who
+work from elsewhere (offshore, nearshore) get their own place in **Working from
+elsewhere**: their country's holidays are theirs, not the team's. Those are
+kept on this machine, in `tracker.db`, for this project only. On the calendar,
+a holiday of the team colours the day's header, a holiday of one person their
+cell, and someone working from elsewhere shows their country's code after their
+name.
+
+![Availability: who is away in the next four weeks, Christmas and New Year's Day left out for the team and for the person working from Morocco as their own calendar says, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
 
 ## Retro
 

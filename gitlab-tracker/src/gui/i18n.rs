@@ -65,6 +65,11 @@ fn system_lang() -> Lang {
     }
 }
 
+/// The code of the language the window is drawn in (`en`, `fr`, `pt-br`).
+pub fn current_code() -> &'static str {
+    I18N.code(current())
+}
+
 /// The languages to choose from: (code, name in itself), English first.
 pub fn languages() -> Vec<(&'static str, &'static str)> {
     I18N.languages()

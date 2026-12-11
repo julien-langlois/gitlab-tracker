@@ -86,6 +86,9 @@ pub async fn mobile_app(config: AppConfig) -> App {
     app_for(&worlds()[1], config, 1_917_500).await
 }
 
+/// Where the demo's team takes its public holidays from.
+const DEMO_HOLIDAYS: &str = "fr";
+
 async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64) -> App {
     let spec = &world.spec;
     let config = AppConfig {
@@ -104,6 +107,9 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
         // tracker would set it.
         release_note_tickets: true,
         freeze_periods: spec.freeze_setting.unwrap_or_default().into(),
+        // The team works from France, whatever the machine's region: the
+        // Availability page shows the same holidays everywhere.
+        public_holidays: DEMO_HOLIDAYS.into(),
         ..config
     };
     let project = crate::storage::ProjectEntry {
@@ -121,6 +127,7 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
         gitlab_username: Some(orbit_api::ME.into()),
         release_note_tickets: Some(true),
         freeze_periods: spec.freeze_setting.map(String::from),
+        public_holidays: Some(DEMO_HOLIDAYS.into()),
         signed_commits: Some(crate::storage::SignedCommitsConfig {
             enforce: true,
             ..Default::default()
