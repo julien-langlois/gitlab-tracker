@@ -1,9 +1,9 @@
 //! The period's calendar: a line per person of the project with their
 //! absences, then the milestones' due dates and the deploy freezes.
 
-use super::super::board::optical_top;
 use super::*;
 use crate::holidays::Calendars;
+use bevel_widgets::kit::paint::cap_centred_top;
 
 /// The names' column.
 const NAMES: f32 = 170.0;
@@ -214,7 +214,10 @@ fn person(
     );
     let name_end = rect.left() + 28.0 + galley.size().x;
     ui.painter().galley(
-        egui::pos2(rect.left() + 28.0, optical_top(&galley, rect.center().y)),
+        egui::pos2(
+            rect.left() + 28.0,
+            cap_centred_top(ui.painter(), &galley, rect.center().y),
+        ),
         galley,
         p.text,
     );
@@ -226,7 +229,10 @@ fn person(
         ui.painter()
             .rect_filled(chip, CornerRadius::same(4), theme.tones.gray.bg);
         ui.painter().galley(
-            egui::pos2(chip.left() + 3.0, optical_top(&code, chip.center().y)),
+            egui::pos2(
+                chip.left() + 3.0,
+                cap_centred_top(ui.painter(), &code, chip.center().y),
+            ),
             code,
             p.text_muted,
         );
@@ -308,7 +314,10 @@ fn person(
             (bar.width() - 10.0).max(0.0),
         );
         ui.painter().galley(
-            egui::pos2(bar.left() + 6.0, optical_top(&galley, bar.center().y)),
+            egui::pos2(
+                bar.left() + 6.0,
+                cap_centred_top(ui.painter(), &galley, bar.center().y),
+            ),
             galley,
             tone.fg,
         );
@@ -358,7 +367,10 @@ fn dates(
         NAMES - 8.0,
     );
     ui.painter().galley(
-        egui::pos2(rect.left(), optical_top(&galley, rect.center().y)),
+        egui::pos2(
+            rect.left(),
+            cap_centred_top(ui.painter(), &galley, rect.center().y),
+        ),
         galley,
         p.text_muted,
     );
@@ -373,7 +385,7 @@ fn dates(
         ui.painter().galley(
             egui::pos2(
                 rect.left() + NAMES + 4.0,
-                optical_top(&galley, rect.center().y),
+                cap_centred_top(ui.painter(), &galley, rect.center().y),
             ),
             galley,
             p.text_muted,
@@ -402,7 +414,10 @@ fn dates(
             (bar.width() - 8.0).max(0.0),
         );
         ui.painter().galley(
-            egui::pos2(bar.left() + 5.0, optical_top(&galley, bar.center().y)),
+            egui::pos2(
+                bar.left() + 5.0,
+                cap_centred_top(ui.painter(), &galley, bar.center().y),
+            ),
             galley,
             tone.fg,
         );
