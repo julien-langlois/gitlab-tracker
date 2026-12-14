@@ -3,7 +3,9 @@ use super::*;
 #[tokio::test]
 async fn each_mr_goes_in_one_section() {
     let app = crate::demo::demo_app(crate::config::AppConfig::default()).await;
-    let since = chrono::Utc::now() - chrono::Duration::days(2);
+    // As the page does: the demo's dates are in working days, so a fixed
+    // number of days back would miss Friday's on a Monday.
+    let since = last_working_day(chrono::Local::now());
     let of = |title: &str, me: &str| {
         let mr = app.mrs.iter().find(|m| m.title.starts_with(title)).unwrap();
         done(mr, me, since)
