@@ -7,7 +7,7 @@
 
 use bevel_theme::Theme;
 use bevel_widgets::kit::paint::Crisp as _;
-use chrono::{DateTime, Datelike, Duration, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, Duration, NaiveDate, Timelike, Utc};
 use egui::{Align, Color32, CornerRadius, Layout, Rect, Sense, Ui, Vec2};
 use gitlab_tracker_gitlab::models::GitlabMrState;
 use std::collections::HashMap;
@@ -28,13 +28,15 @@ mod elsewhere;
 mod model;
 mod strength;
 mod timeline;
+mod waits;
 
 #[cfg(test)]
 pub use calendar::set_read;
 pub use calendar::{calendar_read, link_saving, read_again, set_link, unmatched, CalendarRead};
 pub use elsewhere::{elsewhere, Absences, Next, Notice};
 pub use model::*;
-pub use strength::{refresh_strength, strength, strength_ready, Strength};
+pub use strength::{strength, strength_ready, Strength};
+pub use waits::{handed, kept_note, refresh, waits_note};
 
 /// The settings section the absences are added in.
 pub const SETTINGS_TAB: &str = "Availability";
@@ -66,6 +68,8 @@ pub struct State {
     places: HashMap<(String, String), Fetch<PeoplePlaces>>,
     /// The team's strength week by week, by project, as last worked out.
     strength: HashMap<(String, String), std::rc::Rc<Strength>>,
+    /// The absences handed to the open projects (see [`refresh`]).
+    handed: HashMap<(String, String), waits::Handed>,
     /// Settings' form adding someone who works from elsewhere.
     pub place_form: PlaceForm,
 }
@@ -95,32 +99,31 @@ pub fn statuses_read(g: &GuiApp) -> Option<(std::time::Instant, &StatusRead)> {
 
 /// The absences the people's GitLab statuses tell, read again every half
 /// hour (the demo's are canned). Empty while read, or with the source off.
-fn status_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away> {
-    if !g.app.config.gitlab_status_absences {
-        g.availability.statuses.remove(&key(&g.app));
+fn status_absences(
+    app: &App,
+    state: &mut State,
+    memo: &super::memo::Memos,
+    ctx: &egui::Context,
+) -> Vec<Away> {
+    if !app.config.gitlab_status_absences {
+        state.statuses.remove(&key(app));
         return Vec::new();
     }
-    let now = Utc::now();
-    let people = g.memo.team.get(&g.app.project_id, (90, false), || {
-        super::team::analyze(&g.app, now, 90, false)
-    });
-    let logins: Vec<String> = people
-        .people
-        .iter()
-        .map(|p| p.login.clone())
-        .filter(|l| !gitlab_tracker_gitlab::is_bot(l))
+    let logins: Vec<String> = calendar::people_of(app, memo)
+        .into_iter()
+        .map(|(login, _)| login)
         .collect();
-    let stale = match g.availability.statuses.get(&key(&g.app)) {
+    let stale = match state.statuses.get(&key(app)) {
         None => true,
         Some((_, Fetch::Loading(_))) => false,
         Some((at, _)) => at.elapsed() > STATUSES_EVERY,
     };
     if stale && !logins.is_empty() {
-        let fetch = if g.app.read_only {
+        let fetch = if app.read_only {
             Fetch::Ready(demo_statuses(&logins))
         } else {
-            let base = g.app.base_url.clone();
-            let token = g.app.token.clone();
+            let base = app.base_url.clone();
+            let token = app.token.clone();
             Fetch::spawn(ctx, async move {
                 let read =
                     gitlab_tracker_gitlab::gitlab::user_statuses(&base, token.as_str(), &logins)
@@ -133,11 +136,11 @@ fn status_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away> {
                 Ok::<_, std::convert::Infallible>(read)
             })
         };
-        g.availability
+        state
             .statuses
-            .insert(key(&g.app), (std::time::Instant::now(), fetch));
+            .insert(key(app), (std::time::Instant::now(), fetch));
     }
-    let Some((_, fetch)) = g.availability.statuses.get_mut(&key(&g.app)) else {
+    let Some((_, fetch)) = state.statuses.get_mut(&key(app)) else {
         return Vec::new();
     };
     fetch.poll();
@@ -146,7 +149,7 @@ fn status_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away> {
         Fetch::Ready(StatusRead::Read(read)) => read
             .iter()
             .filter_map(|(login, status)| {
-                away_of_status(login, status, &g.app.config.away_words, today)
+                away_of_status(login, status, &app.config.away_words, today)
             })
             .collect(),
         _ => Vec::new(),
@@ -195,9 +198,28 @@ fn key(app: &App) -> (String, String) {
 
 /// The project's absences: `None` while they are read.
 pub fn absences(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<Away>> {
-    let key = key(&g.app);
-    let fetch = g.availability.absences.entry(key).or_insert_with(|| {
-        match crate::storage::project_store(&g.app.base_url, &g.app.project_id) {
+    absences_of(&g.app, &mut g.availability, &g.memo, g.demo, ctx)
+}
+
+/// The project's store; none in the demo, which keeps everything in memory.
+fn store_of(app: &App, demo: bool) -> Option<crate::storage::ProjectStore> {
+    (!demo)
+        .then(|| crate::storage::project_store(&app.base_url, &app.project_id))
+        .flatten()
+}
+
+/// [`absences`], for any open project.
+fn absences_of(
+    app: &App,
+    state: &mut State,
+    memo: &super::memo::Memos,
+    demo: bool,
+    ctx: &egui::Context,
+) -> Option<Vec<Away>> {
+    let fetch = state
+        .absences
+        .entry(key(app))
+        .or_insert_with(|| match store_of(app, demo) {
             Some(store) => Fetch::spawn(ctx, async move {
                 let stored = store.load_absences().await?;
                 Ok::<_, crate::state_db::StoreError>(
@@ -205,8 +227,7 @@ pub fn absences(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<Away>> {
                 )
             }),
             None => Fetch::Ready(Vec::new()),
-        }
-    });
+        });
     fetch.poll();
     let mut list = match fetch {
         Fetch::Ready(list) => list.clone(),
@@ -216,8 +237,8 @@ pub fn absences(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<Away>> {
         }
         Fetch::Loading(_) => return None,
     };
-    list.extend(status_absences(g, ctx));
-    list.extend(calendar::calendar_absences(g, ctx));
+    list.extend(status_absences(app, state, memo, ctx));
+    list.extend(calendar::calendar_absences(app, state, memo, demo, ctx));
     list.sort_by(|a, b| (a.first, &a.login, a.source).cmp(&(b.first, &b.login, b.source)));
     Some(list)
 }
@@ -274,9 +295,20 @@ pub fn remove(g: &mut GuiApp, away: &Away) {
 /// The people of the project working from elsewhere than the team: `None`
 /// while they are read.
 pub fn holiday_places(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<(String, Place)>> {
-    let key = key(&g.app);
-    let fetch = g.availability.places.entry(key).or_insert_with(|| {
-        match crate::storage::project_store(&g.app.base_url, &g.app.project_id) {
+    holiday_places_of(&g.app, &mut g.availability, g.demo, ctx)
+}
+
+/// [`holiday_places`], for any open project.
+fn holiday_places_of(
+    app: &App,
+    state: &mut State,
+    demo: bool,
+    ctx: &egui::Context,
+) -> Option<Vec<(String, Place)>> {
+    let fetch = state
+        .places
+        .entry(key(app))
+        .or_insert_with(|| match store_of(app, demo) {
             Some(store) => Fetch::spawn(ctx, async move {
                 let stored = store.load_holiday_places().await?;
                 Ok::<_, crate::state_db::StoreError>(
@@ -293,8 +325,7 @@ pub fn holiday_places(g: &mut GuiApp, ctx: &egui::Context) -> Option<Vec<(String
                 )
             }),
             None => Fetch::Ready(Vec::new()),
-        }
-    });
+        });
     fetch.poll();
     match fetch {
         Fetch::Ready(list) => Some(list.clone()),
@@ -361,9 +392,14 @@ pub fn team_place(app: &App) -> Option<Place> {
 
 /// Where the holidays come from, for the model.
 pub fn places(g: &mut GuiApp, ctx: &egui::Context) -> Places {
+    places_of(&g.app, &mut g.availability, g.demo, ctx)
+}
+
+/// [`places`], for any open project.
+fn places_of(app: &App, state: &mut State, demo: bool, ctx: &egui::Context) -> Places {
     Places {
-        team: team_place(&g.app),
-        people: holiday_places(g, ctx).unwrap_or_default(),
+        team: team_place(app),
+        people: holiday_places_of(app, state, demo, ctx).unwrap_or_default(),
         locale: crate::holidays::locale_for(super::i18n::current_code()).to_string(),
     }
 }
@@ -423,16 +459,19 @@ pub fn seed_demo(state: &mut State, app: &App) {
             source: Source::Here,
         })
     };
-    let list: Vec<Away> = [
+    let mut list: Vec<Away> = [
         away(0, 0, 4, monday),
         away(1, 0, 1, today),
         away(2, 3, 4, monday),
         away(4, 4, 4, monday),
         away(3, 7, 9, monday),
+        // A long weekend while a review already waited on them.
+        away(3, -24, -21, monday),
     ]
     .into_iter()
     .flatten()
     .collect();
+    list.extend(demo_nobody_there(app, today));
     state.absences.insert(key(app), Fetch::Ready(list));
     // One of the team works from Morocco (nearshore): their holidays differ.
     let nearshore: Vec<(String, Place)> = logins
@@ -443,6 +482,72 @@ pub fn seed_demo(state: &mut State, app: &App) {
         .into_iter()
         .collect();
     state.places.insert(key(app), Fetch::Ready(nearshore));
+}
+
+/// The days nobody asked could review two merged MRs: one of the last month
+/// (Delivery), one of the Retro's last milestone.
+fn demo_nobody_there(app: &App, today: NaiveDate) -> Vec<Away> {
+    let month = today - Duration::days(30);
+    let day = |at: &str| {
+        let at = DateTime::parse_from_rfc3339(at).ok()?;
+        Some(at.with_timezone(&chrono::Local).date_naive())
+    };
+    let mut out = Vec::new();
+    for milestone in [None, Some("v2.3.0")] {
+        let found = app
+            .mrs
+            .iter()
+            .filter(|m| m.state == GitlabMrState::Merged && !m.reviewers.is_empty())
+            .filter(|m| {
+                let merged = m.merged_at.as_deref().and_then(day);
+                match milestone {
+                    Some(_) => m.milestone.as_deref() == milestone,
+                    None => merged.is_some_and(|d| d >= month),
+                }
+            })
+            .find_map(|m| {
+                let review = m.review.as_ref()?;
+                let up = review.up_for_review_at()?;
+                let asked = day(up)?;
+                let first = day(review.first_review_at.as_deref()?)?;
+                // Asked in the morning and answered the day after at the
+                // soonest: half a day or more on the day before.
+                let morning = DateTime::parse_from_rfc3339(up)
+                    .is_ok_and(|at| at.with_timezone(&chrono::Local).hour() < 12);
+                (first > asked && morning).then(|| (m, first - Duration::days(1)))
+            });
+        let Some((mr, off)) = found else {
+            continue;
+        };
+        out.extend(mr.reviewers.iter().map(|r| Away {
+            login: crate::next_step::login(r).to_string(),
+            first: off,
+            last: off,
+            source: Source::Here,
+        }));
+    }
+    out
+}
+
+/// The demo's other tab: the reviewer one of my MRs waits on is away.
+pub fn seed_demo_tab(state: &mut State, app: &App) {
+    let today = chrono::Local::now().date_naive();
+    let me = app.config.gitlab_username.as_deref();
+    let reviewer = app
+        .mrs
+        .iter()
+        .filter(|m| m.state == GitlabMrState::Opened && !m.reviewers.is_empty())
+        .find(|m| me == Some(crate::next_step::login(&m.author)))
+        .and_then(|m| m.reviewers.first());
+    let list = reviewer.map(|r| Away {
+        login: crate::next_step::login(r).to_string(),
+        first: today - Duration::days(2),
+        last: today + Duration::days(1),
+        source: Source::Here,
+    });
+    state
+        .absences
+        .insert(key(app), Fetch::Ready(list.into_iter().collect()));
 }
 
 /// The page, on the central panel.

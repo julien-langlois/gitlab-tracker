@@ -534,6 +534,7 @@ impl GuiApp {
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
                     seed_demo_bell(&mut tab.toasts, &tab.app, &tones);
+                    availability::seed_demo_tab(&mut gui.availability, &tab.app);
                 }
             }
         }

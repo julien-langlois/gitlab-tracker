@@ -110,11 +110,13 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
     type Snoozing = Option<(usize, String, Option<Until>)>;
     let oldest_first = g.today_oldest_first;
     let mut set_order = None;
+    let mut reviewers = None;
     let lists = |ui: &mut Ui,
                  pick: &mut Pick,
                  copied: &mut bool,
                  snooze: &mut Snoozing,
-                 set_order: &mut Option<bool>| {
+                 set_order: &mut Option<bool>,
+                 reviewers: &mut Option<(usize, String)>| {
         let mut empty = Vec::new();
         for kind in Kind::ALL {
             let mut list: Vec<&Item> = items
@@ -169,6 +171,9 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                             *pick = Some((item.tab, item.id.clone(), Some(tab)))
                         }
                         Some(RowClick::Copied) => *copied = true,
+                        Some(RowClick::Reviewers) => {
+                            *reviewers = Some((item.tab, item.id.clone()));
+                        }
                         Some(RowClick::Snooze(until)) => {
                             *snooze = Some((item.tab, item.id.clone(), Some(until)))
                         }
@@ -224,7 +229,14 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         Layout::top_down(Align::Min),
                         |ui| {
                             ui.set_width(left);
-                            lists(ui, &mut pick, &mut copied, &mut snooze, &mut set_order);
+                            lists(
+                                ui,
+                                &mut pick,
+                                &mut copied,
+                                &mut snooze,
+                                &mut set_order,
+                                &mut reviewers,
+                            );
                         },
                     );
                     ui.add_space(16.0);
@@ -242,7 +254,14 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                     );
                 });
             } else {
-                lists(ui, &mut pick, &mut copied, &mut snooze, &mut set_order);
+                lists(
+                    ui,
+                    &mut pick,
+                    &mut copied,
+                    &mut snooze,
+                    &mut set_order,
+                    &mut reviewers,
+                );
                 ui.add_space(10.0);
                 match feed_card(ui, &theme, &changes, several) {
                     Some(FeedClick::Open(tab, id)) => pick = Some((tab, id, None)),
@@ -291,6 +310,11 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
     }
     if let Some(tab) = show_merged {
         merged_by_me(g, tab);
+    }
+    if let Some((tab, id)) = reviewers {
+        g.activate(tab);
+        g.open_mr(&id);
+        g.mr_jumps.ask("reviewers");
     }
     match pick {
         Some((tab, id, None)) => {

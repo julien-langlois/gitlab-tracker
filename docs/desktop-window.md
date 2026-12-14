@@ -404,6 +404,13 @@ should merge after it, then a milestone due within two weeks (or late) — each
 said under its title, then by how long it has waited. *Oldest first* orders
 them by the wait alone; the choice is kept.
 
+**The days away are left out.** With [absences](#absences-in-the-waits) known, a
+wait only counts the days the person it waits on was there; the days left out
+show under it ("+ 3 d away"). An MR of yours waiting on someone away says until
+when, and **See who could review** takes the place of *Copy a reminder*: it opens
+the MR at its reviewers. While you are away yourself, no review reminder is
+sent, and the delay starts again from the days you are there.
+
 ![Today: reviews waiting for you, your MRs that need you, ready to merge](assets/desktop/today.png)
 
 ## Cockpit
@@ -574,6 +581,10 @@ the way, and, in amber, how many never were a draft (their development cannot
 be told from their wait). See [the review timeline and
 drafts](how-it-works.md#the-review-timeline-and-drafts).
 
+When some of the wait for a review fell on days none of an MR's reviewers was
+[there](#absences-in-the-waits), a line under the steps gives the median without
+them. The steps, the DORA measures and the report keep every day.
+
 **Reverts and hotfixes** lists what had to be undone or patched in the period:
 each revert with the MR it undoes, how long after its merge, and how far that MR
 had gone (in red when it reached production); each hotfix with a guess at what it
@@ -690,6 +701,10 @@ them for reviews and whom they ask, where their MRs spend their time, and their
 latest MRs. Their figures are compared with the team's median, never ranked.
 `Esc` goes back, `J` / `K` move between people.
 
+The waits, the response times and the load leave out the days each person was
+[away](#absences-in-the-waits). Someone away says until when under their name, is
+never told *Available*, and the signals say how many reviews wait on them.
+
 ![A person's page: what waits on them, twelve weeks of activity, who they work with](assets/desktop/person.png)
 
 **Code knowledge** (Team › Code) shows the code by folder rather than by
@@ -785,6 +800,21 @@ a holiday of the team colours the day's header, a holiday of one person their
 cell, and someone working from elsewhere shows their country's code after their
 name.
 
+### Absences in the waits
+
+The other pages take the absences into account, in every open project: the
+[MR page](#mr-page) warns about them, the milestones' forecast counts the days the
+team is there, and **a wait on someone leaves out the days they were away**,
+public holidays on a weekday included, on Today, Team, a person's page and the MR
+page. A wait on several people only stops while all of them are away. Weekends
+count as before.
+
+The past is only partly known: the absences added in the settings and the team
+calendar's (the last 26 weeks) are, the GitLab statuses are not, as GitLab only
+gives the current one. The pages say so. "Busy" alone in a GitLab status is not
+an absence there. *Settings › This project › Availability › Take the absences into
+account on the other pages* turns it all off. The terminal UI counts every day.
+
 ![Availability: who is away in the next four weeks, Christmas and New Year's Day left out for the team and for the person working from Morocco as their own calendar says, the reviews and the code that wait on them, the days left before the next dates](assets/desktop/availability.png)
 
 ## Retro
@@ -808,7 +838,9 @@ lists as active counts as ended.
 - **Worth discussing:** the facts that stand out — reviews faster or slower
   than last time, merged MRs without a ticket, approved MRs waiting to be
   merged, late additions, MRs sent back three times or more, reverts, MRs still
-  open or moved out.
+  open or moved out, and how long MRs waited for their first review while none
+  of their reviewers was [there](#absences-in-the-waits) (the figures keep those
+  days).
 - **MRs that came back** (reverted, or two review rounds and more) and the
   **longest waits**: each MR once, at its longest step from up for review.
 - **Team notes:** what to keep, change and try, written during the

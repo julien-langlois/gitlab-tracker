@@ -118,11 +118,3 @@ pub fn strength_ready(g: &GuiApp) -> Option<std::rc::Rc<Strength>> {
     let read = g.availability.strength.get(&super::key(&g.app))?;
     (g.app.config.use_absences && read.today == Utc::now().date_naive()).then(|| read.clone())
 }
-
-/// Brings the strength up to date for the badges, once a page asked for the
-/// project's absences: never the first to read them.
-pub fn refresh_strength(g: &mut GuiApp, ctx: &egui::Context) {
-    if g.availability.absences.contains_key(&super::key(&g.app)) {
-        strength(g, ctx);
-    }
-}

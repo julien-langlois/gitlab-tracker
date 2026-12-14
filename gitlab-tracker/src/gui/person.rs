@@ -132,6 +132,10 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                     "From the {n} tracked MRs they appear in: MRs not tracked are not counted.",
                 ),
             );
+            if let Some(note) = super::availability::waits_note(&g.app) {
+                ui.add_space(4.0);
+                board::caption(ui, &theme, note);
+            }
             ui.add_space(24.0);
         });
     match go {

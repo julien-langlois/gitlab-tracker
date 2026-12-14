@@ -274,6 +274,9 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, d: &Delivery, before: Option<&Delivery>, per
             &[("branch", &d.production)],
         ),
     );
+    if let Some(note) = super::availability::kept_note(&g.app) {
+        board::nav_note(ui, &theme, note);
+    }
 }
 
 fn main(

@@ -594,6 +594,10 @@ pub struct App {
         allow(dead_code, reason = "only the window reads the merge trains")
     )]
     pub merge_train: HashMap<String, TrainPlace>,
+    /// When the project's people were not there, taken out of what waited on
+    /// them. Set by the window (it reads the absences); empty with the
+    /// project's setting off.
+    pub days_off: Arc<crate::days_off::DaysOff>,
     /// Active colour palette — resolved once at startup from the terminal background
     /// colour (OSC 11 via `terminal-colorsaurus`). Falls back to the dark palette
     /// when the terminal does not respond. Forwarded to renderers that need it.
@@ -752,6 +756,7 @@ impl App {
             #[cfg(feature = "stats")]
             dora_months: Vec::new(),
             merge_train: HashMap::new(),
+            days_off: Arc::default(),
             // Disabled by default — opt-in via `discover_new_mrs = true` in projects.toml.
             discovery_enabled: false,
             discovery_started_at: None,

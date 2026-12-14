@@ -102,6 +102,9 @@ pub struct Model {
     pub facts: Vec<Fact>,
     pub back: Vec<Back>,
     pub waits: Vec<Wait>,
+    /// Merged MRs whose first review waited half a day or more while none of
+    /// their reviewers was there, and the days in all.
+    pub nobody: (usize, f64),
 }
 
 /// Whether `mr` was in milestone `title` at `at`: its last milestone change
@@ -407,6 +410,12 @@ pub fn model(app: &App, pick: &Choice, compare: Option<(&str, Figures)>) -> Mode
     });
     waits.truncate(5);
 
+    let nobody: Vec<f64> = merged
+        .iter()
+        .filter_map(|m| Some(delivery::path_of(app, m, &last)?.nobody))
+        .filter(|days| *days >= 0.5)
+        .collect();
+
     let moved_out = ever.len() - members.len();
     let still_open = members
         .iter()
@@ -438,6 +447,7 @@ pub fn model(app: &App, pick: &Choice, compare: Option<(&str, Figures)>) -> Mode
         facts: Vec::new(),
         back,
         waits,
+        nobody: (nobody.len(), nobody.iter().sum()),
     };
     model.facts = facts(&model, &rounds, compare);
     model
@@ -490,6 +500,18 @@ fn facts(
                     ("against", &against),
                 ],
             ),
+        });
+    }
+    let (n, days) = model.nobody;
+    if n > 0 {
+        facts.push(Fact {
+            mark: Mark::Plain,
+            text: tn(
+                n as u64,
+                "{n} MR waited for its first review while none of its reviewers was there: {time}.",
+                "{n} MRs waited for their first review while none of their reviewers was there: {time} in all.",
+            )
+            .replace("{time}", &board::duration_text(days)),
         });
     }
     if let Some(none) = model.figures.no_ticket {

@@ -65,10 +65,41 @@ pub(super) enum RowClick {
     Page(super::super::mr_page::Tab),
     /// Its reminder was copied.
     Copied,
+    /// Its page, then who could review it.
+    Reviewers,
     /// Snooze it until then.
     Snooze(Until),
     /// End its snooze.
     Wake,
+}
+
+/// Since when it waits and, under it, the days left out of that time.
+fn waited(ui: &mut Ui, theme: &Theme, since: &str, color: egui::Color32, off: f64) {
+    let font = |size: f32| egui::FontId::proportional(size);
+    let line =
+        |text: String, size: f32, color| ui.painter().layout_no_wrap(text, font(size), color);
+    let mut lines = vec![line(since.to_string(), theme.text_size - 1.5, color)];
+    let off = crate::next_step::off_text(off);
+    let mut name = since.to_string();
+    let mut tip = tl("Since when it waits");
+    if let Some(off) = off {
+        name = format!("{since} {off}");
+        tip = tl("Since when it waits, the days nobody it waits on was there left out");
+        lines.push(line(off, theme.text_size - 2.5, theme.palette.text_muted));
+    }
+    let size = Vec2::new(
+        lines.iter().map(|g| g.size().x).fold(0.0, f32::max),
+        lines.iter().map(|g| g.size().y).sum(),
+    );
+    let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
+    let mut top = rect.top();
+    for line in lines {
+        let at = egui::pos2(rect.right() - line.size().x, top);
+        top += line.size().y;
+        ui.painter().galley(at, line, color);
+    }
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &name));
+    response.tip(tip);
 }
 
 /// One MR, on two lines as in the mockup: its title, then why it is here in the
@@ -131,7 +162,13 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
     let mut click = None;
     line.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 12.0;
-        if let Some(reminder) = &item.reminder {
+        if item.elsewhere && item.reminder.is_some() {
+            if super::super::widgets::button(ui, theme, None, tl("See who could review"), false)
+                .clicked()
+            {
+                click = Some(RowClick::Reviewers);
+            }
+        } else if let Some(reminder) = &item.reminder {
             if super::super::widgets::button(ui, theme, None, tl("Copy a reminder"), false)
                 .tip(reminder)
                 .clicked()
@@ -155,12 +192,7 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
             } else {
                 theme.palette.text_muted
             };
-            ui.label(
-                RichText::new(since)
-                    .size(theme.text_size - 1.5)
-                    .color(color),
-            )
-            .tip(tl("Since when it waits"));
+            waited(ui, theme, since, color, item.off);
         }
         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
             super::super::widgets::centered_block(ui, ("today", &item.project, &item.id), |ui| {
@@ -174,6 +206,7 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
                 // Why: the reasons, then the status, in the section's tone.
                 let (status, _) = tones::status(item.state, &item.mergeability, &theme.tones);
                 let mut why: Vec<String> = item.reasons.clone();
+                why.extend(item.away.clone());
                 why.push(status.to_string());
                 ui.add(
                     egui::Label::new(

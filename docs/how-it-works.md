@@ -147,6 +147,11 @@ Where each measure starts:
 | *Stats* · Ready → merge | up for review | merged |
 | *Delivery* · DORA lead time for changes | first commit | on production |
 
+**Absences.** Where a wait is someone's (Today, Team, a person's page, the MR
+page), it leaves out the days they were away; the steps of Delivery and the
+Retro keep every day and tell those beside them. See [absences in the
+waits](desktop-window.md#absences-in-the-waits).
+
 **What cannot be known.** An MR opened ready (never a draft) with its reviewers
 asked at once gives no sign of when its work ended: its development counts as
 *Waiting for a review*. *Where the time goes* counts these MRs in amber ("15

@@ -280,6 +280,7 @@ impl App {
                         username,
                         self.config.review_reminder_hours,
                         notify_allowed,
+                        &self.days_off,
                         &mut self.review_reminders,
                     );
                 }

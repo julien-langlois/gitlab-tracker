@@ -159,6 +159,17 @@ pub(super) fn steps_card(
             }
             response.rich(tip);
         }
+        if let Some(there) = d.review_there {
+            ui.add_space(6.0);
+            let text = tf(
+                "{stage}: {time} without the days none of the MR's reviewers was there",
+                &[
+                    ("stage", Stage::WaitingReview.label()),
+                    ("time", &board::duration_text(there)),
+                ],
+            );
+            ui.add(egui::Label::new(muted(theme, text).size(theme.text_size - 1.5)).wrap());
+        }
         drafts_caption(ui, theme, d);
     });
 }

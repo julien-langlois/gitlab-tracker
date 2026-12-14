@@ -14,7 +14,7 @@ pub(super) fn figures(
     reminder: f64,
 ) {
     let t = &theme.tones;
-    let oldest = person.oldest().map(|s| board::days_between(s, now));
+    let oldest = person.oldest(now);
     let on_them = person
         .mrs
         .iter()

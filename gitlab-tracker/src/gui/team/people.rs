@@ -3,6 +3,26 @@
 use super::*;
 use bevel_widgets::kit::paint::Crisp as _;
 
+/// An id and its tag: (id, tag, tone, title, what the tooltip adds).
+type Pair = (String, String, Tone, String, Option<String>);
+
+/// "Away until Wed 16/12", for someone away today.
+pub(in crate::gui) fn away_text(person: &Person) -> Option<String> {
+    let day = crate::utils::day_text(person.away_until?);
+    Some(tf("Away until {day}", &[("day", &day)]))
+}
+
+/// "asked 19 d ago, away for 5 d of them", when days were left out.
+pub(super) fn asked_text(review: &Waiting, now: DateTime<Utc>) -> Option<String> {
+    let asked = board::duration_text(board::days_between(review.since?, now));
+    (review.off * 24.0 >= 1.0).then(|| {
+        tf(
+            "asked {time} ago, away for {off} of them",
+            &[("time", &asked), ("off", &board::duration_text(review.off))],
+        )
+    })
+}
+
 /// The table's columns: their left edges, from the row's left, and the widths.
 pub(super) struct Cols {
     pub(super) person: (f32, f32),
@@ -125,29 +145,40 @@ pub(super) fn people_table(
                 theme.palette.text,
                 width,
             );
+            // Away today: until when, in place of the login.
+            let (under, color) = match away_text(person) {
+                Some(away) => (away, theme.tones.amber.fg),
+                None => (format!("@{}", person.login), theme.palette.text_muted),
+            };
             board::paint_text(
                 ui,
                 egui::pos2(text_left, cy + 2.0),
                 Align2::LEFT_TOP,
-                &format!("@{}", person.login),
+                &under,
                 FontId::proportional(theme.text_size - 2.0),
-                theme.palette.text_muted,
+                color,
                 width,
             );
         }
         // Reviews waiting: an id and how long, as many as fit, then "+n".
-        let pairs: Vec<(String, String, Tone, String)> = person
+        let pairs: Vec<Pair> = person
             .reviews
             .iter()
             .map(|r| {
-                let age = r.since.map(|s| board::days_between(s, now));
+                let age = r.waited(now);
                 let tone = match age {
                     Some(a) if a >= reminder => theme.tones.red,
                     Some(a) if a >= reminder / 2.0 => theme.tones.amber,
                     _ => theme.tones.gray,
                 };
                 let text = age.map_or_else(|| board::dash().to_string(), board::duration_text);
-                (r.id.clone(), text, tone, r.title.clone())
+                (
+                    r.id.clone(),
+                    text,
+                    tone,
+                    r.title.clone(),
+                    asked_text(r, now),
+                )
             })
             .collect();
         if pairs.is_empty() {
@@ -170,7 +201,7 @@ pub(super) fn people_table(
             *open_mr = Some(id);
         }
         // Own MRs: an id and its next step.
-        let own: Vec<(String, String, Tone, String)> = person
+        let own: Vec<Pair> = person
             .mrs
             .iter()
             .map(|m| {
@@ -181,7 +212,7 @@ pub(super) fn people_table(
                     .first()
                     .map(|t| t.short())
                     .unwrap_or_else(|| m.step.who());
-                (m.id.clone(), what, tone, m.title.clone())
+                (m.id.clone(), what, tone, m.title.clone(), None)
             })
             .collect();
         if own.is_empty() {
@@ -284,7 +315,7 @@ pub(super) fn pair_cell(
     theme: &Theme,
     row: Rect,
     col: (f32, f32),
-    pairs: &[(String, String, Tone, String)],
+    pairs: &[Pair],
 ) -> Option<String> {
     let cy = row.center().y;
     let right = row.left() + col.0 + col.1;
@@ -293,7 +324,7 @@ pub(super) fn pair_cell(
     let id_font = FontId::monospace(theme.text_size - 2.0);
     let tag_font = fonts::medium(theme.text_size - 2.5);
     let more_room = 30.0;
-    for (index, (id, tag, tone, title)) in pairs.iter().enumerate() {
+    for (index, (id, tag, tone, title, more)) in pairs.iter().enumerate() {
         let id_text = format!("!{id}");
         let id_galley = ui
             .painter()
@@ -361,19 +392,19 @@ pub(super) fn pair_cell(
             tone.fg,
         );
         let whole = id_rect.union(tag_rect);
-        let response = Tip::new()
-            .mr(id, title)
-            .chip(tag.clone(), *tone)
-            .hint(tl("Open its page"))
-            .show(
-                ui.interact(
-                    whole,
-                    ui.scope_id()
-                        .with(("pair", row.top() as i32, col.0 as i32, index)),
-                    Sense::click(),
-                )
-                .on_hover_cursor(egui::CursorIcon::PointingHand),
-            );
+        let mut tip = Tip::new().mr(id, title).chip(tag.clone(), *tone);
+        if let Some(more) = more {
+            tip = tip.text(more);
+        }
+        let response = tip.hint(tl("Open its page")).show(
+            ui.interact(
+                whole,
+                ui.scope_id()
+                    .with(("pair", row.top() as i32, col.0 as i32, index)),
+                Sense::click(),
+            )
+            .on_hover_cursor(egui::CursorIcon::PointingHand),
+        );
         if response.hovered() {
             ui.painter().crisp_frame(
                 whole,

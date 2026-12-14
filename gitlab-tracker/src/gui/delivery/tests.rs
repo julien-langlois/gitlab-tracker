@@ -8,6 +8,7 @@ fn at(s: &str) -> DateTime<Utc> {
 #[test]
 fn a_path_cuts_its_time_into_the_steps_it_went_through() {
     let path = Path {
+        nobody: 0.0,
         id: "1".into(),
         title: String::new(),
         author: String::new(),
@@ -31,6 +32,7 @@ fn a_path_cuts_its_time_into_the_steps_it_went_through() {
 #[test]
 fn an_open_mr_counts_its_current_step_up_to_now() {
     let path = Path {
+        nobody: 0.0,
         id: "1".into(),
         title: String::new(),
         author: String::new(),

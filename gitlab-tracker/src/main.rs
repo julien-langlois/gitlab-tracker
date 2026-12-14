@@ -11,6 +11,7 @@ mod config;
 mod crash;
 #[cfg(feature = "gui")]
 mod critical_path;
+mod days_off;
 mod demo;
 mod events;
 mod filters_core;

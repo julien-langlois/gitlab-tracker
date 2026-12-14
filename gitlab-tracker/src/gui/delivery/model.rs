@@ -95,6 +95,9 @@ pub struct Path {
     pub first_commit: Option<DateTime<Utc>>,
     /// Pushes after the first review; `None` without review data.
     pub rounds: Option<u32>,
+    /// The days of its wait for a first review when none of its reviewers was
+    /// there: told beside the figures, never taken out of them.
+    pub nobody: f64,
 }
 
 impl Path {
@@ -311,6 +314,9 @@ pub struct Delivery {
     pub merged: Vec<Path>,
     /// Median days of each step over them.
     pub medians: [Option<f64>; 5],
+    /// The wait for a review without the days none of an MR's reviewers was
+    /// there, when it makes a difference (an hour or more).
+    pub review_there: Option<f64>,
     pub open: Vec<Aging>,
     /// Paths of the open MRs, for the inspector.
     pub open_paths: Vec<Path>,

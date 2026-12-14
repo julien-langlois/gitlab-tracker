@@ -42,6 +42,16 @@ pub struct Waiting {
     pub title: String,
     pub author: String,
     pub since: Option<DateTime<Utc>>,
+    /// The days since then when they were not there: not counted.
+    pub off: f64,
+}
+
+impl Waiting {
+    /// Days it has waited for them, those they were away left out.
+    pub(in crate::gui) fn waited(&self, now: DateTime<Utc>) -> Option<f64> {
+        let since = self.since?;
+        Some((board::days_between(since, now) - self.off).max(0.0))
+    }
 }
 
 /// Someone else's open MR a person pushed commits to.
@@ -84,6 +94,8 @@ pub struct Person {
     pub weeks: [u32; 8],
     /// When they were last asked for a review.
     pub last_request: Option<DateTime<Utc>>,
+    /// The last day of the absence they are in today.
+    pub away_until: Option<chrono::NaiveDate>,
 }
 
 impl Person {
@@ -101,12 +113,16 @@ impl Person {
             level: Level::Normal,
             weeks: [0; 8],
             last_request: None,
+            away_until: None,
         }
     }
 
-    /// The oldest review waiting on them.
-    pub(in crate::gui) fn oldest(&self) -> Option<DateTime<Utc>> {
-        self.reviews.iter().filter_map(|r| r.since).min()
+    /// The days the review that waited the longest on them has waited.
+    pub(in crate::gui) fn oldest(&self, now: DateTime<Utc>) -> Option<f64> {
+        self.reviews
+            .iter()
+            .filter_map(|r| r.waited(now))
+            .max_by(f64::total_cmp)
     }
 }
 
@@ -200,15 +216,17 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64, bots: bool) -> Analysis
                     .entry(reviewer.clone())
                     .or_insert_with(|| blank(reviewer));
                 if waiting {
+                    let since = crate::utils::review_waiting_since(
+                        mr.review.as_ref(),
+                        mr.created_at.as_deref(),
+                        reviewer,
+                    );
                     person.reviews.push(Waiting {
                         id: mr.id.clone(),
                         title: mr.title.clone(),
                         author: mr.author.clone(),
-                        since: crate::utils::review_waiting_since(
-                            mr.review.as_ref(),
-                            mr.created_at.as_deref(),
-                            reviewer,
-                        ),
+                        since,
+                        off: since.map_or(0.0, |s| app.days_off.off(&[reviewer], s, now)),
                     });
                 }
             }
@@ -245,8 +263,9 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64, bots: bool) -> Analysis
                 .min();
             if let Some(at) = answered {
                 // Asked on a draft: the answer is waited for once it is ready.
-                let days =
-                    board::days_between(crate::utils::waits_from(review, requested), at).max(0.0);
+                let from = crate::utils::waits_from(review, requested);
+                let off = app.days_off.off(&[reviewer], from, at);
+                let days = (board::days_between(from, at) - off).max(0.0);
                 if requested >= start {
                     responses.entry(reviewer.clone()).or_default().push(days);
                     now_period.push(days);
@@ -304,7 +323,7 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64, bots: bool) -> Analysis
             .reviews
             .iter()
             .map(|r| {
-                let age = r.since.map_or(0.0, |s| board::days_between(s, now) as f32);
+                let age = r.waited(now).map_or(0.0, |d| d as f32);
                 1.0 + age.clamp(0.0, 5.0) / 2.5
             })
             .sum();
@@ -328,6 +347,7 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64, bots: bool) -> Analysis
                 .cloned()
                 .filter(|n| !n.is_empty())
                 .unwrap_or_else(|| p.login.clone());
+            p.away_until = app.days_off.away_until(&p.login);
             p.response = median(responses.remove(&p.login).unwrap_or_default());
             p
         })
@@ -358,7 +378,7 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64, bots: bool) -> Analysis
             Level::Overloaded
         } else if p.load >= 0.55 && value >= 2.0 {
             Level::Busy
-        } else if p.reviews.is_empty() && p.load < 0.3 {
+        } else if p.reviews.is_empty() && p.load < 0.3 && p.away_until.is_none() {
             Level::Available
         } else {
             Level::Normal

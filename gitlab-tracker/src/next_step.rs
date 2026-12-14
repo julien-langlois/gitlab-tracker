@@ -253,6 +253,8 @@ pub struct NextStep {
     pub todos: Vec<Todo>,
     /// Since when it waits on them.
     pub since: Option<DateTime<Utc>>,
+    /// The days since then when none of them was there: not counted.
+    pub off: f64,
     /// What comes after, in order ("approvals", "merge", the branches…).
     pub then: Vec<String>,
     /// Merged: the last branch of its flow it reached (its target at least).
@@ -315,19 +317,17 @@ impl NextStep {
         }
     }
 
-    /// Days (fractional) it has waited, at `now`.
+    /// Days (fractional) it has waited, at `now`, those when nobody it waits
+    /// on was there left out.
     pub fn waited_days(&self, now: DateTime<Utc>) -> Option<f64> {
-        self.since
-            .map(|since| (now - since).num_minutes().max(0) as f64 / (60.0 * 24.0))
+        self.since.map(|since| {
+            let days = (now - since).num_minutes().max(0) as f64 / (60.0 * 24.0);
+            (days - self.off).max(0.0)
+        })
     }
 }
 
-/// The login of a "Full Name (@login)" display string, else the string.
-pub fn login(display: &str) -> &str {
-    display
-        .split_once("(@")
-        .map_or(display, |(_, rest)| rest.trim_end_matches(')'))
-}
+pub use crate::days_off::login;
 
 /// The first word of a display name ("Alex" for "Alex Devries (@alex_dev)").
 pub fn first_name(display: &str) -> &str {
@@ -371,6 +371,7 @@ pub fn of(app: &App, mr: &TrackedMr, me: Option<&str>) -> NextStep {
         mine: false,
         todos: Vec::new(),
         since: None,
+        off: 0.0,
         then: Vec::new(),
         reached: None,
         closed: false,
@@ -386,7 +387,23 @@ pub fn of(app: &App, mr: &TrackedMr, me: Option<&str>) -> NextStep {
             step
         }
         GitlabMrState::Merged => merged(app, mr, step),
-        GitlabMrState::Opened => opened(app, mr, me, step),
+        GitlabMrState::Opened => {
+            let mut step = opened(app, mr, me, step);
+            if let Some(since) = step.since {
+                let now = Utc::now();
+                step.off = match (step.actor, me) {
+                    // On my turn, only my own absences excuse the wait.
+                    (Actor::Author | Actor::Reviewers | Actor::Merger, Some(me)) if step.mine => {
+                        app.days_off.off(&[me], since, now)
+                    }
+                    (Actor::Author | Actor::Reviewers | Actor::Merger, _) => {
+                        app.days_off.off(&step.people, since, now)
+                    }
+                    _ => 0.0,
+                };
+            }
+            step
+        }
     }
 }
 
@@ -661,7 +678,8 @@ pub fn median(mut values: Vec<f64>) -> Option<f64> {
 
 /// How long a first review usually takes in `app`, in days: the median from
 /// up for review (out of draft, else the review request, else the opening)
-/// to the first review, over the MRs that had one.
+/// to the first review, the days when none of the reviewers was there left
+/// out, over the MRs that had one.
 pub fn usual_first_review_days(app: &App) -> Option<f64> {
     median(
         app.mrs
@@ -670,10 +688,18 @@ pub fn usual_first_review_days(app: &App) -> Option<f64> {
                 let review = mr.review.as_ref()?;
                 let from = parse(review.up_for_review_at().or(mr.created_at.as_deref())?)?;
                 let first = parse(review.first_review_at.as_deref()?)?;
-                Some((first - from).num_minutes().max(0) as f64 / 1440.0)
+                let days = (first - from).num_minutes().max(0) as f64 / 1440.0;
+                Some((days - app.days_off.off(&mr.reviewers, from, first)).max(0.0))
             })
             .collect(),
     )
+}
+
+/// "+ 3 d away", beside a wait these days were taken out of; `None` under an
+/// hour.
+#[cfg_attr(not(feature = "gui"), allow(dead_code, reason = "shown by the window"))]
+pub fn off_text(off: f64) -> Option<String> {
+    (off * 24.0 >= 1.0).then(|| tf("+ {time} away", &[("time", &days_text(off))]))
 }
 
 /// A duration in days, short: "3 h", "1.5 d", "12 d".

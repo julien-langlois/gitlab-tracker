@@ -26,17 +26,25 @@ pub enum CalendarRead {
 /// The project's calendar: when it was read and what it gave; `None` before
 /// the first read is done.
 pub fn calendar_read(g: &GuiApp) -> Option<(std::time::Instant, &CalendarRead)> {
-    match g.availability.calendars.get(&key(&g.app)) {
+    read_of(&g.app, &g.availability)
+}
+
+fn read_of<'a>(app: &App, state: &'a State) -> Option<(std::time::Instant, &'a CalendarRead)> {
+    match state.calendars.get(&key(app)) {
         Some((at, Fetch::Ready(read))) => Some((*at, read)),
         _ => None,
     }
 }
 
 /// The people of the project, `(login, name)`, bots left out.
-pub fn people(g: &mut GuiApp) -> Vec<(String, String)> {
-    let now = Utc::now();
-    let team = g.memo.team.get(&g.app.project_id, (90, false), || {
-        super::super::team::analyze(&g.app, now, 90, false)
+pub fn people(g: &GuiApp) -> Vec<(String, String)> {
+    people_of(&g.app, &g.memo)
+}
+
+/// [`people`], for any open project.
+pub(super) fn people_of(app: &App, memo: &super::super::memo::Memos) -> Vec<(String, String)> {
+    let team = memo.team.get(&app.project_id, (90, false), || {
+        super::super::team::analyze(app, Utc::now(), 90, false)
     });
     team.people
         .iter()
@@ -46,21 +54,27 @@ pub fn people(g: &mut GuiApp) -> Vec<(String, String)> {
 }
 
 /// The absences the team calendar tells, read again every hour.
-pub(super) fn calendar_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away> {
-    let stale = match g.availability.calendars.get(&key(&g.app)) {
+pub(super) fn calendar_absences(
+    app: &App,
+    state: &mut State,
+    memo: &super::super::memo::Memos,
+    demo: bool,
+    ctx: &egui::Context,
+) -> Vec<Away> {
+    let stale = match state.calendars.get(&key(app)) {
         None => true,
         Some((_, Fetch::Loading(_))) => false,
         Some((at, _)) => at.elapsed() > EVERY,
     };
     if stale {
-        let fetch = if g.demo {
+        let fetch = if demo {
             let today = chrono::Local::now().date_naive();
             Fetch::Ready(CalendarRead::Read {
                 events: team_calendar::parse(&team_calendar::demo(today)),
                 in_clear: false,
             })
         } else {
-            let (url, project) = key(&g.app);
+            let (url, project) = key(app);
             Fetch::spawn(ctx, async move {
                 let link = tokio::task::spawn_blocking(move || team_calendar::link(&url, &project))
                     .await
@@ -85,18 +99,17 @@ pub(super) fn calendar_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away
                 })
             })
         };
-        g.availability
+        state
             .calendars
-            .insert(key(&g.app), (std::time::Instant::now(), fetch));
+            .insert(key(app), (std::time::Instant::now(), fetch));
     }
-    if let Some((_, fetch)) = g.availability.calendars.get_mut(&key(&g.app)) {
+    if let Some((_, fetch)) = state.calendars.get_mut(&key(app)) {
         fetch.poll();
     }
-    let people = people(g);
-    // As far back as the milestones' forecast reads the merges.
-    let weeks = super::super::milestones::WEEKS as i64;
-    let since = chrono::Local::now().date_naive() - Duration::weeks(weeks);
-    match calendar_read(g) {
+    let people = people_of(app, memo);
+    // As far back as the waits are read.
+    let since = chrono::Local::now().date_naive() - Duration::weeks(waits::BACK_WEEKS);
+    match read_of(app, state) {
         Some((_, CalendarRead::Read { events, .. })) => events
             .iter()
             .filter(|e| e.last >= since)

@@ -30,7 +30,7 @@ pub(super) fn signals(
         .people
         .iter()
         .flat_map(|p| p.reviews.iter().map(move |r| (p, r)))
-        .filter_map(|(p, r)| r.since.map(|s| (p, r, board::days_between(s, now))))
+        .filter_map(|(p, r)| r.waited(now).map(|days| (p, r, days)))
         .max_by(|a, b| a.2.total_cmp(&b.2));
     if let Some((p, r, days)) = oldest.filter(|o| o.2 >= reminder) {
         out.push(Signal {
@@ -79,23 +79,23 @@ pub(super) fn signals(
             ),
         ));
     }
-    if let Some(slow) = analysis
+    // Away with reviews waiting: someone else could take them.
+    if let Some((p, until)) = analysis
         .people
         .iter()
-        .filter(|p| p.level != Level::Bot)
-        .filter_map(|p| p.response.map(|r| (p, r)))
-        .max_by(|a, b| a.1.total_cmp(&b.1))
-        .filter(|(_, r)| analysis.response.is_some_and(|m| *r > m * 1.5))
+        .filter(|p| !p.reviews.is_empty())
+        .filter_map(|p| Some((p, p.away_until?)))
+        .max_by_key(|(p, _)| p.reviews.len())
     {
         out.push(line(
-            t.blue.fg,
-            tf(
-                "{name} answers a review request in {time}, the slowest of the team.",
-                &[
-                    ("name", board::first_name(&slow.0.name)),
-                    ("time", &board::duration_text(slow.1)),
-                ],
-            ),
+            t.amber.fg,
+            tn(
+                p.reviews.len() as u64,
+                "{n} review waits on {name}, away until {day}.",
+                "{n} reviews wait on {name}, away until {day}.",
+            )
+            .replace("{name}", board::first_name(&p.name))
+            .replace("{day}", &crate::utils::day_text(until)),
         ));
     }
     if out.is_empty() {

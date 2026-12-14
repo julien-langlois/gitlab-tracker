@@ -155,6 +155,7 @@ pub(super) fn remind_review(
     username: &str,
     threshold_hours: u64,
     notify_allowed: bool,
+    days_off: &crate::days_off::DaysOff,
     reminders: &mut HashMap<String, ReviewReminded>,
 ) {
     if !crate::utils::awaiting_review_by(
@@ -178,9 +179,19 @@ pub(super) fn remind_review(
         entry.push_at = last_push;
         return;
     }
+    // Away: nothing until they are back, a push made meanwhile included.
+    if days_off.away_until(username).is_some() {
+        return;
+    }
     let now = Utc::now();
+    // The days they were not there do not count as a wait.
     let waiting_since =
-        crate::utils::review_waiting_since(review, mr.created_at.as_deref(), username);
+        crate::utils::review_waiting_since(review, mr.created_at.as_deref(), username).map(
+            |since| {
+                let off = days_off.off(&[username], since, now);
+                since + chrono::Duration::minutes((off * 24.0 * 60.0) as i64)
+            },
+        );
     let (waiting, pushed) = due_review_reminders(
         waiting_since,
         last_push,
@@ -269,5 +280,38 @@ mod tests {
             ),
             (false, false)
         );
+    }
+
+    #[test]
+    fn the_days_away_hold_the_review_reminders() {
+        let now = Utc::now();
+        let today = now.with_timezone(&chrono::Local).date_naive();
+        let at = |hours: i64| (now - chrono::Duration::hours(hours)).to_rfc3339();
+        let mut mr = TrackedMr::placeholder("1".into(), "MR 1".into(), None);
+        mr.data.title = "MR 1".into();
+        mr.data.state = gitlab_tracker_core::GitlabMrState::Opened;
+        mr.data.reviewers = vec!["Ann Lee (@ann)".into()];
+        mr.data.review = Some(gitlab_tracker_gitlab::models::ReviewActivity {
+            review_requested_at: [("ann".to_string(), at(60))].into(),
+            last_push_at: Some(at(1)),
+            last_activity_by: [("ann".to_string(), at(2))].into(),
+            ..Default::default()
+        });
+        mr.mergeability = gitlab_tracker_core::MergeabilityStatus::NotApproved;
+        let remind = |off: &crate::days_off::DaysOff| {
+            let mut reminders = HashMap::new();
+            remind_review(&mr, "ann", 48, true, off, &mut reminders);
+            let sent = reminders.remove("1").unwrap_or_default();
+            (sent.waiting_at.is_some(), sent.push_at.is_some())
+        };
+        assert_eq!(remind(&Default::default()), (true, true));
+        // Back today from two days away: the wait has only begun.
+        let yesterday = today - chrono::Duration::days(1);
+        let days = vec![yesterday - chrono::Duration::days(1), yesterday];
+        let back = crate::days_off::DaysOff::new([("ann".to_string(), days)], HashMap::new());
+        assert_eq!(remind(&back), (false, true));
+        // Still away: nothing, the push is told on their return.
+        let away = crate::days_off::DaysOff::new([], [("ann".to_string(), today)].into());
+        assert_eq!(remind(&away), (false, false));
     }
 }

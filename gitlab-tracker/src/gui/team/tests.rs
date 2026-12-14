@@ -114,3 +114,83 @@ fn a_push_answers_a_review_and_shows_who_helped() {
     assert!(ann.helped.is_empty());
     assert_eq!(ann.weeks, [0; 8]);
 }
+
+#[test]
+fn the_days_away_do_not_count_as_waits() {
+    let mut app = crate::app::tests::test_app();
+    let now = board::parse_time("2026-11-12T08:00:00Z").unwrap();
+    let asked = |at: &str| ReviewActivity {
+        review_requested_at: [("bob".to_string(), at.to_string())].into(),
+        ..ReviewActivity::default()
+    };
+    let ann = "Ann Lee (@ann)";
+    // Asked ten days ago, and not answered; answered after six days.
+    let mut a = mr("1", ann, &["Bob Ray (@bob)"], GitlabMrState::Opened);
+    a.review = Some(asked("2026-11-02T08:00:00Z"));
+    let mut b = mr("2", ann, &["Bob Ray (@bob)"], GitlabMrState::Merged);
+    b.review = Some(ReviewActivity {
+        last_activity_by: [("bob".to_string(), "2026-11-08T08:00:00Z".to_string())].into(),
+        ..asked("2026-11-02T08:00:00Z")
+    });
+    app.mrs = vec![a, b];
+    let bob = |app: &App| {
+        let analysis = analyze(app, now, 30, false);
+        analysis
+            .people
+            .into_iter()
+            .find(|p| p.login == "bob")
+            .unwrap()
+    };
+    assert_eq!(bob(&app).oldest(now), Some(10.0));
+    assert_eq!(bob(&app).response, Some(6.0));
+    // Bob was away on the 4th, 5th and 6th.
+    app.days_off = std::sync::Arc::new(crate::days_off::tests::days_off(&[(
+        "bob",
+        "2026-11-04",
+        "2026-11-06",
+    )]));
+    let away = bob(&app);
+    assert_eq!(away.oldest(now), Some(7.0));
+    assert_eq!(away.response, Some(3.0));
+    assert!(people::asked_text(&away.reviews[0], now).is_some());
+}
+
+#[test]
+fn someone_away_is_never_told_available() {
+    let mut app = crate::app::tests::test_app();
+    let now = board::parse_time("2026-11-12T08:00:00Z").unwrap();
+    // Ann has reviews to answer; Bob, asked lately, has nothing left.
+    let mut a = mr(
+        "1",
+        "Cid Moe (@cid)",
+        &["Ann Lee (@ann)"],
+        GitlabMrState::Opened,
+    );
+    a.review = Some(ReviewActivity {
+        review_requested_at: [("ann".to_string(), "2026-11-02T08:00:00Z".to_string())].into(),
+        ..ReviewActivity::default()
+    });
+    let mut b = mr(
+        "2",
+        "Cid Moe (@cid)",
+        &["Bob Ray (@bob)"],
+        GitlabMrState::Merged,
+    );
+    b.review = Some(ReviewActivity {
+        review_requested_at: [("bob".to_string(), "2026-11-10T08:00:00Z".to_string())].into(),
+        ..ReviewActivity::default()
+    });
+    app.mrs = vec![a, b];
+    let level = |app: &App| {
+        let analysis = analyze(app, now, 30, false);
+        let bob = analysis.people.iter().find(|p| p.login == "bob").unwrap();
+        bob.level
+    };
+    assert_eq!(level(&app), Level::Available);
+    let until = chrono::NaiveDate::from_ymd_opt(2026, 11, 13).unwrap();
+    app.days_off = std::sync::Arc::new(crate::days_off::DaysOff::new(
+        [],
+        [("bob".to_string(), until)].into(),
+    ));
+    assert_eq!(level(&app), Level::Normal);
+}

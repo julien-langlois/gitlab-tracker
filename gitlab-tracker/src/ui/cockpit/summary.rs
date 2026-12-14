@@ -237,7 +237,11 @@ impl DashboardSummary {
                         mr.created_at.as_deref(),
                         username,
                     )
-                    .map(|since| (chrono::Utc::now() - since).num_days());
+                    .map(|since| {
+                        let now = chrono::Utc::now();
+                        let off = app.days_off.off(&[username], since, now);
+                        ((now - since).num_minutes() as f64 / 1440.0 - off).max(0.0) as i64
+                    });
                     summary.oldest_review_wait_days = summary.oldest_review_wait_days.max(waited);
                 }
             }

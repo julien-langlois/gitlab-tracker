@@ -321,6 +321,7 @@ mod elsewhere {
 
     fn step(actor: Actor, people: &[&str], mine: bool) -> NextStep {
         NextStep {
+            off: 0.0,
             actor,
             people: people.iter().map(|p| p.to_string()).collect(),
             mine,
@@ -464,6 +465,86 @@ mod elsewhere {
             harness.state_mut().app.config.use_absences = false;
             harness.run_steps(3);
             assert!(harness.query_by_label(button).is_none());
+        });
+    }
+}
+
+mod days_off {
+    use super::*;
+
+    fn midnight(text: &str) -> DateTime<Utc> {
+        day(text)
+            .and_time(chrono::NaiveTime::MIN)
+            .and_local_timezone(chrono::Local)
+            .earliest()
+            .unwrap()
+            .with_timezone(&Utc)
+    }
+
+    #[test]
+    fn the_waits_leave_out_absences_and_public_holidays() {
+        let busy = Away {
+            source: Source::Busy,
+            ..away("bob", "2026-12-21", "2026-12-24")
+        };
+        let all = [away("ann", "2026-12-19", "2026-12-22"), busy];
+        let places = Places {
+            team: Place::parse("fr"),
+            ..Places::default()
+        };
+        let people = ["ann".to_string(), "bob".to_string()];
+        let off = waits::days_off(&all, &places, &people, day("2026-12-28"));
+        let (from, to) = (midnight("2026-12-18"), midnight("2026-12-28"));
+        // Ann's four days, weekend included, and Christmas.
+        assert_eq!(off.off(&["ann"], from, to), 5.0);
+        // "Busy" alone is no absence: Christmas only.
+        assert_eq!(off.off(&["bob"], from, to), 1.0);
+        assert_eq!(off.away_until("ann"), None, "back since the 23rd");
+    }
+
+    #[test]
+    fn away_until_the_last_working_day_of_absences_in_a_row() {
+        let all = [
+            away("ann", "2026-12-14", "2026-12-16"),
+            away("ann", "2026-12-17", "2026-12-20"),
+        ];
+        let people = ["ann".to_string()];
+        let off = waits::days_off(&all, &Places::default(), &people, day("2026-12-15"));
+        assert_eq!(off.away_until("Ann Lee (@ann)"), Some(day("2026-12-18")));
+    }
+
+    /// The demo has a case on each page: an MR of mine waits on someone away
+    /// in the other tab (Today), and merged MRs waited while none of their
+    /// reviewers was there (Delivery, the Retro).
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_demo_takes_the_absences_out_of_the_waits() {
+        use egui_kittest::kittest::Queryable as _;
+        let launch = crate::gui::render_tests::demo_launch().await;
+        tokio::task::block_in_place(|| {
+            let mut harness = crate::gui::render_tests::harness(launch);
+            harness.run_steps(10);
+            let g = harness.state_mut();
+            assert_ne!(*g.app.days_off, crate::days_off::DaysOff::default());
+            let items = crate::gui::today::collect(g);
+            let waiting = items.0.iter().find(|i| i.elsewhere && i.reminder.is_some());
+            let waiting = waiting.expect("an MR of mine waits on someone away");
+            assert!(waiting.away.is_some() && waiting.off > 0.0 && !waiting.late);
+            let paths = g.app.mrs.iter().filter_map(|m| {
+                let path = crate::gui::delivery::path_of(&g.app, m, "main")?;
+                (path.merged.is_some() && m.milestone.as_deref() == Some("v2.3.0"))
+                    .then_some(path.nobody)
+            });
+            assert!(paths.filter(|off| *off >= 0.5).count() >= 1);
+            g.open_page(crate::gui::Page::Today);
+            harness.run_steps(6);
+            let button = crate::i18n::tl("See who could review");
+            assert!(harness.query_by_label(button).is_some());
+            // The setting off: every wait counts whole again.
+            harness.state_mut().app.config.use_absences = false;
+            std::thread::sleep(std::time::Duration::from_millis(2100));
+            harness.run_steps(3);
+            let app = &harness.state().app;
+            assert_eq!(*app.days_off, crate::days_off::DaysOff::default());
         });
     }
 }

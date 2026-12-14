@@ -48,7 +48,7 @@ pub fn refresh(g: &mut GuiApp, ctx: &egui::Context) {
         ctx.request_repaint_after(EVERY - age);
         return;
     }
-    super::availability::refresh_strength(g, ctx);
+    super::availability::refresh(g, ctx);
     let badges = compute(g);
     g.rail_badges = Cache {
         at: Some(Instant::now()),

@@ -196,7 +196,12 @@ pub fn profile(app: &App, who: &str, now: DateTime<Utc>, days: i64) -> Profile {
                     if mr.approved_by.iter().any(|a| a == who) {
                         p.approved += 1;
                     }
-                    match span(Some(crate::utils::waits_from(r, asked)), last) {
+                    let from = crate::utils::waits_from(r, asked);
+                    // The days they were away do not count.
+                    let answered = span(Some(from), last)
+                        .zip(last)
+                        .map(|(d, last)| (d - app.days_off.off(&[who], from, last)).max(0.0));
+                    match answered {
                         Some(d) => {
                             let i = if d < QUICK {
                                 0

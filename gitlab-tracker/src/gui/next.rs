@@ -334,6 +334,11 @@ pub fn card(
                                 };
                                 ui.label(muted(theme, text));
                             }
+                            if let Some(off) = crate::next_step::off_text(step.off) {
+                                ui.label(muted(theme, off)).tip(tl(
+                                    "The days nobody it waits on was there: not counted in the wait",
+                                ));
+                            }
                         },
                     );
                     let buttons_width = 330.0;

@@ -80,8 +80,10 @@ release_note_tickets = false
 # kept, never the message. Default: true. Editable with [,] (Availability).
 gitlab_status_absences = true
 # The other pages take the absences into account: an MR's page says when the person it
-# waits on is away or soon will be, and lists the reviewers away last; the milestones' forecast counts
-# the days the team is there. Default: true.
+# waits on is away or soon will be, and lists the reviewers away last; the waits leave
+# out the days someone was away, and the milestones' forecast counts the days the team
+# is there. With it on, the statuses and the team calendar are read for every open
+# project, not only when its Availability page shows. Default: true.
 # Editable with [,] (Availability).
 use_absences = true
 away_words = "OOO, out of office, away, vacation, holiday, congés, vacances, absent"

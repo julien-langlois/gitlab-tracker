@@ -450,5 +450,18 @@ query Shipments($after: String) {
             .at(d(1, 11, 0), Open)
             .at(d(1, 11, 1), Push(&["feat(widget): Glance widget"], Ci::Pass))
             .fetch(Fetch::Loading),
+        // Asked of someone away: Today says until when, and who else could.
+        MrSpec::new("queries-fields", "perf(api): Ask the list only for the fields it shows", &THOMAS)
+            .branch("perf/shipments-fields", "develop")
+            .milestone("3.9.0")
+            .labels(&["performance", "api"])
+            .about("The shipments query read every scan of every parcel; the list shows the last one.")
+            .file(kotlin("app/src/main/java/com/orbit/app/shipments/ShipmentsViewModel.kt", 31, r#"
+-    private val fields = ShipmentFields.ALL
++    private val fields = ShipmentFields.LIST
+"#))
+            .at(d(1, 16, 30), Open)
+            .at(d(1, 16, 31), Push(&["perf(api): Only the last scan in the list"], Ci::Pass))
+            .at(d(1, 16, 35), Ask(&OMAR)),
     ]
 }

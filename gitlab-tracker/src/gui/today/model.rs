@@ -82,6 +82,14 @@ pub struct Item {
     pub since: Option<String>,
     /// Waits too long for that step: the since in amber.
     pub late: bool,
+    /// The days taken out of that wait, as nobody it waits on was there.
+    pub off: f64,
+    /// Who it waits on, as display strings, for the MRs waiting on the others.
+    pub people: Vec<String>,
+    /// Who of them is away, or soon will be.
+    pub away: Option<String>,
+    /// All its reviewers are away today: better ask someone else than remind them.
+    pub elsewhere: bool,
     /// A message to remind whoever it waits on, for the MRs waiting on the others.
     pub reminder: Option<String>,
     /// The tab of the MR's page that helps with it, and the button's name.
@@ -368,6 +376,19 @@ pub fn classify(app: &App, username: &str, tab: usize, today: chrono::NaiveDate)
                 mergeability: mr.mergeability,
                 since: since.filter(|_| shows_since),
                 late: late && shows_since,
+                off: step.off,
+                people: if kind == Kind::Waiting && !step.mine {
+                    step.people.clone()
+                } else {
+                    Vec::new()
+                },
+                away: None,
+                elsewhere: step.actor == Actor::Reviewers
+                    && !step.people.is_empty()
+                    && step
+                        .people
+                        .iter()
+                        .all(|p| app.days_off.away_until(p).is_some()),
                 reminder,
                 action,
                 snoozed: mr
@@ -443,7 +464,23 @@ fn read_all(g: &GuiApp) -> (Vec<Item>, Vec<String>) {
         if !users.iter().any(|u| u == username) {
             users.push(username.to_string());
         }
-        items.extend(classify(app, username, index, today));
+        let mut found = classify(app, username, index, today);
+        if let Some(absences) = super::super::availability::handed(g, app) {
+            for item in &mut found {
+                let away: Vec<String> = item
+                    .people
+                    .iter()
+                    .filter_map(|p| Some((p, absences.near(p)?)))
+                    .map(|(p, next)| match item.people.as_slice() {
+                        // The reason beside it names them already.
+                        [_] => next.text(),
+                        _ => super::super::rail_badges::listed(split_person(p).0, next.text()),
+                    })
+                    .collect();
+                item.away = (!away.is_empty()).then(|| away.join(", "));
+            }
+        }
+        items.extend(found);
     }
     (items, users)
 }

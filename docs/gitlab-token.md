@@ -63,7 +63,7 @@ Status* or *Environment* can stay empty.
 | Category | Resource | Endpoint | What it is for |
 | :--- | :--- | :--- | :--- |
 | System Access | **User** | `GET /user` | Your username, for the "me" views (Today, *To review: me*, *Assigned to me*, review reminders) |
-| Groups | **Status** | `GET /users/:user_id/status` | Availability page: the people of the project whose GitLab status says they are away (Settings › This project › Availability) |
+| Groups | **Status** | `GET /users/:user_id/status` | Availability page, and the waits and warnings of the other pages: the people of the project whose GitLab status says they are away (Settings › This project › Availability) |
 
 Both are optional. Without **User** the app still works: set your username
 yourself in `projects.toml` and `/user` is never called. Without **Status**, the

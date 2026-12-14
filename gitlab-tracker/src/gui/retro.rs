@@ -155,6 +155,10 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 )
                 .size(theme.text_size - 1.5),
             );
+            if let Some(note) = super::availability::kept_note(&g.app) {
+                let note = muted(&theme, note).size(theme.text_size - 1.5);
+                ui.add(egui::Label::new(note).wrap());
+            }
         });
     if let Some(id) = open {
         g.open_mr(&id);

@@ -45,7 +45,11 @@ pub fn path_of(app: &App, mr: &TrackedMr, last: &str) -> Option<Path> {
             .flatten()
             .map(|at| at.max(m))
     });
+    let reviewed = review.and_then(|r| board::time_of(r.first_review_at.as_deref()));
     Some(Path {
+        nobody: ready
+            .zip(reviewed)
+            .map_or(0.0, |(from, to)| app.days_off.off(&mr.reviewers, from, to)),
         id: mr.id.clone(),
         title: mr.title.clone(),
         author: mr.author.clone(),
@@ -53,7 +57,7 @@ pub fn path_of(app: &App, mr: &TrackedMr, last: &str) -> Option<Path> {
         ready,
         never_draft: review.is_some_and(|r| !r.was_draft),
         draft_comments: review.map_or(0, |r| r.draft_comments),
-        reviewed: review.and_then(|r| board::time_of(r.first_review_at.as_deref())),
+        reviewed,
         approved: review.and_then(|r| board::time_of(r.approved_at.as_deref())),
         merged,
         delivered,
@@ -428,6 +432,14 @@ pub fn analyze(
             .filter_map(|p| p.stages(now)[4])
             .collect(),
     );
+    let waiting = Stage::WaitingReview as usize;
+    d.review_there = crate::next_step::median(
+        d.merged
+            .iter()
+            .filter_map(|p| Some((p.stages(now)[waiting]? - p.nobody).max(0.0)))
+            .collect(),
+    )
+    .filter(|there| d.medians[waiting].is_some_and(|all| (all - there) * 24.0 >= 1.0));
 
     // Review rounds.
     d.rounds.reviewed = rounds.len();

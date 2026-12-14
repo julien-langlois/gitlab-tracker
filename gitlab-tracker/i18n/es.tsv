@@ -1432,7 +1432,6 @@ date	Merged	Fusionada
 	{job} makes {share} of the failures of the {stage} stage.	{job} supone {share} de los fallos de la etapa {stage}.
 	{left} · back on their author, the first to unblock: {ids}	{left} · de vuelta en su autor, las primeras a desbloquear: {ids}
 	{m} min {s}	{m} min {s}
-	{name} answers a review request in {time}, the slowest of the team.	{name} responde a una petición de revisión en {time}, el más lento del equipo.
 	{name} gets {share} of the review requests.	{name} recibe {share} de las peticiones de revisión.
 	{name} has no review waiting: they can take the next one.	{name} no tiene revisiones en espera: puede tomar la próxima.
 	{name}: their MRs and reviews	{name}: sus MR y revisiones
@@ -3016,7 +3015,7 @@ country	Wales	Gales
 	See who could review	Ver quién podría revisar
 	{name} (away from {day})	{name} (ausente desde el {day})
 	Take the absences into account on the other pages	Tener en cuenta las ausencias en las demás páginas
-	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last; the milestones' forecast counts the days the team is there. “Busy” alone in a GitLab status does not count there.	La página de una MR avisa cuando la persona a la que espera está ausente o lo estará pronto, y muestra al final a los revisores ausentes; la previsión de los hitos cuenta los días en que el equipo está. «Ocupado» a solas en un estado de GitLab no cuenta ahí.
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last; the waits leave out the days someone was away, and the milestones' forecast counts the days the team is there. “Busy” alone in a GitLab status does not count there.	La página de una MR avisa cuando la persona a la que espera está ausente o lo estará pronto, y muestra al final a los revisores ausentes; las esperas no cuentan los días de ausencia, y la previsión de los hitos cuenta los días en que el equipo está. «Ocupado» a solas en un estado de GitLab no cuenta ahí.
 @plural	{n} working day left for you to act.|{n} working days left for you to act.	Le queda {n} día laborable para actuar.|Le quedan {n} días laborables para actuar.
 @plural	{n} working day left before that.|{n} working days left before that.	Queda {n} día laborable hasta entonces.|Quedan {n} días laborables hasta entonces.
 @plural	Also knows these files: {names}|Also know these files: {names}	También conoce estos archivos: {names}|También conocen estos archivos: {names}
@@ -3026,3 +3025,12 @@ country	Wales	Gales
 	Each week counts for the part of the team that is there: absences and public holidays are taken out. For the past weeks, only the absences added in the settings and the team calendar's are known, not the GitLab statuses.	Cada semana cuenta por la parte del equipo que está: se descuentan las ausencias y los festivos. De las semanas pasadas solo se conocen las ausencias añadidas en los ajustes y las del calendario del equipo, no los estados de GitLab.
 	Absences and public holidays take out {off} of the team's days until then. Without them, 85 % by {date}.	Las ausencias y los festivos quitan el {off} de los días del equipo hasta entonces. Sin ellos, 85 % para el {date}.
 	Absences and public holidays take out {off} of the team's days until then.	Las ausencias y los festivos quitan el {off} de los días del equipo hasta entonces.
+	+ {time} away	+ {time} de ausencia
+	asked {time} ago, away for {off} of them	pedida hace {time}, {off} de ellos de ausencia
+	Since when it waits, the days nobody it waits on was there left out	Desde cuándo espera, sin los días en que no estaba nadie a quien espera
+	The days nobody it waits on was there: not counted in the wait	Los días en que no estaba nadie a quien espera: no cuentan en la espera
+	{stage}: {time} without the days none of the MR's reviewers was there	{stage}: {time} sin los días en que no estaba ningún revisor de la MR
+	The days someone was away do not count in what waits on them, public holidays included. In the past, only the absences added in the settings and the team calendar's are known, not the GitLab statuses.	Los días de ausencia de una persona no cuentan en lo que la espera, festivos incluidos. Del pasado solo se conocen las ausencias añadidas en los ajustes y las del calendario del equipo, no los estados de GitLab.
+@plural	{n} review waits on {name}, away until {day}.|{n} reviews wait on {name}, away until {day}.	{n} revisión espera a {name}, ausente hasta el {day}.|{n} revisiones esperan a {name}, ausente hasta el {day}.
+@plural	{n} MR waited for its first review while none of its reviewers was there: {time}.|{n} MRs waited for their first review while none of their reviewers was there: {time} in all.	{n} MR esperó su primera revisión sin que estuviera ninguno de sus revisores: {time}.|{n} MR esperaron su primera revisión sin que estuviera ninguno de sus revisores: {time} en total.
+	The figures keep every day; those when none of an MR's reviewers was there are told beside them. Only the absences added in the settings and the team calendar's are known, not the past GitLab statuses.	Las cifras conservan todos los días; aquellos en que no estaba ningún revisor de una MR se indican al lado. Solo se conocen las ausencias añadidas en los ajustes y las del calendario del equipo, no los estados pasados de GitLab.

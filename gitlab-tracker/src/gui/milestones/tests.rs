@@ -54,6 +54,7 @@ fn item(id: &str, stand: Stand) -> Item {
         author: String::new(),
         stand,
         step: NextStep {
+            off: 0.0,
             actor: Actor::Reviewers,
             people: Vec::new(),
             mine: false,

@@ -260,6 +260,9 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis) {
         &theme,
         tl("Load: the reviews waiting on someone, heavier as they wait, plus the effort of their open MRs and the threads they have to answer, against the most loaded person."),
     );
+    if let Some(note) = super::availability::waits_note(&g.app) {
+        board::nav_note(ui, &theme, note);
+    }
 }
 
 // ── Main area ────────────────────────────────────────────────────────────────
@@ -306,10 +309,7 @@ fn main(
     let waiting: Vec<&Waiting> = analysis.people.iter().flat_map(|p| &p.reviews).collect();
     let late = waiting
         .iter()
-        .filter(|w| {
-            w.since
-                .is_some_and(|s| board::days_between(s, now) >= reminder)
-        })
+        .filter(|w| w.waited(now).is_some_and(|d| d >= reminder))
         .count();
     let threads: usize = analysis.people.iter().map(|p| p.threads).sum();
     let threads_mrs = analysis
@@ -471,10 +471,8 @@ pub(super) fn ordered<'a>(
     match state.sort {
         Sort::Load => list.sort_by(|a, b| b.load.total_cmp(&a.load).then(a.name.cmp(&b.name))),
         Sort::Wait => list.sort_by(|a, b| {
-            a.oldest()
-                .unwrap_or(now)
-                .cmp(&b.oldest().unwrap_or(now))
-                .then(a.name.cmp(&b.name))
+            let waited = |p: &Person| p.oldest(now).unwrap_or(-1.0);
+            waited(b).total_cmp(&waited(a)).then(a.name.cmp(&b.name))
         }),
         Sort::Name => list.sort_by_key(|p| p.name.to_lowercase()),
     }

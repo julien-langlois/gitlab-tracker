@@ -41,6 +41,10 @@ pub(super) fn inspector(
                             None => format!("@{} · {}", person.login, tl("no review lately")),
                         };
                         ui.add(egui::Label::new(muted(&theme, last)).truncate());
+                        if let Some(away) = away_text(person) {
+                            let away = muted(&theme, away).color(theme.tones.amber.fg);
+                            ui.add(egui::Label::new(away).wrap());
+                        }
                     });
                 });
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -189,13 +193,17 @@ pub(super) fn inspector(
                     .show(primary_button(ui, &theme, tl("Open their page")))
                     .clicked();
                 show = button(ui, &theme, None, tl("Show their MRs"), false).clicked();
-                remind = button(
+                let copy = button(
                     ui,
                     &theme,
                     Some(super::super::icons::Icon::Copy),
                     tl("Copy a reminder"),
                     false,
-                )
+                );
+                remind = match away_text(person) {
+                    Some(away) => copy.tip(away),
+                    None => copy,
+                }
                 .clicked();
             });
         });
@@ -250,9 +258,12 @@ pub(in crate::gui) fn waiting_list(
         return;
     }
     let mut reviews: Vec<&Waiting> = person.reviews.iter().collect();
-    reviews.sort_by_key(|r| r.since.unwrap_or(now));
+    reviews.sort_by(|a, b| {
+        let waited = |r: &Waiting| r.waited(now).unwrap_or_default();
+        waited(b).total_cmp(&waited(a))
+    });
     for r in reviews {
-        let age = r.since.map(|s| board::days_between(s, now));
+        let age = r.waited(now);
         let color = match age {
             Some(a) if a >= reminder => Some(theme.tones.red.fg),
             Some(a) if a >= reminder / 2.0 => Some(theme.tones.amber.fg),
@@ -262,7 +273,9 @@ pub(in crate::gui) fn waiting_list(
             Some(a) => format!(
                 "{} · {}",
                 name_of(&r.author),
-                tf("asked {time} ago", &[("time", &board::duration_text(a))])
+                asked_text(r, now).unwrap_or_else(|| {
+                    tf("asked {time} ago", &[("time", &board::duration_text(a))])
+                })
             ),
             None => name_of(&r.author),
         };
@@ -341,14 +354,11 @@ pub(super) fn reminder_text(person: &Person, now: DateTime<Utc>) -> String {
     text.push('\n');
     for r in &person.reviews {
         let age = r
-            .since
-            .map(|s| {
+            .waited(now)
+            .map(|days| {
                 format!(
                     " ({})",
-                    tf(
-                        "{time} ago",
-                        &[("time", &board::duration_text(board::days_between(s, now)))]
-                    )
+                    tf("{time} ago", &[("time", &board::duration_text(days))])
                 )
             })
             .unwrap_or_default();
@@ -375,12 +385,8 @@ pub(super) fn summary(analysis: &Analysis, now: DateTime<Utc>) -> String {
         let list = p
             .reviews
             .iter()
-            .map(|r| match r.since {
-                Some(s) => format!(
-                    "!{} ({})",
-                    r.id,
-                    board::duration_text(board::days_between(s, now))
-                ),
+            .map(|r| match r.waited(now) {
+                Some(days) => format!("!{} ({})", r.id, board::duration_text(days)),
                 None => format!("!{}", r.id),
             })
             .collect::<Vec<_>>()
@@ -407,7 +413,7 @@ pub fn badge(g: &GuiApp, now: DateTime<Utc>) -> Option<Badge> {
         .iter()
         .filter(|p| p.level != Level::Bot)
         .flat_map(|p| p.reviews.iter().map(move |r| (p, r)))
-        .filter_map(|(p, r)| r.since.map(|s| (p, r, board::days_between(s, now))))
+        .filter_map(|(p, r)| r.waited(now).map(|days| (p, r, days)))
         .filter(|(_, _, d)| *d >= reminder)
         .collect();
     late.sort_by(|a, b| b.2.total_cmp(&a.2));
