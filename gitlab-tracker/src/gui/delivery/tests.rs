@@ -142,7 +142,11 @@ async fn the_demo_has_a_delivery_to_show() {
     assert!(d.rounds.reviewed > 0);
     assert!(slowest(&d.medians).is_some());
     let ci = super::super::ci::analyze(&app, now, 7);
-    let report = weekly_report(&app, Some(&overview), &ci, now);
+    let pace = crate::gui::milestones::Pace {
+        weekly: crate::gui::milestones::weekly_merges(&app, Some(&overview), now),
+        strength: None,
+    };
+    let report = weekly_report(&app, Some(&overview), &ci, &pace, now);
     assert!(report.contains("Deployment frequency"), "{report}");
     assert!(report.contains("v2.4.0"), "{report}");
 }

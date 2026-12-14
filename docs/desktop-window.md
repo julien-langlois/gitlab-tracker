@@ -526,6 +526,16 @@ date — a Monte Carlo forecast replaying the project's merges of the last eight
 weeks 2,000 times: the chance to make the date and the 50 / 85 / 95 % dates. Plus
 a burn-up, its tickets' time and its people. Copies as release notes.
 
+The forecast counts the days the team is there (see
+[Availability](#availability)): each past week's merges are brought back to what
+the whole team would have done, and each coming week counts for the part of the
+team present, absences and public holidays taken out. The page says how many of
+the team's days that takes, and the date without it. Everyone weighs the same:
+nothing is worked out per person. The past is only partly known: the absences
+added in the settings and the team calendar's, not the GitLab statuses, which
+are not kept. The weekly report of Delivery uses the same forecast. Turned off
+with *Take the absences into account on the other pages*.
+
 A milestone named like a version (`v2.4.0`, `2.4.0`, `Release 2.4.0`) says
 whether that release is tagged yet, with a button to it in **Releases**; there,
 the **Next version** says how much of its milestone is delivered.

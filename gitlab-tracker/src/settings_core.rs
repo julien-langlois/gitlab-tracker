@@ -450,8 +450,9 @@ fn use_absences_setting() -> ProjectSettingDef {
         section: "Availability",
         label: "Take the absences into account on the other pages",
         help: "An MR's page says when the person it waits on is away or soon will be, \
-               and lists the reviewers away last. “Busy” alone in a GitLab status \
-               does not count there.",
+               and lists the reviewers away last; the milestones' forecast counts the \
+               days the team is there. “Busy” alone in a GitLab status does not count \
+               there.",
         priority: 319,
         kind: ProjectSettingKind::Bool,
         default_value: ProjectSettingValue::Bool(true),

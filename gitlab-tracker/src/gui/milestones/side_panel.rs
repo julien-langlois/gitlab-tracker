@@ -7,7 +7,7 @@ pub(super) fn inspector(
     g: &mut GuiApp,
     ui: &mut Ui,
     m: Option<&Milestone>,
-    weekly: &[u32],
+    pace: &Pace,
     now: DateTime<Utc>,
 ) {
     let theme = g.theme;
@@ -21,11 +21,11 @@ pub(super) fn inspector(
         tl("Burn-up"),
         tl("delivered against the scope"),
         |ui| {
-            burn_up(ui, &theme, m, weekly, now);
+            burn_up(ui, &theme, m, pace, now);
         },
     );
     if !m.title.is_empty() && !m.done() {
-        forecast_section(ui, &theme, m, weekly, now);
+        forecast_section(ui, &theme, m, pace, now);
     }
     let tickets: Vec<&(String, Option<u32>, Option<u32>)> =
         m.items.iter().filter_map(|i| i.ticket.as_ref()).collect();
@@ -118,13 +118,7 @@ pub(super) fn inspector(
 
 /// The scope (MRs created so far) and the MRs delivered, day by day, from the
 /// first MR to the due date (or the projection), today and the due date marked.
-pub(super) fn burn_up(
-    ui: &mut Ui,
-    theme: &Theme,
-    m: &Milestone,
-    weekly: &[u32],
-    now: DateTime<Utc>,
-) {
+pub(super) fn burn_up(ui: &mut Ui, theme: &Theme, m: &Milestone, pace: &Pace, now: DateTime<Utc>) {
     let today = now.date_naive();
     // From the first MR, two months back at most, a week at least.
     let start = m
@@ -135,7 +129,7 @@ pub(super) fn burn_up(
         .unwrap_or(today - Duration::days(14))
         .min(today - Duration::days(7))
         .max(today - Duration::days(60));
-    let eta = projection(m, weekly, now);
+    let eta = projection(m, pace, now);
     let end = [Some(today + Duration::days(3)), m.due, eta]
         .into_iter()
         .flatten()
@@ -335,7 +329,10 @@ pub fn badge(g: &GuiApp, now: DateTime<Utc>) -> Option<Badge> {
     let days = (due - today).num_days();
     let slip = projection(
         m,
-        &weekly_merges(&g.app, g.details.project_ready(), now),
+        &Pace {
+            weekly: weekly_merges(&g.app, g.details.project_ready(), now),
+            strength: super::super::availability::strength_ready(g),
+        },
         now,
     )
     .map(|p| (p - due).num_days());

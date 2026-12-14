@@ -299,8 +299,10 @@ fn main(
     );
     if copy {
         let ci = super::ci::analyze(&g.app, now, 7);
-        ui.ctx()
-            .copy_text(board::Links::of(&g.app).apply(&weekly_report(&g.app, overview, &ci, now)));
+        let ctx = ui.ctx().clone();
+        let pace = super::milestones::Pace::read(g, &ctx, overview, now);
+        let report = weekly_report(&g.app, overview, &ci, &pace, now);
+        ctx.copy_text(board::Links::of(&g.app).apply(&report));
         g.app.flash(
             tl("Weekly report copied: paste it in a channel or a wiki page"),
             false,

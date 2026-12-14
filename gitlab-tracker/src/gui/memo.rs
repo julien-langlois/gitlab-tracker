@@ -125,6 +125,15 @@ pub struct Memos {
         ),
         super::availability::Absences,
     >,
+    /// The team's strength week by week: the same key.
+    pub strength: Memo<
+        (
+            Vec<super::availability::Away>,
+            super::availability::Places,
+            chrono::NaiveDate,
+        ),
+        super::availability::Strength,
+    >,
     /// The MR page's "Who could review": by (MR, files, merges read,
     /// CODEOWNERS found).
     pub reviewers: Memo<(String, usize, usize, bool), crate::owners::Suggestions>,

@@ -7,12 +7,13 @@ pub(super) fn projection_banner(
     ui: &mut Ui,
     theme: &Theme,
     m: &Milestone,
-    weekly: &[u32],
+    from: &Pace,
     flow_last: &str,
     now: DateTime<Utc>,
 ) {
     let flow_last = flow_last.to_string();
-    let f = forecast(m, weekly, now);
+    let weekly = &from.weekly;
+    let f = forecast(m, from, now);
     let eta = f.p85;
     let pace = pace_of(weekly);
     let left = left_to_merge(m);
@@ -109,6 +110,10 @@ pub(super) fn projection_banner(
         );
         format!("{held}\n{method}")
     };
+    let detail = match absences_text(m, from, eta, now) {
+        Some(text) => format!("{detail}\n{text}"),
+        None => detail,
+    };
     // The banner (two thirds) and the tile (one third) side by side, as tall
     // as the banner's text needs, the tile's figure at least; one above the
     // other on a narrow page.
@@ -182,6 +187,33 @@ pub(super) fn projection_banner(
         Rect::from_min_max(egui::pos2(row.left(), banner.bottom() + GAP), row.max)
     };
     landing_tile(ui, theme, tile, eta, m.due);
+}
+
+/// What the absences and public holidays change to the forecast: the days off
+/// until its date, and the date a whole team would have had; `None` when they
+/// take nothing out.
+fn absences_text(
+    m: &Milestone,
+    pace: &Pace,
+    eta: Option<NaiveDate>,
+    now: DateTime<Utc>,
+) -> Option<String> {
+    let off = pace.strength.as_ref()?.off_until(eta?);
+    if left_to_merge(m) == 0 || off < 0.005 {
+        return None;
+    }
+    let off = board::percent(off);
+    let whole = projection(m, &pace.whole(), now).filter(|d| Some(*d) != eta);
+    Some(match whole {
+        Some(whole) => tf(
+            "Absences and public holidays take out {off} of the team's days until then. Without them, 85 % by {date}.",
+            &[("off", &off), ("date", &crate::utils::day_text(whole))],
+        ),
+        None => tf(
+            "Absences and public holidays take out {off} of the team's days until then.",
+            &[("off", &off)],
+        ),
+    })
 }
 
 /// How far from its due date the milestone lands, large: `34` days late in

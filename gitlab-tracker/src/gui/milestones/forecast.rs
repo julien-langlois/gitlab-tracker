@@ -1,9 +1,10 @@
 //! Will the milestone make its date: the weekly pace and a Monte Carlo forecast.
 
+use super::super::availability::Strength;
 use super::*;
 
 /// The weeks the forecast draws from.
-pub(super) const WEEKS: usize = 8;
+pub const WEEKS: usize = 8;
 
 /// The weeks of history a forecast needs at least.
 pub(super) const MIN_WEEKS: usize = 3;
@@ -51,6 +52,71 @@ pub fn weekly_merges(
     weeks.split_off(first)
 }
 
+/// A past week with less of the team there says nothing of its pace.
+const MIN_STRENGTH: f64 = 0.25;
+
+/// What a forecast draws from: the weeks of merges, and how much of the team
+/// was and will be there (`None`: not counted).
+#[derive(Debug, Clone, Default)]
+pub struct Pace {
+    /// See [`weekly_merges`].
+    pub weekly: Vec<u32>,
+    pub strength: Option<std::rc::Rc<Strength>>,
+}
+
+impl Pace {
+    /// The shown project's, its absences read for it.
+    pub fn read(
+        g: &mut GuiApp,
+        ctx: &egui::Context,
+        overview: Option<&crate::gitlab_detail::ProjectOverview>,
+        now: DateTime<Utc>,
+    ) -> Pace {
+        Pace {
+            weekly: weekly_merges(&g.app, overview, now),
+            strength: super::super::availability::strength(g, ctx),
+        }
+    }
+
+    /// The same, the team whole every week.
+    pub(super) fn whole(&self) -> Pace {
+        Pace {
+            weekly: self.weekly.clone(),
+            strength: None,
+        }
+    }
+
+    /// The MRs a whole team would have merged each of the weeks. The weeks
+    /// hardly anyone worked are left out, as long as enough others are known.
+    fn drawn(&self) -> Vec<f64> {
+        let Some(strength) = &self.strength else {
+            return self.weekly.iter().map(|n| f64::from(*n)).collect();
+        };
+        let weeks: Vec<(f64, f64)> = self
+            .weekly
+            .iter()
+            .enumerate()
+            .map(|(i, n)| {
+                let there = strength.past(self.weekly.len() - 1 - i);
+                (f64::from(*n) / there.max(MIN_STRENGTH), there)
+            })
+            .collect();
+        let worked = weeks.iter().filter(|w| w.1 >= MIN_STRENGTH).count();
+        weeks
+            .into_iter()
+            .filter(|w| worked < MIN_WEEKS || w.1 >= MIN_STRENGTH)
+            .map(|w| w.0)
+            .collect()
+    }
+
+    /// The share of the team there `week` weeks ahead.
+    fn coming(&self, week: i64) -> f64 {
+        self.strength
+            .as_ref()
+            .map_or(1.0, |s| s.coming(week as usize))
+    }
+}
+
 /// The MRs merged a week, on the last four weeks of `weekly` (fewer when the
 /// history is shorter).
 pub(super) fn pace_of(weekly: &[u32]) -> f64 {
@@ -94,8 +160,8 @@ impl XorShift {
     }
 }
 
-/// When every MR of `m` is merged, drawing from `weekly` (MRs merged a week).
-pub fn forecast(m: &Milestone, weekly: &[u32], now: DateTime<Utc>) -> Forecast {
+/// When every MR of `m` is merged, at the `pace` of the last weeks.
+pub fn forecast(m: &Milestone, pace: &Pace, now: DateTime<Utc>) -> Forecast {
     let today = now.date_naive();
     if left_to_merge(m) == 0 {
         return Forecast {
@@ -104,7 +170,7 @@ pub fn forecast(m: &Milestone, weekly: &[u32], now: DateTime<Utc>) -> Forecast {
             chance: m.due.map(|_| 1.0),
         };
     }
-    let Some(days) = simulate(m, weekly) else {
+    let Some(days) = simulate(m, pace) else {
         return Forecast::default();
     };
     let at = |p: f64| {
@@ -125,9 +191,10 @@ pub fn forecast(m: &Milestone, weekly: &[u32], now: DateTime<Utc>) -> Forecast {
 
 /// The days from today each run took to merge what is left of `m`, sorted;
 /// `None` with fewer than [`MIN_WEEKS`] weeks of merges to draw from.
-pub(super) fn simulate(m: &Milestone, weekly: &[u32]) -> Option<Vec<i64>> {
-    let left = left_to_merge(m) as u32;
-    if weekly.len() < MIN_WEEKS || weekly.iter().all(|n| *n == 0) {
+pub(super) fn simulate(m: &Milestone, pace: &Pace) -> Option<Vec<i64>> {
+    let left = left_to_merge(m) as f64;
+    let weekly = pace.drawn();
+    if weekly.len() < MIN_WEEKS || weekly.iter().all(|n| *n == 0.0) {
         return None;
     }
     let seed = m.title.bytes().fold(0x9E37_79B9_7F4A_7C15_u64, |h, b| {
@@ -136,15 +203,17 @@ pub(super) fn simulate(m: &Milestone, weekly: &[u32]) -> Option<Vec<i64>> {
     let mut rng = XorShift(seed);
     let mut days: Vec<i64> = (0..RUNS)
         .map(|_| {
-            let mut done = 0;
+            let mut done = 0.0;
             let mut week = 0_i64;
             // Two years at most: past that, it is no forecast.
             while week < 104 {
-                let drawn = weekly[(rng.next() % weekly.len() as u64) as usize];
-                if done + drawn >= left && drawn > 0 {
+                // A whole team's week, for the part of it that is there.
+                let drawn = weekly[(rng.next() % weekly.len() as u64) as usize] * pace.coming(week);
+                // Sums of fractions: a hair under the count is the count.
+                if done + drawn >= left - 1e-9 && drawn > 0.0 {
                     // Within the week, in proportion to what was left.
-                    let share = f64::from(left - done) / f64::from(drawn);
-                    return week * 7 + (share * 7.0).ceil() as i64;
+                    let share = ((left - done) / drawn).clamp(0.0, 1.0);
+                    return week * 7 + (share * 7.0 - 1e-9).ceil() as i64;
                 }
                 done += drawn;
                 week += 1;
@@ -162,14 +231,14 @@ pub(super) fn forecast_section(
     ui: &mut Ui,
     theme: &Theme,
     m: &Milestone,
-    weekly: &[u32],
+    pace: &Pace,
     now: DateTime<Utc>,
 ) {
-    let Some(days) = simulate(m, weekly) else {
+    let Some(days) = simulate(m, pace) else {
         return;
     };
     let today = now.date_naive();
-    let f = forecast(m, weekly, now);
+    let f = forecast(m, pace, now);
     board::section(
         ui,
         theme,
@@ -263,6 +332,6 @@ pub(super) fn forecast_section(
 }
 
 /// When the milestone can be promised: the forecast's 85 % date.
-pub(super) fn projection(m: &Milestone, weekly: &[u32], now: DateTime<Utc>) -> Option<NaiveDate> {
-    forecast(m, weekly, now).p85
+pub(super) fn projection(m: &Milestone, pace: &Pace, now: DateTime<Utc>) -> Option<NaiveDate> {
+    forecast(m, pace, now).p85
 }

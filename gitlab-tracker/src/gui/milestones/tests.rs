@@ -23,6 +23,14 @@ async fn the_demo_milestones_have_their_mrs() {
     assert!(audit.items.iter().any(|i| i.stand != Stand::Delivered));
 }
 
+/// A pace with the whole team there, every week.
+fn whole(weekly: &[u32]) -> Pace {
+    Pace {
+        weekly: weekly.to_vec(),
+        strength: None,
+    }
+}
+
 #[test]
 fn projection_follows_the_pace() {
     let now = board::parse_time("2026-11-05T12:00:00Z").unwrap();
@@ -33,7 +41,10 @@ fn projection_follows_the_pace() {
         items: Vec::new(),
     };
     // Nothing left: done today.
-    assert_eq!(projection(&m, &[0; WEEKS], now), Some(now.date_naive()));
+    assert_eq!(
+        projection(&m, &whole(&[0; WEEKS]), now),
+        Some(now.date_naive())
+    );
 }
 
 fn item(id: &str, stand: Stand) -> Item {
@@ -106,21 +117,21 @@ fn the_forecast_draws_from_the_recent_weeks() {
             .collect(),
     };
     // Three a week, every week: six left take two weeks, in every run.
-    let f = forecast(&m, &[3; WEEKS], now);
+    let f = forecast(&m, &whole(&[3; WEEKS]), now);
     assert_eq!(f.p50, Some(today + Duration::days(14)));
     assert_eq!(f.p85, f.p50);
     assert_eq!(f.chance, Some(1.0));
     // Nothing delivered lately: no forecast.
-    assert_eq!(forecast(&m, &[0; WEEKS], now), Forecast::default());
+    assert_eq!(forecast(&m, &whole(&[0; WEEKS]), now), Forecast::default());
     // Uneven weeks: the 85 % date is no earlier than the median, the same
     // on every call (seeded).
     // Two weeks of history: too short to draw from.
-    assert_eq!(forecast(&m, &[2, 4], now), Forecast::default());
+    assert_eq!(forecast(&m, &whole(&[2, 4]), now), Forecast::default());
     let uneven = [0, 1, 4, 0, 2, 6, 1, 3];
-    let f = forecast(&m, &uneven, now);
+    let f = forecast(&m, &whole(&uneven), now);
     assert!(f.p50.unwrap() <= f.p85.unwrap());
     assert!(f.chance.unwrap() < 1.0);
-    assert_eq!(f, forecast(&m, &uneven, now));
+    assert_eq!(f, forecast(&m, &whole(&uneven), now));
 }
 
 #[test]
@@ -133,7 +144,7 @@ fn a_milestone_past_its_date_has_dates_but_no_chance() {
         description: None,
         items: vec![item("203", Stand::ToMerge)],
     };
-    let f = forecast(&m, &[3; WEEKS], now);
+    let f = forecast(&m, &whole(&[3; WEEKS]), now);
     assert!(f.p85.is_some());
     assert_eq!(
         f.chance, None,
@@ -160,4 +171,69 @@ async fn the_next_version_finds_its_milestone() {
     assert_eq!(title, "v2.4.0");
     assert!(delivered < all);
     assert_eq!(super::super::releases::milestone_of(&app, "v9.9.9"), None);
+}
+
+/// Two people, three MRs a week: one away moves the date, and a past week
+/// half the team was away counts for the pace it shows.
+#[test]
+fn the_forecast_counts_the_days_the_team_is_there() {
+    use crate::gui::availability::{Away, Places, Source, Strength};
+    let now = board::parse_time("2026-11-05T12:00:00Z").unwrap();
+    let today = now.date_naive();
+    let m = Milestone {
+        title: "v1".into(),
+        due: Some(today + Duration::days(14)),
+        description: None,
+        items: (0..8)
+            .map(|i| item(&i.to_string(), Stand::InReview))
+            .collect(),
+    };
+    let people = ["ann".to_string(), "bob".to_string()];
+    let away = |first: i64, last: i64, source| Away {
+        login: "ann".into(),
+        first: today + Duration::days(first),
+        last: today + Duration::days(last),
+        source,
+    };
+    let pace = |weekly: &[u32], list: &[Away]| Pace {
+        weekly: weekly.to_vec(),
+        strength: Some(std::rc::Rc::new(Strength::new(
+            list,
+            &Places::default(),
+            &people,
+            today,
+            WEEKS,
+        ))),
+    };
+    let day = |n: i64| Some(today + Duration::days(n));
+    // Nobody away: the same as without.
+    let four = [4; WEEKS];
+    assert_eq!(
+        forecast(&m, &pace(&four, &[]), now),
+        forecast(&m, &whole(&four), now)
+    );
+    assert_eq!(forecast(&m, &pace(&four, &[]), now).p85, day(14));
+    // Ann away the next two weeks: two MRs a week, then four.
+    let coming = pace(&four, &[away(0, 13, Source::Here)]);
+    let f = forecast(&m, &coming, now);
+    assert_eq!((f.p85, f.chance), (day(21), Some(0.0)));
+    let off = coming
+        .strength
+        .as_ref()
+        .unwrap()
+        .off_until(today + Duration::days(14));
+    assert!((off - 0.5).abs() < 1e-9);
+    // Busy alone: at work.
+    let busy = pace(&four, &[away(0, 13, Source::Busy)]);
+    assert_eq!(forecast(&m, &busy, now).p85, day(14));
+    // Ann away the last week, which saw half the merges: the same pace.
+    let past = pace(&[4, 4, 4, 2], &[away(-7, -1, Source::Here)]);
+    assert_eq!(forecast(&m, &past, now).p85, day(14));
+    // A week with nobody there is no slow week: left out.
+    let mut all = vec![away(-7, -1, Source::Here)];
+    all.push(Away {
+        login: "bob".into(),
+        ..all[0].clone()
+    });
+    assert_eq!(forecast(&m, &pace(&[4, 4, 4, 0], &all), now).p85, day(14));
 }

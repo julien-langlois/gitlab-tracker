@@ -154,6 +154,7 @@ pub fn weekly_report(
     app: &App,
     overview: Option<&ProjectOverview>,
     ci: &super::super::ci::Ci,
+    pace: &super::super::milestones::Pace,
     now: DateTime<Utc>,
 ) -> String {
     use std::fmt::Write;
@@ -296,7 +297,6 @@ pub fn weekly_report(
         );
     }
     let _ = writeln!(out);
-    let weekly = super::super::milestones::weekly_merges(app, overview, now);
     let milestones: Vec<_> = super::super::milestones::milestones(app)
         .into_iter()
         .filter(|m| !m.title.is_empty() && !m.is_done())
@@ -304,7 +304,7 @@ pub fn weekly_report(
     if !milestones.is_empty() {
         let _ = writeln!(out, "### {}", tl("Milestones"));
         for m in milestones {
-            let f = super::super::milestones::forecast(&m, &weekly, now);
+            let f = super::super::milestones::forecast(&m, pace, now);
             let due = m
                 .due
                 .map(|d| d.format("%Y-%m-%d").to_string())

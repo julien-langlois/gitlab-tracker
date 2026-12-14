@@ -3016,10 +3016,13 @@ country	Wales	Gales
 	See who could review	Ver quién podría revisar
 	{name} (away from {day})	{name} (ausente desde el {day})
 	Take the absences into account on the other pages	Tener en cuenta las ausencias en las demás páginas
-	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	La página de una MR avisa cuando la persona a la que espera está ausente o lo estará pronto, y muestra al final a los revisores ausentes. «Ocupado» a solas en un estado de GitLab no cuenta ahí.
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last; the milestones' forecast counts the days the team is there. “Busy” alone in a GitLab status does not count there.	La página de una MR avisa cuando la persona a la que espera está ausente o lo estará pronto, y muestra al final a los revisores ausentes; la previsión de los hitos cuenta los días en que el equipo está. «Ocupado» a solas en un estado de GitLab no cuenta ahí.
 @plural	{n} working day left for you to act.|{n} working days left for you to act.	Le queda {n} día laborable para actuar.|Le quedan {n} días laborables para actuar.
 @plural	{n} working day left before that.|{n} working days left before that.	Queda {n} día laborable hasta entonces.|Quedan {n} días laborables hasta entonces.
 @plural	Also knows these files: {names}|Also know these files: {names}	También conoce estos archivos: {names}|También conocen estos archivos: {names}
 @plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name}: {n} día laborable hasta entonces, sin contar la ausencia|{name}: {n} días laborables hasta entonces, sin contar la ausencia
 @plural	{n} working day until then|{n} working days until then	{n} día laborable hasta entonces|{n} días laborables hasta entonces
 	who knows the files this MR changes, people away last	quién conoce los archivos que cambia esta MR, las personas ausentes al final
+	Each week counts for the part of the team that is there: absences and public holidays are taken out. For the past weeks, only the absences added in the settings and the team calendar's are known, not the GitLab statuses.	Cada semana cuenta por la parte del equipo que está: se descuentan las ausencias y los festivos. De las semanas pasadas solo se conocen las ausencias añadidas en los ajustes y las del calendario del equipo, no los estados de GitLab.
+	Absences and public holidays take out {off} of the team's days until then. Without them, 85 % by {date}.	Las ausencias y los festivos quitan el {off} de los días del equipo hasta entonces. Sin ellos, 85 % para el {date}.
+	Absences and public holidays take out {off} of the team's days until then.	Las ausencias y los festivos quitan el {off} de los días del equipo hasta entonces.

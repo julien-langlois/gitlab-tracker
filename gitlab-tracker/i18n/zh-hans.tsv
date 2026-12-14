@@ -3016,10 +3016,13 @@ country	Wales	威尔士
 	See who could review	查看谁可以评审
 	{name} (away from {day})	{name}（自 {day} 起缺席）
 	Take the absences into account on the other pages	在其他页面中考虑缺席
-	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	MR 页面会提示其等待的人缺席或即将缺席，并将缺席的评审者排在最后。GitLab 状态中仅有“忙碌”不计入。
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last; the milestones' forecast counts the days the team is there. “Busy” alone in a GitLab status does not count there.	MR 页面会提示其等待的人缺席或即将缺席，并将缺席的评审者排在最后；里程碑预测按团队在岗天数计算。GitLab 状态中仅有“忙碌”不计入。
 @plural	{n} working day left for you to act.|{n} working days left for you to act.	您还有 {n} 个工作日可以处理。
 @plural	{n} working day left before that.|{n} working days left before that.	在此之前还有 {n} 个工作日。
 @plural	Also knows these files: {names}|Also know these files: {names}	同样熟悉这些文件：{names}
 @plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name}：在此之前有 {n} 个工作日（已扣除缺席）
 @plural	{n} working day until then|{n} working days until then	在此之前有 {n} 个工作日
 	who knows the files this MR changes, people away last	谁熟悉此 MR 修改的文件，缺席者排在最后
+	Each week counts for the part of the team that is there: absences and public holidays are taken out. For the past weeks, only the absences added in the settings and the team calendar's are known, not the GitLab statuses.	每周按在岗的团队比例计算：扣除缺席和公共假日。对于过去的几周，只知道在设置中添加的缺席和团队日历中的缺席，不包括 GitLab 状态。
+	Absences and public holidays take out {off} of the team's days until then. Without them, 85 % by {date}.	缺席和公共假日使团队在此之前的工作日减少 {off}。若不计入，85 % 的日期为 {date}。
+	Absences and public holidays take out {off} of the team's days until then.	缺席和公共假日使团队在此之前的工作日减少 {off}。

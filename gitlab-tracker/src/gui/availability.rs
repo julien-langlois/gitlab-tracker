@@ -26,6 +26,7 @@ mod calendar;
 mod cards;
 mod elsewhere;
 mod model;
+mod strength;
 mod timeline;
 
 #[cfg(test)]
@@ -33,6 +34,7 @@ pub use calendar::set_read;
 pub use calendar::{calendar_read, link_saving, read_again, set_link, unmatched, CalendarRead};
 pub use elsewhere::{elsewhere, Absences, Next, Notice};
 pub use model::*;
+pub use strength::{refresh_strength, strength, strength_ready, Strength};
 
 /// The settings section the absences are added in.
 pub const SETTINGS_TAB: &str = "Availability";
@@ -62,6 +64,8 @@ pub struct State {
     /// The people working from elsewhere than the team, by project:
     /// (login, place).
     places: HashMap<(String, String), Fetch<PeoplePlaces>>,
+    /// The team's strength week by week, by project, as last worked out.
+    strength: HashMap<(String, String), std::rc::Rc<Strength>>,
     /// Settings' form adding someone who works from elsewhere.
     pub place_form: PlaceForm,
 }

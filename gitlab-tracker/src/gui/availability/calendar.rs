@@ -93,7 +93,9 @@ pub(super) fn calendar_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away
         fetch.poll();
     }
     let people = people(g);
-    let since = chrono::Local::now().date_naive() - Duration::days(31);
+    // As far back as the milestones' forecast reads the merges.
+    let weeks = super::super::milestones::WEEKS as i64;
+    let since = chrono::Local::now().date_naive() - Duration::weeks(weeks);
     match calendar_read(g) {
         Some((_, CalendarRead::Read { events, .. })) => events
             .iter()

@@ -60,7 +60,7 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         .get(&g.app.project_id, (), || milestones(&g.app));
     let ctx = ui.ctx().clone();
     let overview = g.details.project(&g.app, &ctx).cloned();
-    let weekly = weekly_merges(&g.app, overview.as_ref(), now);
+    let pace = Pace::read(g, &ctx, overview.as_ref(), now);
     let shown = g
         .milestones
         .selected
@@ -82,8 +82,8 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         sizes,
         "milestones",
         |g, ui| nav(g, ui, &all, shown.as_deref(), now),
-        |g, ui| inspector(g, ui, current.as_ref(), &weekly, now),
-        |g, ui| main(g, ui, current.as_ref(), &weekly, now),
+        |g, ui| inspector(g, ui, current.as_ref(), &pace, now),
+        |g, ui| main(g, ui, current.as_ref(), &pace, now),
     );
 }
 
@@ -239,11 +239,18 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, all: &[Milestone], shown: Option<&str>, now:
         &theme,
         &tf("Delivered: on {branch}, the last branch of the flow. The forecast replays the MRs merged each of the last eight weeks (from the first merge the tracker knows), drawn at random, until every MR is merged; the release comes after.", &[("branch", &last)]),
     );
+    if g.app.config.use_absences {
+        board::nav_note(
+            ui,
+            &theme,
+            tl("Each week counts for the part of the team that is there: absences and public holidays are taken out. For the past weeks, only the absences added in the settings and the team calendar's are known, not the GitLab statuses."),
+        );
+    }
 }
 
 // ── Main area ────────────────────────────────────────────────────────────────
 
-fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, weekly: &[u32], now: DateTime<Utc>) {
+fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, pace: &Pace, now: DateTime<Utc>) {
     let theme = g.theme;
     let Some(m) = m else {
         board::heading(
@@ -433,7 +440,7 @@ fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, weekly: &[u32], now:
 
     // Will it make its date?
     if !m.title.is_empty() && delivered < total {
-        projection_banner(ui, &theme, m, weekly, &last, now);
+        projection_banner(ui, &theme, m, pace, &last, now);
         ui.add_space(GAP);
     }
 
