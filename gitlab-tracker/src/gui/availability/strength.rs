@@ -1,5 +1,6 @@
 //! The share of the team that is there, week by week: what the milestones'
-//! forecast weighs its weeks with. A total for the team, never per person.
+//! forecast weighs its weeks with. A total for the team; who is away is only
+//! named as on the calendar (see `weeks.rs`).
 
 use super::*;
 use crate::holidays::Calendars;
@@ -16,15 +17,18 @@ pub struct Strength {
     past: Vec<f64>,
     /// The weeks from today on.
     coming: Vec<f64>,
+    /// The coming calendar weeks, with what takes days out of each: shown
+    /// beside the forecast, which draws from the shares above.
+    pub weeks: Vec<Week>,
 }
 
 impl Strength {
-    /// For `people` (logins): `past` weeks back, and a year ahead. A GitLab
+    /// For `people` (login, name): `past` weeks back, and a year ahead. A GitLab
     /// status that says "Busy" alone is no absence here.
     pub fn new(
         all: &[Away],
         places: &Places,
-        people: &[String],
+        people: &[(String, String)],
         today: NaiveDate,
         past: usize,
     ) -> Strength {
@@ -38,7 +42,7 @@ impl Strength {
         );
         let team: Vec<(&str, Vec<&Away>)> = people
             .iter()
-            .map(|login| {
+            .map(|(login, _)| {
                 let away = all
                     .iter()
                     .filter(|a| a.login == *login && a.source != Source::Busy && a.last >= start)
@@ -70,6 +74,7 @@ impl Strength {
             coming: (0..COMING)
                 .map(|w| share(today + Duration::weeks(w as i64)))
                 .collect(),
+            weeks: weeks::weeks(all, places, people, today),
         }
     }
 
@@ -99,7 +104,7 @@ pub fn strength(g: &mut GuiApp, ctx: &egui::Context) -> Option<std::rc::Rc<Stren
     }
     let all = absences(g, ctx)?;
     let places = places(g, ctx);
-    let people: Vec<String> = calendar::people(g).into_iter().map(|(l, _)| l).collect();
+    let people = calendar::people(g);
     // The day the forecast counts from.
     let today = Utc::now().date_naive();
     let key = (all, places, today);

@@ -538,7 +538,11 @@ The forecast counts the days the team is there (see
 the whole team would have done, and each coming week counts for the part of the
 team present, absences and public holidays taken out. The page says how many of
 the team's days that takes, and the date without it. Everyone weighs the same:
-nothing is worked out per person. The past is only partly known: the absences
+nothing is worked out per person. **Team available** shows it week by week, up to
+the date the milestone is 85 % sure or its due date, whichever is later: the
+person-days there out of a full week's, and what takes the others out — who is
+away and for how long, as on [Availability](#availability), and the public
+holidays. The past is only partly known: the absences
 added in the settings and the team calendar's, not the GitLab statuses, which
 are not kept. The weekly report of Delivery uses the same forecast. Turned off
 with *Take the absences into account on the other pages*.

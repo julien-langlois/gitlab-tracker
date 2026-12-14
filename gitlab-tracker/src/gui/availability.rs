@@ -29,6 +29,7 @@ mod model;
 mod strength;
 mod timeline;
 mod waits;
+mod weeks;
 
 #[cfg(test)]
 pub use calendar::set_read;
@@ -37,6 +38,7 @@ pub use elsewhere::{elsewhere, Absences, Next, Notice};
 pub use model::*;
 pub use strength::{strength, strength_ready, Strength};
 pub use waits::{handed, kept_note, refresh, waits_note};
+pub use weeks::Week;
 
 /// The settings section the absences are added in.
 pub const SETTINGS_TAB: &str = "Availability";

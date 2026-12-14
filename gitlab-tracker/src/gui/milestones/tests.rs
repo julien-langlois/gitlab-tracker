@@ -189,7 +189,7 @@ fn the_forecast_counts_the_days_the_team_is_there() {
             .map(|i| item(&i.to_string(), Stand::InReview))
             .collect(),
     };
-    let people = ["ann".to_string(), "bob".to_string()];
+    let people = ["ann", "bob"].map(|p| (p.to_string(), p.to_string()));
     let away = |first: i64, last: i64, source| Away {
         login: "ann".into(),
         first: today + Duration::days(first),
@@ -237,4 +237,71 @@ fn the_forecast_counts_the_days_the_team_is_there() {
         ..all[0].clone()
     });
     assert_eq!(forecast(&m, &pace(&[4, 4, 4, 0], &all), now).p85, day(14));
+}
+
+/// The card under the forecast: the weeks until the later of the 85 % date and
+/// the due date, each with who is away and the public holidays, once each.
+#[test]
+fn the_weeks_say_who_is_away_until_the_milestone_is_done() {
+    use crate::gui::availability::{Away, Places, Source, Strength};
+    let day = |s: &str| NaiveDate::parse_from_str(s, "%Y-%m-%d").unwrap();
+    // A Wednesday.
+    let now = board::parse_time("2026-12-16T12:00:00Z").unwrap();
+    let away = |login: &str, first: &str, last: &str, source| Away {
+        login: login.into(),
+        first: day(first),
+        last: day(last),
+        source,
+    };
+    let people = [("ann", "Ann Lee"), ("bob", "Bob Ray")]
+        .map(|(login, name)| (login.to_string(), name.to_string()));
+    let all = [
+        away("ann", "2026-12-21", "2026-12-27", Source::Here),
+        away("bob", "2026-12-15", "2026-12-15", Source::Calendar),
+        away("bob", "2026-12-28", "2026-12-28", Source::Busy),
+    ];
+    let places = Places {
+        team: crate::holidays::Place::parse("fr"),
+        // New Year's Day too, under another name: still one holiday.
+        people: vec![("bob".into(), crate::holidays::Place::parse("be").unwrap())],
+        ..Places::default()
+    };
+    let strength = Strength::new(&all, &places, &people, now.date_naive(), WEEKS);
+    let week = &strength.weeks[0];
+    assert_eq!(
+        (week.first, week.last),
+        (day("2026-12-14"), day("2026-12-18"))
+    );
+    assert_eq!((week.there, week.total), (9, 10));
+    assert_eq!(week.away, [("Bob Ray".to_string(), 1)]);
+    // Christmas is a holiday for both, not a fifth day away for Ann.
+    let week = &strength.weeks[1];
+    assert_eq!(week.there, 4);
+    assert_eq!(week.away, [("Ann Lee".to_string(), 4)]);
+    assert_eq!(week.holidays.iter().map(|h| h.1).collect::<Vec<_>>(), [2]);
+    // Busy alone: at work; New Year's Day.
+    assert_eq!(strength.weeks[2].there, 8);
+    assert!(strength.weeks[2].away.is_empty());
+    assert_eq!(strength.weeks[2].holidays.len(), 1);
+    assert_eq!(strength.weeks[2].holidays[0].1, 2);
+
+    let mut m = Milestone {
+        title: "v1".into(),
+        due: Some(day("2026-12-31")),
+        description: None,
+        items: vec![item("1", Stand::InReview)],
+    };
+    let pace = Pace {
+        weekly: vec![4; WEEKS],
+        strength: Some(std::rc::Rc::new(strength.clone())),
+    };
+    let shown = |m: &Milestone, pace: &Pace| team_weeks::until(&strength.weeks, m, pace, now).len();
+    assert_eq!(shown(&m, &pace), 3, "up to the due date");
+    m.due = None;
+    assert_eq!(shown(&m, &pace), 1, "up to the 85 % date");
+    let unknown = Pace {
+        weekly: vec![0; WEEKS],
+        ..pace
+    };
+    assert_eq!(shown(&m, &unknown), 0, "no date to go to");
 }

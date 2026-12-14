@@ -3034,3 +3034,8 @@ country	Wales	Pays de Galles
 @plural	{n} review waits on {name}, away until {day}.|{n} reviews wait on {name}, away until {day}.	{n} relecture attend {name}, absent·e jusqu'au {day}.|{n} relectures attendent {name}, absent·e jusqu'au {day}.
 @plural	{n} MR waited for its first review while none of its reviewers was there: {time}.|{n} MRs waited for their first review while none of their reviewers was there: {time} in all.	{n} MR a attendu sa première relecture alors qu'aucun de ses relecteurs n'était là : {time}.|{n} MR ont attendu leur première relecture alors qu'aucun de leurs relecteurs n'était là : {time} en tout.
 	The figures keep every day; those when none of an MR's reviewers was there are told beside them. Only the absences added in the settings and the team calendar's are known, not the past GitLab statuses.	Les chiffres gardent tous les jours ; ceux où aucun relecteur d'une MR n'était là sont indiqués à côté. Seules les absences ajoutées dans les réglages et celles du calendrier d'équipe sont connues, pas les statuts GitLab passés.
+	Team available	Équipe disponible
+	absences and public holidays taken out · {n} person-days in a full week	absences et jours fériés déduits · {n} jours-personne par semaine pleine
+	nobody known to be away	aucune absence connue
+	{holiday} off for {n}	{holiday} férié pour {n}
+	{there} of {total} person-days	{there} jours-personne sur {total}

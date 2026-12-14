@@ -27,6 +27,7 @@ mod forecast;
 mod items;
 mod model;
 mod side_panel;
+mod team_weeks;
 
 use banner::*;
 pub use forecast::*;
@@ -442,6 +443,9 @@ fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, pace: &Pace, now: Da
     if !m.title.is_empty() && delivered < total {
         projection_banner(ui, &theme, m, pace, &last, now);
         ui.add_space(GAP);
+        if left_to_merge(m) > 0 && team_weeks::card(ui, &theme, m, pace, now) {
+            ui.add_space(GAP);
+        }
     }
 
     // The MRs, by where they stand.
