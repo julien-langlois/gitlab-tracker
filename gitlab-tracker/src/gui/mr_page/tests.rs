@@ -71,3 +71,38 @@ fn medians_and_spans_read_as_days() {
     assert_eq!(span(0.5), "12 h");
     assert_eq!(span(2.06), "2.1 d");
 }
+
+/// The page's cards all end where the page does: one wider than its room
+/// widens those under it, and their right edge is cut.
+#[tokio::test(flavor = "multi_thread")]
+async fn no_card_is_wider_than_the_page() {
+    let launch = crate::gui::render_tests::demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = crate::gui::render_tests::harness(launch);
+        harness.run_steps(10);
+        let mr = harness.state().app.mrs[0].clone();
+        let ctx = harness.ctx.clone();
+        let g = harness.state_mut();
+        let input = egui::RawInput {
+            screen_rect: Some(egui::Rect::from_min_size(
+                egui::Pos2::ZERO,
+                Vec2::new(1400.0, 900.0),
+            )),
+            ..Default::default()
+        };
+        let mut drawn = Vec::new();
+        let mut out = ctx.run_ui(input, |ui| {
+            let room = ui.max_rect().right();
+            drawn.clear();
+            lifecycle(g, ui, &mr);
+            drawn.push(("lifecycle", ui.min_rect().right() - room));
+            super::discussion::description(g, ui, &mr);
+            drawn.push(("description", ui.min_rect().right() - room));
+        });
+        out.textures_delta.clear();
+        assert_eq!(drawn.len(), 2);
+        for (card, over) in drawn {
+            assert!(over < 0.5, "{card} spills by {over} points");
+        }
+    });
+}

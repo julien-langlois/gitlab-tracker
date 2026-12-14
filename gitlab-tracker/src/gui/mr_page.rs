@@ -85,7 +85,7 @@ const TABS: &str = "tabs";
 /// The right column's width, and the page width below which it goes under.
 const SIDE_WIDTH: f32 = 420.0;
 /// The context tiles' height, and the page width below which they stack.
-const TILE_HEIGHT: f32 = 158.0;
+const TILE_HEIGHT: f32 = 170.0;
 /// A branch line in the "Where it is" tile.
 const BRANCH_LINE: f32 = 26.0;
 /// Branch lines shown before "+N more branches".
@@ -383,18 +383,12 @@ fn lifecycle(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                tile_title(ui, &theme, tl("Lifecycle"));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    ui.label(
-                        muted(
-                            &theme,
-                            tl("Time between steps · the median of the tracked MRs in grey"),
-                        )
-                        .size(theme.text_size - 2.5),
-                    );
-                });
-            });
+            ui.add(
+                bevel_widgets::kit::SectionHeader::new(&tl("Lifecycle").to_uppercase()).hint(tl(
+                    "Time between steps · the median of the tracked MRs in grey",
+                )),
+            );
+            ui.add_space(6.0);
             super::next::lifecycle_strip(ui, &theme, &stages, tone);
         });
 }

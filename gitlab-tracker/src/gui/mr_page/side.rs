@@ -24,6 +24,8 @@ pub(super) fn tiles(
     // Tall enough for every tracked branch; the tiles of a row share it.
     let branches = g.app.branches.len().min(MAX_BRANCH_LINES) as f32;
     let tile_height = TILE_HEIGHT.max(52.0 + branches * BRANCH_LINE);
+    // The card's border counts in its size.
+    let border = 2.0 * crate::gui::widgets::hairline(ui.ctx(), g.theme.palette.border).width;
     let viewport = ui.clip_rect();
     let origin = ui.cursor().min;
     let mut bottom = origin.y;
@@ -46,8 +48,8 @@ pub(super) fn tiles(
             .frame_for(ui)
             .inner_margin(Margin::symmetric(14, 10))
             .show(&mut tile_ui, |ui| {
-                ui.set_width(tile_width - 28.0);
-                ui.set_height(tile_height - 20.0);
+                ui.set_width(tile_width - 28.0 - border);
+                ui.set_height(tile_height - 20.0 - border);
                 match index {
                     0 => where_it_is(g, ui, mr, data),
                     1 => people(g, ui, mr, data, absent),
@@ -65,11 +67,14 @@ pub(super) fn tiles(
     }
 }
 
-pub(super) fn tile_title(ui: &mut Ui, _theme: &Theme, title: &str) {
-    ui.add(bevel_widgets::kit::SectionHeader::new(
+/// A card's title, on a row of its own: the header takes the whole width, so
+/// what goes on its right is put in the rect returned.
+pub(super) fn tile_title(ui: &mut Ui, _theme: &Theme, title: &str) -> egui::Rect {
+    let row = ui.add(bevel_widgets::kit::SectionHeader::new(
         &title.to_uppercase(),
     ));
     ui.add_space(6.0);
+    row.rect
 }
 
 /// Each tracked branch: whether the MR is on it, and the environment deployed

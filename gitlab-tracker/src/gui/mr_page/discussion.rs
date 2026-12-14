@@ -139,14 +139,16 @@ pub(super) fn description(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.horizontal(|ui| {
-                tile_title(ui, &theme, tl("Description"));
-                if foldable && open {
-                    ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                        toggle |= text_link(ui, &theme, tl("Show less")).clicked();
-                    });
-                }
-            });
+            let row = tile_title(ui, &theme, tl("Description"));
+            if foldable && open {
+                let mut right = ui.new_child(
+                    egui::UiBuilder::new()
+                        .id_salt("description_fold")
+                        .max_rect(row)
+                        .layout(Layout::right_to_left(Align::Center)),
+                );
+                toggle |= text_link(&mut right, &theme, tl("Show less")).clicked();
+            }
             let width = ui.available_width();
             let top = ui.cursor().min;
             let mut body = ui.new_child(
