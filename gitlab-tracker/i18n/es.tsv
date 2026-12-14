@@ -2847,6 +2847,8 @@ rail	Portfolio	Cartera
 	The people appear once the project's MRs are read.	Las personas aparecen cuando se leen los MR del proyecto.
 	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	Justo: {waiting} de sus {open} MR abiertos esperan a alguien ausente ({names})
 	Until the milestone	Hasta el hito
+	Hide weekends	Ocultar los fines de semana
+	Show weekends	Mostrar los fines de semana
 	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	De dónde sabe la página Disponibilidad de este proyecto quién está ausente. Solo se guardan «ausente» y los días, nunca un motivo.
 	Who	Quién
 	Who else knows their files, from Code knowledge	Quién más conoce sus archivos, según Conocimiento del código

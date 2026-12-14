@@ -28,6 +28,8 @@ pub struct Prefs {
     pub hide_next_column: bool,
     /// Today's reviews by the longest wait, not by what each lets go.
     pub today_oldest_first: bool,
+    /// Availability's calendar without its Saturdays and Sundays.
+    pub availability_hide_weekends: bool,
     /// The table's branches in a column each (default: one flow cell).
     pub branch_columns: bool,
     pub folded_sections: Vec<String>,
@@ -222,6 +224,7 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.hide_zeros = prefs.hide_zeros;
     g.hide_next_column = prefs.hide_next_column;
     g.today_oldest_first = prefs.today_oldest_first;
+    g.availability.hide_weekends = prefs.availability_hide_weekends;
     g.flow_cells = !prefs.branch_columns;
     g.export.settings = prefs.export;
     g.standup = prefs.standup;
@@ -253,6 +256,7 @@ pub fn current(g: &GuiApp) -> Prefs {
         hide_zeros: g.hide_zeros,
         hide_next_column: g.hide_next_column,
         today_oldest_first: g.today_oldest_first,
+        availability_hide_weekends: g.availability.hide_weekends,
         branch_columns: !g.flow_cells,
         folded_sections: super::widgets::folded_sections().iter().cloned().collect(),
         export: g.export.settings,
@@ -315,6 +319,7 @@ mod tests {
             hide_zeros: true,
             hide_next_column: false,
             today_oldest_first: true,
+            availability_hide_weekends: true,
             branch_columns: false,
             folded_sections: vec!["History".into()],
             export: super::super::export::Settings::default(),
@@ -409,6 +414,7 @@ mod tests {
             "reviews by what they let go by default"
         );
         assert!(back.today_oldest_first);
+        assert!(back.availability_hide_weekends && !partial.availability_hide_weekends);
         let off: Prefs = serde_json::from_str(r#"{"hide_zeros": false}"#).unwrap();
         assert!(!off.hide_zeros, "a choice made stays");
     }

@@ -245,3 +245,63 @@ fn a_holiday_name_in_a_script_the_fonts_lack_is_shortened_or_named_plainly() {
     });
     output.textures_delta.clear();
 }
+
+#[test]
+fn hidden_weekends_leave_the_columns_but_never_take_a_date_with_them() {
+    // Monday 14 to Sunday 27 December 2026.
+    let days: Vec<NaiveDate> = day("2026-12-14").iter_days().take(14).collect();
+    let all = timeline::Columns::new(&days, false, 700.0);
+    assert_eq!(all.days, days);
+    assert_eq!(all.span(day("2026-12-19"), day("2026-12-20")), Some((5, 7)));
+
+    let week = timeline::Columns::new(&days, true, 700.0);
+    assert_eq!(week.days.len(), 10);
+    assert!(week.days.iter().all(|d| weekday(*d)));
+    // Friday to Monday: two columns side by side.
+    assert_eq!(
+        week.span(day("2026-12-18"), day("2026-12-21")),
+        Some((4, 6))
+    );
+    // From before the period to after it: the whole of it.
+    assert_eq!(
+        week.span(day("2026-12-01"), day("2027-01-31")),
+        Some((0, 10))
+    );
+    // An absence on the weekend only goes; a milestone due then shows on
+    // the Friday before.
+    let (sat, sun) = (day("2026-12-19"), day("2026-12-20"));
+    assert_eq!(week.span(sat, sun), None);
+    assert_eq!(week.span_or_before(sun, sun), (4, 5));
+
+    // A period that starts on a Saturday: its date on the first column.
+    let days: Vec<NaiveDate> = sat.iter_days().take(14).collect();
+    let week = timeline::Columns::new(&days, true, 700.0);
+    assert_eq!(week.span_or_before(sun, sun), (0, 1));
+    // Weekend days only: they stay.
+    assert_eq!(
+        timeline::Columns::new(&[sat, sun], true, 700.0).days,
+        [sat, sun]
+    );
+}
+
+/// The page's button hides the weekends, then offers them back.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_button_hides_the_weekends_and_shows_them_again() {
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::{by, Queryable as _};
+    let launch = crate::gui::render_tests::demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = crate::gui::render_tests::harness(launch);
+        harness.run_steps(10);
+        harness
+            .state_mut()
+            .open_page(crate::gui::Page::Availability);
+        harness.run_steps(6);
+        assert!(!harness.state().availability.hide_weekends);
+        for (label, hidden) in [(tl("Hide weekends"), true), (tl("Show weekends"), false)] {
+            harness.get(by().role(Role::Button).label(label)).click();
+            harness.run_steps(4);
+            assert_eq!(harness.state().availability.hide_weekends, hidden);
+        }
+    });
+}

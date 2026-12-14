@@ -706,7 +706,10 @@ Only "away" and the days are kept: never a reason. The period is **2 weeks**,
 
 The calendar has a line per person of the project (those active in its MRs over
 the last 90 days, as on Team), their absences as bars ("Away · back Mon 21/12"),
-then the milestones' due dates and the deploy freezes. Under it, three cards:
+then the milestones' due dates and the deploy freezes. **Hide weekends**, at the
+top right, leaves Saturdays and Sundays out of it, and stays so the next time
+the window opens; a date that falls on a hidden weekend shows on the Friday
+before, its real day in the tooltip. Under it, three cards:
 
 * **Reviews waiting on someone away**: the reviews asked of someone away in the
   period, how long they have waited, and who else knows their files (from

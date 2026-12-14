@@ -43,6 +43,9 @@ type PeoplePlaces = Vec<(String, Place)>;
 #[derive(Default)]
 pub struct State {
     pub period: Period,
+    /// The calendar without its Saturdays and Sundays (kept in the window's
+    /// preferences).
+    pub hide_weekends: bool,
     /// By (GitLab URL, project id).
     absences: HashMap<(String, String), Fetch<Vec<Away>>>,
     pub form: Form,
@@ -441,12 +444,6 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     let mut add_one = false;
     ui.horizontal(|ui| {
-        page_title(
-            ui,
-            &theme,
-            tl("Availability"),
-            tl("Who is away, and what waits on them meanwhile · only “away” and the days, never a reason"),
-        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 10.0;
             add_one = button(ui, &theme, Some(Icon::Plus), tl("Add an absence"), true).clicked();
@@ -461,6 +458,25 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             {
                 g.availability.period = periods[picked];
             }
+            let hidden = g.availability.hide_weekends;
+            let label = if hidden {
+                tl("Show weekends")
+            } else {
+                tl("Hide weekends")
+            };
+            if button(ui, &theme, None, label, false).clicked() {
+                g.availability.hide_weekends = !hidden;
+            }
+            // The title in what the buttons leave: its subtitle wraps rather
+            // than run under them.
+            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+                page_title(
+                    ui,
+                    &theme,
+                    tl("Availability"),
+                    tl("Who is away, and what waits on them meanwhile · only “away” and the days, never a reason"),
+                );
+            });
         });
     });
     if add_one {
@@ -480,7 +496,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         .id_salt("availability")
         .auto_shrink([false, false])
         .show(ui, |ui| {
-            timeline::timeline(ui, &theme, &model);
+            timeline::timeline(ui, &theme, &model, g.availability.hide_weekends);
             ui.add_space(14.0);
             cards::cards(g, ui, &theme, &model);
             ui.add_space(12.0);

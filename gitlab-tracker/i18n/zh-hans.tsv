@@ -2847,6 +2847,8 @@ rail	Portfolio	组合
 	The people appear once the project's MRs are read.	读取项目的 MR 后人员会出现。
 	Tight: {waiting} of its {open} open MRs wait on someone away ({names})	紧张：其 {open} 个打开的 MR 中有 {waiting} 个在等待缺席者（{names}）
 	Until the milestone	直到里程碑
+	Hide weekends	隐藏周末
+	Show weekends	显示周末
 	Where this project's Availability page learns who is away. Only “away” and the days are kept, never a reason.	本项目的可用性页面从哪里得知谁不在。只保存“不在”和日期，从不保存原因。
 	Who	谁
 	Who else knows their files, from Code knowledge	还有谁熟悉这些文件（来自代码熟悉度）

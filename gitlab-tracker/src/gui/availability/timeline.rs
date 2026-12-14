@@ -12,8 +12,62 @@ const LINE: f32 = 32.0;
 /// The line of the milestones' due dates, and the one of the freezes.
 const DATES: f32 = 30.0;
 
+/// The days drawn, a column each: the period's, the weekends left out when
+/// they are hidden.
+pub(super) struct Columns {
+    pub(super) days: Vec<NaiveDate>,
+    /// A column's width.
+    width: f32,
+    /// The period's first and last days, drawn or not.
+    today: NaiveDate,
+    end: NaiveDate,
+}
+
+impl Columns {
+    /// The columns of `days` in `width` points. A period of weekend days only
+    /// keeps them: an empty calendar would say nothing.
+    pub(super) fn new(days: &[NaiveDate], hide_weekends: bool, width: f32) -> Self {
+        let mut shown: Vec<NaiveDate> = days
+            .iter()
+            .copied()
+            .filter(|d| !hide_weekends || weekday(*d))
+            .collect();
+        if shown.is_empty() {
+            shown = days.to_vec();
+        }
+        Columns {
+            width: width / shown.len().max(1) as f32,
+            days: shown,
+            today: days.first().copied().unwrap_or_default(),
+            end: days.last().copied().unwrap_or_default(),
+        }
+    }
+
+    /// The columns from `first` to `last`, the end excluded; `None` when none
+    /// of these days is drawn.
+    pub(super) fn span(&self, first: NaiveDate, last: NaiveDate) -> Option<(usize, usize)> {
+        let start = self.days.partition_point(|d| *d < first);
+        let end = self.days.partition_point(|d| *d <= last);
+        (start < end).then_some((start, end))
+    }
+
+    /// Like [`Self::span`], for a date that must stay in sight: on hidden days
+    /// only, the column before them (the last working day), else the first.
+    pub(super) fn span_or_before(&self, first: NaiveDate, last: NaiveDate) -> (usize, usize) {
+        self.span(first, last).unwrap_or_else(|| {
+            let end = self.days.partition_point(|d| *d < first).max(1);
+            (end - 1, end)
+        })
+    }
+
+    /// The left edge of column `i` in a line.
+    fn x(&self, line: Rect, i: usize) -> f32 {
+        line.left() + NAMES + i as f32 * self.width
+    }
+}
+
 /// The calendar in a card.
-pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
+pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model, hide_weekends: bool) {
     let p = &theme.palette;
     card_frame(ui, theme)
         .inner_margin(egui::Margin::symmetric(16, 14))
@@ -69,16 +123,13 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                 return;
             }
             let width = ui.available_width();
-            let day_width = (width - NAMES) / model.days.len().max(1) as f32;
-            let today = model.days.first().copied().unwrap_or_default();
-            let x_of = |rect: Rect, day: NaiveDate| {
-                rect.left() + NAMES + (day - today).num_days() as f32 * day_width
-            };
+            let columns = Columns::new(&model.days, hide_weekends, width - NAMES);
+            let (day_width, today) = (columns.width, columns.today);
             // The days.
             let (head, _) = ui.allocate_exact_size(Vec2::new(width, 18.0), Sense::hover());
             let short = day_width < 52.0;
-            for day in &model.days {
-                let left = x_of(head, *day);
+            for (i, day) in columns.days.iter().enumerate() {
+                let left = columns.x(head, i);
                 let holiday = model.calendars.holiday(None, *day);
                 let color = if *day == today {
                     p.accent
@@ -110,6 +161,9 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
                     .hairline_v(left + 0.5, head.y_range(), p.border_soft);
                 let label = if short {
                     day.format("%d").to_string()
+                } else if day.year() != today.year() {
+                    // `day_text` adds the year: too wide for a column.
+                    day.format("%d/%m").to_string()
                 } else {
                     day_text(*day)
                 };
@@ -128,10 +182,10 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model) {
             ui.spacing_mut().item_spacing.y = 0.0;
             ui.add_space(4.0);
             for line in &model.lines {
-                person(ui, theme, line, &model.calendars, today, day_width);
+                person(ui, theme, line, &model.calendars, &columns);
             }
-            dates(ui, theme, model, today, day_width, false);
-            dates(ui, theme, model, today, day_width, true);
+            dates(ui, theme, model, &columns, false);
+            dates(ui, theme, model, &columns, true);
         });
 }
 
@@ -151,16 +205,21 @@ fn legend(ui: &mut Ui, theme: &Theme, text: &str, color: Color32) {
     ui.painter().rect_filled(rect, CornerRadius::same(3), color);
 }
 
-/// The weekends of the period, shaded under a line.
-fn weekends(ui: &Ui, theme: &Theme, rect: Rect, today: NaiveDate, days: usize, day_width: f32) {
-    for i in 0..days {
-        let day = today + Duration::days(i as i64);
-        if !weekday(day) {
-            let left = rect.left() + NAMES + i as f32 * day_width;
+/// The weekends of the period, shaded under a line; hidden, a rule where each
+/// was, for the weeks to stay apart.
+fn weekends(ui: &Ui, theme: &Theme, rect: Rect, columns: &Columns) {
+    for (i, day) in columns.days.iter().enumerate() {
+        let left = columns.x(rect, i);
+        let after_gap = i > 0 && *day - columns.days[i - 1] > Duration::days(1);
+        if after_gap {
+            ui.painter()
+                .hairline_v(left + 0.5, rect.y_range(), theme.palette.border);
+        }
+        if !weekday(*day) {
             ui.painter().rect_filled(
                 Rect::from_min_max(
                     egui::pos2(left, rect.top()),
-                    egui::pos2(left + day_width, rect.bottom()),
+                    egui::pos2(left + columns.width, rect.bottom()),
                 ),
                 0.0,
                 theme.palette.panel.gamma_multiply(0.5),
@@ -171,19 +230,11 @@ fn weekends(ui: &Ui, theme: &Theme, rect: Rect, today: NaiveDate, days: usize, d
 
 /// A person's line: their name, their public holidays, then their absences
 /// as bars.
-fn person(
-    ui: &mut Ui,
-    theme: &Theme,
-    line: &Line,
-    calendars: &Calendars,
-    today: NaiveDate,
-    day_width: f32,
-) {
+fn person(ui: &mut Ui, theme: &Theme, line: &Line, calendars: &Calendars, columns: &Columns) {
     let p = &theme.palette;
     let width = ui.available_width();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, LINE), Sense::hover());
-    let days = ((width - NAMES) / day_width).round() as usize;
-    weekends(ui, theme, rect, today, days, day_width);
+    weekends(ui, theme, rect, columns);
     ui.painter()
         .hairline_h(rect.x_range(), rect.top() + 0.5, p.border_soft);
     // Their initials in a disc, then their name.
@@ -247,18 +298,17 @@ fn person(
         )));
     }
     // Their public holidays on weekdays.
-    for i in 0..days {
-        let day = today + Duration::days(i as i64);
+    for (i, day) in columns.days.iter().copied().enumerate() {
         let Some(name) = calendars.holiday(Some(&line.login), day) else {
             continue;
         };
         if !weekday(day) {
             continue;
         }
-        let left = rect.left() + NAMES + i as f32 * day_width;
+        let left = columns.x(rect, i);
         let cell = Rect::from_min_max(
             egui::pos2(left + 1.0, rect.top() + 3.0),
-            egui::pos2(left + day_width - 1.0, rect.bottom() - 3.0),
+            egui::pos2(left + columns.width - 1.0, rect.bottom() - 3.0),
         );
         ui.painter()
             .rect_filled(cell, CornerRadius::same(4), theme.tones.amber.bg);
@@ -279,12 +329,12 @@ fn person(
                 .text(tf("Public holiday · {place}", &[("place", &place)])),
         );
     }
-    let last_day = today + Duration::days(days as i64 - 1);
     for away in &line.away {
-        let first = away.first.max(today);
-        let last = away.last.min(last_day);
-        let left = rect.left() + NAMES + (first - today).num_days() as f32 * day_width;
-        let right = rect.left() + NAMES + ((last - today).num_days() + 1) as f32 * day_width;
+        // Away on a hidden weekend only: nothing to show.
+        let Some((start, end)) = columns.span(away.first, away.last) else {
+            continue;
+        };
+        let (left, right) = (columns.x(rect, start), columns.x(rect, end));
         let bar = Rect::from_min_max(
             egui::pos2(left + 1.0, rect.top() + 5.0),
             egui::pos2(right - 1.0, rect.bottom() - 5.0),
@@ -296,7 +346,7 @@ fn person(
             .iter_days()
             .find(|d| calendars.working(Some(&line.login), *d))
             .unwrap_or(away.last);
-        let text = if away.last > last_day {
+        let text = if away.last > columns.end {
             tf("Away · until {day}", &[("day", &day_text(away.last))])
         } else {
             tf("Away · back {day}", &[("day", &day_text(back))])
@@ -341,14 +391,7 @@ fn person(
 }
 
 /// The milestones' due dates, or the deploy freezes, on one line.
-fn dates(
-    ui: &mut Ui,
-    theme: &Theme,
-    model: &Model,
-    today: NaiveDate,
-    day_width: f32,
-    freeze: bool,
-) {
+fn dates(ui: &mut Ui, theme: &Theme, model: &Model, columns: &Columns, freeze: bool) {
     let marks: Vec<&Mark> = model.marks.iter().filter(|m| m.freeze == freeze).collect();
     let p = &theme.palette;
     let width = ui.available_width();
@@ -392,8 +435,8 @@ fn dates(
         );
     }
     for mark in marks {
-        let left = rect.left() + NAMES + (mark.first - today).num_days() as f32 * day_width;
-        let right = rect.left() + NAMES + ((mark.last - today).num_days() + 1) as f32 * day_width;
+        let (start, end) = columns.span_or_before(mark.first, mark.last);
+        let (left, right) = (columns.x(rect, start), columns.x(rect, end));
         let bar = Rect::from_min_max(
             egui::pos2(left + 1.0, rect.top() + 4.0),
             egui::pos2(right - 1.0, rect.bottom() - 4.0),
