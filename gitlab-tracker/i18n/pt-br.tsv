@@ -3004,3 +3004,22 @@ country	Scotland	Escócia
 country	Wales	País de Gales
 	Type to search	Digite para buscar
 	No match for “{query}”	Nenhum resultado para “{query}”
+	Away until {day}	Ausente até {day}
+	Away from {day}	Ausente a partir de {day}
+	{name} is away until {last}, back {back}	{name} está ausente até {last}, volta em {back}
+	{name} will be away on {first}, back {back}	{name} estará ausente em {first}, volta em {back}
+	{name} will be away from {first} to {last}	{name} estará ausente de {first} a {last}
+	You are away until {last}, back {back}	Você está ausente até {last}, volta em {back}
+	You will be away on {first}, back {back}	Você estará ausente em {first}, volta em {back}
+	You will be away from {first} to {last}	Você estará ausente de {first} a {last}
+	It will probably not move before then.	Provavelmente não vai avançar até lá.
+	See who could review	Ver quem poderia revisar
+	{name} (away from {day})	{name} (ausente a partir de {day})
+	Take the absences into account on the other pages	Considerar as ausências nas outras páginas
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	A página de um MR avisa quando a pessoa que ele aguarda está ausente ou estará em breve, e lista por último os revisores ausentes. Só “Ocupado” em um status do GitLab não conta ali.
+@plural	{n} working day left for you to act.|{n} working days left for you to act.	Resta {n} dia útil para você agir.|Restam {n} dias úteis para você agir.
+@plural	{n} working day left before that.|{n} working days left before that.	Resta {n} dia útil até lá.|Restam {n} dias úteis até lá.
+@plural	Also knows these files: {names}|Also know these files: {names}	Também conhece estes arquivos: {names}|Também conhecem estes arquivos: {names}
+@plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name}: {n} dia útil até lá, descontada a ausência|{name}: {n} dias úteis até lá, descontada a ausência
+@plural	{n} working day until then|{n} working days until then	{n} dia útil até lá|{n} dias úteis até lá
+	who knows the files this MR changes, people away last	quem conhece os arquivos que esta MR altera, pessoas ausentes por último

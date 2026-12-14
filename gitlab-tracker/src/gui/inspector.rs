@@ -80,7 +80,7 @@ fn next_card(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
             bottom: 12,
         })
         .show(ui, |ui| {
-            action = super::next::card(ui, &theme, mr, &step, false);
+            action = super::next::card(ui, &theme, mr, &step, false, None);
         });
     if let Some(action) = action {
         super::next::apply(g, action, false);

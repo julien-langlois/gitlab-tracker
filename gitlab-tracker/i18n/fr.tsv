@@ -3004,3 +3004,22 @@ country	Scotland	Écosse
 country	Wales	Pays de Galles
 	Type to search	Tapez pour chercher
 	No match for “{query}”	Aucun résultat pour « {query} »
+	Away until {day}	Absent·e jusqu'au {day}
+	Away from {day}	Absent·e dès {day}
+	{name} is away until {last}, back {back}	{name} est absent·e jusqu'au {last}, de retour {back}
+	{name} will be away on {first}, back {back}	{name} sera absent·e le {first}, de retour {back}
+	{name} will be away from {first} to {last}	{name} sera absent·e du {first} au {last}
+	You are away until {last}, back {back}	Vous êtes absent·e jusqu'au {last}, de retour {back}
+	You will be away on {first}, back {back}	Vous serez absent·e le {first}, de retour {back}
+	You will be away from {first} to {last}	Vous serez absent·e du {first} au {last}
+	It will probably not move before then.	Elle n'avancera sans doute pas d'ici là.
+	See who could review	Voir qui pourrait relire
+	{name} (away from {day})	{name} (absent·e dès {day})
+	Take the absences into account on the other pages	Tenir compte des absences dans les autres pages
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	La page d'une MR signale quand la personne attendue est absente ou va bientôt l'être, et liste les relecteurs absents en dernier. « Occupé » seul dans un statut GitLab n'y compte pas.
+@plural	{n} working day left for you to act.|{n} working days left for you to act.	Il vous reste {n} jour ouvré pour agir.|Il vous reste {n} jours ouvrés pour agir.
+@plural	{n} working day left before that.|{n} working days left before that.	Il reste {n} jour ouvré d'ici là.|Il reste {n} jours ouvrés d'ici là.
+@plural	Also knows these files: {names}|Also know these files: {names}	Connaît aussi ces fichiers : {names}|Connaissent aussi ces fichiers : {names}
+@plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name} : {n} jour ouvré d'ici là, absence déduite|{name} : {n} jours ouvrés d'ici là, absence déduite
+@plural	{n} working day until then|{n} working days until then	{n} jour ouvré d'ici là|{n} jours ouvrés d'ici là
+	who knows the files this MR changes, people away last	qui connaît les fichiers que cette MR modifie, les personnes absentes en dernier

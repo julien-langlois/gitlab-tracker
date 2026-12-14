@@ -79,6 +79,10 @@ release_note_tickets = false
 # token may not read statuses (Status, in the token's User tab). Only the days are
 # kept, never the message. Default: true. Editable with [,] (Availability).
 gitlab_status_absences = true
+# The other pages take the absences into account: an MR's page says when the person it
+# waits on is away or soon will be, and lists the reviewers away last. Default: true.
+# Editable with [,] (Availability).
+use_absences = true
 away_words = "OOO, out of office, away, vacation, holiday, congés, vacances, absent"
 
 # Where the team works, for the Availability page: its public holidays are left out of

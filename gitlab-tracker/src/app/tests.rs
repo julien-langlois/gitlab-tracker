@@ -37,6 +37,7 @@ pub(crate) fn test_app() -> App {
             hotfix_branches: None,
             release_note_tickets: None,
             gitlab_status_absences: None,
+            use_absences: None,
             away_words: None,
             public_holidays: None,
             freeze_periods: None,

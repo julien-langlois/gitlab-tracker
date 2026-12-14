@@ -176,6 +176,9 @@ impl SettingsEditorState {
                 ("availability.gitlab_status", ProjectSettingValue::Bool(value)) => {
                     app.config.gitlab_status_absences = *value;
                 }
+                (crate::settings_core::USE_ABSENCES_SETTING, ProjectSettingValue::Bool(value)) => {
+                    app.config.use_absences = *value;
+                }
                 ("availability.away_words", ProjectSettingValue::Text(value)) => {
                     app.config.away_words = value.trim().to_string();
                 }

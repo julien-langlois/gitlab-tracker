@@ -10,6 +10,7 @@ pub(super) fn tiles(
     mr: &TrackedMr,
     data: Option<&PageData>,
     width: f32,
+    absent: Option<&Absences>,
 ) {
     let with_ticket = g.app.tracker.is_some() || mr.linked_ticket.is_some();
     let count = if with_ticket { 3 } else { 2 };
@@ -49,7 +50,7 @@ pub(super) fn tiles(
                 ui.set_height(tile_height - 20.0);
                 match index {
                     0 => where_it_is(g, ui, mr, data),
-                    1 => people(g, ui, mr, data),
+                    1 => people(g, ui, mr, data, absent),
                     _ => {
                         if let Some(action) = ticket(g, ui, mr) {
                             pick = Some(action);
@@ -200,13 +201,28 @@ pub(in crate::gui) fn deployment_line(
 }
 
 /// Author, assignee, reviewers and approvers, me marked.
-pub(super) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&PageData>) {
+pub(super) fn people(
+    g: &GuiApp,
+    ui: &mut Ui,
+    mr: &TrackedMr,
+    data: Option<&PageData>,
+    absent: Option<&Absences>,
+) {
     let theme = g.theme;
     tile_title(ui, &theme, tl("People"));
     // Four rows in the tile: each as tall as its avatar, not a control.
     ui.spacing_mut().interact_size.y = 20.0;
     let me = g.app.config.gitlab_username.clone();
     let person = |ui: &mut Ui, display: &str| inspector::person(ui, &theme, me.as_deref(), display);
+    let away = |ui: &mut Ui, display: &str| {
+        if let Some(next) = absent.and_then(|a| a.near(display)) {
+            badge_away(ui, &theme, &next.text(), &next);
+        }
+    };
+    let approved = |reviewer: &str| {
+        let login = split_person(reviewer).1.unwrap_or(reviewer);
+        mr.approved_by.iter().any(|a| a == login)
+    };
     let caption_width = [
         tl("Author"),
         tl("Assignee"),
@@ -224,6 +240,7 @@ pub(super) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&Page
     ui.horizontal(|ui| {
         caption(ui, tl("Author"));
         person(ui, &mr.author);
+        away(ui, &mr.author);
     });
     ui.horizontal(|ui| {
         caption(ui, tl("Assignee"));
@@ -243,19 +260,36 @@ pub(super) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&Page
         // drawn closer, names on hover.
         if mr.reviewers.len() == 1 {
             person(ui, &mr.reviewers[0]);
+            if !approved(&mr.reviewers[0]) {
+                away(ui, &mr.reviewers[0]);
+            }
         } else {
             ui.spacing_mut().item_spacing.x = 4.0;
             for reviewer in &mr.reviewers {
                 let (name, _) = split_person(reviewer);
-                let approved = mr
-                    .approved_by
-                    .iter()
-                    .any(|a| reviewer.contains(&format!("@{a}")));
                 let mut hover = Tip::new().person(reviewer);
-                if approved {
+                if approved(reviewer) {
                     hover = hover.dot(theme.tones.green.fg, tf("{who} approved", &[("who", name)]));
                 }
+                let next = absent
+                    .filter(|_| !approved(reviewer))
+                    .and_then(|a| a.near(reviewer));
+                if let Some(next) = next {
+                    hover = hover.dot(theme.tones.amber.fg, next.text());
+                }
                 avatar(ui, &theme, name, 20.0).rich(hover);
+            }
+            // By name, the first of them away that still has to review.
+            let next = mr
+                .reviewers
+                .iter()
+                .filter(|r| !approved(r))
+                .filter_map(|r| Some((split_person(r).0, absent?.near(r)?)))
+                .min_by_key(|(_, n)| n.first);
+            if let Some((name, next)) = next {
+                ui.add_space(4.0);
+                let text = format!("{} · {}", crate::next_step::first_name(name), next.text());
+                badge_away(ui, &theme, &text, &next);
             }
         }
     });
@@ -296,6 +330,26 @@ pub(super) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&Page
             }
         }
     });
+}
+
+/// An absence beside a name, its days in the tooltip; the calendar alone when
+/// the tile has no room left for the words.
+fn badge_away(ui: &mut Ui, theme: &Theme, text: &str, next: &super::super::availability::Next) {
+    let days = super::super::availability::days_text(next.first, next.last);
+    let needed = text_width(ui, text, egui::FontId::proportional(theme.text_size)) + 16.0;
+    if ui.available_width() >= needed {
+        super::super::board::chip(ui, theme, text, theme.tones.amber).tip(days);
+        return;
+    }
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(16.0), egui::Sense::hover());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, text));
+    super::super::icons::paint(
+        ui.painter(),
+        rect,
+        super::super::icons::Icon::Calendar,
+        theme.tones.amber.fg,
+    );
+    response.rich(Tip::new().title(text).text(days));
 }
 
 /// The width `text` takes in `font`.
@@ -449,6 +503,7 @@ pub(super) fn context(
     jumps: &mut super::super::jump::Jumps,
     mr: &TrackedMr,
     data: Option<&PageData>,
+    absent: Option<&Absences>,
 ) {
     let theme = g.theme;
     // The gap under a card, when there is one: some have nothing to show.
@@ -471,10 +526,52 @@ pub(super) fn context(
     gap(ui, drew);
     jumps.section(ui, "planning", |ui| {
         side_card(ui, &theme, tl("Planning"), |ui| {
-            inspector::planning_body(ui, &theme, mr)
+            inspector::planning_body(ui, &theme, mr, |ui| {
+                if let Some(absent) = absent {
+                    time_left(g, ui, mr, absent);
+                }
+            });
         })
     });
     ui.add_space(12.0);
+}
+
+/// Under the due date, the working days left before it, then those of each
+/// person the MR waits on who is away in the meantime.
+fn time_left(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, absent: &Absences) {
+    let theme = g.theme;
+    let due = mr
+        .milestone_due_date
+        .as_deref()
+        .and_then(|d| chrono::NaiveDate::parse_from_str(d, "%Y-%m-%d").ok());
+    let Some(due) = due else { return };
+    let Some(team) = absent.team_days_until(due) else {
+        return;
+    };
+    ui.add_space(6.0);
+    ui.label(muted(
+        &theme,
+        tn(
+            team as u64,
+            "{n} working day until then",
+            "{n} working days until then",
+        ),
+    ));
+    let step = crate::next_step::of(&g.app, mr, g.app.config.gitlab_username.as_deref());
+    let left: Vec<(&str, i64)> = step
+        .people
+        .iter()
+        .filter_map(|p| Some((split_person(p).0, absent.days_until(p, due)?)))
+        .collect();
+    for (name, days) in left {
+        ui.add_space(2.0);
+        let text = tn(
+            days as u64,
+            "{name}: {n} working day until then, absence taken out",
+            "{name}: {n} working days until then, absence taken out",
+        );
+        ui.label(muted(&theme, text.replace("{name}", name)));
+    }
 }
 
 /// A block of the right column: a tile of its own, titled like the tiles above.

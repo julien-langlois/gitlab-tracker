@@ -276,6 +276,23 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
         "Pages" => pages_page(g, ui),
         "Startup" => startup_page(g, ui),
         super::super::availability::SETTINGS_TAB => {
+            let id_at = |g: &GuiApp, row: &Row| match row {
+                Row::Item(i) => g.app.settings_editor.items.get(*i).map(|item| item.def.id),
+                _ => None,
+            };
+            let others = |g: &GuiApp, row: &Row| {
+                id_at(g, row) == Some(crate::settings_core::USE_ABSENCES_SETTING)
+            };
+            let first: Vec<Row> = section
+                .rows
+                .iter()
+                .copied()
+                .filter(|r| others(g, r))
+                .collect();
+            if !first.is_empty() {
+                card(ui, &theme, |ui| setting_rows(g, ui, &first));
+                ui.add_space(18.0);
+            }
             super::settings_availability::page(g, ui);
             super::settings_holidays::block(g, ui);
             let holidays = super::settings_holidays::setting_index(g);
@@ -283,7 +300,7 @@ pub(super) fn settings_page(g: &mut GuiApp, ui: &mut Ui, sections: &[Section]) {
                 .rows
                 .iter()
                 .copied()
-                .filter(|r| matches!(r, Row::Item(i) if Some(*i) != holidays))
+                .filter(|r| matches!(r, Row::Item(i) if Some(*i) != holidays) && !others(g, r))
                 .collect();
             if !rows.is_empty() {
                 ui.add_space(18.0);

@@ -213,6 +213,9 @@ fn apply_project_overrides(config: &mut config::AppConfig, project: &ProjectEntr
     if let Some(on) = project.gitlab_status_absences {
         config.gitlab_status_absences = on;
     }
+    if let Some(on) = project.use_absences {
+        config.use_absences = on;
+    }
     if let Some(words) = &project.away_words {
         config.away_words = words.clone();
     }

@@ -195,16 +195,20 @@ fn a_status_says_away_when_busy_on_holiday_or_in_words_and_only_until_it_clears(
     );
     // Busy, a palm tree, or "OOO" in the message (any case): away, today only
     // without a clear date.
-    for s in [
-        status(None, Some("busy"), None, None),
-        status(Some("palm_tree"), None, None, None),
-        status(None, None, Some("ooo until Monday"), None),
+    // "Busy" alone is kept apart: the other pages leave it out.
+    for (s, source) in [
+        (status(None, Some("busy"), None, None), Source::Busy),
+        (
+            status(Some("palm_tree"), Some("busy"), None, None),
+            Source::Gitlab,
+        ),
+        (
+            status(None, None, Some("ooo until Monday"), None),
+            Source::Gitlab,
+        ),
     ] {
         let away = away_of_status("a", &s, words, today).expect("away");
-        assert_eq!(
-            (away.first, away.last, away.source),
-            (today, today, Source::Gitlab)
-        );
+        assert_eq!((away.first, away.last, away.source), (today, today, source));
     }
     // Words of the project's own.
     assert!(away_of_status("a", &status(None, None, Some("En RTT"), None), "rtt", today).is_some());
@@ -304,4 +308,162 @@ async fn the_button_hides_the_weekends_and_shows_them_again() {
             assert_eq!(harness.state().availability.hide_weekends, hidden);
         }
     });
+}
+
+mod elsewhere {
+    use super::*;
+    use crate::next_step::{Actor, NextStep};
+
+    /// Nobody has a public holiday: only the weekends and the absences count.
+    fn absences(list: &[Away], today: &str) -> Absences {
+        Absences::new(list, &Places::default(), day(today))
+    }
+
+    fn step(actor: Actor, people: &[&str], mine: bool) -> NextStep {
+        NextStep {
+            actor,
+            people: people.iter().map(|p| p.to_string()).collect(),
+            mine,
+            todos: Vec::new(),
+            since: None,
+            then: Vec::new(),
+            reached: None,
+            closed: false,
+        }
+    }
+
+    const ANN: &str = "Ann Lee (@ann)";
+    const BOB: &str = "Bob Ray (@bob)";
+
+    #[test]
+    fn an_absence_is_warned_about_five_working_days_ahead() {
+        // Monday the 14th to the next Monday: five working days.
+        let list = [away("ann", "2026-12-21", "2026-12-25")];
+        let reviewer = step(Actor::Reviewers, &[ANN], false);
+        let on = |today: &str| absences(&list, today).notice(&reviewer, None);
+        let notice = on("2026-12-14").expect("five working days left");
+        assert!(notice.others);
+        assert_eq!(notice.lines.len(), 1);
+        assert!(notice.detail.is_some());
+        // The Friday before: six days, nothing yet, but shown by the name.
+        assert_eq!(on("2026-12-11"), None);
+        assert!(absences(&list, "2026-12-11").near(ANN).is_some());
+        // Over: nothing.
+        assert_eq!(on("2026-12-26"), None);
+    }
+
+    #[test]
+    fn absences_around_a_weekend_are_one_and_the_return_skips_it() {
+        let list = [
+            away("ann", "2026-12-16", "2026-12-18"),
+            away("ann", "2026-12-21", "2026-12-22"),
+        ];
+        let next = absences(&list, "2026-12-14").near("ann").unwrap();
+        assert_eq!(
+            (next.first, next.last, next.back),
+            (day("2026-12-16"), day("2026-12-22"), day("2026-12-23"))
+        );
+        assert_eq!((next.left, next.now), (2, false));
+        // Away on a Friday: back on the Monday.
+        let next = absences(&list[..1], "2026-12-17").near("ann").unwrap();
+        assert!(next.now && next.too_late());
+        assert_eq!(next.back, day("2026-12-21"));
+        // A weekend alone is no absence.
+        let weekend = [away("ann", "2026-12-19", "2026-12-20")];
+        assert_eq!(absences(&weekend, "2026-12-14").near("ann"), None);
+    }
+
+    #[test]
+    fn busy_alone_warns_of_nothing() {
+        let mut busy = away("ann", "2026-12-14", "2026-12-16");
+        busy.source = Source::Busy;
+        let absences = absences(&[busy], "2026-12-14");
+        assert_eq!(absences.near(ANN), None);
+        assert_eq!(
+            absences.notice(&step(Actor::Reviewers, &[ANN], false), None),
+            None
+        );
+    }
+
+    #[test]
+    fn the_notice_is_about_who_the_mr_waits_on() {
+        let list = [away("ann", "2026-12-14", "2026-12-15")];
+        let absences = absences(&list, "2026-12-14");
+        let of = |actor, people: &[&str], mine, me| absences.notice(&step(actor, people, mine), me);
+        // The author away: nobody else to offer.
+        let author = of(Actor::Author, &[ANN], false, None).unwrap();
+        assert!(!author.others && author.detail.is_some());
+        // Another reviewer is there: the MR can move.
+        let both = of(Actor::Reviewers, &[ANN, BOB], false, None).unwrap();
+        assert_eq!((both.lines.len(), both.detail), (1, None));
+        // On me, only my own absence counts.
+        assert_eq!(of(Actor::Reviewers, &[ANN, BOB], true, Some("bob")), None);
+        assert!(of(Actor::Reviewers, &[ANN, BOB], true, Some("ann")).is_some());
+        // It waits on nobody's work.
+        assert_eq!(of(Actor::Deploy, &[ANN], false, None), None);
+    }
+
+    #[test]
+    fn the_days_until_a_due_date_take_the_absence_out() {
+        let list = [away("ann", "2026-12-16", "2026-12-18")];
+        let absences = absences(&list, "2026-12-14");
+        assert_eq!(absences.team_days_until(day("2026-12-23")), Some(7));
+        assert_eq!(absences.days_until(ANN, day("2026-12-23")), Some(4));
+        // The date is here: nothing left to count.
+        assert_eq!(absences.team_days_until(day("2026-12-14")), None);
+        // Away after the date, or never: nothing to say.
+        assert_eq!(absences.days_until(ANN, day("2026-12-16")), None);
+        assert_eq!(absences.days_until(BOB, day("2026-12-23")), None);
+    }
+
+    /// The whole page with the setting on, then off: the way to the other
+    /// reviewers comes with an absence, and goes with the setting.
+    #[tokio::test(flavor = "multi_thread")]
+    async fn the_mr_page_warns_only_with_the_setting_on() {
+        use egui_kittest::kittest::Queryable;
+        let launch = crate::gui::render_tests::demo_launch().await;
+        tokio::task::block_in_place(|| {
+            let mut harness = crate::gui::render_tests::harness(launch);
+            harness.run_steps(10);
+            // Reads the project's absences: there to add to.
+            harness
+                .state_mut()
+                .open_page(crate::gui::Page::Availability);
+            harness.run_steps(6);
+            let today = chrono::Local::now().date_naive();
+            let (id, people) = {
+                let app = &harness.state().app;
+                let me = app.config.gitlab_username.as_deref();
+                app.mrs
+                    .iter()
+                    .filter(|mr| mr.state == gitlab_tracker_core::GitlabMrState::Opened)
+                    .map(|mr| (mr.id.clone(), crate::next_step::of(app, mr, me)))
+                    .find(|(_, s)| s.actor == Actor::Reviewers && !s.mine)
+                    .map(|(id, s)| (id, s.people))
+                    .expect("a demo MR waits on a reviewer")
+            };
+            // Every reviewer away for two weeks, whatever the day of the test.
+            for p in &people {
+                let login = crate::gui::widgets::split_person(p).1.unwrap().to_string();
+                add(
+                    harness.state_mut(),
+                    Away {
+                        login,
+                        first: today,
+                        last: today + Duration::days(14),
+                        source: Source::Here,
+                    },
+                );
+            }
+            harness.state_mut().open_mr(&id);
+            harness.run_steps(4);
+            harness.state_mut().open_page(crate::gui::Page::Mr);
+            harness.run_steps(10);
+            let button = crate::i18n::tl("See who could review");
+            assert!(harness.query_by_label(button).is_some());
+            harness.state_mut().app.config.use_absences = false;
+            harness.run_steps(3);
+            assert!(harness.query_by_label(button).is_none());
+        });
+    }
 }

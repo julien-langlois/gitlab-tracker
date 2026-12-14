@@ -3004,3 +3004,22 @@ country	Scotland	苏格兰
 country	Wales	威尔士
 	Type to search	输入以搜索
 	No match for “{query}”	没有与“{query}”匹配的结果
+	Away until {day}	缺席至 {day}
+	Away from {day}	自 {day} 起缺席
+	{name} is away until {last}, back {back}	{name} 缺席至 {last}，{back} 回来
+	{name} will be away on {first}, back {back}	{name} 将于 {first} 缺席，{back} 回来
+	{name} will be away from {first} to {last}	{name} 将于 {first} 至 {last} 缺席
+	You are away until {last}, back {back}	您缺席至 {last}，{back} 回来
+	You will be away on {first}, back {back}	您将于 {first} 缺席，{back} 回来
+	You will be away from {first} to {last}	您将于 {first} 至 {last} 缺席
+	It will probably not move before then.	在此之前可能不会有进展。
+	See who could review	查看谁可以评审
+	{name} (away from {day})	{name}（自 {day} 起缺席）
+	Take the absences into account on the other pages	在其他页面中考虑缺席
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	MR 页面会提示其等待的人缺席或即将缺席，并将缺席的评审者排在最后。GitLab 状态中仅有“忙碌”不计入。
+@plural	{n} working day left for you to act.|{n} working days left for you to act.	您还有 {n} 个工作日可以处理。
+@plural	{n} working day left before that.|{n} working days left before that.	在此之前还有 {n} 个工作日。
+@plural	Also knows these files: {names}|Also know these files: {names}	同样熟悉这些文件：{names}
+@plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name}：在此之前有 {n} 个工作日（已扣除缺席）
+@plural	{n} working day until then|{n} working days until then	在此之前有 {n} 个工作日
+	who knows the files this MR changes, people away last	谁熟悉此 MR 修改的文件，缺席者排在最后

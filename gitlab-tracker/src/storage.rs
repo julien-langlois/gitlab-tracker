@@ -107,6 +107,9 @@ pub struct ProjectEntry {
     /// status that says away). Absent: on.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub gitlab_status_absences: Option<bool>,
+    /// The other pages take the absences into account. Absent: on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub use_absences: Option<bool>,
     /// Words that make a GitLab status message mean "away", separated by
     /// commas, any case. Absent: [`crate::config::DEFAULT_AWAY_WORDS`].
     ///

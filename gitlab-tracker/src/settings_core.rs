@@ -441,6 +441,35 @@ fn release_note_tickets_setting() -> ProjectSettingDef {
     }
 }
 
+/// The setting's id: first on the window's Availability tab.
+pub const USE_ABSENCES_SETTING: &str = "availability.use_absences";
+
+fn use_absences_setting() -> ProjectSettingDef {
+    ProjectSettingDef {
+        id: USE_ABSENCES_SETTING,
+        section: "Availability",
+        label: "Take the absences into account on the other pages",
+        help: "An MR's page says when the person it waits on is away or soon will be, \
+               and lists the reviewers away last. “Busy” alone in a GitLab status \
+               does not count there.",
+        priority: 319,
+        kind: ProjectSettingKind::Bool,
+        default_value: ProjectSettingValue::Bool(true),
+        read: |project| read_bool(project, "use_absences", true),
+        write: |project, value| {
+            // On is the default: not written.
+            match value {
+                ProjectSettingValue::Bool(false) => {
+                    project.insert("use_absences".into(), toml::Value::Boolean(false));
+                }
+                _ => {
+                    project.remove("use_absences");
+                }
+            }
+        },
+    }
+}
+
 fn gitlab_status_setting() -> ProjectSettingDef {
     ProjectSettingDef {
         id: "availability.gitlab_status",
@@ -576,6 +605,7 @@ fn freeze_periods_setting() -> ProjectSettingDef {
 inventory::submit!(ProjectSettingFactory(hotfix_branches_setting));
 inventory::submit!(ProjectSettingFactory(freeze_periods_setting));
 inventory::submit!(ProjectSettingFactory(release_note_tickets_setting));
+inventory::submit!(ProjectSettingFactory(use_absences_setting));
 inventory::submit!(ProjectSettingFactory(gitlab_status_setting));
 inventory::submit!(ProjectSettingFactory(public_holidays_setting));
 inventory::submit!(ProjectSettingFactory(away_words_setting));

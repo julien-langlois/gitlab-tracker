@@ -12,6 +12,9 @@ pub enum Source {
     Here,
     /// The person's GitLab status says so.
     Gitlab,
+    /// Their GitLab status says "Busy", nothing more: perhaps at work. Counts
+    /// on the Availability page only.
+    Busy,
     /// An all-day event of the team calendar names them.
     Calendar,
 }
@@ -61,7 +64,11 @@ pub fn away_of_status(
         login: login.to_string(),
         first: today,
         last,
-        source: Source::Gitlab,
+        source: if emoji || said {
+            Source::Gitlab
+        } else {
+            Source::Busy
+        },
     })
 }
 

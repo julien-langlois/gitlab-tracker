@@ -158,11 +158,18 @@ pub(in crate::gui) fn people(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
 }
 
 pub(in crate::gui) fn planning(ui: &mut Ui, theme: &Theme, mr: &TrackedMr) {
-    section(ui, theme, tl("Planning"), |ui| planning_body(ui, theme, mr));
+    section(ui, theme, tl("Planning"), |ui| {
+        planning_body(ui, theme, mr, |_| {})
+    });
 }
 
 /// The milestone, its due date and description.
-pub(in crate::gui) fn planning_body(ui: &mut Ui, theme: &Theme, mr: &TrackedMr) {
+pub(in crate::gui) fn planning_body(
+    ui: &mut Ui,
+    theme: &Theme,
+    mr: &TrackedMr,
+    under_due: impl FnOnce(&mut Ui),
+) {
     let tones = &theme.tones;
     {
         key_values(ui, theme, |rows| {
@@ -198,6 +205,7 @@ pub(in crate::gui) fn planning_body(ui: &mut Ui, theme: &Theme, mr: &TrackedMr) 
                 }
             });
         });
+        under_due(ui);
         if let Some(description) = mr
             .milestone_description
             .as_deref()

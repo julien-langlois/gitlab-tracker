@@ -115,6 +115,19 @@ pub struct Memos {
         ),
         super::availability::Model,
     >,
+    /// The absences as the other pages read them: by (absences, the places of
+    /// the public holidays, today).
+    pub absences: Memo<
+        (
+            Vec<super::availability::Away>,
+            super::availability::Places,
+            chrono::NaiveDate,
+        ),
+        super::availability::Absences,
+    >,
+    /// The MR page's "Who could review": by (MR, files, merges read,
+    /// CODEOWNERS found).
+    pub reviewers: Memo<(String, usize, usize, bool), crate::owners::Suggestions>,
     /// Retro: the milestones to pick from.
     pub retro_choices: Memo<(), Vec<super::retro::Choice>>,
     /// Retro: by (milestone, compared with); the page and its comparison lines.

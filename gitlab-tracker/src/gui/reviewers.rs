@@ -12,8 +12,9 @@ use bevel_theme::{fonts, Theme, Tone};
 use chrono::Utc;
 use egui::{Align, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
 
+use super::availability::{Absences, Next};
 use super::board;
-use super::tip::TipExt;
+use super::tip::{Tip, TipExt};
 use super::widgets::{avatar, button, mono, muted, semibold, spinner, split_person};
 use super::GuiApp;
 use crate::i18n::{tf, tl, tn};
@@ -33,7 +34,7 @@ fn login(display: &str) -> &str {
 enum State {
     Loading,
     NoFiles,
-    Ready(Box<Suggestions>),
+    Ready(std::rc::Rc<Suggestions>),
 }
 
 fn work_out(g: &mut GuiApp, mr: &TrackedMr, ctx: &egui::Context) -> State {
@@ -69,17 +70,52 @@ fn work_out(g: &mut GuiApp, mr: &TrackedMr, ctx: &egui::Context) -> State {
         }
     }
     let reviewers: Vec<String> = mr.reviewers.iter().map(|r| login(r).to_string()).collect();
-    let suggestions = crate::owners::suggest(&crate::owners::Input {
-        files: &files,
-        author: login(&mr.author),
-        reviewers: &reviewers,
-        history,
-        declared: &declared,
-        waiting: &waiting,
-        names: &names,
-        is_bot: &gitlab_tracker_gitlab::is_bot,
-    });
-    State::Ready(Box::new(suggestions))
+    let key = (
+        mr.id.clone(),
+        files.len(),
+        history.merges.len(),
+        matches!(declared, Declared::Found(_)),
+    );
+    State::Ready(g.memo.reviewers.get(&g.app.project_id, key, || {
+        crate::owners::suggest(&crate::owners::Input {
+            files: &files,
+            author: login(&mr.author),
+            reviewers: &reviewers,
+            history,
+            declared: &declared,
+            waiting: &waiting,
+            names: &names,
+            is_bot: &gitlab_tracker_gitlab::is_bot,
+        })
+    }))
+}
+
+/// The two people who know `mr`'s files the most and have time to review it,
+/// by name, with the day they leave when it is near; none while it is read.
+pub fn others(
+    g: &mut GuiApp,
+    mr: &TrackedMr,
+    ctx: &egui::Context,
+    absent: &Absences,
+) -> Vec<String> {
+    let State::Ready(s) = work_out(g, mr, ctx) else {
+        return Vec::new();
+    };
+    s.people
+        .iter()
+        .filter_map(|p| match absent.near(&p.login) {
+            None => Some(p.name.clone()),
+            Some(next) if next.too_late() => None,
+            Some(next) => Some(tf(
+                "{name} (away from {day})",
+                &[
+                    ("name", &p.name),
+                    ("day", &crate::utils::day_text(next.first)),
+                ],
+            )),
+        })
+        .take(2)
+        .collect()
 }
 
 /// The card, for an open MR. Whether it drew.
@@ -88,13 +124,24 @@ pub fn card(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> bool {
         return false;
     }
     let state = work_out(g, mr, ui.ctx());
+    let absent = super::availability::elsewhere(g, ui.ctx());
     let theme = g.theme;
     let mut copied: Option<String> = None;
     crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
         ui.horizontal_wrapped(|ui| {
             ui.label(semibold(tl("Who could review"), theme.text_size));
-            ui.label(muted(&theme, tl("who knows the files this MR changes")));
+            let away = matches!(&state, State::Ready(s) if s.people.iter().any(|p| {
+                absent.as_deref().and_then(|a| a.near(&p.login)).is_some_and(|n| n.too_late())
+            }));
+            ui.label(muted(
+                &theme,
+                if away {
+                    tl("who knows the files this MR changes, people away last")
+                } else {
+                    tl("who knows the files this MR changes")
+                },
+            ));
         });
         match &state {
             State::Loading => {
@@ -106,7 +153,7 @@ pub fn card(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> bool {
             State::NoFiles => {
                 ui.label(muted(&theme, tl("The MR's files are not read yet.")));
             }
-            State::Ready(s) => copied = body(ui, &theme, s, mr),
+            State::Ready(s) => copied = body(ui, &theme, s, mr, absent.as_deref()),
         }
     });
     if let Some(text) = copied {
@@ -147,39 +194,50 @@ fn source_line(ui: &mut Ui, theme: &Theme, s: &Suggestions) {
 }
 
 /// How a person stands, as a chip, with what it means on hover.
-fn standing_chip(ui: &mut Ui, theme: &Theme, p: &Candidate) {
+fn standing_chip(ui: &mut Ui, theme: &Theme, p: &Candidate, away: Option<Next>) {
     let t = &theme.tones;
     let first = p.owns.first().map(String::as_str).unwrap_or_default();
-    let (text, tone, tip): (String, Tone, String) = match p.standing {
-        Standing::Owner => (
+    let standing: Option<(String, Tone, String)> = match p.standing {
+        Standing::Owner => Some((
             tl("Code owner").to_string(),
             t.teal,
             tf("In CODEOWNERS for {path}, and knows these files.", &[("path", first)]),
-        ),
-        Standing::StaleOwner => (
+        )),
+        Standing::StaleOwner => Some((
             tl("Code owner, not seen here").to_string(),
             t.amber,
             tf(
                 "In CODEOWNERS for {path}, yet in none of the merged MRs that changed these files in the period: CODEOWNERS may be out of date.",
                 &[("path", first)],
             ),
-        ),
-        Standing::NotDeclared => (
+        )),
+        Standing::NotDeclared => Some((
             tl("Not in CODEOWNERS").to_string(),
             t.gray,
             tl("Knows these files, which CODEOWNERS gives to others.").to_string(),
-        ),
-        Standing::Deduced => (
+        )),
+        Standing::Deduced => Some((
             tl("Likely owner").to_string(),
             t.purple,
             tf(
                 "Deduced: did the most in {path} lately. Not declared anywhere.",
                 &[("path", first)],
             ),
-        ),
-        Standing::Knows => return,
+        )),
+        Standing::Knows => None,
     };
-    board::chip(ui, theme, &text, tone).tip(tip);
+    // Away, it is what matters: the standing goes in the tooltip.
+    if let Some(next) = away {
+        let mut tip = Tip::new()
+            .title(&p.name)
+            .text(super::availability::days_text(next.first, next.last));
+        if let Some((text, _, why)) = &standing {
+            tip = tip.text(text.as_str()).text(why.as_str());
+        }
+        board::chip(ui, theme, &next.text(), t.amber).rich(tip);
+    } else if let Some((text, tone, tip)) = standing {
+        board::chip(ui, theme, &text, tone).tip(tip);
+    }
 }
 
 /// The people's columns: who, what they know, their reviews waiting, the
@@ -249,7 +307,13 @@ fn knowledge(p: &Candidate, total: usize) -> String {
 }
 
 /// The card's content; the text to copy when a button was clicked.
-fn body(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr: &TrackedMr) -> Option<String> {
+fn body(
+    ui: &mut Ui,
+    theme: &Theme,
+    s: &Suggestions,
+    mr: &TrackedMr,
+    absent: Option<&Absences>,
+) -> Option<String> {
     let mut copied = None;
     source_line(ui, theme, s);
     ui.add_space(10.0);
@@ -266,13 +330,17 @@ fn body(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr: &TrackedMr) -> Option<S
     let all = ui.data(|d| d.get_temp::<bool>(unfold_id)).unwrap_or(false);
     let now = Utc::now();
     ui.spacing_mut().item_spacing.y = 2.0;
-    for (i, p) in s
-        .people
-        .iter()
+    // Who has no time left before they go comes last; the others keep their rank.
+    let away = |login: &str| absent.and_then(|a| a.near(login));
+    let late = |login: &str| away(login).is_some_and(|n| n.too_late());
+    let mut people: Vec<&Candidate> = s.people.iter().collect();
+    people.sort_by_key(|p| late(&p.login));
+    for (i, p) in people
+        .into_iter()
         .take(if all { usize::MAX } else { SHOWN })
         .enumerate()
     {
-        if let Some(text) = person_row(ui, theme, p, total, now, i == 0) {
+        if let Some(text) = person_row(ui, theme, p, total, now, i == 0, away(&p.login)) {
             copied = Some(text);
         }
     }
@@ -287,7 +355,7 @@ fn body(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr: &TrackedMr) -> Option<S
             ui.data_mut(|d| d.insert_temp(unfold_id, !all));
         }
     }
-    if let Some((a, b, n)) = &s.pair {
+    if let Some((a, b, n)) = s.pair.as_ref().filter(|(a, b, _)| !late(a) && !late(b)) {
         ui.add_space(6.0);
         if pair_row(ui, theme, s, a, b, *n, total) {
             copied = Some(format!("/assign_reviewer @{a} @{b}"));
@@ -313,9 +381,12 @@ fn person_row(
     total: usize,
     now: chrono::DateTime<Utc>,
     first: bool,
+    away: Option<Next>,
 ) -> Option<String> {
     let mut copied = None;
-    let fill = if first {
+    // No time left before they go: quieter, still offered.
+    let late = away.is_some_and(|n| n.too_late());
+    let fill = if first && !late {
         theme.palette.raised
     } else {
         egui::Color32::TRANSPARENT
@@ -332,7 +403,12 @@ fn person_row(
                 ui.spacing_mut().item_spacing.x = GAP;
                 cell(ui, NAME_W, ROW_H, false, |ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
-                    avatar(ui, theme, &p.name, 24.0);
+                    ui.scope(|ui| {
+                        if late {
+                            ui.multiply_opacity(0.55);
+                        }
+                        avatar(ui, theme, &p.name, 24.0);
+                    });
                     ui.vertical(|ui| {
                         // The name, and its chip under it when there is one,
                         // centred on the row as a block.
@@ -341,7 +417,7 @@ fn person_row(
                         let chip_font = fonts::medium(theme.text_size - 2.5);
                         let (name_h, chip_h) =
                             ui.fonts_mut(|f| (f.row_height(&name_font), f.row_height(&chip_font)));
-                        let block = if p.standing == Standing::Knows {
+                        let block = if p.standing == Standing::Knows && away.is_none() {
                             name_h
                         } else {
                             // The chip's padding: 2 points above and below.
@@ -349,8 +425,12 @@ fn person_row(
                         };
                         ui.add_space(((ROW_H - block) / 2.0).max(0.0));
                         ui.spacing_mut().item_spacing.y = BETWEEN;
-                        line(ui, RichText::new(&p.name).font(name_font));
-                        standing_chip(ui, theme, p);
+                        let mut name = RichText::new(&p.name).font(name_font);
+                        if late {
+                            name = name.color(theme.palette.text_secondary);
+                        }
+                        line(ui, name);
+                        standing_chip(ui, theme, p, away);
                     });
                 });
                 cell(ui, know_w, ROW_H, false, |ui| {
@@ -366,7 +446,13 @@ fn person_row(
                         ui.spacing_mut().item_spacing.y = 3.0;
                         line(
                             ui,
-                            RichText::new(knowledge(p, total)).font(fonts::medium(theme.text_size)),
+                            RichText::new(knowledge(p, total))
+                                .font(fonts::medium(theme.text_size))
+                                .color(if late {
+                                    theme.palette.text_secondary
+                                } else {
+                                    theme.palette.text
+                                }),
                         );
                         if !detail.is_empty() {
                             let detail = detail.join(", ");

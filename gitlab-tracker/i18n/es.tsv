@@ -3004,3 +3004,22 @@ country	Scotland	Escocia
 country	Wales	Gales
 	Type to search	Escribe para buscar
 	No match for “{query}”	Sin resultados para «{query}»
+	Away until {day}	Ausente hasta el {day}
+	Away from {day}	Ausente desde el {day}
+	{name} is away until {last}, back {back}	{name} está ausente hasta el {last}, vuelve el {back}
+	{name} will be away on {first}, back {back}	{name} estará ausente el {first}, vuelve el {back}
+	{name} will be away from {first} to {last}	{name} estará ausente del {first} al {last}
+	You are away until {last}, back {back}	Está ausente hasta el {last}, vuelve el {back}
+	You will be away on {first}, back {back}	Estará ausente el {first}, vuelve el {back}
+	You will be away from {first} to {last}	Estará ausente del {first} al {last}
+	It will probably not move before then.	Probablemente no avance hasta entonces.
+	See who could review	Ver quién podría revisar
+	{name} (away from {day})	{name} (ausente desde el {day})
+	Take the absences into account on the other pages	Tener en cuenta las ausencias en las demás páginas
+	An MR's page says when the person it waits on is away or soon will be, and lists the reviewers away last. “Busy” alone in a GitLab status does not count there.	La página de una MR avisa cuando la persona a la que espera está ausente o lo estará pronto, y muestra al final a los revisores ausentes. «Ocupado» a solas en un estado de GitLab no cuenta ahí.
+@plural	{n} working day left for you to act.|{n} working days left for you to act.	Le queda {n} día laborable para actuar.|Le quedan {n} días laborables para actuar.
+@plural	{n} working day left before that.|{n} working days left before that.	Queda {n} día laborable hasta entonces.|Quedan {n} días laborables hasta entonces.
+@plural	Also knows these files: {names}|Also know these files: {names}	También conoce estos archivos: {names}|También conocen estos archivos: {names}
+@plural	{name}: {n} working day until then, absence taken out|{name}: {n} working days until then, absence taken out	{name}: {n} día laborable hasta entonces, sin contar la ausencia|{name}: {n} días laborables hasta entonces, sin contar la ausencia
+@plural	{n} working day until then|{n} working days until then	{n} día laborable hasta entonces|{n} días laborables hasta entonces
+	who knows the files this MR changes, people away last	quién conoce los archivos que cambia esta MR, las personas ausentes al final

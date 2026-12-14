@@ -303,6 +303,14 @@ on a page of its own; `Esc` goes back, `J` / `K` move to the next or previous MR
   waiting, and a button copying the `/assign_reviewer` quick action (the app
   only reads). Two people who together know more files than one alone are
   offered as a pair, and the files nobody but the author knows are listed.
+- **Absences** (open MRs, from [Availability](#availability)): the banner says
+  when the person the MR waits on is away, or leaves within 5 working days, and
+  who else knows the files; *People* shows the absences of the next two working
+  weeks; *Who could review* lists those without time left last; *Planning*
+  counts the working days before the due date, and those left to the person
+  awaited. A GitLab status that only says "Busy" does not count here. *Settings
+  › This project › Availability › Take the absences into account on the other
+  pages* turns all of it off.
 - **Tabs:** the discussions in full (with the code each thread is about), the
   changes, the commits (where each one is, branch by branch) and the pipelines.
 - **Pipelines, as a timeline:** each pipeline shows its jobs as stages, as in
@@ -346,6 +354,8 @@ lead there too: a click on Pipeline, Threads, Approvals, Size or Effort scrolls
 to its section. Delivery and CI / Pipelines have the same bar.
 
 ![An MR page: what holds it back, where it is, people, ticket, lifecycle](assets/desktop/mr-page.png)
+
+![The reviewer is away: the banner says until when, and who else knows the files](assets/desktop/mr-absence.png)
 
 **Merge queue.** An MR on a merge train (GitLab Premium) shows the train on its
 page: the target branch, then each car from the first, the MR picked out; where

@@ -10,6 +10,7 @@
 use bevel_theme::{fonts, Theme, Tone};
 use egui::{Align, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
 
+use super::availability::Absences;
 use super::details::Folder;
 use super::icons::Icon;
 use super::inspector::{self, Step};
@@ -97,6 +98,10 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         return;
     };
     let data = g.details.page(&g.app, &mr, ui.ctx()).cloned();
+    // Who is away: for an open MR, as it waits on people.
+    let absent = (mr.state == GitlabMrState::Opened)
+        .then(|| super::availability::elsewhere(g, ui.ctx()))
+        .flatten();
     crumbs(g, ui, &mr);
     ui.add_space(10.0);
     header(g, ui, &mr);
@@ -126,13 +131,13 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         .auto_shrink(false)
         .show(ui, |ui| {
             jumps.begin(ui);
-            next_banner(g, ui, &mr);
+            next_banner(g, ui, &mut jumps, &mr, absent.as_deref());
             // On the merge train, or in the queue of the MRs set to auto-merge.
             let theme = g.theme;
             if super::merge_queue::card(ui, &theme, &g.queues, &mr, chrono::Utc::now()) {
                 ui.add_space(12.0);
             }
-            tiles(g, ui, &mr, data.as_ref(), width);
+            tiles(g, ui, &mr, data.as_ref(), width, absent.as_deref());
             ui.add_space(12.0);
             lifecycle(g, ui, &mr);
             ui.add_space(16.0);
@@ -161,7 +166,14 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                         .layout(Layout::top_down(Align::Min)),
                 );
                 right_ui.set_clip_rect(right_rect.intersect(viewport));
-                context(g, &mut right_ui, &mut jumps, &mr, data.as_ref());
+                context(
+                    g,
+                    &mut right_ui,
+                    &mut jumps,
+                    &mr,
+                    data.as_ref(),
+                    absent.as_deref(),
+                );
                 let height = left_ui
                     .min_rect()
                     .height()
@@ -170,7 +182,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             } else {
                 work(g, ui, &mut jumps, &mr, data.as_ref());
                 ui.add_space(16.0);
-                context(g, ui, &mut jumps, &mr, data.as_ref());
+                context(g, ui, &mut jumps, &mr, data.as_ref(), absent.as_deref());
             }
             ui.add_space(24.0);
         });
@@ -319,15 +331,40 @@ fn tabs(g: &mut GuiApp, mr: &TrackedMr, data: Option<&PageData>) -> [TabLine; 4]
 }
 
 /// Who the MR waits on, what they have to do, and what comes after.
-fn next_banner(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
+fn next_banner(
+    g: &mut GuiApp,
+    ui: &mut Ui,
+    jumps: &mut super::jump::Jumps,
+    mr: &TrackedMr,
+    absent: Option<&Absences>,
+) {
     let theme = g.theme;
     let step = crate::next_step::of(&g.app, mr, g.app.config.gitlab_username.as_deref());
     if step.actor == crate::next_step::Actor::Unknown {
         return;
     }
-    let action = super::next::card(ui, &theme, mr, &step, true);
+    let me = g.app.config.gitlab_username.as_deref();
+    let mut notice = absent.and_then(|a| a.notice(&step, me));
+    if let (Some(notice), Some(absent)) = (notice.as_mut().filter(|n| n.others), absent) {
+        let others = super::reviewers::others(g, mr, ui.ctx(), absent);
+        if !others.is_empty() {
+            let known = tn(
+                others.len() as u64,
+                "Also knows these files: {names}",
+                "Also know these files: {names}",
+            )
+            .replace("{names}", &others.join(", "));
+            notice.detail = Some(match notice.detail.take() {
+                Some(detail) => format!("{detail} {known}"),
+                None => known,
+            });
+        }
+    }
+    let action = super::next::card(ui, &theme, mr, &step, true, notice.as_ref());
     ui.add_space(12.0);
-    if let Some(action) = action {
+    if action == Some(super::next::NextAction::OpenReviewers) {
+        jump_to(g, jumps, "reviewers");
+    } else if let Some(action) = action {
         super::next::apply(g, action, true);
     }
 }

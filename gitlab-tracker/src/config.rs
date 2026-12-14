@@ -200,6 +200,10 @@ pub struct AppConfig {
     /// `projects.toml`.
     #[serde(skip, default = "default_show_cockpit")]
     pub gitlab_status_absences: bool,
+    /// The other pages take the absences into account (the MR page warns when
+    /// who it waits on is away). Per project, in `projects.toml`.
+    #[serde(skip, default = "default_show_cockpit")]
+    pub use_absences: bool,
     /// Words of a status message that mean "away", separated by commas. Per
     /// project, in `projects.toml`.
     #[serde(skip, default = "default_away_words")]
@@ -328,6 +332,7 @@ impl Default for AppConfig {
             hotfix_branches: default_hotfix_branches(),
             release_note_tickets: false,
             gitlab_status_absences: true,
+            use_absences: true,
             away_words: default_away_words(),
             public_holidays: String::new(),
             freeze_periods: String::new(),

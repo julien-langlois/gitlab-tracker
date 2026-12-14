@@ -98,6 +98,7 @@ pub(super) fn apply_env_overrides_with_prefix(config: AppConfig, prefix: &str) -
             hotfix_branches: config.hotfix_branches,
             release_note_tickets: config.release_note_tickets,
             gitlab_status_absences: config.gitlab_status_absences,
+            use_absences: config.use_absences,
             away_words: config.away_words,
             public_holidays: config.public_holidays,
             freeze_periods: config.freeze_periods,

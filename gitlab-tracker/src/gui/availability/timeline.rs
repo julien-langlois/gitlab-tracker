@@ -193,7 +193,7 @@ pub(super) fn timeline(ui: &mut Ui, theme: &Theme, model: &Model, hide_weekends:
 fn tone_of(theme: &Theme, source: Source) -> bevel_theme::Tone {
     match source {
         Source::Here => theme.tones.blue,
-        Source::Gitlab => theme.tones.teal,
+        Source::Gitlab | Source::Busy => theme.tones.teal,
         Source::Calendar => theme.tones.purple,
     }
 }
@@ -383,7 +383,7 @@ fn person(ui: &mut Ui, theme: &Theme, line: &Line, calendars: &Calendars, column
                 .text(text.as_str())
                 .text(match away.source {
                     Source::Here => tl("Added here"),
-                    Source::Gitlab => tl("From their GitLab status"),
+                    Source::Gitlab | Source::Busy => tl("From their GitLab status"),
                     Source::Calendar => tl("From the team calendar"),
                 }),
         );

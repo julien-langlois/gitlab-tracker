@@ -5,6 +5,7 @@
 use bevel_theme::{fonts, Theme, Tone};
 use egui::{CornerRadius, Margin, RichText, Stroke, Ui};
 
+use super::availability::Notice;
 use super::tip::{Tip, TipExt};
 use super::widgets::{button, muted};
 use crate::i18n::{tf, tl};
@@ -19,6 +20,8 @@ pub enum NextAction {
     OpenThreads,
     /// The failed pipeline.
     OpenPipelines,
+    /// Who could review, as the one asked is away.
+    OpenReviewers,
     /// The commands to rebase the source branch, copied (already done).
     Copied,
     /// The Promote page, from the branch reached to the next one.
@@ -108,6 +111,7 @@ fn secondary(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
         .layout_no_wrap(text.to_owned(), font, theme.palette.text);
     let size = egui::vec2(galley.size().x + 20.0, theme.spacing.control_height + 2.0);
     let (rect, response) = ui.allocate_exact_size(size, egui::Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, text));
     let radius = CornerRadius::same(theme.radii.medium);
     let fill = if response.hovered() {
         theme.palette.raised
@@ -182,13 +186,15 @@ fn steps_list(ui: &mut Ui, theme: &Theme, step: &NextStep) {
 }
 
 /// The card: caption, todos (numbered), then, and the helping buttons.
-/// `wide` lays the buttons beside the todos (the MR page).
+/// `wide` lays the buttons beside the todos (the MR page); `notice`: who it
+/// waits on is away, or soon will be.
 pub fn card(
     ui: &mut Ui,
     theme: &Theme,
     mr: &TrackedMr,
     step: &NextStep,
     wide: bool,
+    notice: Option<&Notice>,
 ) -> Option<NextAction> {
     if step.actor == Actor::Unknown {
         return None;
@@ -349,8 +355,66 @@ pub fn card(
                 ui.add_space(8.0);
                 ui.horizontal_wrapped(|ui| buttons(ui, &mut action));
             }
+            if let Some(notice) = notice {
+                if absence(ui, theme, notice) {
+                    action = Some(NextAction::OpenReviewers);
+                }
+            }
         });
     action
+}
+
+/// Under a hairline, who the MR waits on that is away, what it means, and the
+/// way to the others who could review. Whether that was clicked.
+fn absence(ui: &mut Ui, theme: &Theme, notice: &Notice) -> bool {
+    let amber = theme.tones.amber.fg;
+    let mut clicked = false;
+    ui.add_space(10.0);
+    let (line, _) =
+        ui.allocate_exact_size(egui::vec2(ui.available_width(), 1.0), egui::Sense::hover());
+    ui.painter()
+        .hairline_h(line.x_range(), line.top() + 0.5, amber.gamma_multiply(0.35));
+    ui.add_space(8.0);
+    // The button's room first, kept on the right; the text takes the rest.
+    let label = tl("See who could review");
+    let button = if notice.others {
+        // As wide as `secondary` draws it, and the gap before it.
+        let font = fonts::medium(theme.text_size - 0.5);
+        let text = ui
+            .painter()
+            .layout_no_wrap(label.to_string(), font, amber)
+            .size()
+            .x;
+        text + 20.0 + 10.0
+    } else {
+        0.0
+    };
+    ui.horizontal_top(|ui| {
+        ui.spacing_mut().item_spacing.x = 10.0;
+        let width = (ui.available_width() - 28.0 - button).max(120.0);
+        let (icon, _) = ui.allocate_exact_size(egui::Vec2::splat(18.0), egui::Sense::hover());
+        super::icons::paint(ui.painter(), icon, super::icons::Icon::Calendar, amber);
+        ui.vertical(|ui| {
+            ui.set_width(width);
+            ui.spacing_mut().item_spacing.y = 3.0;
+            for text in &notice.lines {
+                let text = RichText::new(text)
+                    .font(fonts::semibold(theme.text_size))
+                    .color(amber);
+                ui.add(egui::Label::new(text).wrap());
+            }
+            if let Some(detail) = &notice.detail {
+                let detail = RichText::new(detail)
+                    .size(theme.text_size - 1.0)
+                    .color(theme.palette.text_secondary);
+                ui.add(egui::Label::new(detail).wrap());
+            }
+        });
+        if notice.others {
+            clicked = secondary(ui, theme, label).clicked();
+        }
+    });
+    clicked
 }
 
 /// Applies what the card asked for; `on_page`: from the MR page (its tabs),
@@ -362,6 +426,8 @@ pub fn apply(g: &mut super::GuiApp, action: NextAction, on_page: bool) {
         NextAction::OpenThreads => g.scroll_to = Some(InspectorSection::Threads),
         NextAction::OpenPipelines if on_page => g.mr_tab = mr_page::Tab::Pipelines,
         NextAction::OpenPipelines => g.scroll_to = Some(InspectorSection::Pipelines),
+        // The page scrolls there itself (its sections are its own).
+        NextAction::OpenReviewers => {}
         NextAction::Copied => g.app.flash(tl("Rebase commands copied"), false),
         NextAction::Promote { from, to } => {
             if !from.is_empty() {

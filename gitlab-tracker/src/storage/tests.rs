@@ -115,6 +115,7 @@ fn env_overrides_win_and_keep_runtime_fields() {
         hotfix_branches: "fix/prod-*".into(),
         release_note_tickets: true,
         gitlab_status_absences: false,
+        use_absences: false,
         away_words: "OOO".into(),
         public_holidays: "ch/ch-ge".into(),
         freeze_periods: "0 18 * * 5 -> 0 7 * * 1 Europe/Paris".into(),
@@ -128,6 +129,7 @@ fn env_overrides_win_and_keep_runtime_fields() {
     assert_eq!(config.hotfix_branches, "fix/prod-*");
     assert!(config.release_note_tickets);
     assert!(!config.gitlab_status_absences);
+    assert!(!config.use_absences);
     assert_eq!(config.away_words, "OOO");
     assert_eq!(config.public_holidays, "ch/ch-ge");
     assert_eq!(

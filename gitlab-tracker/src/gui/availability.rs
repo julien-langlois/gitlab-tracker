@@ -24,12 +24,14 @@ use crate::utils::day_text;
 
 mod calendar;
 mod cards;
+mod elsewhere;
 mod model;
 mod timeline;
 
 #[cfg(test)]
 pub use calendar::set_read;
 pub use calendar::{calendar_read, link_saving, read_again, set_link, unmatched, CalendarRead};
+pub use elsewhere::{elsewhere, Absences, Next, Notice};
 pub use model::*;
 
 /// The settings section the absences are added in.
