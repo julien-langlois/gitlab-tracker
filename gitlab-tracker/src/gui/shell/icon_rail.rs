@@ -357,8 +357,8 @@ pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::To
 /// A rail entry: its page, icon, caption and what its tooltip says.
 type RailEntry = (Page, Icon, &'static str, &'static str);
 
-/// The height of the rule between two groups: with the role's short name
-/// under it while captions show.
+/// The height of the band between two groups: with the role's short name in
+/// it while captions show.
 fn rule_height(size: RailSize, names: bool) -> f32 {
     if size == RailSize::Labeled && names {
         13.0
@@ -367,9 +367,10 @@ fn rule_height(size: RailSize, names: bool) -> f32 {
     }
 }
 
-/// The rule before the pages of `group` (see [`super::super::persona::GROUPS`]): a
-/// hairline, the role's short name under it when `captioned`; hovered, it
-/// names the role.
+/// The band before the pages of `group` (see [`super::super::persona::GROUPS`]),
+/// from edge to edge of the rail so it doesn't read as one more entry: a thick
+/// rule, or the role's short name on it when `captioned`; hovered, it names the
+/// role.
 fn group_rule(ui: &mut Ui, theme: &Theme, group: usize, size: RailSize, captioned: bool) {
     let p = &theme.palette;
     let persona = super::super::persona::GROUPS
@@ -378,14 +379,17 @@ fn group_rule(ui: &mut Ui, theme: &Theme, group: usize, size: RailSize, captione
     let captioned = captioned && size == RailSize::Labeled && persona.is_some();
     let height = rule_height(size, captioned);
     let (rect, response) = ui.allocate_exact_size(Vec2::new(40.0, height), Sense::hover());
-    let width = 28.0;
-    let line = egui::Rangef::new(rect.center().x - width / 2.0, rect.center().x + width / 2.0);
-    let y = if captioned {
-        rect.top() + 1.0
-    } else {
-        rect.center().y
-    };
-    ui.painter().hairline_h(line, y, p.border);
+    // The caption's band takes a point of the spacing on each side: the rail
+    // needs no more height for it.
+    let band = Rect::from_center_size(
+        rect.center(),
+        Vec2::new(
+            RAIL_WIDTH - 1.0,
+            if captioned { height + 2.0 } else { height },
+        ),
+    )
+    .translate(Vec2::new(-0.5, 0.0));
+    ui.painter().rect_filled(band, CornerRadius::ZERO, p.border);
     let Some(persona) = persona else {
         return;
     };
@@ -393,15 +397,12 @@ fn group_rule(ui: &mut Ui, theme: &Theme, group: usize, size: RailSize, captione
         let galley = super::super::board::one_line(
             ui,
             persona.short_label(),
-            fonts::medium(8.5),
-            p.text_muted,
-            RAIL_WIDTH - 6.0,
+            fonts::semibold(9.5),
+            p.text,
+            RAIL_WIDTH - 4.0,
         );
-        ui.painter().galley(
-            egui::pos2(rect.center().x - galley.size().x / 2.0, rect.top() + 2.5),
-            galley,
-            p.text_muted,
-        );
+        ui.painter()
+            .galley(band.center() - galley.size() / 2.0, galley, p.text);
     }
     response.rich(
         Tip::new()

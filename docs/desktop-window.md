@@ -166,16 +166,16 @@ stays).
 
 ![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
 
-**Groups.** The rail lists its pages in groups, a hairline between them: the
+**Groups.** The rail lists its pages in groups, a band between them: the
 pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
 (Journal, CI, Overlaps, Stacks), *Lead* (Team, Availability, Stats, Retro), *Release* (Promote,
 Envs, Plan, Releases, Delivery), *Manager* (Portfolio, Cockpit). A page sits in the group
 of the role it serves first; another persona that shows it shows it in the same
-place. Hovering a rule names the role.
+place. Hovering a band names the role.
 
 **Page names.** By default the rail shows the icons alone, each one named in its
 tooltip (and for screen readers). *Show page names in the rail* puts a caption
-under each icon, and the role's short name under each rule, while the window is
+under each icon, and the role's short name on each band, while the window is
 tall enough; a shorter window drops the captions, then packs the icons tighter,
 then lets the pages scroll between the home button and the settings, a fade
 showing where more of them hide.
@@ -191,7 +191,7 @@ it, the switches grouped as in the rail: the persona then reads *Tech lead
 (customised)*, with what changed and a way back to the persona's pages. The
 start page's switch is greyed: it stays in the rail while it is the start page.
 Two switches above them: *Show page names in the rail* (off by default) and
-*Group the rail by role* (on; off, a single rule under the pages for everyone).
+*Group the rail by role* (on; off, a single band under the pages for everyone).
 
 ![Settings › Pages: the persona, the rail's options, a switch per page grouped by role](assets/desktop/settings-pages.png)
 
