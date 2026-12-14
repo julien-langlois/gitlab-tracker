@@ -27,7 +27,9 @@ mod cards;
 mod model;
 mod timeline;
 
-pub use calendar::{calendar_read, link_saving, set_link, unmatched, CalendarRead};
+#[cfg(test)]
+pub use calendar::set_read;
+pub use calendar::{calendar_read, link_saving, read_again, set_link, unmatched, CalendarRead};
 pub use model::*;
 
 /// The settings section the absences are added in.

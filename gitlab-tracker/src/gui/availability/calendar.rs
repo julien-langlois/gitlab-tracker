@@ -13,8 +13,12 @@ const EVERY: std::time::Duration = std::time::Duration::from_secs(60 * 60);
 pub enum CalendarRead {
     /// No link is kept for the project: the source is off.
     NoLink,
-    /// The calendar's all-day events.
-    Read(Vec<Event>),
+    /// The keyring could not tell whether a link is kept (locked, not
+    /// running), and why.
+    NoKeyring(String),
+    /// The calendar's all-day events, and whether its link went unencrypted
+    /// over the network to read them.
+    Read { events: Vec<Event>, in_clear: bool },
     /// Why it could not be read (never the link).
     Failed(String),
 }
@@ -51,21 +55,29 @@ pub(super) fn calendar_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away
     if stale {
         let fetch = if g.demo {
             let today = chrono::Local::now().date_naive();
-            Fetch::Ready(CalendarRead::Read(team_calendar::parse(
-                &team_calendar::demo(today),
-            )))
+            Fetch::Ready(CalendarRead::Read {
+                events: team_calendar::parse(&team_calendar::demo(today)),
+                in_clear: false,
+            })
         } else {
             let (url, project) = key(&g.app);
             Fetch::spawn(ctx, async move {
                 let link = tokio::task::spawn_blocking(move || team_calendar::link(&url, &project))
                     .await
-                    .ok()
-                    .flatten();
-                let Some(link) = link else {
-                    return Ok::<_, std::convert::Infallible>(CalendarRead::NoLink);
+                    .unwrap_or(Ok(None));
+                let link = match link {
+                    Ok(Some(link)) => link,
+                    Ok(None) => return Ok::<_, std::convert::Infallible>(CalendarRead::NoLink),
+                    Err(error) => {
+                        tracing::warn!(%error, "the team calendar link could not be looked up");
+                        return Ok(CalendarRead::NoKeyring(error.to_string()));
+                    }
                 };
                 Ok(match team_calendar::fetch(&link).await {
-                    Ok(ics) => CalendarRead::Read(team_calendar::parse(&ics)),
+                    Ok(ics) => CalendarRead::Read {
+                        events: team_calendar::parse(&ics),
+                        in_clear: team_calendar::in_clear(&link),
+                    },
                     Err(error) => {
                         tracing::warn!(%error, "the team calendar could not be read");
                         CalendarRead::Failed(error.to_string())
@@ -83,7 +95,7 @@ pub(super) fn calendar_absences(g: &mut GuiApp, ctx: &egui::Context) -> Vec<Away
     let people = people(g);
     let since = chrono::Local::now().date_naive() - Duration::days(31);
     match calendar_read(g) {
-        Some((_, CalendarRead::Read(events))) => events
+        Some((_, CalendarRead::Read { events, .. })) => events
             .iter()
             .filter(|e| e.last >= since)
             .flat_map(|e| {
@@ -105,13 +117,27 @@ pub fn unmatched(g: &mut GuiApp) -> Vec<NaiveDate> {
     let people = people(g);
     let since = chrono::Local::now().date_naive() - Duration::days(31);
     match calendar_read(g) {
-        Some((_, CalendarRead::Read(events))) => events
+        Some((_, CalendarRead::Read { events, .. })) => events
             .iter()
             .filter(|e| e.last >= since && e.who(&people).is_empty())
             .map(|e| e.first)
             .collect(),
         _ => Vec::new(),
     }
+}
+
+/// Reads the project's calendar again now, not at the next hour.
+pub fn read_again(g: &mut GuiApp) {
+    g.availability.calendars.remove(&key(&g.app));
+    super::super::memo::changed();
+}
+
+/// Puts `read` as what the project's calendar gave, and `link` in the field.
+#[cfg(test)]
+pub fn set_read(g: &mut GuiApp, read: CalendarRead, link: &str) {
+    let read = (std::time::Instant::now(), Fetch::Ready(read));
+    g.availability.calendars.insert(key(&g.app), read);
+    g.availability.link = link.to_string();
 }
 
 /// Keeps `link` as the project's calendar (or forgets it, with `None`) in the
@@ -145,8 +171,7 @@ pub fn link_saving(g: &mut GuiApp) -> bool {
         Fetch::Ready(()) => {
             g.availability.link_saving = None;
             g.availability.link.clear();
-            g.availability.calendars.remove(&key(&g.app));
-            super::super::memo::changed();
+            read_again(g);
             false
         }
         Fetch::Failed(error) => {

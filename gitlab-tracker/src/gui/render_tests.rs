@@ -497,6 +497,70 @@ async fn settings_availability_lists_the_absences_and_says_what_the_statuses_tel
     });
 }
 
+/// Settings › Availability › Team calendar: a keyring that does not answer is
+/// said (not "No calendar linked."), and so is a link read over plain http,
+/// typed or kept.
+#[tokio::test(flavor = "multi_thread")]
+async fn settings_availability_says_a_silent_keyring_and_a_link_in_clear() {
+    use super::availability::{set_read, CalendarRead};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.app.input_mode = crate::app::InputMode::Settings;
+            g.settings_tab = super::availability::SETTINGS_TAB.into();
+        }
+        harness.run_steps(6);
+        let warning = crate::i18n::tl("This link uses http://: it crosses the network unencrypted, and whoever has it reads the calendar. Prefer https://.");
+        assert!(harness.query(by().label(warning)).is_none());
+
+        let silent = || CalendarRead::NoKeyring("keyring: locked".into());
+        set_read(
+            harness.state_mut(),
+            silent(),
+            "http://cal.example.org/x.ics",
+        );
+        harness.run_steps(4);
+        let not_read = crate::i18n::tf("Not read: {error}", &[("error", "keyring: locked")]);
+        harness.get(by().label(&not_read));
+        harness.get(by().label(warning));
+        let no_link = crate::i18n::tl("No calendar linked.");
+        assert!(harness.query(by().label(no_link)).is_none());
+
+        let read = |in_clear| CalendarRead::Read {
+            events: Vec::new(),
+            in_clear,
+        };
+        set_read(harness.state_mut(), read(true), "");
+        harness.run_steps(4);
+        harness.get(by().label(warning));
+        set_read(
+            harness.state_mut(),
+            read(true),
+            "https://cal.example.org/x.ics",
+        );
+        harness.run_steps(4);
+        assert!(harness.query(by().label(warning)).is_none());
+
+        // Retry reads again: the demo's calendar answers.
+        set_read(harness.state_mut(), silent(), "");
+        harness.run_steps(4);
+        // The last one: the title bar behind has its own.
+        let retry = || by().role(Role::Button).label(crate::i18n::tl("Retry"));
+        let last = harness.get_all(retry()).last().expect("a Retry");
+        last.scroll_to_me();
+        harness.run_steps(4);
+        let last = harness.get_all(retry()).last().expect("a Retry");
+        last.click();
+        harness.run_steps(6);
+        assert!(harness.query(by().label(&not_read)).is_none());
+    });
+}
+
 /// Retro's team notes: "+ Add" opens a field, Enter keeps the note, its ×
 /// removes it (the demo's stay in memory).
 #[tokio::test(flavor = "multi_thread")]

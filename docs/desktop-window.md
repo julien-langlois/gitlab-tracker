@@ -741,7 +741,9 @@ attendees — count as away, in a third tone; timed events (meetings) and
 cancelled ones do not, and a repeating event counts once. Only the days are
 kept, never the title. The link opens the calendar to whoever has it, so it is
 kept in the OS keyring, for this project only, never in `projects.toml`, and
-never shown back: *Replace the link* or *Remove the link*. The calendar is read
+never shown back: *Replace the link* or *Remove the link*. A keyring that does
+not answer (locked, not running) is said there, with a *Retry*, and so is a
+link in `http://`, which crosses the network unencrypted. The calendar is read
 every hour from its own server — the one call, with the update check below,
 not made to your GitLab or your tracker. The settings say when it was last read
 and how many absences it gave, and the days of the all-day events that name

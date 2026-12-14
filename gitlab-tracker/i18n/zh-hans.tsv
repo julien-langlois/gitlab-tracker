@@ -2883,6 +2883,7 @@ rail	Away	缺席
 	An ICS link (Google Calendar, Outlook, Nextcloud…). Its all-day events that name someone of the project — full name, login or e-mail — count as away; only the days are kept, never the title. Read every hour, from the calendar's server.	ICS 链接（Google 日历、Outlook、Nextcloud…）。其中提到项目成员（全名、登录名或电子邮件）的全天事件计为不在；只保留日期，从不保留标题。每小时从日历服务器读取一次。
 	Reading the team calendar…	正在读取团队日历…
 	No calendar linked.	未关联日历。
+	This link uses http://: it crosses the network unencrypted, and whoever has it reads the calendar. Prefer https://.	此链接使用 http://：它会以明文经过网络，任何获得链接的人都能读取日历。建议使用 https://。
 	Not read: {error}	未读取：{error}
 	Replace the link	替换链接
 	Calendar link (ICS)	日历链接（ICS）

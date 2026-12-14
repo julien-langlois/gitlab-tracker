@@ -268,10 +268,17 @@ pub(super) fn calendar_block(g: &mut GuiApp, ui: &mut Ui) {
         read,
         Some((
             _,
-            availability::CalendarRead::Read(_) | availability::CalendarRead::Failed(_)
+            availability::CalendarRead::Read { .. } | availability::CalendarRead::Failed(_)
         ))
     );
+    let no_keyring = matches!(read, Some((_, availability::CalendarRead::NoKeyring(_))));
+    // Said of the link being typed, else of the one the calendar was read with.
+    let in_clear = match (g.availability.link.trim(), &read) {
+        ("", Some((_, availability::CalendarRead::Read { in_clear, .. }))) => *in_clear,
+        (link, _) => crate::team_calendar::in_clear(link),
+    };
     let mut save = None;
+    let mut retry = false;
     card(ui, &theme, |ui| {
         egui::Frame::new()
             .inner_margin(Margin::symmetric(14, 12))
@@ -289,11 +296,15 @@ pub(super) fn calendar_block(g: &mut GuiApp, ui: &mut Ui) {
                     Some((_, availability::CalendarRead::NoLink)) => {
                         (tl("No calendar linked.").to_string(), theme.palette.text_muted)
                     }
-                    Some((_, availability::CalendarRead::Failed(error))) => (
+                    Some((
+                        _,
+                        availability::CalendarRead::Failed(error)
+                        | availability::CalendarRead::NoKeyring(error),
+                    )) => (
                         tf("Not read: {error}", &[("error", error)]),
                         theme.tones.amber.fg,
                     ),
-                    Some((at, availability::CalendarRead::Read(_))) => {
+                    Some((at, availability::CalendarRead::Read { .. })) => {
                         let found = availability::absences(g, ui.ctx())
                             .unwrap_or_default()
                             .iter()
@@ -362,6 +373,10 @@ pub(super) fn calendar_block(g: &mut GuiApp, ui: &mut Ui) {
                                     save = Some(Some(g.availability.link.trim().to_string()));
                                 }
                             });
+                            if no_keyring {
+                                retry = super::super::widgets::ghost_button(ui, tl("Retry"))
+                                    .clicked();
+                            }
                             if linked
                                 && super::super::widgets::ghost_button(ui, tl("Remove the link"))
                                     .tip(tl("Forget the calendar: its absences go away"))
@@ -372,8 +387,19 @@ pub(super) fn calendar_block(g: &mut GuiApp, ui: &mut Ui) {
                         });
                     });
                 });
+                if in_clear {
+                    ui.add_space(6.0);
+                    ui.label(
+                        RichText::new(tl("This link uses http://: it crosses the network unencrypted, and whoever has it reads the calendar. Prefer https://."))
+                            .color(theme.tones.amber.fg)
+                            .size(theme.text_size - 1.5),
+                    );
+                }
             });
     });
+    if retry {
+        availability::read_again(g);
+    }
     if let Some(link) = save {
         availability::set_link(g, ui.ctx(), link);
     }

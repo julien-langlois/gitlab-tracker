@@ -59,14 +59,32 @@ fn account(gitlab_url: &str, project_id: &str) -> String {
     )
 }
 
-/// The project's calendar link, `None` when there is none. Blocks on the
-/// keyring: off the UI thread.
-pub fn link(gitlab_url: &str, project_id: &str) -> Option<Zeroizing<String>> {
-    keyring::Entry::new(KEYRING_SERVICE, &account(gitlab_url, project_id))
-        .and_then(|e| e.get_password())
-        .ok()
-        .map(|l| Zeroizing::new(l.trim().to_string()))
-        .filter(|l| !l.is_empty())
+/// The project's calendar link, `None` when there is none; an error when the
+/// keyring (locked, not running) cannot tell. Blocks on the keyring: off the
+/// UI thread.
+pub fn link(
+    gitlab_url: &str,
+    project_id: &str,
+) -> Result<Option<Zeroizing<String>>, CalendarError> {
+    kept(
+        keyring::Entry::new(KEYRING_SERVICE, &account(gitlab_url, project_id))
+            .and_then(|e| e.get_password()),
+    )
+}
+
+/// What the keyring's answer says of the link: no entry is no link, any other
+/// error is not.
+fn kept(
+    answer: Result<String, keyring::Error>,
+) -> Result<Option<Zeroizing<String>>, CalendarError> {
+    match answer.map(Zeroizing::new) {
+        Ok(link) => {
+            let link = Zeroizing::new(link.trim().to_string());
+            Ok((!link.is_empty()).then_some(link))
+        }
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(error) => Err(CalendarError::Keyring(error.into())),
+    }
 }
 
 /// Keeps the project's calendar link in the keyring. Blocks.
@@ -94,17 +112,28 @@ pub fn is_link(link: &str) -> bool {
         .any(|scheme| link.starts_with(scheme) && link.len() > scheme.len())
 }
 
-/// The calendar behind `link` (a `webcal://` one is read over https).
-pub async fn fetch(link: &str) -> Result<String, CalendarError> {
+/// The address `link` is read at: a `webcal://` one over https.
+fn address(link: &str) -> String {
     let link = link.trim();
-    let url = match link.split_once("://") {
+    match link.split_once("://") {
         Some((scheme, rest)) if scheme.eq_ignore_ascii_case("webcal") => format!("https://{rest}"),
         Some((scheme, rest)) if scheme.eq_ignore_ascii_case("webcals") => {
             format!("https://{rest}")
         }
         _ => link.to_string(),
-    };
-    if !gitlab_tracker_core::secrets::is_secure_url(&url) {
+    }
+}
+
+/// Whether reading `link` sends it unencrypted over the network (plain http,
+/// but to this machine).
+pub fn in_clear(link: &str) -> bool {
+    is_link(link) && !gitlab_tracker_core::secrets::is_secure_url(&address(link))
+}
+
+/// The calendar behind `link`.
+pub async fn fetch(link: &str) -> Result<String, CalendarError> {
+    let url = address(link);
+    if in_clear(link) {
         tracing::warn!(
             "the team calendar is read over plain http: its link can be seen on the way"
         );
@@ -395,6 +424,35 @@ mod tests {
         assert!(is_link(" webcal://p01.icloud.com/x "));
         assert!(!is_link("https://"));
         assert!(!is_link("calendar.ics"));
+    }
+
+    #[test]
+    fn a_keyring_that_does_not_answer_is_not_a_missing_link() {
+        assert!(matches!(kept(Err(keyring::Error::NoEntry)), Ok(None)));
+        assert!(matches!(kept(Ok("  ".into())), Ok(None)));
+        let link = kept(Ok(" https://a.io/x.ics\n".into())).unwrap();
+        assert_eq!(
+            link.as_deref().map(String::as_str),
+            Some("https://a.io/x.ics")
+        );
+        let locked = keyring::Error::NoStorageAccess("locked".into());
+        assert!(matches!(kept(Err(locked)), Err(CalendarError::Keyring(_))));
+    }
+
+    #[test]
+    fn only_plain_http_to_another_machine_is_in_clear() {
+        assert!(in_clear("http://calendar.example.org/x.ics"));
+        assert!(in_clear(" HTTP://calendar.example.org/x.ics "));
+        for link in [
+            "https://calendar.example.org/x.ics",
+            "webcal://calendar.example.org/x.ics",
+            "webcals://calendar.example.org/x.ics",
+            "http://localhost:8080/x.ics",
+            "http://",
+            "",
+        ] {
+            assert!(!in_clear(link), "{link}");
+        }
     }
 
     /// A one-shot local server answering `answer` to the first request.

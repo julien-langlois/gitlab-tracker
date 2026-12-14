@@ -2883,6 +2883,7 @@ rail	Away	Absences
 	An ICS link (Google Calendar, Outlook, Nextcloud…). Its all-day events that name someone of the project — full name, login or e-mail — count as away; only the days are kept, never the title. Read every hour, from the calendar's server.	Un lien ICS (Google Agenda, Outlook, Nextcloud…). Ses événements sur la journée entière qui nomment quelqu'un du projet — nom complet, identifiant ou e-mail — comptent comme absences ; seuls les jours sont conservés, jamais le titre. Lu toutes les heures, depuis le serveur du calendrier.
 	Reading the team calendar…	Lecture du calendrier de l'équipe…
 	No calendar linked.	Aucun calendrier lié.
+	This link uses http://: it crosses the network unencrypted, and whoever has it reads the calendar. Prefer https://.	Ce lien est en http:// : il circule en clair sur le réseau, et quiconque l'obtient peut lire le calendrier. Préférez https://.
 	Not read: {error}	Non lu : {error}
 	Replace the link	Remplacer le lien
 	Calendar link (ICS)	Lien du calendrier (ICS)
