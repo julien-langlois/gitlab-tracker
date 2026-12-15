@@ -87,3 +87,13 @@ pub enum Requirement {
     /// `gitlab_username` is set for the project (the "me" filters).
     GitlabUsername,
 }
+
+/// Whether a person's display string or login looks like a bot account
+/// (Renovate, Dependabot, a project or group access token, a `*-bot`): its
+/// notes are not a review, its MRs are not the team's work.
+pub fn is_bot(display: &str) -> bool {
+    let lower = display.to_lowercase();
+    ["bot", "renovate", "dependabot", "gitlab-ci", "project_"]
+        .iter()
+        .any(|word| lower.contains(word))
+}

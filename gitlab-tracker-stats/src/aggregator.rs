@@ -131,6 +131,27 @@ pub struct AggregatedStats {
     /// `None` when no MR has a non-empty diff.
     pub avg_comment_density: Option<f64>,
 
+    /// Median and P90 of the lines changed per MR (latest snapshot each):
+    /// the typical MR, and the big ones, where the mean mixes both.
+    #[serde(default)]
+    pub diff_size_median: Option<f64>,
+    #[serde(default)]
+    pub diff_size_p90: Option<f64>,
+    /// Median and P90 of the comments per MR, and the median comments per
+    /// 100 changed lines.
+    #[serde(default)]
+    pub comments_median: Option<f64>,
+    #[serde(default)]
+    pub comments_p90: Option<f64>,
+    #[serde(default)]
+    pub comment_density_median: Option<f64>,
+    /// Share of the merged MRs over [`crate::quality::LARGE_DIFF_LINES`]
+    /// changed lines, and how many they are.
+    #[serde(default)]
+    pub large_share: Option<f64>,
+    #[serde(default)]
+    pub large_count: usize,
+
     /// Mean pipeline failure rate across all MRs that had at least one pipeline.
     /// `None` when no MR in the sample had pipeline data.
     pub avg_pipeline_failure_rate: Option<f64>,
@@ -205,7 +226,8 @@ pub async fn aggregate(
     db: &SqliteStatsDb,
     filter: &QueryFilter,
 ) -> Result<AggregatedStats, StatsError> {
-    let snapshots = db.query(&build_snapshot_query(filter)).await?;
+    let (snapshots, _) =
+        crate::quality::without_bots(db.query(&build_snapshot_query(filter)).await?);
     let metrics: Vec<PerMrMetrics> = snapshots
         .iter()
         .map(|s| PerMrMetrics::with_calendar(s, filter.calendar.as_ref()))
@@ -385,6 +407,30 @@ pub(crate) fn compute_stats(
         Some(comment_densities.iter().sum::<f64>() / comment_densities.len() as f64)
     };
 
+    let sorted = |values: Vec<f64>| {
+        let mut values = values;
+        values.sort_by(f64::total_cmp);
+        values
+    };
+    let diffs = sorted(
+        latest_metrics
+            .iter()
+            .map(|m| f64::from(m.diff_size))
+            .collect(),
+    );
+    let comments = sorted(
+        latest_metrics
+            .iter()
+            .map(|m| f64::from(m.user_notes_count))
+            .collect(),
+    );
+    let densities = sorted(comment_densities.clone());
+    let large_count = merged
+        .iter()
+        .filter(|m| m.diff_size > crate::quality::LARGE_DIFF_LINES)
+        .count();
+    let large_share = (!merged.is_empty()).then(|| large_count as f64 / merged.len() as f64);
+
     let failure_rates: Vec<f64> = latest_metrics
         .iter()
         .filter_map(|m| m.pipeline_failure_rate)
@@ -456,6 +502,13 @@ pub(crate) fn compute_stats(
         avg_diff_size,
         avg_comments,
         avg_comment_density,
+        diff_size_median: percentile(&diffs, 50.0),
+        diff_size_p90: percentile(&diffs, 90.0),
+        comments_median: percentile(&comments, 50.0),
+        comments_p90: percentile(&comments, 90.0),
+        comment_density_median: percentile(&densities, 50.0),
+        large_share,
+        large_count,
         avg_pipeline_failure_rate,
         pipeline_data_coverage,
         cycle_time_sample_size,

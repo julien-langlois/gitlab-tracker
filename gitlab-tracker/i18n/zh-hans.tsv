@@ -293,7 +293,6 @@ clipboard	Copied	已复制
 	Time to merge by milestone	按里程碑的合并时间
 	Merged MRs by milestone	按里程碑的已合并 MR
 	Data confidence	数据可信度
-	Pipeline data coverage	流水线数据覆盖率
 	Reviewer coverage	评审人覆盖率
 	Milestone coverage	里程碑覆盖率
 	Merged MRs with timing	有时长数据的已合并 MR
@@ -3100,3 +3099,35 @@ rail	Shortcuts	快捷键
 	too few · n {n}	太少 · n {n}
 	{median} · n {n}	{median} · n {n}
 	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · 中位数 {median} · P75 {p75} · {n} 个 MR
+	Merged without review	未经评审即合并
+	Reverted	已回滚
+	Diff size	差异大小
+	{n} of {total} merged MRs had no reviewer but their author; {self} of them merged by their own author.	{total} 个已合并 MR 中有 {n} 个除作者外没有评审者；其中 {self} 个由作者本人合并。
+@plural	List the {n} MR →|List the {n} MRs →	列出这 {n} 个 MR →
+	{n} of {total} merged MRs undone by a later “Revert …” MR.	{total} 个已合并 MR 中有 {n} 个被之后的 “Revert …” MR 撤销。
+	median · P90 {p90}.	中位数 · P90 {p90}。
+	The mean ({mean}) is pulled up by the largest MRs.	平均值（{mean}）被最大的 MR 拉高。
+	median · P90 {p90}. Density: {density} per 100 lines (median).	中位数 · P90 {p90}。密度：每 100 行 {density} 条（中位数）。
+	Share of large MRs	大型 MR 占比
+	Merged MRs over {n} changed lines, period by period. Large MRs wait longer and draw fewer comments per line.	按时间段统计变更超过 {n} 行的已合并 MR。大型 MR 等待更久，每行获得的评论更少。
+	previous period · {percent}	上一时间段 · {percent}
+	{percent} over the window · {n} of {total}	整个时间段 {percent} · {total} 个中 {n} 个
+	How much each figure on these tabs can be trusted: what share of the sample carries the data it needs.	这些标签页上每个数字的可信程度：样本中有多少比例具备所需数据。
+	Ready time known	就绪时间已知
+	Type label coverage	类型标签覆盖率
+	Bot MRs left out	已排除的机器人 MR
+	Working-day calendar	工作日日历
+	Time to merge	合并耗时
+	Ready → merge, draft share	就绪 → 合并，草稿占比
+	By reviewer, unreviewed	按评审者、未评审
+	By type (Flow)	按类型（流程）
+	Every figure	所有数字
+	Every duration	所有时长
+	Signal	信号
+	Covered	已覆盖
+	Share	占比
+	Level	级别
+	Affects	影响
+	LOW	低
+	info	信息
+@plural	{n} bot MR left out|{n} bot MRs left out	已排除 {n} 个机器人 MR

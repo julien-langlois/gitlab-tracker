@@ -1,64 +1,31 @@
-//! The Quality tab, and how signals are named and graded.
+//! The Quality tab — the unreviewed and reverted merges, the typical diff
+//! and discussion, the share of large MRs, the review signals, the data's
+//! coverage — and how signals are named and graded.
 
 use super::*;
+use gitlab_tracker_stats::quality::LARGE_DIFF_LINES;
 
-pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
+/// Where a click on the Quality tab leads.
+pub(super) enum QualityPick {
+    /// The MR list narrowed to these MRs, under this label.
+    List(String, Vec<String>),
+    /// One MR.
+    Open(String),
+}
+
+/// The Quality tab. `place` is the public-holiday calendar the working days
+/// follow (`None`: calendar time).
+pub(super) fn quality(
+    ui: &mut Ui,
+    theme: &Theme,
+    report: &StatReport,
+    place: Option<&str>,
+) -> Option<QualityPick> {
     let a = &report.aggregated;
-    let t = &theme.tones;
-    let side_by_side = ui.available_width() > 760.0;
-    let confidence = |ui: &mut Ui| {
-        card(ui, theme, tl("Data confidence"), |ui| {
-            let ratio = |n: usize| (n as f32 / SAMPLE_TARGET as f32).min(1.0);
-            let sample = |n: usize| format!("{n} / {SAMPLE_TARGET}");
-            meter(
-                ui,
-                theme,
-                tl("Pipeline data coverage"),
-                &format!("{:.0}%", a.pipeline_data_coverage * 100.0),
-                a.pipeline_data_coverage as f32,
-                t.green.fg,
-            );
-            meter(
-                ui,
-                theme,
-                tl("Reviewer coverage"),
-                &format!("{:.0}%", a.reviewer_coverage * 100.0),
-                a.reviewer_coverage as f32,
-                t.green.fg,
-            );
-            meter(
-                ui,
-                theme,
-                tl("Milestone coverage"),
-                &format!("{:.0}%", a.milestone_coverage * 100.0),
-                a.milestone_coverage as f32,
-                t.green.fg,
-            );
-            let samples = ui.scope(|ui| {
-                meter(
-                    ui,
-                    theme,
-                    tl("Merged MRs with timing"),
-                    &sample(a.cycle_time_sample_size),
-                    ratio(a.cycle_time_sample_size),
-                    theme.palette.accent,
-                );
-                meter(
-                    ui,
-                    theme,
-                    tl("MRs with pipelines"),
-                    &sample(a.pipeline_sample_size),
-                    ratio(a.pipeline_sample_size),
-                    theme.palette.accent,
-                );
-            });
-            samples.response.tip(tl(
-                "Medians and correlations become reliable from about 30 MRs.",
-            ));
-        });
-    };
+    let mut pick = None;
+    tiles(ui, theme, report, &mut pick);
     let review = |ui: &mut Ui| {
-        card(ui, theme, tl("Review signals"), |ui| {
+        {
             let b = report.baseline.as_ref();
             // The lines of the figures that move with the work: the size of
             // the MRs and the share abandoned (pipelines: on the overview).
@@ -160,18 +127,21 @@ pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                     .spark(lines_of.abandoned),
                 ],
             );
-        });
+        }
     };
-    if side_by_side {
-        columns(
-            ui,
-            2,
-            |ui, i| if i == 0 { confidence(ui) } else { review(ui) },
-        );
-    } else {
-        confidence(ui);
-        review(ui);
-    }
+    even_row(
+        ui,
+        theme,
+        "quality_middle",
+        360.0,
+        vec![
+            (
+                tl("Share of large MRs"),
+                Box::new(|ui: &mut Ui| large_share(ui, theme, report)),
+            ),
+            (tl("Review signals"), Box::new(review)),
+        ],
+    );
     card(ui, theme, tl("MR size buckets"), |ui| {
         if a.size_buckets.is_empty() {
             ui.label(muted(theme, tl("Not enough data yet.")));
@@ -203,6 +173,440 @@ pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             theme,
             tl("Share of the sample · median time to merge"),
         ));
+    });
+    confidence(ui, theme, report, place);
+    pick
+}
+
+/// The four tiles: merged without review, reverted, diff size, comments.
+fn tiles(ui: &mut Ui, theme: &Theme, report: &StatReport, pick: &mut Option<QualityPick>) {
+    let a = &report.aggregated;
+    let q = &report.quality;
+    let share = |n: usize| {
+        (q.merged > 0)
+            .then(|| percent_short(n as f64 / q.merged as f64))
+            .unwrap_or_else(|| "—".into())
+    };
+    let lines = |v: Option<f64>| match v {
+        Some(v) => tf("{n} lines", &[("n", &format!("{v:.0}"))]),
+        None => "—".into(),
+    };
+    let unreviewed = q.unreviewed.len();
+    // Declared before the cards that borrow them.
+    let mut unreviewed_pick: Option<QualityPick> = None;
+    let mut reverted_pick: Option<QualityPick> = None;
+    let mut cards: Vec<EvenCard<'_>> = Vec::new();
+    cards.push((
+        "",
+        Box::new(|ui: &mut Ui| {
+            let color = if unreviewed > 0 {
+                theme.tones.orange.fg
+            } else {
+                theme.palette.text
+            };
+            tile_head(ui, theme, tl("Merged without review"), &share(unreviewed), color);
+            caption(
+                ui,
+                theme,
+                &tf(
+                    "{n} of {total} merged MRs had no reviewer but their author; {self} of them merged by their own author.",
+                    &[
+                        ("n", &unreviewed.to_string()),
+                        ("total", &q.merged.to_string()),
+                        ("self", &q.self_merged.to_string()),
+                    ],
+                ),
+            );
+            if unreviewed > 0 {
+                let text = tn(unreviewed as u64, "List the {n} MR →", "List the {n} MRs →");
+                if link(ui, theme, &text).clicked() {
+                    unreviewed_pick = Some(QualityPick::List(
+                        tl("Merged without review").to_string(),
+                        q.unreviewed.clone(),
+                    ));
+                }
+            }
+        }),
+    ));
+    cards.push((
+        "",
+        Box::new(|ui: &mut Ui| {
+            tile_head(
+                ui,
+                theme,
+                tl("Reverted"),
+                &share(q.reverted.len()),
+                theme.palette.text,
+            );
+            caption(
+                ui,
+                theme,
+                &tf(
+                    "{n} of {total} merged MRs undone by a later “Revert …” MR.",
+                    &[
+                        ("n", &q.reverted.len().to_string()),
+                        ("total", &q.merged.to_string()),
+                    ],
+                ),
+            );
+            for r in q.reverted.iter().take(2) {
+                let text = format!("!{} {} →", r.mr_id, r.title);
+                if link(ui, theme, &text).clicked() {
+                    reverted_pick = Some(QualityPick::Open(r.mr_id.clone()));
+                }
+            }
+        }),
+    ));
+    cards.push((
+        "",
+        Box::new(|ui: &mut Ui| {
+            tile_head(
+                ui,
+                theme,
+                tl("Diff size"),
+                &lines(a.diff_size_median),
+                theme.palette.text,
+            );
+            let mut text = tf("median · P90 {p90}.", &[("p90", &lines(a.diff_size_p90))]);
+            if a.diff_size_median
+                .is_some_and(|m| a.avg_diff_size > 1.3 * m)
+            {
+                text.push(' ');
+                text.push_str(&tf(
+                    "The mean ({mean}) is pulled up by the largest MRs.",
+                    &[("mean", &format!("{:.0}", a.avg_diff_size))],
+                ));
+            }
+            caption(ui, theme, &text);
+        }),
+    ));
+    cards.push((
+        "",
+        Box::new(|ui: &mut Ui| {
+            let per_mr = |v: Option<f64>| match v {
+                Some(v) => tf("{n} per MR", &[("n", &format!("{v:.0}"))]),
+                None => "—".into(),
+            };
+            tile_head(
+                ui,
+                theme,
+                tl("Comments"),
+                &per_mr(a.comments_median),
+                theme.palette.text,
+            );
+            let p90 = a.comments_p90.map_or("—".into(), |v| format!("{v:.0}"));
+            let density = a
+                .comment_density_median
+                .map_or("—".into(), |v| format!("{v:.1}"));
+            caption(
+                ui,
+                theme,
+                &tf(
+                    "median · P90 {p90}. Density: {density} per 100 lines (median).",
+                    &[("p90", &p90), ("density", &density)],
+                ),
+            );
+        }),
+    ));
+    if fit(ui, 190.0, 4) == 4 {
+        even_row(ui, theme, "quality_tiles", 190.0, cards);
+    } else {
+        let second = cards.split_off(2);
+        even_row(ui, theme, "quality_tiles_1", 190.0, cards);
+        even_row(ui, theme, "quality_tiles_2", 190.0, second);
+    }
+    if let Some(p) = unreviewed_pick.or(reverted_pick) {
+        *pick = Some(p);
+    }
+}
+
+/// "11%", "5.6%": a share with one decimal under 10%.
+fn percent_short(v: f64) -> String {
+    let p = v * 100.0;
+    if p < 10.0 && p.fract().abs() > 0.05 {
+        format!("{p:.1}%")
+    } else {
+        format!("{p:.0}%")
+    }
+}
+
+/// A tile's name, muted, over its value, large.
+fn tile_head(ui: &mut Ui, theme: &Theme, name: &str, value: &str, color: Color32) {
+    ui.spacing_mut().item_spacing.y = 8.0;
+    ui.label(
+        RichText::new(name)
+            .size(theme.text_size)
+            .color(theme.palette.text_muted),
+    );
+    ui.label(semibold(value, 24.0).color(color));
+}
+
+/// A small link in the accent colour, named for screen readers.
+fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
+    ui.add(
+        egui::Label::new(
+            RichText::new(text)
+                .size(theme.text_size - 1.0)
+                .color(theme.palette.accent),
+        )
+        .truncate()
+        .sense(Sense::click()),
+    )
+    .on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
+/// The share of merged MRs over the large-MR line, period by period, against
+/// the previous period's.
+fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
+    let a = &report.aggregated;
+    ui.spacing_mut().item_spacing.y = 8.0;
+    caption(
+        ui,
+        theme,
+        &tf(
+            "Merged MRs over {n} changed lines, period by period. Large MRs wait longer and draw fewer comments per line.",
+            &[("n", &LARGE_DIFF_LINES.to_string())],
+        ),
+    );
+    let Some(series) = report.series.as_ref().filter(|s| s.periods.len() >= 2) else {
+        ui.label(muted(theme, tl("Not enough data yet.")));
+        return;
+    };
+    let points: Vec<Option<f64>> = series.periods.iter().map(|p| p.large_share).collect();
+    let previous = report.baseline.as_ref().and_then(|b| b.large_share);
+    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 130.0), Sense::hover());
+    let most = points
+        .iter()
+        .flatten()
+        .copied()
+        .chain(previous)
+        .fold(0.0, f64::max)
+        .max(0.05);
+    let y_of = |v: f64| rect.bottom() - 10.0 - (v / (most * 1.4)) as f32 * (rect.height() - 20.0);
+    let x_of = |k: usize| rect.left() + rect.width() * k as f32 / (points.len() - 1) as f32;
+    let color = theme.tones.orange.fg;
+    let painter = ui.painter();
+    if let Some(previous) = previous {
+        let y = y_of(previous);
+        painter.extend(egui::Shape::dashed_line(
+            &[egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)],
+            egui::Stroke::new(1.0, theme.palette.text_muted),
+            4.0,
+            4.0,
+        ));
+        painter.text(
+            egui::pos2(rect.left() + 4.0, y - 4.0),
+            egui::Align2::LEFT_BOTTOM,
+            tf(
+                "previous period · {percent}",
+                &[("percent", &format!("{:.0}%", previous * 100.0))],
+            ),
+            egui::FontId::proportional(theme.text_size - 2.0),
+            theme.palette.text_muted,
+        );
+    }
+    let line: Vec<egui::Pos2> = points
+        .iter()
+        .enumerate()
+        .filter_map(|(k, v)| v.map(|v| egui::pos2(x_of(k), y_of(v))))
+        .collect();
+    if line.len() >= 2 {
+        painter.add(egui::Shape::line(
+            line.clone(),
+            egui::Stroke::new(2.0, color),
+        ));
+    }
+    if let Some(last) = line.last() {
+        painter.circle_filled(*last, 4.0, color);
+    }
+    ui.horizontal(|ui| {
+        let first = series.periods.first().map(|p| period_name(series.step, p));
+        let last = series.periods.last().map(|p| period_name(series.step, p));
+        if let (Some(first), Some(last)) = (first, last) {
+            ui.label(
+                RichText::new(format!("{first} → {last}"))
+                    .size(theme.text_size - 1.0)
+                    .color(theme.palette.text_muted),
+            );
+        }
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if let Some(share) = a.large_share {
+                ui.label(
+                    semibold(
+                        tf(
+                            "{percent} over the window · {n} of {total}",
+                            &[
+                                ("percent", &format!("{:.0}%", share * 100.0)),
+                                ("n", &a.large_count.to_string()),
+                                ("total", &a.merged_count.to_string()),
+                            ],
+                        ),
+                        theme.text_size - 1.0,
+                    )
+                    .color(color),
+                );
+            }
+        });
+    });
+}
+
+/// How much each figure can be trusted: what share of the sample carries
+/// the data it needs.
+fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&str>) {
+    let a = &report.aggregated;
+    let q = &report.quality;
+    card(ui, theme, tl("Data confidence"), |ui| {
+        ui.spacing_mut().item_spacing.y = 8.0;
+        caption(
+            ui,
+            theme,
+            tl("How much each figure on these tabs can be trusted: what share of the sample carries the data it needs."),
+        );
+        let of = |share: f64, total: usize| (share * total as f64).round() as usize;
+        let rows: Vec<(&str, Option<(usize, usize)>, String, &str)> = vec![
+            (
+                tl("Merged MRs with timing"),
+                Some((a.cycle_time_sample_size, a.merged_count)),
+                String::new(),
+                tl("Time to merge"),
+            ),
+            (
+                tl("Ready time known"),
+                Some((q.ready_known, q.merged)),
+                String::new(),
+                tl("Ready → merge, draft share"),
+            ),
+            (
+                tl("MRs with pipelines"),
+                Some((a.pipeline_sample_size, q.mrs)),
+                String::new(),
+                tl("Pipeline fail rate"),
+            ),
+            (
+                tl("Reviewer coverage"),
+                Some((of(a.reviewer_coverage, q.mrs), q.mrs)),
+                String::new(),
+                tl("By reviewer, unreviewed"),
+            ),
+            (
+                tl("Milestone coverage"),
+                Some((of(a.milestone_coverage, q.mrs), q.mrs)),
+                String::new(),
+                tl("By milestone"),
+            ),
+            (
+                tl("Type label coverage"),
+                Some((q.typed, q.mrs)),
+                String::new(),
+                tl("By type (Flow)"),
+            ),
+            (
+                tl("Bot MRs left out"),
+                None,
+                q.bots_left_out.to_string(),
+                tl("Every figure"),
+            ),
+            (
+                tl("Working-day calendar"),
+                None,
+                place.map_or_else(|| tl("Off").to_string(), str::to_uppercase),
+                tl("Every duration"),
+            ),
+        ];
+        let width = ui.available_width();
+        let cols = [0.38, 0.14, 0.12, 0.14, 0.22].map(|f| f * width);
+        let row = |ui: &mut Ui, cells: [(String, Color32, bool); 5], header: bool| {
+            let (rect, _) = ui.allocate_exact_size(
+                Vec2::new(width, if header { 30.0 } else { 34.0 }),
+                Sense::hover(),
+            );
+            let mut x = rect.left();
+            let size = if header {
+                theme.text_size - 1.0
+            } else {
+                theme.text_size
+            };
+            for (k, (text, color, right)) in cells.into_iter().enumerate() {
+                let pad = 10.0;
+                let (at, align) = if right {
+                    (
+                        egui::pos2(x + cols[k] - pad, rect.center().y),
+                        egui::Align2::RIGHT_CENTER,
+                    )
+                } else {
+                    (
+                        egui::pos2(x + pad, rect.center().y),
+                        egui::Align2::LEFT_CENTER,
+                    )
+                };
+                ui.painter()
+                    .text(at, align, text, egui::FontId::proportional(size), color);
+                x += cols[k];
+            }
+            rect
+        };
+        ui.spacing_mut().item_spacing.y = 0.0;
+        let muted_c = theme.palette.text_muted;
+        let header = row(
+            ui,
+            [
+                (tl("Signal").to_string(), muted_c, false),
+                (tl("Covered").to_string(), muted_c, true),
+                (tl("Share").to_string(), muted_c, true),
+                (tl("Level").to_string(), muted_c, false),
+                (tl("Affects").to_string(), muted_c, false),
+            ],
+            true,
+        );
+        ui.painter()
+            .hairline_h(header.x_range(), header.bottom(), theme.palette.border);
+        let count = rows.len();
+        for (i, (signal, covered, info, affects)) in rows.into_iter().enumerate() {
+            let text = theme.palette.text;
+            let cells = match covered {
+                Some((n, total)) => {
+                    let share = (total > 0).then(|| n as f64 / total as f64);
+                    let (level, color) = match share {
+                        Some(s) if s >= 0.9 => (tl("OK"), theme.tones.green.fg),
+                        Some(s) if s >= 0.6 => (tl("WARNING"), theme.tones.amber.fg),
+                        Some(_) => (tl("LOW"), theme.tones.red.fg),
+                        None => ("—", muted_c),
+                    };
+                    [
+                        (signal.to_string(), text, false),
+                        (format!("{n} / {total}"), text, true),
+                        (
+                            share.map_or("—".into(), |s| format!("{:.0}%", s * 100.0)),
+                            text,
+                            true,
+                        ),
+                        (level.to_string(), color, false),
+                        (affects.to_string(), muted_c, false),
+                    ]
+                }
+                None => [
+                    (signal.to_string(), text, false),
+                    (info, text, true),
+                    (String::new(), text, true),
+                    (tl("info").to_string(), muted_c, false),
+                    (affects.to_string(), muted_c, false),
+                ],
+            };
+            let rect = row(ui, cells, false);
+            if i + 1 < count {
+                ui.painter()
+                    .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
+            }
+        }
+        // A small sample makes every share above shaky.
+        if a.cycle_time_sample_size < SAMPLE_TARGET {
+            ui.add_space(8.0);
+            caption(
+                ui,
+                theme,
+                tl("Medians and correlations become reliable from about 30 MRs."),
+            );
+        }
     });
 }
 

@@ -293,7 +293,6 @@ clipboard	Copied	Copié
 	Time to merge by milestone	Délai de fusion par jalon
 	Merged MRs by milestone	MR fusionnées par jalon
 	Data confidence	Fiabilité des données
-	Pipeline data coverage	Couverture des pipelines
 	Reviewer coverage	Couverture des relecteurs
 	Milestone coverage	Couverture des jalons
 	Merged MRs with timing	MR fusionnées avec durée
@@ -3100,3 +3099,35 @@ rail	Shortcuts	Raccourcis
 	too few · n {n}	trop peu · n {n}
 	{median} · n {n}	{median} · n {n}
 	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · médiane {median} · P75 {p75} · {n} MR
+	Merged without review	Fusionnées sans relecture
+	Reverted	Annulées
+	Diff size	Taille du diff
+	{n} of {total} merged MRs had no reviewer but their author; {self} of them merged by their own author.	{n} des {total} MR fusionnées n'avaient pas d'autre relecteur que leur auteur ; {self} d'entre elles fusionnées par leur propre auteur.
+@plural	List the {n} MR →|List the {n} MRs →	Lister la {n} MR →|Lister les {n} MR →
+	{n} of {total} merged MRs undone by a later “Revert …” MR.	{n} des {total} MR fusionnées annulées par une MR « Revert … » ultérieure.
+	median · P90 {p90}.	médiane · P90 {p90}.
+	The mean ({mean}) is pulled up by the largest MRs.	La moyenne ({mean}) est tirée vers le haut par les plus grosses MR.
+	median · P90 {p90}. Density: {density} per 100 lines (median).	médiane · P90 {p90}. Densité : {density} pour 100 lignes (médiane).
+	Share of large MRs	Part des grosses MR
+	Merged MRs over {n} changed lines, period by period. Large MRs wait longer and draw fewer comments per line.	MR fusionnées de plus de {n} lignes modifiées, période par période. Les grosses MR attendent plus longtemps et reçoivent moins de commentaires par ligne.
+	previous period · {percent}	période précédente · {percent}
+	{percent} over the window · {n} of {total}	{percent} sur la période · {n} sur {total}
+	How much each figure on these tabs can be trusted: what share of the sample carries the data it needs.	À quel point chaque chiffre de ces onglets est fiable : quelle part de l'échantillon porte les données dont il a besoin.
+	Ready time known	Passage en prête connu
+	Type label coverage	Couverture des labels de type
+	Bot MRs left out	MR de bots écartées
+	Working-day calendar	Calendrier des jours ouvrés
+	Time to merge	Temps de fusion
+	Ready → merge, draft share	Prête → fusion, part en brouillon
+	By reviewer, unreviewed	Par relecteur, sans relecture
+	By type (Flow)	Par type (Flux)
+	Every figure	Tous les chiffres
+	Every duration	Toutes les durées
+	Signal	Signal
+	Covered	Couvertes
+	Share	Part
+	Level	Niveau
+	Affects	Concerne
+	LOW	FAIBLE
+	info	info
+@plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot écartée|{n} MR de bots écartées

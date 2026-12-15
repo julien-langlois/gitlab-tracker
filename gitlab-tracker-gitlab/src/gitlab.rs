@@ -164,15 +164,7 @@ pub async fn current_username(base_url: &str, token: &str) -> Option<String> {
     res.json::<User>().await.ok().map(|u| u.username)
 }
 
-/// Whether a person's display string or login looks like a bot account
-/// (Renovate, Dependabot, a project or group access token, a `*-bot`): its
-/// notes are not a review.
-pub fn is_bot(display: &str) -> bool {
-    let lower = display.to_lowercase();
-    ["bot", "renovate", "dependabot", "gitlab-ci", "project_"]
-        .iter()
-        .any(|word| lower.contains(word))
-}
+pub use gitlab_tracker_core::domain::is_bot;
 
 #[cfg(test)]
 pub mod tests;

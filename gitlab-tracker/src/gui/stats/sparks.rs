@@ -302,6 +302,7 @@ mod tests {
             draft_median_hours: None,
             closed: 1,
             avg_diff_size: Some(40.0),
+            large_share: None,
         }
     }
 

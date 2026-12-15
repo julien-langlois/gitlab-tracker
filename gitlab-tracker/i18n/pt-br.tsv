@@ -293,7 +293,6 @@ clipboard	Copied	Copiado
 	Time to merge by milestone	Tempo até mesclar por marco
 	Merged MRs by milestone	MRs mescladas por marco
 	Data confidence	Confiabilidade dos dados
-	Pipeline data coverage	Cobertura de dados de pipeline
 	Reviewer coverage	Cobertura de revisores
 	Milestone coverage	Cobertura de marcos
 	Merged MRs with timing	MRs mescladas com tempos
@@ -3100,3 +3099,35 @@ rail	Shortcuts	Atalhos
 	too few · n {n}	poucas · n {n}
 	{median} · n {n}	{median} · n {n}
 	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · mediana {median} · P75 {p75} · {n} MRs
+	Merged without review	Com merge sem revisão
+	Reverted	Revertidas
+	Diff size	Tamanho do diff
+	{n} of {total} merged MRs had no reviewer but their author; {self} of them merged by their own author.	{n} de {total} MRs com merge não tinham revisor além do autor; {self} delas com merge feito pelo próprio autor.
+@plural	List the {n} MR →|List the {n} MRs →	Listar a {n} MR →|Listar as {n} MRs →
+	{n} of {total} merged MRs undone by a later “Revert …” MR.	{n} de {total} MRs com merge desfeitas por uma MR “Revert …” posterior.
+	median · P90 {p90}.	mediana · P90 {p90}.
+	The mean ({mean}) is pulled up by the largest MRs.	A média ({mean}) é puxada para cima pelas maiores MRs.
+	median · P90 {p90}. Density: {density} per 100 lines (median).	mediana · P90 {p90}. Densidade: {density} por 100 linhas (mediana).
+	Share of large MRs	Parcela de MRs grandes
+	Merged MRs over {n} changed lines, period by period. Large MRs wait longer and draw fewer comments per line.	MRs com merge com mais de {n} linhas alteradas, período a período. MRs grandes esperam mais e recebem menos comentários por linha.
+	previous period · {percent}	período anterior · {percent}
+	{percent} over the window · {n} of {total}	{percent} no período · {n} de {total}
+	How much each figure on these tabs can be trusted: what share of the sample carries the data it needs.	Quanto se pode confiar em cada número destas abas: que parcela da amostra tem os dados de que ele precisa.
+	Ready time known	Momento de pronta conhecido
+	Type label coverage	Cobertura de rótulos de tipo
+	Bot MRs left out	MRs de bots excluídas
+	Working-day calendar	Calendário de dias úteis
+	Time to merge	Tempo até o merge
+	Ready → merge, draft share	Pronta → merge, parcela em rascunho
+	By reviewer, unreviewed	Por revisor, sem revisão
+	By type (Flow)	Por tipo (Fluxo)
+	Every figure	Todos os números
+	Every duration	Todas as durações
+	Signal	Sinal
+	Covered	Cobertas
+	Share	Parcela
+	Level	Nível
+	Affects	Afeta
+	LOW	BAIXA
+	info	info
+@plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot excluída|{n} MRs de bots excluídas

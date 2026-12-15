@@ -69,6 +69,11 @@ pub struct StatReport {
     /// How many MRs sat in draft, up for review and merged, day by day.
     #[serde(default)]
     pub cumulative: Vec<crate::FlowPoint>,
+
+    /// The unreviewed and reverted merges, the coverage of the data, the
+    /// bots left out.
+    #[serde(default)]
+    pub quality: crate::Quality,
 }
 
 impl StatReport {
@@ -76,7 +81,10 @@ impl StatReport {
     pub async fn load(db: &SqliteStatsDb, filter: &QueryFilter) -> Result<Self, StatsError> {
         // The current window is loaded once and shared by the aggregation and the
         // correlations; only the baseline needs its own query.
-        let snapshots = db.query(&build_snapshot_query(filter)).await?;
+        // The bots' MRs (Renovate, Dependabot…) are not the team's work: left
+        // out of every figure, and counted.
+        let (snapshots, bots) =
+            crate::quality::without_bots(db.query(&build_snapshot_query(filter)).await?);
         let metrics = snapshots
             .iter()
             .map(|s| PerMrMetrics::with_calendar(s, filter.calendar.as_ref()))
@@ -116,6 +124,7 @@ impl StatReport {
             by_type: crate::flow::by_type(&snapshots, &metrics),
             by_target: crate::flow::by_target(&snapshots, &metrics),
             cumulative: crate::flow::cumulative(&snapshots, filter, Utc::now()),
+            quality: crate::quality::quality(&snapshots, bots),
             ..Self::build_with_baseline(aggregated, baseline.as_ref(), &latest_metrics, filter)
         })
     }
@@ -144,6 +153,7 @@ impl StatReport {
             by_type: Vec::new(),
             by_target: Vec::new(),
             cumulative: Vec::new(),
+            quality: crate::Quality::default(),
         }
     }
 }

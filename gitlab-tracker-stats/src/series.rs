@@ -83,6 +83,10 @@ pub struct StatPeriod {
     /// it; `None` when none was.
     #[serde(default)]
     pub avg_diff_size: Option<f64>,
+    /// Share of its merges over [`crate::quality::LARGE_DIFF_LINES`] changed
+    /// lines; `None` without a merge.
+    #[serde(default)]
+    pub large_share: Option<f64>,
 }
 
 impl StatPeriod {
@@ -365,6 +369,13 @@ pub fn series(
                     .count(),
                 draft_median_hours: percentile(&drafts, 50.0),
                 closed: closed.len(),
+                large_share: (!within.is_empty()).then(|| {
+                    within
+                        .iter()
+                        .filter(|m| m.diff_size > crate::quality::LARGE_DIFF_LINES)
+                        .count() as f64
+                        / within.len() as f64
+                }),
                 avg_diff_size: (finished > 0).then(|| {
                     within
                         .iter()

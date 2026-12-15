@@ -32,6 +32,7 @@ pub mod flow;
 pub mod metrics;
 pub mod poisson;
 pub mod promotion;
+pub mod quality;
 pub mod report;
 pub mod series;
 pub mod settings;
@@ -50,6 +51,7 @@ pub use poisson::{
     AnomalySeverity, AnomalySignal, PoissonInsights, QueueInsight, QueueStatus, ThroughputForecast,
 };
 pub use promotion::{ArrivalKind, BranchArrival, PromotionLeadTime};
+pub use quality::{Quality, Reverted};
 pub use report::StatReport;
 pub use series::{BranchSeries, SeriesStep, StatPeriod, StatSeries};
 pub use snapshot::{MrStatsSnapshot, SnapshotTrigger};

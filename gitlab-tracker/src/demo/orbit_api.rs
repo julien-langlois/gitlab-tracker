@@ -593,6 +593,49 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
             .shipped(&[&THOMAS, &ALEX], d(14, 9, 0), d(13, 11, 0), d(12, 15, 0), d(12, 15, 30),
                 ("`Shipment.eta` can be null before pickup: mark it `nullable`.", "Done, and `scans[].depot` too."),
                 Some("docs(api): Nullable ETA and depot")),
+        // Merged by its author with nobody asked to review: the Quality tab's
+        // "merged without review".
+        MrSpec::new("readme-setup", "docs: Fix the local setup steps in the README", &NADIA)
+            .branch("docs/readme-setup", "main")
+            .labels(&["documentation"])
+            .about("`make db` was renamed `make db-up` two releases ago.")
+            .file(patch("README.md", &[(31, r#"
+-    make db
++    make db-up
+"#)]))
+            .at(d(10, 15, 0), Open)
+            .at(d(10, 15, 1), Push(leak_one("docs: Fix the local setup steps in the README"), Ci::Pass))
+            .at(d(10, 15, 20), Merge(&NADIA))
+            .status(S::NotOpen),
+        // Merged, then undone two days later: the Quality tab's "reverted".
+        MrSpec::new("zone-cache", "perf(quotes): Keep the carrier zones in memory", &SARAH)
+            .branch("perf/zone-cache", "main")
+            .labels(&["performance"])
+            .about("Every quote read the zones from the database: they change twice a year.")
+            .file(patch("src/pricing/zones.rs", &[(12, r#"
+-pub async fn zone_of(db: &Db, postcode: &str) -> Result<Zone> {
+-    sqlx::query_as("SELECT * FROM zones WHERE $1 LIKE prefix || '%'").bind(postcode).fetch_one(db).await
++static ZONES: OnceLock<Vec<Zone>> = OnceLock::new();
++
++pub async fn zone_of(db: &Db, postcode: &str) -> Result<Zone> {
++    let zones = ZONES.get_or_init(|| load_zones(db));
++    zones.iter().find(|z| postcode.starts_with(&z.prefix)).cloned().ok_or(Error::NoZone)
+"#)]))
+            .shipped(&[&MARINA], d(13, 10, 0), d(12, 11, 0), d(12, 14, 0), d(12, 14, 30),
+                ("Who reloads it when the zones change?", "A restart: they change twice a year."),
+                None),
+        MrSpec::new("revert-zone-cache", "Revert \"perf(quotes): Keep the carrier zones in memory\"", &SARAH)
+            .branch("revert-zone-cache", "main")
+            .labels(&["revert"])
+            .about("The Corsica zones changed this morning and every instance kept the old ones.\n\nThis reverts the zone cache.")
+            .file(patch("src/pricing/zones.rs", &[(12, r#"
+-static ZONES: OnceLock<Vec<Zone>> = OnceLock::new();
++pub async fn zone_of(db: &Db, postcode: &str) -> Result<Zone> {
++    sqlx::query_as("SELECT * FROM zones WHERE $1 LIKE prefix || '%'").bind(postcode).fetch_one(db).await
+"#)]))
+            .shipped(&[&THOMAS], d(10, 9, 0), d(10, 9, 30), d(10, 9, 40), d(10, 10, 0),
+                ("Approving: the zones must be read from the database.", "Thanks."),
+                None),
         MrSpec::new("v2-snapshots", "test(api): Snapshot the v2 responses", &SARAH)
             .branch("test/v2-snapshots", "main")
             .milestone("v2.4.0")

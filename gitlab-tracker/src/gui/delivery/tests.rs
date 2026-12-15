@@ -239,13 +239,22 @@ async fn the_demo_lists_its_revert_and_hotfixes() {
     let app = crate::demo::demo_app(crate::config::AppConfig::default()).await;
     let overview = crate::demo::demo_project_overview(&app);
     let d = analyze(&app, Some(&overview), Utc::now(), 90);
-    let revert = d
+    let reverts: Vec<_> = d
         .undos
         .iter()
-        .find(|u| u.kind == UndoKind::Revert)
-        .expect("the demo has a revert");
-    let (_, title, _) = revert.undoes.as_ref().expect("it finds what it undoes");
-    assert!(title.contains("LRU eviction"), "{title}");
+        .filter(|u| u.kind == UndoKind::Revert)
+        .collect();
+    assert!(!reverts.is_empty(), "the demo has reverts");
+    // Each finds what it undoes; one undoes the LRU cache, after its release.
+    assert!(reverts.iter().all(|r| r.undoes.is_some()));
+    let revert = reverts
+        .iter()
+        .find(|r| {
+            r.undoes
+                .as_ref()
+                .is_some_and(|(_, t, _)| t.contains("LRU eviction"))
+        })
+        .expect("the revert of the LRU cache");
     assert!(revert.after.is_some());
     assert!(d.undos.iter().any(|u| u.kind == UndoKind::Hotfix));
     // What the change failure rate counts is in the list.

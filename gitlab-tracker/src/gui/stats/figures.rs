@@ -20,7 +20,7 @@ pub(super) fn columns(ui: &mut Ui, count: usize, mut cell: impl FnMut(&mut Ui, u
 /// A card drawn by [`even_row`]: its title and what it holds.
 pub(super) type EvenCard<'a> = (&'a str, Box<dyn FnOnce(&mut Ui) + 'a>);
 
-/// Cards side by side, each as tall as the tallest of the row (as a grid
+/// Cards side by side (a card with an empty title draws its own head), each as tall as the tallest of the row (as a grid
 /// stretches its cells): the height the tallest took on the last frame is
 /// given to all of them. Stacked one under the other when they would be
 /// narrower than `min` points each.
@@ -28,7 +28,14 @@ pub(super) fn even_row(ui: &mut Ui, theme: &Theme, id: &str, min: f32, cards: Ve
     let count = cards.len().max(1);
     if fit(ui, min, count) < count {
         for (title, body) in cards {
-            card(ui, theme, title, body);
+            if title.is_empty() {
+                crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.vertical(body);
+                });
+            } else {
+                card(ui, theme, title, body);
+            }
         }
         return;
     }
@@ -45,13 +52,15 @@ pub(super) fn even_row(ui: &mut Ui, theme: &Theme, id: &str, min: f32, cards: Ve
             ui.set_min_height(target);
             let natural = ui
                 .vertical(|ui| {
-                    let kit = bevel_widgets::kit::Kit::for_ui(ui);
-                    ui.label(
-                        RichText::new(title)
-                            .font(kit.strong_font(0.0))
-                            .color(kit.text),
-                    );
-                    ui.add_space(8.0);
+                    if !title.is_empty() {
+                        let kit = bevel_widgets::kit::Kit::for_ui(ui);
+                        ui.label(
+                            RichText::new(title)
+                                .font(kit.strong_font(0.0))
+                                .color(kit.text),
+                        );
+                        ui.add_space(8.0);
+                    }
                     body(ui);
                 })
                 .response

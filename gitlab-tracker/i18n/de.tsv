@@ -293,7 +293,6 @@ clipboard	Copied	Kopiert
 	Time to merge by milestone	Zeit bis zum Merge nach Meilenstein
 	Merged MRs by milestone	Gemergte MRs nach Meilenstein
 	Data confidence	Datenqualität
-	Pipeline data coverage	Abdeckung Pipeline-Daten
 	Reviewer coverage	Abdeckung Reviewer
 	Milestone coverage	Abdeckung Meilensteine
 	Merged MRs with timing	Gemergte MRs mit Zeitangaben
@@ -3100,3 +3099,35 @@ rail	Shortcuts	Tastenkürzel
 	too few · n {n}	zu wenige · n {n}
 	{median} · n {n}	{median} · n {n}
 	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · Median {median} · P75 {p75} · {n} MRs
+	Merged without review	Ohne Prüfung gemergt
+	Reverted	Zurückgenommen
+	Diff size	Diff-Größe
+	{n} of {total} merged MRs had no reviewer but their author; {self} of them merged by their own author.	{n} von {total} gemergten MRs hatten keinen Prüfer außer ihrem Autor; {self} davon vom eigenen Autor gemergt.
+@plural	List the {n} MR →|List the {n} MRs →	Den {n} MR anzeigen →|Die {n} MRs anzeigen →
+	{n} of {total} merged MRs undone by a later “Revert …” MR.	{n} von {total} gemergten MRs durch einen späteren „Revert …“-MR zurückgenommen.
+	median · P90 {p90}.	Median · P90 {p90}.
+	The mean ({mean}) is pulled up by the largest MRs.	Der Mittelwert ({mean}) wird von den größten MRs nach oben gezogen.
+	median · P90 {p90}. Density: {density} per 100 lines (median).	Median · P90 {p90}. Dichte: {density} pro 100 Zeilen (Median).
+	Share of large MRs	Anteil großer MRs
+	Merged MRs over {n} changed lines, period by period. Large MRs wait longer and draw fewer comments per line.	Gemergte MRs mit über {n} geänderten Zeilen, Zeitraum für Zeitraum. Große MRs warten länger und bekommen weniger Kommentare pro Zeile.
+	previous period · {percent}	vorheriger Zeitraum · {percent}
+	{percent} over the window · {n} of {total}	{percent} im Zeitraum · {n} von {total}
+	How much each figure on these tabs can be trusted: what share of the sample carries the data it needs.	Wie sehr man jeder Zahl auf diesen Tabs trauen kann: welcher Anteil der Stichprobe die nötigen Daten trägt.
+	Ready time known	Bereit-Zeitpunkt bekannt
+	Type label coverage	Abdeckung durch Typ-Labels
+	Bot MRs left out	Ausgelassene Bot-MRs
+	Working-day calendar	Arbeitstagekalender
+	Time to merge	Zeit bis zum Merge
+	Ready → merge, draft share	Bereit → Merge, Entwurfsanteil
+	By reviewer, unreviewed	Nach Prüfer, ohne Prüfung
+	By type (Flow)	Nach Typ (Fluss)
+	Every figure	Jede Zahl
+	Every duration	Jede Dauer
+	Signal	Signal
+	Covered	Abgedeckt
+	Share	Anteil
+	Level	Stufe
+	Affects	Betrifft
+	LOW	NIEDRIG
+	info	Info
+@plural	{n} bot MR left out|{n} bot MRs left out	{n} Bot-MR ausgelassen|{n} Bot-MRs ausgelassen

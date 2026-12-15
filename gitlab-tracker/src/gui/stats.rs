@@ -302,6 +302,15 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
                 detail.push_str(" · ");
                 detail.push_str(tl("durations in working days"));
             }
+            let bots = report.quality.bots_left_out;
+            if bots > 0 {
+                detail.push_str(" · ");
+                detail.push_str(&tn(
+                    bots as u64,
+                    "{n} bot MR left out",
+                    "{n} bot MRs left out",
+                ));
+            }
             detail
         }
         None => view.window.label().to_string(),
@@ -353,6 +362,7 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
     let live = Live::of(&g.app);
     let mut pick = None;
     let mut opened = None;
+    let mut quality_pick = None;
     let scroll = egui::ScrollArea::vertical().auto_shrink(false);
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_STATS=flow,scroll=900`
     // opens the tab scrolled down, to capture its lower cards.
@@ -379,7 +389,11 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
                 let open = open_mrs(&g.app, report.calendar.as_ref(), chrono::Utc::now());
                 opened = flow(ui, &theme, &report, &open);
             }
-            StatsTab::Quality => quality(ui, &theme, &report),
+            StatsTab::Quality => {
+                let place = &g.app.config.public_holidays;
+                let place = (report.working_days && !place.is_empty()).then_some(place.as_str());
+                quality_pick = quality(ui, &theme, &report, place);
+            }
             StatsTab::Forecasts => forecasts(ui, &theme, &report),
             StatsTab::Correlations => correlations(ui, &theme, &report),
         }
@@ -402,6 +416,11 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
     }
     if let Some(id) = opened {
         g.open_mr(&id);
+    }
+    match quality_pick {
+        Some(QualityPick::List(label, ids)) => g.focus_on_ids(label, ids),
+        Some(QualityPick::Open(id)) => g.open_mr(&id),
+        None => {}
     }
 }
 
