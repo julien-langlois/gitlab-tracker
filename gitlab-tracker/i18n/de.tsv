@@ -3078,3 +3078,25 @@ rail	Shortcuts	Tastenkürzel
 	No change in the backlog	Rückstand unverändert
 @plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR im Rückstand|+{n} MRs im Rückstand
 @plural	−{n} MR in the backlog|−{n} MRs in the backlog	−{n} MR im Rückstand|−{n} MRs im Rückstand
+	Aging of the open MRs	Alter der offenen MRs
+	Each dot is an open MR, by its stage and its age. The lines are how long the merged MRs of the window took: an MR above P85 is already slower than 85% of them. Click a dot to open the MR.	Jeder Punkt ist ein offener MR, nach Phase und Alter. Die Linien zeigen, wie lange die gemergten MRs des Zeitraums brauchten: Ein MR über P85 ist schon langsamer als 85 % von ihnen. Klick auf einen Punkt öffnet den MR.
+	Up for review	Zur Prüfung bereit
+	!{id} · {title} · open for {age}	!{id} · {title} · offen seit {age}
+	● {n} past P85	● {n} über P85
+	● {n} past P95	● {n} über P95
+	The oldest is still a draft.	Der älteste ist noch ein Entwurf.
+	The oldest waits in review, not in draft.	Der älteste wartet in der Prüfung, nicht als Entwurf.
+	Cumulative flow	Kumulativer Fluss
+	How many MRs sit in each stage, day by day. A band that widens is a stage that piles up; parallel bands are a steady flow. Rebuilt from the opened, ready and merged dates already recorded.	Wie viele MRs in jeder Phase stehen, Tag für Tag. Ein Band, das breiter wird, ist eine Phase, die sich staut; parallele Bänder sind ein gleichmäßiger Fluss. Aus den bereits erfassten Daten (eröffnet, bereit, gemergt) rekonstruiert.
+	{date} · {draft} in draft, {review} up for review, {merged} merged	{date} · {draft} als Entwurf, {review} zur Prüfung bereit, {merged} gemergt
+	· Up for review doubled since {date} ({from} → {to}).	· Zur Prüfung bereit hat sich seit {date} verdoppelt ({from} → {to}).
+	· Up for review halved since {date} ({from} → {to}).	· Zur Prüfung bereit hat sich seit {date} halbiert ({from} → {to}).
+	· Up for review: {from} on {date}, {to} now.	· Zur Prüfung bereit: {from} am {date}, jetzt {to}.
+	Time to merge by type	Zeit bis zum Merge nach Typ
+	Time to merge by target branch	Zeit bis zum Merge nach Zielbranch
+	From the type labels (bug, feature, chore…), else the title's prefix (fix:, feat:…). Bar = middle half (P25–P75), dot = median.	Aus den Typ-Labels (bug, feature, chore…), sonst aus dem Titelpräfix (fix:, feat:…). Balken = mittlere Hälfte (P25–P75), Punkt = Median.
+	Same reading, by the branch the MR goes into.	Gleiche Lesart, nach dem Branch, in den der MR geht.
+	no type	ohne Typ
+	too few · n {n}	zu wenige · n {n}
+	{median} · n {n}	{median} · n {n}
+	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · Median {median} · P75 {p75} · {n} MRs

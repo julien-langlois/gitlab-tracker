@@ -1,8 +1,166 @@
-//! The Flow tab: lead time from merge to each branch, time to merge by author, reviewer and milestone.
+//! The Flow tab: the aging of the open MRs, the cumulative flow, time to
+//! merge by type, target branch, author, reviewer and milestone, lead time
+//! from merge to each branch.
 
 use super::*;
+use gitlab_tracker_stats::Spread;
 
-pub(super) fn flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
+/// The Flow tab; returns the open MR whose dot was clicked.
+pub(super) fn flow(
+    ui: &mut Ui,
+    theme: &Theme,
+    report: &StatReport,
+    open: &[Open],
+) -> Option<String> {
+    let picked = aging(ui, theme, report, open);
+    cumulative_flow(ui, theme, &report.cumulative);
+    even_row(
+        ui,
+        theme,
+        "spreads",
+        360.0,
+        vec![
+            (
+                tl("Time to merge by type"),
+                Box::new(|ui: &mut Ui| {
+                    spreads(
+                        ui,
+                        theme,
+                        tl("From the type labels (bug, feature, chore…), else the title's prefix (fix:, feat:…). Bar = middle half (P25–P75), dot = median."),
+                        &report.by_type,
+                    )
+                }),
+            ),
+            (
+                tl("Time to merge by target branch"),
+                Box::new(|ui: &mut Ui| {
+                    spreads(
+                        ui,
+                        theme,
+                        tl("Same reading, by the branch the MR goes into."),
+                        &report.by_target,
+                    )
+                }),
+            ),
+        ],
+    );
+    existing(ui, theme, report);
+    promotions(ui, theme, report);
+    picked
+}
+
+/// The most groups a spread card shows.
+const MAX_ROWS: usize = 6;
+
+/// Groups' time to merge, one row each: the name, the middle half and the
+/// median on a shared scale, the median and the count.
+fn spreads(ui: &mut Ui, theme: &Theme, about: &str, rows: &[Spread]) {
+    ui.spacing_mut().item_spacing.y = 8.0;
+    caption(ui, theme, about);
+    if rows.is_empty() {
+        ui.label(muted(theme, tl("Not enough data yet.")));
+        return;
+    }
+    let top = nice_days(
+        rows.iter()
+            .take(MAX_ROWS)
+            .map(|s| {
+                if s.count < gitlab_tracker_stats::spread::MIN_INTERVAL_SAMPLE {
+                    s.median
+                } else {
+                    s.p75
+                }
+            })
+            .fold(0.0, f64::max)
+            / 24.0,
+    );
+    const NAME: f32 = 90.0;
+    const VALUE: f32 = 92.0;
+    const GUTTER: f32 = 12.0;
+    let track = (ui.available_width() - NAME - VALUE - 2.0 * GUTTER).max(60.0);
+    ui.add_space(6.0);
+    ui.spacing_mut().item_spacing.y = 10.0;
+    // The six biggest groups: the others have too few MRs to read.
+    for s in rows.iter().take(MAX_ROWS) {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = GUTTER;
+            let name = if s.key.is_empty() {
+                tl("no type")
+            } else {
+                s.key.as_str()
+            };
+            ui.allocate_ui_with_layout(
+                Vec2::new(NAME, 16.0),
+                Layout::left_to_right(Align::Center),
+                |ui| {
+                    ui.set_min_width(NAME);
+                    ui.add(egui::Label::new(RichText::new(name).size(theme.text_size)).truncate());
+                },
+            );
+            let few = s.count < gitlab_tracker_stats::spread::MIN_INTERVAL_SAMPLE;
+            let response = spread_bar(ui, theme, track, top, s);
+            let value = if few {
+                tf("too few · n {n}", &[("n", &s.count.to_string())])
+            } else {
+                tf(
+                    "{median} · n {n}",
+                    &[
+                        ("median", &hours(Some(s.median))),
+                        ("n", &s.count.to_string()),
+                    ],
+                )
+            };
+            response.tip(tf(
+                "{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs",
+                &[
+                    ("name", name),
+                    ("p25", &hours(Some(s.p25))),
+                    ("median", &hours(Some(s.median))),
+                    ("p75", &hours(Some(s.p75))),
+                    ("n", &s.count.to_string()),
+                ],
+            ));
+            ui.allocate_ui_with_layout(
+                Vec2::new(VALUE, 16.0),
+                Layout::right_to_left(Align::Center),
+                |ui| {
+                    ui.set_min_width(VALUE);
+                    ui.label(
+                        RichText::new(value)
+                            .size(theme.text_size)
+                            .color(theme.palette.text_muted),
+                    );
+                },
+            );
+        });
+    }
+    // The scale under the tracks.
+    ui.spacing_mut().item_spacing.y = 6.0;
+    let (band, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 14.0), Sense::hover());
+    let left = band.left() + NAME + GUTTER;
+    let font = egui::FontId::proportional(theme.text_size - 2.0);
+    for (k, align) in [
+        (0.0, egui::Align2::LEFT_CENTER),
+        (0.5, egui::Align2::CENTER_CENTER),
+        (1.0, egui::Align2::RIGHT_CENTER),
+    ] {
+        let text = if k == 0.0 {
+            "0".to_string()
+        } else {
+            days(top * k as f64, 0)
+        };
+        ui.painter().text(
+            egui::pos2(left + track * k, band.center().y),
+            align,
+            text,
+            font.clone(),
+            theme.palette.text_muted,
+        );
+    }
+}
+
+/// Lead time from merge to each tracked branch.
+fn promotions(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     card(ui, theme, tl("Lead time from merge to branch"), |ui| {
         if report.promotions.is_empty() {
             ui.label(muted(
@@ -91,6 +249,10 @@ pub(super) fn flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             }
         }
     });
+}
+
+/// Time to merge by author, reviewer and milestone; merged MRs by milestone.
+fn existing(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     let a = &report.aggregated;
     let per_row = fit(ui, 300.0, 3);
     let lists = [

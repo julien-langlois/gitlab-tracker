@@ -3078,3 +3078,25 @@ rail	Shortcuts	Atajos
 	No change in the backlog	Sin cambios en el backlog
 @plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR en el backlog|+{n} MR en el backlog
 @plural	−{n} MR in the backlog|−{n} MRs in the backlog	−{n} MR en el backlog|−{n} MR en el backlog
+	Aging of the open MRs	Antigüedad de las MR abiertas
+	Each dot is an open MR, by its stage and its age. The lines are how long the merged MRs of the window took: an MR above P85 is already slower than 85% of them. Click a dot to open the MR.	Cada punto es una MR abierta, según su etapa y su antigüedad. Las líneas muestran cuánto tardaron las MR fusionadas del periodo: una MR por encima de P85 ya es más lenta que el 85 % de ellas. Haz clic en un punto para abrir la MR.
+	Up for review	Lista para revisión
+	!{id} · {title} · open for {age}	!{id} · {title} · abierta desde hace {age}
+	● {n} past P85	● {n} por encima de P85
+	● {n} past P95	● {n} por encima de P95
+	The oldest is still a draft.	La más antigua sigue en borrador.
+	The oldest waits in review, not in draft.	La más antigua espera en revisión, no en borrador.
+	Cumulative flow	Flujo acumulado
+	How many MRs sit in each stage, day by day. A band that widens is a stage that piles up; parallel bands are a steady flow. Rebuilt from the opened, ready and merged dates already recorded.	Cuántas MR hay en cada etapa, día a día. Una banda que se ensancha es una etapa que se acumula; bandas paralelas son un flujo estable. Reconstruido a partir de las fechas de apertura, de lista y de fusión ya registradas.
+	{date} · {draft} in draft, {review} up for review, {merged} merged	{date} · {draft} en borrador, {review} listas para revisión, {merged} fusionadas
+	· Up for review doubled since {date} ({from} → {to}).	· Listas para revisión se duplicaron desde el {date} ({from} → {to}).
+	· Up for review halved since {date} ({from} → {to}).	· Listas para revisión se redujeron a la mitad desde el {date} ({from} → {to}).
+	· Up for review: {from} on {date}, {to} now.	· Listas para revisión: {from} el {date}, {to} ahora.
+	Time to merge by type	Tiempo hasta la fusión por tipo
+	Time to merge by target branch	Tiempo hasta la fusión por rama de destino
+	From the type labels (bug, feature, chore…), else the title's prefix (fix:, feat:…). Bar = middle half (P25–P75), dot = median.	A partir de las etiquetas de tipo (bug, feature, chore…), si no, del prefijo del título (fix:, feat:…). Barra = mitad central (P25–P75), punto = mediana.
+	Same reading, by the branch the MR goes into.	Misma lectura, por la rama a la que va la MR.
+	no type	sin tipo
+	too few · n {n}	muy pocas · n {n}
+	{median} · n {n}	{median} · n {n}
+	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · mediana {median} · P75 {p75} · {n} MR

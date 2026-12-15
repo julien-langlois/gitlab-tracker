@@ -16,6 +16,7 @@ use crate::actions::Action;
 use crate::app::{StatsTab, StatsWindow};
 use crate::i18n::{tf, tl, tn};
 
+mod aging;
 mod correlations;
 mod figures;
 mod flow_tab;
@@ -26,6 +27,7 @@ mod overview;
 mod quality;
 mod sparks;
 
+use aging::*;
 use bevel_widgets::kit::paint::Crisp as _;
 use correlations::*;
 use figures::*;
@@ -350,39 +352,56 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
     let window = view.window.label();
     let live = Live::of(&g.app);
     let mut pick = None;
-    egui::ScrollArea::vertical()
-        .auto_shrink(false)
-        .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.y = GAP;
-            match tab {
-                StatsTab::Overview => {
-                    let days = match view.window.to_query_window() {
-                        Some(gitlab_tracker_stats::TimeWindow::LastDays(n)) => Some(i64::from(n)),
-                        _ => None,
-                    };
-                    pick = overview(ui, &theme, &report, &live, days);
-                }
-                StatsTab::Flow => flow(ui, &theme, &report),
-                StatsTab::Quality => quality(ui, &theme, &report),
-                StatsTab::Forecasts => forecasts(ui, &theme, &report),
-                StatsTab::Correlations => correlations(ui, &theme, &report),
+    let mut opened = None;
+    let scroll = egui::ScrollArea::vertical().auto_shrink(false);
+    // Development aid (debug builds): `GITLAB_TRACKER_GUI_STATS=flow,scroll=900`
+    // opens the tab scrolled down, to capture its lower cards.
+    #[cfg(debug_assertions)]
+    let scroll = match std::env::var("GITLAB_TRACKER_GUI_STATS")
+        .unwrap_or_default()
+        .split(',')
+        .find_map(|w| w.strip_prefix("scroll=")?.parse::<f32>().ok())
+    {
+        Some(offset) if ui.ctx().cumulative_pass_nr() < 12 => scroll.vertical_scroll_offset(offset),
+        _ => scroll,
+    };
+    scroll.show(ui, |ui| {
+        ui.spacing_mut().item_spacing.y = GAP;
+        match tab {
+            StatsTab::Overview => {
+                let days = match view.window.to_query_window() {
+                    Some(gitlab_tracker_stats::TimeWindow::LastDays(n)) => Some(i64::from(n)),
+                    _ => None,
+                };
+                pick = overview(ui, &theme, &report, &live, days);
             }
-            ui.add_space(4.0);
-            let generated = report
-                .generated_at
-                .get(..16)
-                .unwrap_or(&report.generated_at)
-                .replace('T', " ");
-            ui.label(muted(
-                &theme,
-                tf(
-                    "Generated {date} · {window}",
-                    &[("date", &generated), ("window", window)],
-                ),
-            ));
-        });
+            StatsTab::Flow => {
+                let open = open_mrs(&g.app, report.calendar.as_ref(), chrono::Utc::now());
+                opened = flow(ui, &theme, &report, &open);
+            }
+            StatsTab::Quality => quality(ui, &theme, &report),
+            StatsTab::Forecasts => forecasts(ui, &theme, &report),
+            StatsTab::Correlations => correlations(ui, &theme, &report),
+        }
+        ui.add_space(4.0);
+        let generated = report
+            .generated_at
+            .get(..16)
+            .unwrap_or(&report.generated_at)
+            .replace('T', " ");
+        ui.label(muted(
+            &theme,
+            tf(
+                "Generated {date} · {window}",
+                &[("date", &generated), ("window", window)],
+            ),
+        ));
+    });
     if let Some((key, label)) = pick {
         g.focus_on(&key, label);
+    }
+    if let Some(id) = opened {
+        g.open_mr(&id);
     }
 }
 

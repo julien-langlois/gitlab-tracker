@@ -28,6 +28,7 @@ pub mod calendar;
 pub mod correlation;
 pub mod db;
 pub mod dora;
+pub mod flow;
 pub mod metrics;
 pub mod poisson;
 pub mod promotion;
@@ -43,6 +44,7 @@ pub use calendar::WorkCalendar;
 pub use correlation::{CorrelationResult, CorrelationStrength, MetricPair};
 pub use db::{Deployment, SqliteStatsDb, StatsError};
 pub use dora::DoraMonth;
+pub use flow::FlowPoint;
 pub use metrics::PerMrMetrics;
 pub use poisson::{
     AnomalySeverity, AnomalySignal, PoissonInsights, QueueInsight, QueueStatus, ThroughputForecast,

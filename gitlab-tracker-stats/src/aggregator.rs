@@ -105,6 +105,11 @@ pub struct AggregatedStats {
 
     /// 90th-percentile cycle time (captures the "long tail" of stuck MRs).
     pub cycle_time_p90_hours: Option<f64>,
+    /// P85 and P95 of the time to merge: the lines open MRs are aged against.
+    #[serde(default)]
+    pub cycle_time_p85_hours: Option<f64>,
+    #[serde(default)]
+    pub cycle_time_p95_hours: Option<f64>,
 
     /// Median cycle time grouped by MR author.
     pub cycle_time_by_author: HashMap<String, f64>,
@@ -443,6 +448,8 @@ pub(crate) fn compute_stats(
         cycle_time_median_hours,
         cycle_time_p75_hours,
         cycle_time_p90_hours,
+        cycle_time_p85_hours: percentile(&cycle_times, 85.0),
+        cycle_time_p95_hours: percentile(&cycle_times, 95.0),
         cycle_time_by_author,
         cycle_time_by_reviewer,
         cycle_time_by_milestone,

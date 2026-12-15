@@ -659,12 +659,24 @@ impl eframe::App for GuiApp {
                 }
                 Ok("retro") => self.open_page(Page::Retro),
                 Ok("retro_present") => retro::present::for_development(self, &ui.ctx().clone()),
-                // `GITLAB_TRACKER_GUI_STATS=working` with the durations in
-                // working days.
+                // `GITLAB_TRACKER_GUI_STATS=working,flow`: the durations in
+                // working days, a tab (flow, quality, forecasts, correlations).
                 #[cfg(feature = "stats")]
                 Ok("stats") => {
-                    if std::env::var("GITLAB_TRACKER_GUI_STATS").as_deref() == Ok("working") {
-                        self.app.stats_view.working_days = true;
+                    let stats = std::env::var("GITLAB_TRACKER_GUI_STATS").unwrap_or_default();
+                    for word in stats.split(',') {
+                        match word {
+                            "working" => self.app.stats_view.working_days = true,
+                            "flow" => self.app.stats_view.tab = crate::app::StatsTab::Flow,
+                            "quality" => self.app.stats_view.tab = crate::app::StatsTab::Quality,
+                            "forecasts" => {
+                                self.app.stats_view.tab = crate::app::StatsTab::Forecasts
+                            }
+                            "correlations" => {
+                                self.app.stats_view.tab = crate::app::StatsTab::Correlations
+                            }
+                            _ => {}
+                        }
                     }
                     self.open_page(Page::Stats);
                 }

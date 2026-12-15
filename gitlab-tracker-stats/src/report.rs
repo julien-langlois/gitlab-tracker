@@ -53,6 +53,22 @@ pub struct StatReport {
     /// public holidays left out), else in calendar hours.
     #[serde(default)]
     pub working_days: bool,
+
+    /// The working-day calendar the durations were counted with, when
+    /// [`Self::working_days`]: the live figures (the age of the open MRs)
+    /// read with it too.
+    #[serde(default)]
+    pub calendar: Option<crate::WorkCalendar>,
+
+    /// Time to merge of the window's merged MRs by type and by target branch.
+    #[serde(default)]
+    pub by_type: Vec<crate::Spread>,
+    #[serde(default)]
+    pub by_target: Vec<crate::Spread>,
+
+    /// How many MRs sat in draft, up for review and merged, day by day.
+    #[serde(default)]
+    pub cumulative: Vec<crate::FlowPoint>,
 }
 
 impl StatReport {
@@ -97,6 +113,9 @@ impl StatReport {
         Ok(Self {
             promotions,
             series,
+            by_type: crate::flow::by_type(&snapshots, &metrics),
+            by_target: crate::flow::by_target(&snapshots, &metrics),
+            cumulative: crate::flow::cumulative(&snapshots, filter, Utc::now()),
             ..Self::build_with_baseline(aggregated, baseline.as_ref(), &latest_metrics, filter)
         })
     }
@@ -121,6 +140,10 @@ impl StatReport {
             baseline: baseline.cloned(),
             series: None,
             working_days: filter.calendar.is_some(),
+            calendar: filter.calendar.clone(),
+            by_type: Vec::new(),
+            by_target: Vec::new(),
+            cumulative: Vec::new(),
         }
     }
 }

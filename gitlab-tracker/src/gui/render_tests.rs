@@ -135,6 +135,62 @@ async fn every_page_draws_on_the_demo_data_in_both_themes() {
     );
 }
 
+/// Every tab of the Statistics page, on the demo's report, in working days
+/// and in calendar time, in both themes.
+#[cfg(feature = "stats")]
+#[tokio::test(flavor = "multi_thread")]
+async fn every_stats_tab_draws_on_the_demo_report() {
+    use crate::app::StatsTab;
+    use gitlab_tracker_stats::{QueryFilter, StatReport, TimeWindow, WorkCalendar};
+    let db = crate::demo::seed_demo_stats_db("1")
+        .await
+        .expect("stats DB");
+    let mut reports = Vec::new();
+    for calendar in [None, Some(WorkCalendar::default())] {
+        let filter = QueryFilter {
+            window: Some(TimeWindow::LastDays(30)),
+            project_id: Some("1".into()),
+            calendar,
+            ..QueryFilter::default()
+        };
+        reports.push(StatReport::load(&db, &filter).await.expect("a report"));
+    }
+    assert!(
+        !reports[0].cumulative.is_empty(),
+        "the cumulative flow has days"
+    );
+    assert!(!reports[0].by_type.is_empty(), "the merged MRs have types");
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(10);
+        for dark in [true, false] {
+            harness.ctx.set_theme(if dark {
+                egui::Theme::Dark
+            } else {
+                egui::Theme::Light
+            });
+            for report in &reports {
+                for tab in [
+                    StatsTab::Overview,
+                    StatsTab::Flow,
+                    StatsTab::Quality,
+                    StatsTab::Forecasts,
+                    StatsTab::Correlations,
+                ] {
+                    let gui = harness.state_mut();
+                    gui.app.stats_view.report = Some(report.clone());
+                    gui.app.stats_view.loading = false;
+                    gui.app.stats_view.error = None;
+                    gui.app.stats_view.tab = tab;
+                    show(&mut harness, Page::Stats);
+                    assert_eq!(harness.state().page(), Page::Stats);
+                }
+            }
+        }
+    });
+}
+
 #[tokio::test(flavor = "multi_thread")]
 async fn the_merge_requests_page_lists_the_demo_mrs() {
     let launch = demo_launch().await;

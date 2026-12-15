@@ -3078,3 +3078,25 @@ rail	Shortcuts	快捷键
 	No change in the backlog	积压无变化
 @plural	+{n} MR in the backlog|+{n} MRs in the backlog	积压 +{n} 个 MR
 @plural	−{n} MR in the backlog|−{n} MRs in the backlog	积压 −{n} 个 MR
+	Aging of the open MRs	未合并 MR 的存续时长
+	Each dot is an open MR, by its stage and its age. The lines are how long the merged MRs of the window took: an MR above P85 is already slower than 85% of them. Click a dot to open the MR.	每个点是一个未合并的 MR，按阶段和存续时长排列。横线是该时间段内已合并 MR 的耗时：高于 P85 的 MR 已比其中 85% 更慢。点击一个点即可打开该 MR。
+	Up for review	待评审
+	!{id} · {title} · open for {age}	!{id} · {title} · 已开启 {age}
+	● {n} past P85	● {n} 个超过 P85
+	● {n} past P95	● {n} 个超过 P95
+	The oldest is still a draft.	最久的仍是草稿。
+	The oldest waits in review, not in draft.	最久的在等待评审，而不是草稿。
+	Cumulative flow	累积流
+	How many MRs sit in each stage, day by day. A band that widens is a stage that piles up; parallel bands are a steady flow. Rebuilt from the opened, ready and merged dates already recorded.	每天各阶段的 MR 数量。变宽的色带表示该阶段在积压；平行的色带表示流动平稳。根据已记录的创建、就绪和合并日期重建。
+	{date} · {draft} in draft, {review} up for review, {merged} merged	{date} · 草稿 {draft}，待评审 {review}，已合并 {merged}
+	· Up for review doubled since {date} ({from} → {to}).	· 待评审自 {date} 起翻倍（{from} → {to}）。
+	· Up for review halved since {date} ({from} → {to}).	· 待评审自 {date} 起减半（{from} → {to}）。
+	· Up for review: {from} on {date}, {to} now.	· 待评审：{date} 为 {from}，现在为 {to}。
+	Time to merge by type	按类型的合并耗时
+	Time to merge by target branch	按目标分支的合并耗时
+	From the type labels (bug, feature, chore…), else the title's prefix (fix:, feat:…). Bar = middle half (P25–P75), dot = median.	依据类型标签（bug、feature、chore…），否则依据标题前缀（fix:、feat:…）。条 = 中间一半（P25–P75），点 = 中位数。
+	Same reading, by the branch the MR goes into.	同样的读法，按 MR 合入的分支。
+	no type	无类型
+	too few · n {n}	太少 · n {n}
+	{median} · n {n}	{median} · n {n}
+	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · 中位数 {median} · P75 {p75} · {n} 个 MR

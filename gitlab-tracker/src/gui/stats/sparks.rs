@@ -23,14 +23,14 @@ pub(super) struct Sparks {
     pub(super) abandoned: Option<Spark>,
 }
 
-fn local(at: &str) -> Option<DateTime<Local>> {
+pub(super) fn local(at: &str) -> Option<DateTime<Local>> {
     at.parse::<DateTime<Utc>>()
         .ok()
         .map(|t| t.with_timezone(&Local))
 }
 
 /// "16/11", with the year when it is not this one.
-fn day(at: DateTime<Local>) -> String {
+pub(super) fn day(at: DateTime<Local>) -> String {
     if at.year() == Local::now().year() {
         at.format("%d/%m").to_string()
     } else {
