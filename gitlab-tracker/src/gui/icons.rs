@@ -689,23 +689,27 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             line(p(14.0, 10.5), p(14.0, 16.5));
         }
         Icon::ChevronsLeft | Icon::ChevronsRight => {
-            let (tip, back) = if icon == Icon::ChevronsLeft {
-                (6.0, 6.0)
-            } else {
-                (18.0, -6.0)
-            };
-            for shift in [0.0, -back] {
+            for chevron in chevrons(icon == Icon::ChevronsLeft) {
                 painter.add(Shape::line(
-                    vec![
-                        p(tip + back + shift, 6.0),
-                        p(tip + shift, 12.0),
-                        p(tip + back + shift, 18.0),
-                    ],
+                    chevron.iter().map(|&(x, y)| p(x, y)).collect(),
                     stroke,
                 ));
             }
         }
     }
+}
+
+/// The two chevrons of [`Icon::ChevronsLeft`] / [`Icon::ChevronsRight`], on
+/// the 24×24 grid: side by side from x 6 to 18, centred like the other icons.
+fn chevrons(left: bool) -> [[(f32, f32); 3]; 2] {
+    let (tip, back) = if left { (6.0, 6.0) } else { (18.0, -6.0) };
+    [0.0, back].map(|shift| {
+        [
+            (tip + back + shift, 6.0),
+            (tip + shift, 12.0),
+            (tip + back + shift, 18.0),
+        ]
+    })
 }
 
 /// Points along an ellipse arc around `center` (radii in grid units), from
@@ -731,4 +735,20 @@ fn star(center: Pos2, radius: f32) -> Vec<Pos2> {
             pos2(center.x + a.cos() * r, center.y + a.sin() * r)
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Regression: the rail's expand button drew its chevrons off to the right.
+    #[test]
+    fn the_chevrons_are_centred_on_the_grid() {
+        for left in [true, false] {
+            let xs: Vec<f32> = chevrons(left).iter().flatten().map(|&(x, _)| x).collect();
+            let min = xs.iter().copied().fold(f32::MAX, f32::min);
+            let max = xs.iter().copied().fold(f32::MIN, f32::max);
+            assert_eq!((min, max), (6.0, 18.0), "left: {left}");
+        }
+    }
 }
