@@ -173,6 +173,16 @@ fn nav(g: &mut GuiApp, ui: &mut Ui) {
             ui.label(muted(&theme, tl("Period (W)")));
             period_selector(g, ui);
             ui.add_space(8.0);
+            ui.label(muted(&theme, tl("Durations")));
+            durations_selector(g, ui);
+            ui.label(
+                RichText::new(tl(
+                    "Weekends and public holidays (from Availability) are left out of every duration on every tab.",
+                ))
+                .size(theme.text_size - 2.0)
+                .color(theme.palette.text_muted),
+            );
+            ui.add_space(8.0);
             if super::widgets::button(
                 ui,
                 &theme,
@@ -191,24 +201,62 @@ fn nav(g: &mut GuiApp, ui: &mut Ui) {
 /// The time windows as a segmented control.
 fn period_selector(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
+    let labels = WINDOWS.map(|(_, label)| tl(label));
+    let tips = WINDOWS.map(|(window, _)| window.label());
+    let selected = WINDOWS
+        .iter()
+        .position(|(window, _)| g.app.stats_view.window == *window)
+        .unwrap_or(0);
+    if let Some(i) = segments(ui, &theme, "period", &labels, &tips, selected) {
+        g.app.stats_view.window = WINDOWS[i].0;
+        g.pending.push(Action::RefreshStats);
+    }
+}
+
+/// Calendar or working days, as a segmented control.
+fn durations_selector(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    let labels = [tl("Calendar"), tl("Working days")];
+    let tips = [
+        tl("Every day counts, weekends included"),
+        tl("Weekends and public holidays left out"),
+    ];
+    let selected = usize::from(g.app.stats_view.working_days);
+    if let Some(i) = segments(ui, &theme, "durations", &labels, &tips, selected) {
+        g.app.stats_view.working_days = i == 1;
+        g.pending.push(Action::RefreshStats);
+    }
+}
+
+/// A segmented control of `labels` (each with its tip), `selected` raised;
+/// the segment clicked, when it is not the selected one.
+fn segments(
+    ui: &mut Ui,
+    theme: &Theme,
+    id: &str,
+    labels: &[&str],
+    tips: &[&str],
+    selected: usize,
+) -> Option<usize> {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
     let radius = CornerRadius::same(theme.radii.medium);
     ui.painter()
         .crisp_frame(rect, radius, theme.palette.input, theme.palette.border);
     let inner = rect.shrink(2.0);
-    let width = inner.width() / WINDOWS.len() as f32;
-    for (i, (window, label)) in WINDOWS.into_iter().enumerate() {
+    let width = inner.width() / labels.len() as f32;
+    let mut picked = None;
+    for (i, label) in labels.iter().enumerate() {
         let segment = egui::Rect::from_min_size(
             egui::pos2(inner.left() + i as f32 * width, inner.top()),
             Vec2::new(width, inner.height()),
         );
-        let response = ui.interact(segment, ui.scope_id().with(("period", i)), Sense::click());
-        let selected = g.app.stats_view.window == window;
-        if selected {
+        let response = ui.interact(segment, ui.scope_id().with((id, i)), Sense::click());
+        let on = i == selected;
+        if on {
             ui.painter()
                 .rect_filled(segment, CornerRadius::same(4), theme.palette.raised);
         }
-        let color = if selected || response.hovered() {
+        let color = if on || response.hovered() {
             theme.palette.text
         } else {
             theme.palette.text_muted
@@ -216,15 +264,17 @@ fn period_selector(g: &mut GuiApp, ui: &mut Ui) {
         ui.painter().text(
             segment.center(),
             egui::Align2::CENTER_CENTER,
-            tl(label),
+            *label,
             egui::FontId::proportional(theme.text_size - 1.0),
             color,
         );
-        if response.tip(window.label()).clicked() && !selected {
-            g.app.stats_view.window = window;
-            g.pending.push(Action::RefreshStats);
+        response
+            .widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, *label));
+        if response.tip(tips.get(i).copied().unwrap_or("")).clicked() && !on {
+            picked = Some(i);
         }
     }
+    picked
 }
 
 // ── Main area ────────────────────────────────────────────────────────────────
@@ -234,15 +284,22 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
     let view = &g.app.stats_view;
     let tab = view.tab;
     let detail = match view.report.as_ref() {
-        Some(report) => format!(
-            "{} · {}",
-            view.window.label(),
-            tn(
-                report.aggregated.total_mrs as u64,
-                "{n} MR in sample",
-                "{n} MRs in sample"
-            ),
-        ),
+        Some(report) => {
+            let mut detail = format!(
+                "{} · {}",
+                view.window.label(),
+                tn(
+                    report.aggregated.total_mrs as u64,
+                    "{n} MR in sample",
+                    "{n} MRs in sample"
+                ),
+            );
+            if report.working_days {
+                detail.push_str(" · ");
+                detail.push_str(tl("durations in working days"));
+            }
+            detail
+        }
         None => view.window.label().to_string(),
     };
     page_title(ui, &theme, tab.label(), detail);

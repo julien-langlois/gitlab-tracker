@@ -1685,7 +1685,6 @@ rail	Stacks	Pilas
 	marked ready for review	marcada como lista
 	Ready	Lista
 	Ready → merge	Lista → fusión
-	median · P75 {p75} · {n} MRs	mediana · P75 {p75} · {n} MR
 	From the opening to the merge: the whole cycle. An MR opened as a draft when the work starts has its development in it.	De la apertura a la fusión: el ciclo completo. Una MR abierta como borrador al empezar el trabajo incluye su desarrollo.
 	From up for review to the merge: out of draft for an MR opened as a draft, else its first review request. The time to merge without the development. MRs recorded before this was known are not in it.	De lista para revisión a la fusión: la salida del borrador para una MR abierta como borrador, si no su primera solicitud de revisión. El tiempo hasta la fusión sin el desarrollo. Las MR registradas antes de conocerse no están incluidas.
 @plural	{n} of {total} opened as a draft, {along} reviewed along the way|{n} of {total} opened as drafts, {along} reviewed along the way	{n} de {total} abierta como borrador, {along} revisadas sobre la marcha|{n} de {total} abiertas como borrador, {along} revisadas sobre la marcha
@@ -3047,3 +3046,16 @@ rail	Shortcuts	Atajos
 	No MR merged or closed	Ningún MR fusionado ni cerrado
 	No arrival	Ninguna llegada
 	Median over the window	Mediana en el periodo
+	Calendar	Calendario
+	Working days	Días laborables
+	Every day counts, weekends included	Cuenta cada día, fines de semana incluidos
+	Weekends and public holidays left out	Sin fines de semana ni festivos
+	Durations	Duraciones
+	Weekends and public holidays (from Availability) are left out of every duration on every tab.	Los fines de semana y festivos (de Disponibilidad) no cuentan en ninguna duración de ninguna pestaña.
+	durations in working days	duraciones en días laborables
+	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	Intervalo de confianza del 95 % de la mediana, por bootstrap sobre la muestra: cuanto más ancho, menos MR la sostienen.
+	median	mediana
+	P90 (tail)	P90 (cola)
+	95% CI {low} – {high}	IC 95 % {low} – {high}
+	CI by bootstrap on the sample: wide = few MRs	IC por bootstrap sobre la muestra: ancho = pocas MR
+	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MR

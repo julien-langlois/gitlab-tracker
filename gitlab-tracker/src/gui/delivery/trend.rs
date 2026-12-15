@@ -90,6 +90,7 @@ pub(super) fn sparks(
             last: shown.last().map(name).unwrap_or_default().to_string(),
             tips,
             color: theme.palette.accent,
+            tail: None,
         };
         (Some(spark), sentence)
     };

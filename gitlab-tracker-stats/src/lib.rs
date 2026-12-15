@@ -9,6 +9,8 @@
 //! - [`db`]          — [`SqliteStatsDb`]: persistence layer (SQLite via sqlx).
 //! - [`metrics`]     — pure functions computing per-MR durations and rates.
 //! - [`aggregator`]  — time-window and milestone aggregations over a set of snapshots.
+//! - [`calendar`]    — working time: weekends and the team's public holidays left out.
+//! - [`spread`]      — confidence intervals of medians, and groups' spreads.
 //! - [`correlation`] — Spearman rank correlation between pairs of metrics.
 //! - [`dora`]        — the four DORA measures month by month, for the Delivery trend.
 //! - [`promotion`]   — promotion lead time: merge → arrival on the other tracked branches.
@@ -22,6 +24,7 @@
 //! - All public types implement `serde::{Serialize, Deserialize}` for JSON/CSV output.
 
 pub mod aggregator;
+pub mod calendar;
 pub mod correlation;
 pub mod db;
 pub mod dora;
@@ -33,8 +36,10 @@ pub mod series;
 pub mod settings;
 pub mod shortcuts;
 pub mod snapshot;
+pub mod spread;
 
 pub use aggregator::{AggregatedStats, MrSizeBucketStats, QueryFilter, TimeWindow};
+pub use calendar::WorkCalendar;
 pub use correlation::{CorrelationResult, CorrelationStrength, MetricPair};
 pub use db::{Deployment, SqliteStatsDb, StatsError};
 pub use dora::DoraMonth;
@@ -46,3 +51,4 @@ pub use promotion::{ArrivalKind, BranchArrival, PromotionLeadTime};
 pub use report::StatReport;
 pub use series::{BranchSeries, SeriesStep, StatPeriod, StatSeries};
 pub use snapshot::{MrStatsSnapshot, SnapshotTrigger};
+pub use spread::Spread;

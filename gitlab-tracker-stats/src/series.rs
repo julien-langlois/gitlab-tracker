@@ -53,10 +53,15 @@ pub struct StatPeriod {
     /// Median time from the opening to the merge of its merges, in hours;
     /// `None` without a merge.
     pub cycle_time_median_hours: Option<f64>,
+    /// Their P90: the tail, drawn dashed beside the median.
+    #[serde(default)]
+    pub cycle_time_p90_hours: Option<f64>,
     pub cycle_time_sample_size: usize,
     /// Median time from up for review to the merge, in hours; `None` when
     /// none of its merges knows when it was put up for review.
     pub ready_to_merge_median_hours: Option<f64>,
+    #[serde(default)]
+    pub ready_to_merge_p90_hours: Option<f64>,
     pub ready_to_merge_sample_size: usize,
     /// Mean share of failed pipelines of its merges that ran some; `None`
     /// when none did.
@@ -311,8 +316,10 @@ pub fn series(
                 merged: within.len(),
                 throughput_per_week: within.len() as f64 / days * 7.0,
                 cycle_time_median_hours: percentile(&cycles, 50.0),
+                cycle_time_p90_hours: percentile(&cycles, 90.0),
                 cycle_time_sample_size: cycles.len(),
                 ready_to_merge_median_hours: percentile(&readies, 50.0),
+                ready_to_merge_p90_hours: percentile(&readies, 90.0),
                 ready_to_merge_sample_size: readies.len(),
                 pipeline_failure_rate: (!failures.is_empty())
                     .then(|| failures.iter().sum::<f64>() / failures.len() as f64),

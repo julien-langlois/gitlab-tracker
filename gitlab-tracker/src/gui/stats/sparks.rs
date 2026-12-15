@@ -108,6 +108,20 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
                 .map(|p| format!("{} · {}", range(p), tip(p)))
                 .collect(),
             color: theme.palette.accent,
+            tail: None,
+        })
+    };
+    // A median's line with its P90 dashed beside it, the tip saying both.
+    let with_tail = |spark: Option<Spark>, p90: &dyn Fn(&StatPeriod) -> Option<f64>| {
+        spark.map(|mut spark| {
+            let points: Vec<Option<f64>> = series.periods.iter().map(p90).collect();
+            for (tip, value) in spark.tips.iter_mut().zip(&points) {
+                if let Some(h) = value {
+                    tip.push_str(&format!(" · P90 {}", hours(Some(*h))));
+                }
+            }
+            spark.tail = Some((points, theme.tones.purple.fg));
+            spark
         })
     };
     // A median of a period's merges, or why there is none.
@@ -148,16 +162,22 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         throughput: line(&|p| Some(p.throughput_per_week), &|p| {
             format!("{} ({})", per_week(p.throughput_per_week), merged(p))
         }),
-        cycle: line(&|p| p.cycle_time_median_hours, &|p| {
-            median(p.cycle_time_median_hours, p.cycle_time_sample_size, p)
-        }),
-        ready: line(&|p| p.ready_to_merge_median_hours, &|p| {
-            median(
-                p.ready_to_merge_median_hours,
-                p.ready_to_merge_sample_size,
-                p,
-            )
-        }),
+        cycle: with_tail(
+            line(&|p| p.cycle_time_median_hours, &|p| {
+                median(p.cycle_time_median_hours, p.cycle_time_sample_size, p)
+            }),
+            &|p| p.cycle_time_p90_hours,
+        ),
+        ready: with_tail(
+            line(&|p| p.ready_to_merge_median_hours, &|p| {
+                median(
+                    p.ready_to_merge_median_hours,
+                    p.ready_to_merge_sample_size,
+                    p,
+                )
+            }),
+            &|p| p.ready_to_merge_p90_hours,
+        ),
         failures: line(
             &|p| p.pipeline_failure_rate,
             &|p| match p.pipeline_failure_rate {
@@ -235,6 +255,7 @@ pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Ve
                 last: last.clone(),
                 tips,
                 color: theme.palette.accent,
+                tail: None,
             };
             (b.branch.clone(), spark)
         })
@@ -252,8 +273,10 @@ mod tests {
             merged,
             throughput_per_week: merged as f64,
             cycle_time_median_hours: cycle,
+            cycle_time_p90_hours: cycle,
             cycle_time_sample_size: merged,
             ready_to_merge_median_hours: None,
+            ready_to_merge_p90_hours: None,
             ready_to_merge_sample_size: 0,
             pipeline_failure_rate: None,
             pipeline_sample_size: 0,

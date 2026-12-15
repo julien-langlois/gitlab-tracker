@@ -24,6 +24,9 @@ pub struct StatsViewState {
     pub window: StatsWindow,
     /// The currently selected stats dashboard tab.
     pub tab: StatsTab,
+    /// Durations in working days: weekends and the team's public holidays
+    /// left out of every time on the page (the window's Durations switch).
+    pub working_days: bool,
     /// Sprint duration in weeks for throughput forecasts — read from
     /// `stats_sprint_weeks` in `projects.toml`, defaults to 2.
     pub sprint_weeks: u32,
@@ -99,6 +102,7 @@ impl Default for StatsViewState {
             error: None,
             window: StatsWindow::default(),
             tab: StatsTab::default(),
+            working_days: false,
             sprint_weeks: 2,
             generation: 0,
             report_day: chrono::Local::now().date_naive(),

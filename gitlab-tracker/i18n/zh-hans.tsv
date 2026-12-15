@@ -1685,7 +1685,6 @@ rail	Stacks	堆叠
 	marked ready for review	已标记为就绪
 	Ready	就绪
 	Ready → merge	就绪 → 合并
-	median · P75 {p75} · {n} MRs	中位数 · P75 {p75} · {n} 个 MR
 	From the opening to the merge: the whole cycle. An MR opened as a draft when the work starts has its development in it.	从创建到合并：完整周期。工作开始时以草稿创建的 MR 包含其开发时间。
 	From up for review to the merge: out of draft for an MR opened as a draft, else its first review request. The time to merge without the development. MRs recorded before this was known are not in it.	从待评审到合并：以草稿创建的 MR 从退出草稿算起，否则从第一次请求评审算起。即不含开发的合并时间。在记录此信息之前的 MR 不计入。
 @plural	{n} of {total} opened as a draft, {along} reviewed along the way|{n} of {total} opened as drafts, {along} reviewed along the way	{total} 个中有 {n} 个以草稿创建，{along} 个在过程中评审
@@ -3047,3 +3046,16 @@ rail	Shortcuts	快捷键
 	No MR merged or closed	没有已合并或已关闭的 MR
 	No arrival	没有到达
 	Median over the window	该时段的中位数
+	Calendar	日历
+	Working days	工作日
+	Every day counts, weekends included	每天都计入，包括周末
+	Weekends and public holidays left out	不计周末和公共假日
+	Durations	时长
+	Weekends and public holidays (from Availability) are left out of every duration on every tab.	周末和公共假日（来自“可用性”）不计入所有标签页的任何时长。
+	durations in working days	时长按工作日计
+	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	中位数的 95% 置信区间（对样本自助抽样）：区间越宽，所依据的 MR 越少。
+	median	中位数
+	P90 (tail)	P90（长尾）
+	95% CI {low} – {high}	95% 置信区间 {low} – {high}
+	CI by bootstrap on the sample: wide = few MRs	置信区间由样本自助抽样得出：越宽 = MR 越少
+	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} 个 MR

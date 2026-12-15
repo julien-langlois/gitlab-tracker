@@ -1685,7 +1685,6 @@ rail	Stacks	Stapel
 	marked ready for review	als bereit markiert
 	Ready	Bereit
 	Ready → merge	Bereit → Merge
-	median · P75 {p75} · {n} MRs	Median · P75 {p75} · {n} MRs
 	From the opening to the merge: the whole cycle. An MR opened as a draft when the work starts has its development in it.	Von der Eröffnung bis zum Merge: der ganze Zyklus. Ein MR, der zu Beginn der Arbeit als Entwurf eröffnet wird, enthält seine Entwicklung.
 	From up for review to the merge: out of draft for an MR opened as a draft, else its first review request. The time to merge without the development. MRs recorded before this was known are not in it.	Von bereit zum Review bis zum Merge: das Verlassen des Entwurfs bei einem als Entwurf eröffneten MR, sonst die erste Review-Anfrage. Die Zeit bis zum Merge ohne die Entwicklung. MRs, die vorher erfasst wurden, fehlen darin.
 @plural	{n} of {total} opened as a draft, {along} reviewed along the way|{n} of {total} opened as drafts, {along} reviewed along the way	{n} von {total} als Entwurf eröffnet, {along} begleitend reviewt|{n} von {total} als Entwurf eröffnet, {along} begleitend reviewt
@@ -3047,3 +3046,16 @@ rail	Shortcuts	Tastenkürzel
 	No MR merged or closed	Kein MR gemergt oder geschlossen
 	No arrival	Keine Ankunft
 	Median over the window	Median über den Zeitraum
+	Calendar	Kalender
+	Working days	Arbeitstage
+	Every day counts, weekends included	Jeder Tag zählt, Wochenenden eingeschlossen
+	Weekends and public holidays left out	Ohne Wochenenden und Feiertage
+	Durations	Dauern
+	Weekends and public holidays (from Availability) are left out of every duration on every tab.	Wochenenden und Feiertage (aus Verfügbarkeit) zählen in keiner Dauer auf keinem Tab.
+	durations in working days	Dauern in Arbeitstagen
+	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	95-%-Konfidenzintervall des Medians, per Bootstrap auf der Stichprobe: je breiter, desto weniger MRs stützen ihn.
+	median	Median
+	P90 (tail)	P90 (Ausläufer)
+	95% CI {low} – {high}	95-%-KI {low} – {high}
+	CI by bootstrap on the sample: wide = few MRs	KI per Bootstrap auf der Stichprobe: breit = wenige MRs
+	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MRs

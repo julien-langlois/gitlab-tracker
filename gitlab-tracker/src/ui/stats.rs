@@ -251,12 +251,28 @@ fn trigger_stats_report_refresh(
             .map(|b| b.name.clone())
             .unwrap_or_default();
         let tx2 = tx.clone();
+        // Working days: the team's place, its holidays read in the task.
+        let working_place = app
+            .stats_view
+            .working_days
+            .then(|| app.config.public_holidays.clone());
+        // The open MRs still in draft: a snapshot cannot tell them.
+        let open_drafts: Vec<String> = app
+            .mrs
+            .iter()
+            .filter(|mr| mr.state == crate::models::GitlabMrState::Opened)
+            .filter(|mr| mr.mergeability == crate::models::MergeabilityStatus::Draft)
+            .map(|mr| mr.id.clone())
+            .collect();
 
         tokio::spawn(async move {
+            let calendar = working_place.map(|place| work_calendar(&place, window.as_ref()));
             let filter = QueryFilter {
                 window,
                 project_id: Some(project_id),
                 sprint_weeks: Some(sprint_weeks),
+                calendar,
+                open_drafts,
                 ..Default::default()
             };
 
@@ -305,6 +321,45 @@ fn trigger_stats_report_refresh(
             }
         });
     }
+}
+
+/// The working days around `window` (it and the period before it, for the
+/// trends; five years over all time): weekends, and the public holidays of the
+/// team's `place` (`public_holidays`) where the window can read them.
+#[cfg(feature = "stats")]
+fn work_calendar(
+    place: &str,
+    window: Option<&gitlab_tracker_stats::TimeWindow>,
+) -> gitlab_tracker_stats::WorkCalendar {
+    let back = match window {
+        Some(gitlab_tracker_stats::TimeWindow::LastDays(days)) => i64::from(*days) * 2 + 7,
+        _ => 5 * 366,
+    };
+    let to = chrono::Local::now().date_naive();
+    let from = to - chrono::Duration::days(back);
+    gitlab_tracker_stats::WorkCalendar::new(team_holidays(place, from, to))
+}
+
+/// The team's public holidays from `from` to `to`.
+#[cfg(all(feature = "stats", feature = "gui"))]
+fn team_holidays(
+    place: &str,
+    from: chrono::NaiveDate,
+    to: chrono::NaiveDate,
+) -> Vec<chrono::NaiveDate> {
+    match crate::holidays::TeamPlace::parse(place).resolve() {
+        Some(place) => crate::holidays::holidays_of(&place, from, to, "en")
+            .into_iter()
+            .map(|h| h.day)
+            .collect(),
+        None => Vec::new(),
+    }
+}
+
+/// The terminal has no holiday rules: the weekends alone.
+#[cfg(all(feature = "stats", not(feature = "gui")))]
+fn team_holidays(_: &str, _: chrono::NaiveDate, _: chrono::NaiveDate) -> Vec<chrono::NaiveDate> {
+    Vec::new()
 }
 
 #[cfg(test)]

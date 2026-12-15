@@ -51,9 +51,10 @@ pub(super) fn overview(
             tl("Ready → merge"),
             hours(a.ready_to_merge_median_hours),
             tf(
-                "median · P75 {p75} · {n} MRs",
+                "P75 {p75} · P90 {p90} · {n} MRs",
                 &[
                     ("p75", &hours(a.ready_to_merge_p75_hours)),
+                    ("p90", &hours(a.ready_to_merge_p90_hours)),
                     ("n", &a.ready_to_merge_sample_size.to_string()),
                 ],
             ),
@@ -146,11 +147,37 @@ pub(super) fn overview(
         lines.ready.as_ref(),
         lines.failures.as_ref(),
     ];
+    // Under the medians' values, their confidence interval; under their
+    // lines, the legend of the dashed P90 and how far the interval reads.
+    let intervals = [
+        None,
+        None,
+        interval(a.cycle_time_ci_hours),
+        interval(a.ready_to_merge_ci_hours),
+        None,
+    ];
+    let note = tl("CI by bootstrap on the sample: wide = few MRs");
+    let feet = [
+        None,
+        None,
+        lines[2].and_then(|l| l.tail.as_ref()).map(|_| Foot::Tail),
+        intervals[3].as_ref().map(|_| Foot::Note(note)),
+        None,
+    ];
     let mut trends = trends.into_iter();
     let cards: Vec<_> = kpis
         .into_iter()
         .zip(lines)
-        .map(|(k, line)| (k, trends.next().flatten(), any_line.then_some(line)))
+        .zip(intervals.iter().zip(feet))
+        .map(|((k, line), (interval, foot))| {
+            (
+                k,
+                trends.next().flatten(),
+                any_line.then_some(line),
+                interval.as_deref(),
+                foot,
+            )
+        })
         .collect();
     // Five tiles in a row once each keeps its name whole; else three, then
     // two (never four and a lone one).
@@ -159,16 +186,23 @@ pub(super) fn overview(
         n => n,
     };
     for chunk in cards.chunks(per_row) {
+        // A line one tile of the row has, the others keep the room of.
+        let any_interval = chunk.iter().any(|c| c.3.is_some());
+        let any_foot = chunk.iter().any(|c| c.4.is_some());
         columns(ui, per_row, |ui, i| {
-            if let Some(((label, value, caption, color), trend, line)) = chunk.get(i) {
+            if let Some(((label, value, caption, color), trend, line, interval, foot)) =
+                chunk.get(i)
+            {
                 kpi(
                     ui,
                     theme,
                     label,
                     value,
+                    any_interval.then_some(*interval),
                     (caption, *color),
                     trend.as_ref(),
                     *line,
+                    any_foot.then_some(*foot),
                 );
             }
         });

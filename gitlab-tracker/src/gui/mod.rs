@@ -659,8 +659,15 @@ impl eframe::App for GuiApp {
                 }
                 Ok("retro") => self.open_page(Page::Retro),
                 Ok("retro_present") => retro::present::for_development(self, &ui.ctx().clone()),
+                // `GITLAB_TRACKER_GUI_STATS=working` with the durations in
+                // working days.
                 #[cfg(feature = "stats")]
-                Ok("stats") => self.open_page(Page::Stats),
+                Ok("stats") => {
+                    if std::env::var("GITLAB_TRACKER_GUI_STATS").as_deref() == Ok("working") {
+                        self.app.stats_view.working_days = true;
+                    }
+                    self.open_page(Page::Stats);
+                }
                 // The bell's panel stays open (see `toasts`): the demo fills it.
                 Ok("bell") => {}
                 Ok("mr") => {

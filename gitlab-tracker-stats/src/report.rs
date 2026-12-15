@@ -48,6 +48,11 @@ pub struct StatReport {
     /// window has no period.
     #[serde(default)]
     pub series: Option<StatSeries>,
+
+    /// Whether the durations are in working hours (weekends and the team's
+    /// public holidays left out), else in calendar hours.
+    #[serde(default)]
+    pub working_days: bool,
 }
 
 impl StatReport {
@@ -58,7 +63,7 @@ impl StatReport {
         let snapshots = db.query(&build_snapshot_query(filter)).await?;
         let metrics = snapshots
             .iter()
-            .map(PerMrMetrics::from_snapshot)
+            .map(|s| PerMrMetrics::with_calendar(s, filter.calendar.as_ref()))
             .collect::<Vec<_>>();
         let aggregated = compute_stats(&snapshots, &metrics, filter);
         let series = series(&snapshots, &metrics, filter, Utc::now());
@@ -115,6 +120,7 @@ impl StatReport {
             promotions: Vec::new(),
             baseline: baseline.cloned(),
             series: None,
+            working_days: filter.calendar.is_some(),
         }
     }
 }
@@ -154,6 +160,8 @@ fn build_baseline_filter(filter: &QueryFilter) -> Option<QueryFilter> {
         reviewer: filter.reviewer.clone(),
         target_branch: filter.target_branch.clone(),
         sprint_weeks: filter.sprint_weeks,
+        calendar: filter.calendar.clone(),
+        open_drafts: filter.open_drafts.clone(),
     })
 }
 
@@ -221,6 +229,7 @@ mod tests {
             reviewer: Some("bob".into()),
             target_branch: Some("main".into()),
             sprint_weeks: Some(3),
+            ..QueryFilter::default()
         };
         assert_eq!(
             describe_window(&full),

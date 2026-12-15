@@ -758,6 +758,7 @@ mod tests {
             stale_open_mrs_14d: 0,
             stale_open_mrs_30d: 0,
             throughput_by_milestone: HashMap::new(),
+            ..AggregatedStats::default()
         };
         let targets: Vec<_> = build_throughput_forecasts(&stats, 2)
             .iter()
@@ -804,6 +805,7 @@ mod tests {
             stale_open_mrs_14d: 0,
             stale_open_mrs_30d: 0,
             throughput_by_milestone: HashMap::new(),
+            ..AggregatedStats::default()
         };
         let insight = QueueInsight::from_stats(&stats);
         assert_eq!(insight.status, QueueStatus::Stable);
@@ -853,6 +855,7 @@ mod tests {
             stale_open_mrs_14d: 0,
             stale_open_mrs_30d: 0,
             throughput_by_milestone: HashMap::new(),
+            ..AggregatedStats::default()
         };
         let insight = QueueInsight::from_stats(&stats);
         assert_eq!(insight.status, QueueStatus::OverCapacity);

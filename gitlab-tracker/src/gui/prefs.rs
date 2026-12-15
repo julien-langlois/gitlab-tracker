@@ -32,6 +32,10 @@ pub struct Prefs {
     pub availability_hide_weekends: bool,
     /// The table's branches in a column each (default: one flow cell).
     pub branch_columns: bool,
+    /// The Statistics' durations in working days (weekends and public
+    /// holidays left out), else in calendar days.
+    #[cfg_attr(not(feature = "stats"), allow(dead_code))]
+    pub stats_working_days: bool,
     pub folded_sections: Vec<String>,
     /// The export's format and options, for the next export and its shortcut.
     pub export: super::export::Settings,
@@ -229,6 +233,10 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.today_oldest_first = prefs.today_oldest_first;
     g.availability.hide_weekends = prefs.availability_hide_weekends;
     g.flow_cells = !prefs.branch_columns;
+    #[cfg(feature = "stats")]
+    {
+        g.app.stats_view.working_days = prefs.stats_working_days;
+    }
     g.export.settings = prefs.export;
     g.standup = prefs.standup;
     g.delivery_note.settings = prefs.delivery_note;
@@ -261,6 +269,10 @@ pub fn current(g: &GuiApp) -> Prefs {
         today_oldest_first: g.today_oldest_first,
         availability_hide_weekends: g.availability.hide_weekends,
         branch_columns: !g.flow_cells,
+        #[cfg(feature = "stats")]
+        stats_working_days: g.app.stats_view.working_days,
+        #[cfg(not(feature = "stats"))]
+        stats_working_days: false,
         folded_sections: super::widgets::folded_sections().iter().cloned().collect(),
         export: g.export.settings,
         standup: g.standup,
@@ -325,6 +337,7 @@ mod tests {
             today_oldest_first: true,
             availability_hide_weekends: true,
             branch_columns: false,
+            stats_working_days: true,
             folded_sections: vec!["History".into()],
             export: super::super::export::Settings::default(),
             standup: super::super::standup::Settings {
@@ -383,6 +396,7 @@ mod tests {
         assert_eq!(back.page.as_deref(), Some("cockpit"));
         assert_eq!(back.window, Some([1600.0, 1000.0]));
         assert_eq!(back.tabs, prefs.tabs);
+        assert!(back.stats_working_days);
         assert_eq!(back.standup, prefs.standup);
         assert_eq!(back.delivery_note, prefs.delivery_note);
         assert_eq!(back.delivered, prefs.delivered);

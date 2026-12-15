@@ -1,5 +1,4 @@
-use chrono::{DateTime, Utc};
-
+use crate::calendar::{hours, WorkCalendar};
 use crate::db::StoredSnapshot;
 use crate::snapshot::SnapshotTrigger;
 
@@ -16,9 +15,18 @@ pub struct PerMrMetrics {
     pub milestone: Option<String>,
     pub trigger: SnapshotTrigger,
 
-    /// Total elapsed time from MR creation to merge, in hours.
-    /// `None` when `created_at` or `merged_at` is absent.
+    /// Total elapsed time from MR creation to merge, in hours (working hours
+    /// when computed with a calendar). `None` when `created_at` or `merged_at`
+    /// is absent.
     pub cycle_time_hours: Option<f64>,
+
+    /// The same in calendar hours, whatever the calendar: what Little's law
+    /// compares with the throughput per calendar week.
+    pub cycle_time_calendar_hours: Option<f64>,
+
+    /// From the opening to up for review, in hours: the time in draft (0 for
+    /// an MR opened ready). `None` when `ready_at` is not known.
+    pub draft_hours: Option<f64>,
 
     /// From up for review (out of draft, else the first review request) to
     /// the merge, in hours: the time to merge without the development, for an
@@ -28,6 +36,12 @@ pub struct PerMrMetrics {
 
     /// Total changed lines (additions + deletions).
     pub diff_size: u32,
+
+    /// Files the MR changes.
+    pub files_changed: u32,
+
+    /// Reviewers asked on the MR.
+    pub reviewers_count: u32,
 
     /// Pre-computed review difficulty in [0.0, 1.0], if available.
     pub diff_difficulty: Option<f64>,
@@ -48,17 +62,21 @@ pub struct PerMrMetrics {
 }
 
 impl PerMrMetrics {
-    /// Derives all metrics from a stored snapshot.
+    /// Derives all metrics from a stored snapshot, durations in calendar hours.
     pub fn from_snapshot(snap: &StoredSnapshot) -> Self {
-        let cycle_time_hours = compute_duration_hours(
-            snap.snapshot.created_at.as_deref(),
-            snap.snapshot.merged_at.as_deref(),
-        );
+        Self::with_calendar(snap, None)
+    }
 
-        let ready_to_merge_hours = compute_duration_hours(
-            snap.snapshot.ready_at.as_deref(),
-            snap.snapshot.merged_at.as_deref(),
-        );
+    /// Derives all metrics from a stored snapshot, durations in working hours
+    /// with a `calendar` (see [`WorkCalendar`]), else in calendar hours.
+    pub fn with_calendar(snap: &StoredSnapshot, calendar: Option<&WorkCalendar>) -> Self {
+        let created = snap.snapshot.created_at.as_deref();
+        let ready = snap.snapshot.ready_at.as_deref();
+        let merged = snap.snapshot.merged_at.as_deref();
+        let cycle_time_hours = hours(created, merged, calendar);
+        let cycle_time_calendar_hours = hours(created, merged, None);
+        let ready_to_merge_hours = hours(ready, merged, calendar);
+        let draft_hours = hours(created, ready, calendar);
 
         let diff_size = snap.snapshot.additions + snap.snapshot.deletions;
 
@@ -81,7 +99,11 @@ impl PerMrMetrics {
             milestone: snap.snapshot.milestone.clone(),
             trigger: snap.snapshot.trigger,
             cycle_time_hours,
+            cycle_time_calendar_hours,
+            draft_hours,
             ready_to_merge_hours,
+            files_changed: snap.snapshot.files_changed,
+            reviewers_count: snap.snapshot.reviewers.len() as u32,
             commits_count: snap.snapshot.commits_count,
             diff_size,
             diff_difficulty: snap.snapshot.diff_difficulty,
@@ -92,39 +114,32 @@ impl PerMrMetrics {
     }
 }
 
-/// Parses two ISO 8601 timestamps and returns their difference in fractional hours.
-/// Returns `None` when either string is missing or unparseable.
-fn compute_duration_hours(from: Option<&str>, to: Option<&str>) -> Option<f64> {
-    let from: DateTime<Utc> = from?.parse().ok()?;
-    let to: DateTime<Utc> = to?.parse().ok()?;
-    let delta = to.signed_duration_since(from);
-    // Negative durations (data anomaly) are treated as absent.
-    if delta.num_seconds() < 0 {
-        return None;
-    }
-    Some(delta.num_seconds() as f64 / 3600.0)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn duration_hours_basic() {
-        let hours =
-            compute_duration_hours(Some("2024-01-01T08:00:00Z"), Some("2024-01-01T10:30:00Z"));
-        assert!((hours.unwrap() - 2.5).abs() < 1e-9);
+        let h = hours(
+            Some("2024-01-01T08:00:00Z"),
+            Some("2024-01-01T10:30:00Z"),
+            None,
+        );
+        assert!((h.unwrap() - 2.5).abs() < 1e-9);
     }
 
     #[test]
     fn duration_hours_negative_returns_none() {
-        let hours =
-            compute_duration_hours(Some("2024-01-01T10:00:00Z"), Some("2024-01-01T08:00:00Z"));
-        assert!(hours.is_none());
+        let h = hours(
+            Some("2024-01-01T10:00:00Z"),
+            Some("2024-01-01T08:00:00Z"),
+            None,
+        );
+        assert!(h.is_none());
     }
 
     #[test]
     fn duration_hours_missing_returns_none() {
-        assert!(compute_duration_hours(None, Some("2024-01-01T10:00:00Z")).is_none());
+        assert!(hours(None, Some("2024-01-01T10:00:00Z"), None).is_none());
     }
 }

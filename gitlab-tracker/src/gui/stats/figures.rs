@@ -348,18 +348,32 @@ pub(super) fn bar_list(
 
 // ── Overview ─────────────────────────────────────────────────────────────────
 
+/// What a KPI tile draws at its bottom, under its line.
+#[derive(Clone, Copy)]
+pub(super) enum Foot<'a> {
+    /// The line's legend: the median solid, the P90 dashed.
+    Tail,
+    /// A short note.
+    Note(&'a str),
+}
+
 /// [`super::super::widgets::kpi`] with the figure's trend on the label's line,
-/// its caption in its colour and, at the bottom, its line over the window.
-/// `spark`: `None` when no tile of the row has a line, `Some(None)` to keep
-/// the room of one so the tiles of a row keep the same height.
+/// its confidence interval under the value, its caption in its colour and, at
+/// the bottom, its line over the window and what reads it.
+/// `interval`, `spark` and `foot`: `None` when no tile of the row has one,
+/// `Some(None)` to keep the room of one so the tiles of a row keep the same
+/// height.
+#[allow(clippy::too_many_arguments)]
 pub(super) fn kpi(
     ui: &mut Ui,
     theme: &Theme,
     label: &str,
     value: &str,
+    interval: Option<Option<&str>>,
     (caption, caption_color): (&str, Color32),
     trend: Option<&Trend>,
     spark: Option<Option<&crate::gui::board::Spark>>,
+    foot: Option<Option<Foot<'_>>>,
 ) {
     crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(Margin::symmetric(16, 14))
@@ -388,17 +402,20 @@ pub(super) fn kpi(
                 });
             });
             ui.label(semibold(value, 24.0).color(theme.palette.text));
+            let small = |text: &str, color: Color32| {
+                egui::Label::new(RichText::new(text).size(theme.text_size - 1.5).color(color))
+                    .truncate()
+                    .show_tooltip_when_elided(false)
+            };
+            if let Some(interval) = interval {
+                // One line whether or not there is one: the row keeps its height.
+                ui.add(small(interval.unwrap_or(" "), theme.palette.text_secondary))
+                    .tip(tl(
+                        "95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.",
+                    ));
+            }
             // One line, so the tiles of a row keep the same height.
-            ui.add(
-                egui::Label::new(
-                    RichText::new(caption)
-                        .size(theme.text_size - 1.5)
-                        .color(caption_color),
-                )
-                .truncate()
-                .show_tooltip_when_elided(false),
-            )
-            .tip(caption);
+            ui.add(small(caption, caption_color)).tip(caption);
             if let Some(spark) = spark {
                 let (band, _) = ui.allocate_exact_size(
                     Vec2::new(ui.available_width(), crate::gui::board::SPARK_HEIGHT - 8.0),
@@ -408,7 +425,78 @@ pub(super) fn kpi(
                     crate::gui::board::paint_spark(ui, theme, band, spark, label);
                 }
             }
+            if let Some(foot) = foot {
+                // A band of one height, whatever it holds: the row's tiles line up.
+                let (band, hovered) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), 14.0), Sense::hover());
+                if let Some(Foot::Note(note)) = foot {
+                    hovered.tip(note);
+                }
+                let font = egui::FontId::proportional(theme.text_size - 2.5);
+                let muted = theme.palette.text_muted;
+                let painter = ui.painter();
+                let y = band.center().y;
+                match foot {
+                    Some(Foot::Tail) => {
+                        let mut x = band.left();
+                        for (color, dashed, text) in [
+                            (theme.palette.accent, false, tl("median")),
+                            (theme.tones.purple.fg, true, tl("P90 (tail)")),
+                        ] {
+                            swatch(painter, egui::pos2(x, y), color, dashed);
+                            let galley = painter.layout_no_wrap(text.to_string(), font.clone(), muted);
+                            let width = galley.size().x;
+                            painter.galley(egui::pos2(x + 18.0, y - galley.size().y / 2.0), galley, muted);
+                            x += 18.0 + width + 12.0;
+                        }
+                    }
+                    Some(Foot::Note(note)) => {
+                        // One line, cut with an ellipsis: the whole note on hover.
+                        let mut job =
+                            egui::text::LayoutJob::simple_singleline(note.to_string(), font, muted);
+                        job.wrap.max_width = band.width();
+                        job.wrap.max_rows = 1;
+                        job.wrap.break_anywhere = true;
+                        job.wrap.overflow_character = Some('…');
+                        let galley = painter.layout_job(job);
+                        painter.galley(egui::pos2(band.left(), y - galley.size().y / 2.0), galley, muted);
+                    }
+                    None => {}
+                }
+            }
         });
+}
+
+/// A legend's sample of a line from `at` (its left end): solid, or dashed.
+pub(super) fn swatch(painter: &egui::Painter, at: egui::Pos2, color: Color32, dashed: bool) {
+    let end = egui::pos2(at.x + 14.0, at.y);
+    if dashed {
+        painter.extend(egui::Shape::dashed_line(
+            &[at, end],
+            egui::Stroke::new(1.5, color),
+            4.0,
+            3.0,
+        ));
+    } else {
+        painter.line_segment([at, end], egui::Stroke::new(2.0, color));
+    }
+}
+
+/// "95% CI 2.2 – 3.8 d": both ends in the unit of the higher.
+pub(super) fn interval(ci: Option<[f64; 2]>) -> Option<String> {
+    let [low, high] = ci?;
+    let (low, high) = if high >= 24.0 {
+        (format!("{:.1}", low / 24.0), days(high / 24.0, 1))
+    } else {
+        (
+            format!("{low:.1}"),
+            tf("{n} h", &[("n", &format!("{high:.1}"))]),
+        )
+    };
+    Some(tf(
+        "95% CI {low} – {high}",
+        &[("low", &low), ("high", &high)],
+    ))
 }
 
 /// What a tile measures, on hovering its name; empty when the name says it.

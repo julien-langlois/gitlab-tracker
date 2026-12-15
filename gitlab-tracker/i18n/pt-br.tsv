@@ -1685,7 +1685,6 @@ rail	Stacks	Pilhas
 	marked ready for review	marcada como pronta
 	Ready	Pronta
 	Ready → merge	Pronta → merge
-	median · P75 {p75} · {n} MRs	mediana · P75 {p75} · {n} MRs
 	From the opening to the merge: the whole cycle. An MR opened as a draft when the work starts has its development in it.	Da abertura ao merge: o ciclo completo. Uma MR aberta como rascunho no início do trabalho inclui seu desenvolvimento.
 	From up for review to the merge: out of draft for an MR opened as a draft, else its first review request. The time to merge without the development. MRs recorded before this was known are not in it.	De pronta para revisão até o merge: a saída do rascunho para uma MR aberta como rascunho, senão o primeiro pedido de revisão. O tempo até o merge sem o desenvolvimento. MRs registradas antes disso não entram.
 @plural	{n} of {total} opened as a draft, {along} reviewed along the way|{n} of {total} opened as drafts, {along} reviewed along the way	{n} de {total} aberta como rascunho, {along} revisadas ao longo do caminho|{n} de {total} abertas como rascunho, {along} revisadas ao longo do caminho
@@ -3047,3 +3046,16 @@ rail	Shortcuts	Atalhos
 	No MR merged or closed	Nenhum MR mesclado ou fechado
 	No arrival	Nenhuma chegada
 	Median over the window	Mediana no período
+	Calendar	Calendário
+	Working days	Dias úteis
+	Every day counts, weekends included	Todo dia conta, fins de semana incluídos
+	Weekends and public holidays left out	Sem fins de semana nem feriados
+	Durations	Durações
+	Weekends and public holidays (from Availability) are left out of every duration on every tab.	Fins de semana e feriados (de Disponibilidade) ficam fora de todas as durações, em todas as abas.
+	durations in working days	durações em dias úteis
+	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	Intervalo de confiança de 95% da mediana, por bootstrap na amostra: quanto mais largo, menos MRs a sustentam.
+	median	mediana
+	P90 (tail)	P90 (cauda)
+	95% CI {low} – {high}	IC 95% {low} – {high}
+	CI by bootstrap on the sample: wide = few MRs	IC por bootstrap na amostra: largo = poucas MRs
+	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MRs

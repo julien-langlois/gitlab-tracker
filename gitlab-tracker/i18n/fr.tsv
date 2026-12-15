@@ -1685,7 +1685,6 @@ rail	Stacks	Piles
 	marked ready for review	passée en Ready
 	Ready	Ready
 	Ready → merge	Ready → fusion
-	median · P75 {p75} · {n} MRs	médiane · P75 {p75} · {n} MR
 	From the opening to the merge: the whole cycle. An MR opened as a draft when the work starts has its development in it.	De l'ouverture à la fusion : le cycle complet. Une MR ouverte en brouillon au début du travail y a son développement.
 	From up for review to the merge: out of draft for an MR opened as a draft, else its first review request. The time to merge without the development. MRs recorded before this was known are not in it.	Du passage en relecture à la fusion : la sortie du brouillon pour une MR ouverte en brouillon, sinon sa première demande de relecture. Le délai de fusion sans le développement. Les MR enregistrées avant que cette date soit connue n'y sont pas.
 @plural	{n} of {total} opened as a draft, {along} reviewed along the way|{n} of {total} opened as drafts, {along} reviewed along the way	{n} sur {total} ouverte en brouillon, {along} relue au fil de l'eau|{n} sur {total} ouvertes en brouillon, {along} relues au fil de l'eau
@@ -3047,3 +3046,16 @@ rail	Shortcuts	Raccourcis
 	No MR merged or closed	Aucune MR fusionnée ni fermée
 	No arrival	Aucune arrivée
 	Median over the window	Médiane sur la période
+	Calendar	Calendrier
+	Working days	Jours ouvrés
+	Every day counts, weekends included	Chaque jour compte, week-ends compris
+	Weekends and public holidays left out	Sans les week-ends ni les jours fériés
+	Durations	Durées
+	Weekends and public holidays (from Availability) are left out of every duration on every tab.	Les week-ends et jours fériés (de Disponibilité) sont retirés de toutes les durées, dans tous les onglets.
+	durations in working days	durées en jours ouvrés
+	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	Intervalle de confiance à 95 % de la médiane, par bootstrap sur l'échantillon : plus il est large, moins elle repose sur de MR.
+	median	médiane
+	P90 (tail)	P90 (traîne)
+	95% CI {low} – {high}	IC 95 % {low} – {high}
+	CI by bootstrap on the sample: wide = few MRs	IC par bootstrap sur l'échantillon : large = peu de MR
+	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MR

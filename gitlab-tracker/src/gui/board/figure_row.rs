@@ -23,6 +23,9 @@ pub struct Spark {
     /// What each point says on hover.
     pub tips: Vec<String>,
     pub color: Color32,
+    /// A second line on the same scale, dashed, in its colour: the P90 beside
+    /// a median, say.
+    pub tail: Option<(Vec<Option<f64>>, Color32)>,
 }
 
 /// The height a spark adds to its card.
@@ -149,7 +152,14 @@ pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &s
     let line = Rect::from_min_max(band.min, egui::pos2(band.right(), band.bottom() - 14.0))
         .shrink2(Vec2::new(3.0, 3.0));
     let n = spark.points.len();
-    let values: Vec<f64> = spark.points.iter().flatten().copied().collect();
+    let tail = spark.tail.as_ref();
+    let values: Vec<f64> = spark
+        .points
+        .iter()
+        .chain(tail.map_or(&[][..], |(points, _)| &points[..]))
+        .flatten()
+        .copied()
+        .collect();
     let (Some(low), Some(high)) = (
         values.iter().copied().reduce(f64::min),
         values.iter().copied().reduce(f64::max),
@@ -183,6 +193,21 @@ pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &s
         .filter_map(|(i, v)| v.map(|v| (i, egui::pos2(x(i), y(v)))))
         .collect();
     let painter = ui.painter();
+    if let Some((points, color)) = tail {
+        let along: Vec<egui::Pos2> = points
+            .iter()
+            .enumerate()
+            .filter_map(|(i, v)| v.map(|v| egui::pos2(x(i), y(v))))
+            .collect();
+        if along.len() >= 2 {
+            painter.extend(egui::Shape::dashed_line(
+                &along,
+                Stroke::new(1.5, *color),
+                4.0,
+                3.0,
+            ));
+        }
+    }
     let solid = Stroke::new(1.6, spark.color);
     for pair in points.windows(2) {
         let ((a, from), (b, to)) = (pair[0], pair[1]);
