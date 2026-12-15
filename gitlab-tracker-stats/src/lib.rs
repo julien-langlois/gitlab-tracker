@@ -24,6 +24,7 @@
 //! - All public types implement `serde::{Serialize, Deserialize}` for JSON/CSV output.
 
 pub mod aggregator;
+pub mod backtest;
 pub mod calendar;
 pub mod correlation;
 pub mod db;
@@ -41,6 +42,7 @@ pub mod snapshot;
 pub mod spread;
 
 pub use aggregator::{AggregatedStats, MrSizeBucketStats, QueryFilter, TimeWindow};
+pub use backtest::{Backtest, BacktestFigure, BacktestKind};
 pub use calendar::WorkCalendar;
 pub use correlation::{CorrelationResult, CorrelationStrength, MetricPair};
 pub use db::{Deployment, SqliteStatsDb, StatsError};

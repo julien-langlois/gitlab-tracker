@@ -183,9 +183,11 @@ fn tiles(ui: &mut Ui, theme: &Theme, report: &StatReport, pick: &mut Option<Qual
     let a = &report.aggregated;
     let q = &report.quality;
     let share = |n: usize| {
-        (q.merged > 0)
-            .then(|| percent_short(n as f64 / q.merged as f64))
-            .unwrap_or_else(|| "—".into())
+        if q.merged > 0 {
+            percent_short(n as f64 / q.merged as f64)
+        } else {
+            "—".into()
+        }
     };
     let lines = |v: Option<f64>| match v {
         Some(v) => tf("{n} lines", &[("n", &format!("{v:.0}"))]),
@@ -463,7 +465,10 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
             tl("How much each figure on these tabs can be trusted: what share of the sample carries the data it needs."),
         );
         let of = |share: f64, total: usize| (share * total as f64).round() as usize;
-        let rows: Vec<(&str, Option<(usize, usize)>, String, &str)> = vec![
+        // Signal, covered of total (`None`: a fact, not a share), the fact,
+        // what it affects.
+        type Row<'a> = (&'a str, Option<(usize, usize)>, String, &'a str);
+        let rows: Vec<Row> = vec![
             (
                 tl("Merged MRs with timing"),
                 Some((a.cycle_time_sample_size, a.merged_count)),
@@ -513,57 +518,11 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                 tl("Every duration"),
             ),
         ];
-        let width = ui.available_width();
-        let cols = [0.38, 0.14, 0.12, 0.14, 0.22].map(|f| f * width);
-        let row = |ui: &mut Ui, cells: [(String, Color32, bool); 5], header: bool| {
-            let (rect, _) = ui.allocate_exact_size(
-                Vec2::new(width, if header { 30.0 } else { 34.0 }),
-                Sense::hover(),
-            );
-            let mut x = rect.left();
-            let size = if header {
-                theme.text_size - 1.0
-            } else {
-                theme.text_size
-            };
-            for (k, (text, color, right)) in cells.into_iter().enumerate() {
-                let pad = 10.0;
-                let (at, align) = if right {
-                    (
-                        egui::pos2(x + cols[k] - pad, rect.center().y),
-                        egui::Align2::RIGHT_CENTER,
-                    )
-                } else {
-                    (
-                        egui::pos2(x + pad, rect.center().y),
-                        egui::Align2::LEFT_CENTER,
-                    )
-                };
-                ui.painter()
-                    .text(at, align, text, egui::FontId::proportional(size), color);
-                x += cols[k];
-            }
-            rect
-        };
-        ui.spacing_mut().item_spacing.y = 0.0;
         let muted_c = theme.palette.text_muted;
-        let header = row(
-            ui,
-            [
-                (tl("Signal").to_string(), muted_c, false),
-                (tl("Covered").to_string(), muted_c, true),
-                (tl("Share").to_string(), muted_c, true),
-                (tl("Level").to_string(), muted_c, false),
-                (tl("Affects").to_string(), muted_c, false),
-            ],
-            true,
-        );
-        ui.painter()
-            .hairline_h(header.x_range(), header.bottom(), theme.palette.border);
-        let count = rows.len();
-        for (i, (signal, covered, info, affects)) in rows.into_iter().enumerate() {
-            let text = theme.palette.text;
-            let cells = match covered {
+        let text = theme.palette.text;
+        let cells: Vec<Vec<Cell>> = rows
+            .into_iter()
+            .map(|(signal, covered, info, affects)| match covered {
                 Some((n, total)) => {
                     let share = (total > 0).then(|| n as f64 / total as f64);
                     let (level, color) = match share {
@@ -572,32 +531,38 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                         Some(_) => (tl("LOW"), theme.tones.red.fg),
                         None => ("—", muted_c),
                     };
-                    [
-                        (signal.to_string(), text, false),
-                        (format!("{n} / {total}"), text, true),
+                    vec![
+                        (signal.to_string(), text),
+                        (format!("{n} / {total}"), text),
                         (
                             share.map_or("—".into(), |s| format!("{:.0}%", s * 100.0)),
                             text,
-                            true,
                         ),
-                        (level.to_string(), color, false),
-                        (affects.to_string(), muted_c, false),
+                        (level.to_string(), color),
+                        (affects.to_string(), muted_c),
                     ]
                 }
-                None => [
-                    (signal.to_string(), text, false),
-                    (info, text, true),
-                    (String::new(), text, true),
-                    (tl("info").to_string(), muted_c, false),
-                    (affects.to_string(), muted_c, false),
+                None => vec![
+                    (signal.to_string(), text),
+                    (info, text),
+                    (String::new(), text),
+                    (tl("info").to_string(), muted_c),
+                    (affects.to_string(), muted_c),
                 ],
-            };
-            let rect = row(ui, cells, false);
-            if i + 1 < count {
-                ui.painter()
-                    .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
-            }
-        }
+            })
+            .collect();
+        table(
+            ui,
+            theme,
+            &[
+                (tl("Signal"), 0.38, false),
+                (tl("Covered"), 0.14, true),
+                (tl("Share"), 0.12, true),
+                (tl("Level"), 0.14, false),
+                (tl("Affects"), 0.22, false),
+            ],
+            cells,
+        );
         // A small sample makes every share above shaky.
         if a.cycle_time_sample_size < SAMPLE_TARGET {
             ui.add_space(8.0);

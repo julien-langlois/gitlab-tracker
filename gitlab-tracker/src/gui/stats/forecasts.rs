@@ -1,68 +1,90 @@
-//! The Forecasts tab: signals, throughput forecasts, the review queue.
+//! The Forecasts tab: the Monte Carlo forecast, the capacity ahead, the
+//! queue model's validity, past forecasts against what happened, then the
+//! throughput forecasts, the review queue and the signals.
 
 use super::*;
 
-pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport) {
+pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport, ahead: &Ahead) {
     let poisson = &report.poisson;
-    card(ui, theme, tl("Signals"), |ui| {
-        if poisson.anomalies.is_empty() {
-            ui.label(muted(
-                theme,
-                tl("No signal: every tracked metric is within its usual range."),
-            ));
-        }
-        for signal in &poisson.anomalies {
-            bevel_widgets::kit::Well::new()
-                .inner_margin(Margin::symmetric(12, 10))
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    ui.horizontal(|ui| {
-                        ui.spacing_mut().item_spacing.x = 12.0;
-                        let (label, tone) = severity(&signal.severity, theme);
-                        ui.allocate_ui_with_layout(
-                            Vec2::new(84.0, 20.0),
-                            Layout::left_to_right(Align::Center),
-                            |ui| {
-                                badge(ui, theme, label, tone);
-                            },
-                        );
-                        ui.allocate_ui_with_layout(
-                            Vec2::new(200.0, 20.0),
-                            Layout::left_to_right(Align::Center),
-                            |ui| {
-                                ui.label(
-                                    RichText::new(metric_name(&signal.metric))
-                                        .font(bevel_theme::fonts::medium(theme.text_size)),
-                                );
-                            },
-                        );
-                        let detail = match (signal.baseline, signal.p_value, signal.ratio) {
-                            (Some(expected), Some(p), _) => tf(
-                                "Observed {observed}, expected {expected} (p = {p})",
-                                &[
-                                    ("observed", &number(signal.observed)),
-                                    ("expected", &format!("{expected:.1}")),
-                                    ("p", &format!("{p:.3}")),
-                                ],
-                            ),
-                            (Some(baseline), None, Some(ratio)) => tf(
-                                "Observed {observed}, baseline {baseline} (×{ratio})",
-                                &[
-                                    ("observed", &number(signal.observed)),
-                                    ("baseline", &number(baseline)),
-                                    ("ratio", &format!("{ratio:.1}")),
-                                ],
-                            ),
-                            _ => tf(
-                                "Value {observed}: pressure signal",
-                                &[("observed", &number(signal.observed))],
-                            ),
-                        };
-                        ui.label(RichText::new(detail).color(theme.palette.text_secondary));
+    monte_carlo(ui, theme, ahead);
+    even_row(
+        ui,
+        theme,
+        "forecasts_ahead",
+        360.0,
+        vec![
+            (
+                tl("Capacity ahead"),
+                Box::new(|ui: &mut Ui| capacity(ui, theme, ahead)),
+            ),
+            (
+                tl("Is the queue model valid?"),
+                Box::new(|ui: &mut Ui| queue_model(ui, theme, report, ahead)),
+            ),
+        ],
+    );
+    backtest(ui, theme, report);
+    let signals = |ui: &mut Ui| {
+        card(ui, theme, tl("Signals"), |ui| {
+            if poisson.anomalies.is_empty() {
+                ui.label(muted(
+                    theme,
+                    tl("No signal: every tracked metric is within its usual range."),
+                ));
+            }
+            for signal in &poisson.anomalies {
+                bevel_widgets::kit::Well::new()
+                    .inner_margin(Margin::symmetric(12, 10))
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        ui.horizontal(|ui| {
+                            ui.spacing_mut().item_spacing.x = 12.0;
+                            let (label, tone) = severity(&signal.severity, theme);
+                            ui.allocate_ui_with_layout(
+                                Vec2::new(84.0, 20.0),
+                                Layout::left_to_right(Align::Center),
+                                |ui| {
+                                    badge(ui, theme, label, tone);
+                                },
+                            );
+                            ui.allocate_ui_with_layout(
+                                Vec2::new(200.0, 20.0),
+                                Layout::left_to_right(Align::Center),
+                                |ui| {
+                                    ui.label(
+                                        RichText::new(metric_name(&signal.metric))
+                                            .font(bevel_theme::fonts::medium(theme.text_size)),
+                                    );
+                                },
+                            );
+                            let detail = match (signal.baseline, signal.p_value, signal.ratio) {
+                                (Some(expected), Some(p), _) => tf(
+                                    "Observed {observed}, expected {expected} (p = {p})",
+                                    &[
+                                        ("observed", &number(signal.observed)),
+                                        ("expected", &format!("{expected:.1}")),
+                                        ("p", &format!("{p:.3}")),
+                                    ],
+                                ),
+                                (Some(baseline), None, Some(ratio)) => tf(
+                                    "Observed {observed}, baseline {baseline} (×{ratio})",
+                                    &[
+                                        ("observed", &number(signal.observed)),
+                                        ("baseline", &number(baseline)),
+                                        ("ratio", &format!("{ratio:.1}")),
+                                    ],
+                                ),
+                                _ => tf(
+                                    "Value {observed}: pressure signal",
+                                    &[("observed", &number(signal.observed))],
+                                ),
+                            };
+                            ui.label(RichText::new(detail).color(theme.palette.text_secondary));
+                        });
                     });
-                });
-        }
-    });
+            }
+        })
+    };
     let side_by_side = ui.available_width() > 760.0;
     let throughput = |ui: &mut Ui| {
         card(ui, theme, tl("Throughput forecasts"), |ui| {
@@ -118,7 +140,14 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 QueueStatus::Stable => (tl("STABLE"), theme.tones.green),
                 QueueStatus::InsufficientData => (tl("NOT ENOUGH DATA"), theme.tones.gray),
             };
-            badge(ui, theme, label, tone);
+            ui.horizontal(|ui| {
+                badge(ui, theme, label, tone);
+                // Whether Little's law holds on the window: the figures
+                // below read from it.
+                if let Some(l) = little(report, ahead.open) {
+                    little_badge(ui, theme, &l);
+                }
+            });
             ui.add_space(8.0);
             if let Some(load) = q.traffic_intensity {
                 let color = if load < 0.7 {
@@ -213,6 +242,7 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport) {
         throughput(ui);
         queue(ui);
     }
+    signals(ui);
 }
 
 // ── Correlations ─────────────────────────────────────────────────────────────

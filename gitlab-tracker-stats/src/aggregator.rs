@@ -105,6 +105,10 @@ pub struct AggregatedStats {
 
     /// 90th-percentile cycle time (captures the "long tail" of stuck MRs).
     pub cycle_time_p90_hours: Option<f64>,
+    /// Mean time from opening to merge, in calendar hours, whatever the
+    /// durations' reading: the time in Little's law.
+    #[serde(default)]
+    pub cycle_time_calendar_mean_hours: Option<f64>,
     /// P85 and P95 of the time to merge: the lines open MRs are aged against.
     #[serde(default)]
     pub cycle_time_p85_hours: Option<f64>,
@@ -495,6 +499,13 @@ pub(crate) fn compute_stats(
         cycle_time_p75_hours,
         cycle_time_p90_hours,
         cycle_time_p85_hours: percentile(&cycle_times, 85.0),
+        cycle_time_calendar_mean_hours: {
+            let calendar: Vec<f64> = merged
+                .iter()
+                .filter_map(|m| m.cycle_time_calendar_hours)
+                .collect();
+            (!calendar.is_empty()).then(|| calendar.iter().sum::<f64>() / calendar.len() as f64)
+        },
         cycle_time_p95_hours: percentile(&cycle_times, 95.0),
         cycle_time_by_author,
         cycle_time_by_reviewer,

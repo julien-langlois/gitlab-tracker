@@ -3131,3 +3131,44 @@ rail	Shortcuts	快捷键
 	LOW	低
 	info	信息
 @plural	{n} bot MR left out|{n} bot MRs left out	已排除 {n} 个机器人 MR
+	Monte Carlo forecast	蒙特卡洛预测
+	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	从最近 {n} 周的合并中抽取 10,000 种未来，并结合下方的容量。给出带概率的区间，而不是单一数字。
+	Not enough weeks of merges to forecast.	合并的周数不足，无法预测。
+@plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	这 {n} 个未合并的 MR 何时合并？
+	{share} by	{share} 截至
+	How many merged by {date}?	截至 {date} 能合并多少？
+	Date	日期
+	A date from today on, as 2026-12-31.	从今天起的日期，例如 2026-12-31。
+	{share} sure	{share} 把握
+	at least {n}	至少 {n}
+	Capacity ahead	未来容量
+	The usual throughput, lowered by the public holidays and the absences known on Availability. Feeds the forecast above.	通常的吞吐量，扣除公共假日和“可用性”中已知的缺勤。用于上方的预测。
+	{n} away	{n} 人缺勤
+	expected	预期
+	usual week	通常的一周
+	Absences are not counted: turn them on in Settings › Availability.	未计入缺勤：请在“设置 › 可用性”中开启。
+	HOLDS	成立
+	DOESN'T HOLD	不成立
+	Is the queue model valid?	排队模型是否成立？
+	Little’s law: open MRs ÷ throughput should give the time an MR spends open. When it doesn’t, the flow isn’t steady and the queue figures below are only indicative.	利特尔法则：未合并 MR 数 ÷ 吞吐量应等于 MR 保持开启的时间。若不相符，说明流动不稳定，下方的队列数字仅供参考。
+	Implied ({open} ÷ {throughput})	推算（{open} ÷ {throughput}）
+	Observed (mean time open)	实测（平均开启时长）
+	Within ×{ratio}: the flow is steady enough for the queue figures.	相差在 ×{ratio} 以内：流动足够稳定，队列数字可用。
+	×{ratio} apart: arrivals outpace merges ({net} this window).	相差 ×{ratio}：新增快于合并（本时间段 {net}）。
+	×{ratio} apart: the merges take MRs older than the queue suggests.	相差 ×{ratio}：合并的 MR 比队列显示的更旧。
+	How right were past forecasts?	过去的预测准不准？
+	What this tab forecast a few weeks ago, against what happened.	本标签页几周前的预测与实际情况对比。
+	What this tab forecast on {made} for the {n} weeks to {until}, against what happened.	本标签页在 {made} 对截至 {until} 的 {n} 周所做的预测与实际情况对比。
+	Open MRs at the end	期末未合并 MR
+	yes	是
+	no	否
+	Figure	指标
+	85% range	85% 区间
+	Actual	实际
+	In range	在区间内
+@plural	Over the last {n} forecast:|Over the last {n} forecasts:	最近 {n} 次预测中：
+	{hits} of {scored} figures	{scored} 个指标中有 {hits} 个
+	in their 85% range ({percent}).	落在 85% 区间内（{percent}）。
+	Below 85%: the ranges are too narrow.	低于 85%：区间过窄。
+	Nearly all: the ranges may be too wide.	几乎全部：区间可能过宽。
+	Close to 85%: the ranges are about right.	接近 85%：区间大致合适。

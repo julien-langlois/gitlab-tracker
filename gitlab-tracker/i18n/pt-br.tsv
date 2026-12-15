@@ -3131,3 +3131,44 @@ rail	Shortcuts	Atalhos
 	LOW	BAIXA
 	info	info
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot excluída|{n} MRs de bots excluídas
+	Monte Carlo forecast	Previsão Monte Carlo
+	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10.000 futuros sorteados das últimas {n} semanas de merges, com a capacidade abaixo. Um intervalo com suas chances, em vez de um único número.
+	Not enough weeks of merges to forecast.	Semanas de merges insuficientes para prever.
+@plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	Quando a {n} MR aberta terá merge?|Quando as {n} MRs abertas terão merge?
+	{share} by	{share} até
+	How many merged by {date}?	Quantas com merge até {date}?
+	Date	Data
+	A date from today on, as 2026-12-31.	Uma data a partir de hoje, como 2026-12-31.
+	{share} sure	{share} de certeza
+	at least {n}	pelo menos {n}
+	Capacity ahead	Capacidade à frente
+	The usual throughput, lowered by the public holidays and the absences known on Availability. Feeds the forecast above.	A vazão habitual, reduzida pelos feriados e pelas ausências conhecidas em Disponibilidade. Alimenta a previsão acima.
+	{n} away	{n} ausentes
+	expected	prevista
+	usual week	semana habitual
+	Absences are not counted: turn them on in Settings › Availability.	As ausências não são contadas: ative-as em Configurações › Disponibilidade.
+	HOLDS	VALE
+	DOESN'T HOLD	NÃO VALE
+	Is the queue model valid?	O modelo de fila é válido?
+	Little’s law: open MRs ÷ throughput should give the time an MR spends open. When it doesn’t, the flow isn’t steady and the queue figures below are only indicative.	Lei de Little: MRs abertas ÷ vazão deveria dar o tempo que uma MR fica aberta. Quando não dá, o fluxo não é estável e os números da fila abaixo são apenas indicativos.
+	Implied ({open} ÷ {throughput})	Implícito ({open} ÷ {throughput})
+	Observed (mean time open)	Observado (tempo médio aberta)
+	Within ×{ratio}: the flow is steady enough for the queue figures.	Dentro de ×{ratio}: o fluxo é estável o bastante para os números da fila.
+	×{ratio} apart: arrivals outpace merges ({net} this window).	×{ratio} de diferença: as chegadas superam os merges ({net} neste período).
+	×{ratio} apart: the merges take MRs older than the queue suggests.	×{ratio} de diferença: os merges pegam MRs mais antigas do que a fila sugere.
+	How right were past forecasts?	As previsões passadas acertaram?
+	What this tab forecast a few weeks ago, against what happened.	O que esta aba previu há algumas semanas, contra o que aconteceu.
+	What this tab forecast on {made} for the {n} weeks to {until}, against what happened.	O que esta aba previu em {made} para as {n} semanas até {until}, contra o que aconteceu.
+	Open MRs at the end	MRs abertas no fim
+	yes	sim
+	no	não
+	Figure	Número
+	85% range	Intervalo de 85%
+	Actual	Real
+	In range	No intervalo
+@plural	Over the last {n} forecast:|Over the last {n} forecasts:	Em {n} previsão:|Nas últimas {n} previsões:
+	{hits} of {scored} figures	{hits} de {scored} números
+	in their 85% range ({percent}).	no seu intervalo de 85% ({percent}).
+	Below 85%: the ranges are too narrow.	Abaixo de 85%: os intervalos são estreitos demais.
+	Nearly all: the ranges may be too wide.	Quase todos: os intervalos talvez sejam largos demais.
+	Close to 85%: the ranges are about right.	Perto de 85%: os intervalos estão mais ou menos certos.

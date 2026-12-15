@@ -17,6 +17,7 @@ use crate::app::{StatsTab, StatsWindow};
 use crate::i18n::{tf, tl, tn};
 
 mod aging;
+mod ahead;
 mod correlations;
 mod figures;
 mod flow_tab;
@@ -28,6 +29,7 @@ mod quality;
 mod sparks;
 
 use aging::*;
+use ahead::*;
 use bevel_widgets::kit::paint::Crisp as _;
 use correlations::*;
 use figures::*;
@@ -285,6 +287,19 @@ fn segments(
 
 fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
     let theme = g.theme;
+    // The Forecasts tab's look ahead: the pace of the last weeks, with the
+    // absences, as Milestones reads it.
+    let ahead = (g.app.stats_view.tab == StatsTab::Forecasts && g.app.stats_view.report.is_some())
+        .then(|| {
+            let ctx = ui.ctx().clone();
+            let now = chrono::Utc::now();
+            let overview = g.details.project(&g.app, &ctx).cloned();
+            Ahead {
+                pace: super::milestones::Pace::read(g, &ctx, overview.as_ref(), now),
+                open: Live::of(&g.app).open,
+                now,
+            }
+        });
     let view = &g.app.stats_view;
     let tab = view.tab;
     let detail = match view.report.as_ref() {
@@ -394,7 +409,11 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
                 let place = (report.working_days && !place.is_empty()).then_some(place.as_str());
                 quality_pick = quality(ui, &theme, &report, place);
             }
-            StatsTab::Forecasts => forecasts(ui, &theme, &report),
+            StatsTab::Forecasts => {
+                if let Some(ahead) = &ahead {
+                    forecasts(ui, &theme, &report, ahead);
+                }
+            }
             StatsTab::Correlations => correlations(ui, &theme, &report),
         }
         ui.add_space(4.0);

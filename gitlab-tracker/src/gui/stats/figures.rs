@@ -75,6 +75,68 @@ pub(super) fn even_row(ui: &mut Ui, theme: &Theme, id: &str, min: f32, cards: Ve
     }
 }
 
+/// A table cell: its text and colour.
+pub(super) type Cell = (String, Color32);
+
+/// A table as on the mockups: muted headings over a hairline, rows of the
+/// text size split by hairlines. `columns`: heading, share of the width,
+/// right-aligned.
+pub(super) fn table(
+    ui: &mut Ui,
+    theme: &Theme,
+    columns: &[(&str, f32, bool)],
+    rows: Vec<Vec<Cell>>,
+) {
+    let width = ui.available_width();
+    let pad = 10.0;
+    let row = |ui: &mut Ui, cells: Vec<Cell>, header: bool| {
+        let height = if header { 30.0 } else { 34.0 };
+        let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
+        let size = if header {
+            theme.text_size - 1.0
+        } else {
+            theme.text_size
+        };
+        let mut x = rect.left();
+        for ((text, color), (_, share, right)) in cells.into_iter().zip(columns) {
+            let w = share * width;
+            let cell = egui::Rect::from_x_y_ranges(x + pad..=x + w - pad, rect.y_range());
+            let galley =
+                ui.painter()
+                    .layout(text, egui::FontId::proportional(size), color, f32::INFINITY);
+            let at = if *right {
+                egui::pos2(
+                    cell.right() - galley.size().x,
+                    rect.center().y - galley.size().y / 2.0,
+                )
+            } else {
+                egui::pos2(cell.left(), rect.center().y - galley.size().y / 2.0)
+            };
+            ui.painter().with_clip_rect(cell).galley(at, galley, color);
+            x += w;
+        }
+        rect
+    };
+    let spacing = ui.spacing().item_spacing.y;
+    ui.spacing_mut().item_spacing.y = 0.0;
+    let headings = columns
+        .iter()
+        .map(|(name, _, _)| (name.to_string(), theme.palette.text_muted))
+        .collect();
+    let rect = row(ui, headings, true);
+    ui.painter()
+        .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
+    let count = rows.len();
+    for (i, cells) in rows.into_iter().enumerate() {
+        let rect = row(ui, cells, false);
+        if i + 1 < count {
+            ui.painter()
+                .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
+        }
+    }
+    ui.spacing_mut().item_spacing.y = spacing;
+}
+
 /// How many columns of at least `min` points fit.
 pub(super) fn fit(ui: &Ui, min: f32, most: usize) -> usize {
     (((ui.available_width() + GAP) / (min + GAP)).floor() as usize).clamp(1, most)

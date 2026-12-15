@@ -74,6 +74,11 @@ pub struct StatReport {
     /// bots left out.
     #[serde(default)]
     pub quality: crate::Quality,
+
+    /// The forecasts this report would have made a few weeks ago, against
+    /// what happened; `None` without enough weeks of merges.
+    #[serde(default)]
+    pub backtest: Option<crate::Backtest>,
 }
 
 impl StatReport {
@@ -125,6 +130,7 @@ impl StatReport {
             by_target: crate::flow::by_target(&snapshots, &metrics),
             cumulative: crate::flow::cumulative(&snapshots, filter, Utc::now()),
             quality: crate::quality::quality(&snapshots, bots),
+            backtest: backtest(db, filter).await?,
             ..Self::build_with_baseline(aggregated, baseline.as_ref(), &latest_metrics, filter)
         })
     }
@@ -154,8 +160,29 @@ impl StatReport {
             by_target: Vec::new(),
             cumulative: Vec::new(),
             quality: crate::Quality::default(),
+            backtest: None,
         }
     }
+}
+
+/// The backtest over the weeks it needs before now, whatever the window.
+async fn backtest(
+    db: &SqliteStatsDb,
+    filter: &QueryFilter,
+) -> Result<Option<crate::Backtest>, StatsError> {
+    let span = QueryFilter {
+        window: Some(TimeWindow::LastDays(
+            (crate::backtest::SPAN_WEEKS * 7) as u32,
+        )),
+        ..filter.clone()
+    };
+    let (snapshots, _) =
+        crate::quality::without_bots(db.query(&build_snapshot_query(&span)).await?);
+    let metrics: Vec<PerMrMetrics> = snapshots
+        .iter()
+        .map(|s| PerMrMetrics::with_calendar(s, filter.calendar.as_ref()))
+        .collect();
+    Ok(crate::backtest::backtest(&snapshots, &metrics, Utc::now()))
 }
 
 /// Builds a previous-period baseline filter for rolling and explicit date windows.

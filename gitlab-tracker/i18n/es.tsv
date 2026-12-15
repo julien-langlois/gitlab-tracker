@@ -3131,3 +3131,44 @@ rail	Shortcuts	Atajos
 	LOW	BAJA
 	info	info
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot excluida|{n} MR de bots excluidas
+	Monte Carlo forecast	Previsión Monte Carlo
+	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10 000 futuros extraídos de las últimas {n} semanas de fusiones, con la capacidad de abajo. Un rango con sus probabilidades, en lugar de un solo número.
+	Not enough weeks of merges to forecast.	No hay suficientes semanas de fusiones para prever.
+@plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	¿Cuándo se fusionará la {n} MR abierta?|¿Cuándo se fusionarán las {n} MR abiertas?
+	{share} by	{share} para el
+	How many merged by {date}?	¿Cuántas fusionadas para el {date}?
+	Date	Fecha
+	A date from today on, as 2026-12-31.	Una fecha a partir de hoy, como 2026-12-31.
+	{share} sure	{share} seguro
+	at least {n}	al menos {n}
+	Capacity ahead	Capacidad próxima
+	The usual throughput, lowered by the public holidays and the absences known on Availability. Feeds the forecast above.	El rendimiento habitual, reducido por los festivos y las ausencias conocidas en Disponibilidad. Alimenta la previsión de arriba.
+	{n} away	{n} ausentes
+	expected	prevista
+	usual week	semana habitual
+	Absences are not counted: turn them on in Settings › Availability.	Las ausencias no se cuentan: actívalas en Ajustes › Disponibilidad.
+	HOLDS	SE CUMPLE
+	DOESN'T HOLD	NO SE CUMPLE
+	Is the queue model valid?	¿Es válido el modelo de cola?
+	Little’s law: open MRs ÷ throughput should give the time an MR spends open. When it doesn’t, the flow isn’t steady and the queue figures below are only indicative.	Ley de Little: MR abiertas ÷ rendimiento debería dar el tiempo que una MR pasa abierta. Si no, el flujo no es estable y las cifras de cola de abajo son solo orientativas.
+	Implied ({open} ÷ {throughput})	Implícito ({open} ÷ {throughput})
+	Observed (mean time open)	Observado (tiempo medio abierta)
+	Within ×{ratio}: the flow is steady enough for the queue figures.	Dentro de ×{ratio}: el flujo es lo bastante estable para las cifras de cola.
+	×{ratio} apart: arrivals outpace merges ({net} this window).	×{ratio} de diferencia: las llegadas superan a las fusiones ({net} en este periodo).
+	×{ratio} apart: the merges take MRs older than the queue suggests.	×{ratio} de diferencia: se fusionan MR más antiguas de lo que sugiere la cola.
+	How right were past forecasts?	¿Acertaron las previsiones pasadas?
+	What this tab forecast a few weeks ago, against what happened.	Lo que esta pestaña previó hace unas semanas, frente a lo que ocurrió.
+	What this tab forecast on {made} for the {n} weeks to {until}, against what happened.	Lo que esta pestaña previó el {made} para las {n} semanas hasta el {until}, frente a lo que ocurrió.
+	Open MRs at the end	MR abiertas al final
+	yes	sí
+	no	no
+	Figure	Cifra
+	85% range	Rango del 85 %
+	Actual	Real
+	In range	En el rango
+@plural	Over the last {n} forecast:|Over the last {n} forecasts:	En {n} previsión:|En las últimas {n} previsiones:
+	{hits} of {scored} figures	{hits} de {scored} cifras
+	in their 85% range ({percent}).	en su rango del 85 % ({percent}).
+	Below 85%: the ranges are too narrow.	Por debajo del 85 %: los rangos son demasiado estrechos.
+	Nearly all: the ranges may be too wide.	Casi todas: los rangos quizá son demasiado amplios.
+	Close to 85%: the ranges are about right.	Cerca del 85 %: los rangos son más o menos correctos.

@@ -3131,3 +3131,44 @@ rail	Shortcuts	Tastenkürzel
 	LOW	NIEDRIG
 	info	Info
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} Bot-MR ausgelassen|{n} Bot-MRs ausgelassen
+	Monte Carlo forecast	Monte-Carlo-Prognose
+	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10.000 Zukünfte, gezogen aus den letzten {n} Wochen an Merges, mit der Kapazität unten. Eine Spanne mit ihren Chancen statt einer einzigen Zahl.
+	Not enough weeks of merges to forecast.	Zu wenige Wochen mit Merges für eine Prognose.
+@plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	Wann wird der {n} offene MR gemergt?|Wann werden die {n} offenen MRs gemergt?
+	{share} by	{share} bis
+	How many merged by {date}?	Wie viele bis {date} gemergt?
+	Date	Datum
+	A date from today on, as 2026-12-31.	Ein Datum ab heute, etwa 2026-12-31.
+	{share} sure	{share} sicher
+	at least {n}	mindestens {n}
+	Capacity ahead	Kommende Kapazität
+	The usual throughput, lowered by the public holidays and the absences known on Availability. Feeds the forecast above.	Der übliche Durchsatz, gesenkt um Feiertage und die in Verfügbarkeit bekannten Abwesenheiten. Speist die Prognose oben.
+	{n} away	{n} abwesend
+	expected	erwartet
+	usual week	übliche Woche
+	Absences are not counted: turn them on in Settings › Availability.	Abwesenheiten werden nicht gezählt: in Einstellungen › Verfügbarkeit einschalten.
+	HOLDS	GILT
+	DOESN'T HOLD	GILT NICHT
+	Is the queue model valid?	Gilt das Warteschlangenmodell?
+	Little’s law: open MRs ÷ throughput should give the time an MR spends open. When it doesn’t, the flow isn’t steady and the queue figures below are only indicative.	Littles Gesetz: offene MRs ÷ Durchsatz sollte die Zeit ergeben, die ein MR offen ist. Wenn nicht, ist der Fluss nicht stabil und die Warteschlangen-Zahlen unten sind nur Richtwerte.
+	Implied ({open} ÷ {throughput})	Abgeleitet ({open} ÷ {throughput})
+	Observed (mean time open)	Beobachtet (mittlere offene Zeit)
+	Within ×{ratio}: the flow is steady enough for the queue figures.	Innerhalb ×{ratio}: der Fluss ist stabil genug für die Warteschlangen-Zahlen.
+	×{ratio} apart: arrivals outpace merges ({net} this window).	×{ratio} auseinander: Zugänge überholen die Merges ({net} in diesem Zeitraum).
+	×{ratio} apart: the merges take MRs older than the queue suggests.	×{ratio} auseinander: Gemergt werden ältere MRs, als die Warteschlange vermuten lässt.
+	How right were past forecasts?	Wie gut lagen frühere Prognosen?
+	What this tab forecast a few weeks ago, against what happened.	Was dieser Tab vor einigen Wochen prognostiziert hat, gegenüber dem, was geschah.
+	What this tab forecast on {made} for the {n} weeks to {until}, against what happened.	Was dieser Tab am {made} für die {n} Wochen bis {until} prognostiziert hat, gegenüber dem, was geschah.
+	Open MRs at the end	Offene MRs am Ende
+	yes	ja
+	no	nein
+	Figure	Kennzahl
+	85% range	85-%-Spanne
+	Actual	Tatsächlich
+	In range	In der Spanne
+@plural	Over the last {n} forecast:|Over the last {n} forecasts:	Über {n} Prognose:|Über die letzten {n} Prognosen:
+	{hits} of {scored} figures	{hits} von {scored} Kennzahlen
+	in their 85% range ({percent}).	in ihrer 85-%-Spanne ({percent}).
+	Below 85%: the ranges are too narrow.	Unter 85 %: die Spannen sind zu eng.
+	Nearly all: the ranges may be too wide.	Fast alle: die Spannen sind vielleicht zu weit.
+	Close to 85%: the ranges are about right.	Nahe 85 %: die Spannen passen ungefähr.

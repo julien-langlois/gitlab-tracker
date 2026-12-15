@@ -88,7 +88,7 @@ impl Pace {
 
     /// The MRs a whole team would have merged each of the weeks. The weeks
     /// hardly anyone worked are left out, as long as enough others are known.
-    fn drawn(&self) -> Vec<f64> {
+    pub fn drawn(&self) -> Vec<f64> {
         let Some(strength) = &self.strength else {
             return self.weekly.iter().map(|n| f64::from(*n)).collect();
         };
@@ -109,8 +109,16 @@ impl Pace {
             .collect()
     }
 
+    /// A whole team's usual week: the mean of [`Self::drawn`]; `None` with
+    /// fewer than [`MIN_WEEKS`] weeks to draw from.
+    #[cfg_attr(not(feature = "stats"), allow(dead_code))]
+    pub fn usual(&self) -> Option<f64> {
+        let weeks = self.drawn();
+        (weeks.len() >= MIN_WEEKS).then(|| weeks.iter().sum::<f64>() / weeks.len() as f64)
+    }
+
     /// The share of the team there `week` weeks ahead.
-    fn coming(&self, week: i64) -> f64 {
+    pub fn coming(&self, week: i64) -> f64 {
         self.strength
             .as_ref()
             .map_or(1.0, |s| s.coming(week as usize))
@@ -192,16 +200,22 @@ pub fn forecast(m: &Milestone, pace: &Pace, now: DateTime<Utc>) -> Forecast {
 /// The days from today each run took to merge what is left of `m`, sorted;
 /// `None` with fewer than [`MIN_WEEKS`] weeks of merges to draw from.
 pub(super) fn simulate(m: &Milestone, pace: &Pace) -> Option<Vec<i64>> {
-    let left = left_to_merge(m) as f64;
+    let seed = m.title.bytes().fold(0x9E37_79B9_7F4A_7C15_u64, |h, b| {
+        (h ^ u64::from(b)).wrapping_mul(0x100_0000_01B3)
+    });
+    simulate_left(left_to_merge(m) as f64, pace, seed, RUNS)
+}
+
+/// The days from today each of `runs` runs took to merge `left` MRs at
+/// `pace`, sorted; `None` with fewer than [`MIN_WEEKS`] weeks of merges to
+/// draw from. The same `seed`, the same runs.
+pub fn simulate_left(left: f64, pace: &Pace, seed: u64, runs: usize) -> Option<Vec<i64>> {
     let weekly = pace.drawn();
     if weekly.len() < MIN_WEEKS || weekly.iter().all(|n| *n == 0.0) {
         return None;
     }
-    let seed = m.title.bytes().fold(0x9E37_79B9_7F4A_7C15_u64, |h, b| {
-        (h ^ u64::from(b)).wrapping_mul(0x100_0000_01B3)
-    }) | 1;
-    let mut rng = XorShift(seed);
-    let mut days: Vec<i64> = (0..RUNS)
+    let mut rng = XorShift(seed | 1);
+    let mut days: Vec<i64> = (0..runs)
         .map(|_| {
             let mut done = 0.0;
             let mut week = 0_i64;
@@ -223,6 +237,34 @@ pub(super) fn simulate(m: &Milestone, pace: &Pace) -> Option<Vec<i64>> {
         .collect();
     days.sort_unstable();
     Some(days)
+}
+
+/// How many MRs each of `runs` runs merged in the next `days` days at
+/// `pace` (a part week in proportion), sorted; `None` as
+/// [`simulate_left`].
+#[cfg_attr(not(feature = "stats"), allow(dead_code))]
+pub fn merged_within(days: i64, pace: &Pace, seed: u64, runs: usize) -> Option<Vec<f64>> {
+    let weekly = pace.drawn();
+    if weekly.len() < MIN_WEEKS || days < 0 {
+        return None;
+    }
+    let mut rng = XorShift(seed | 1);
+    let mut counts: Vec<f64> = (0..runs)
+        .map(|_| {
+            let mut done = 0.0;
+            let mut left = days as f64 / 7.0;
+            let mut week = 0_i64;
+            while left > 0.0 {
+                let drawn = weekly[(rng.next() % weekly.len() as u64) as usize] * pace.coming(week);
+                done += drawn * left.min(1.0);
+                left -= 1.0;
+                week += 1;
+            }
+            done
+        })
+        .collect();
+    counts.sort_by(f64::total_cmp);
+    Some(counts)
 }
 
 /// The inspector's forecast: the share of the simulations done by the end of

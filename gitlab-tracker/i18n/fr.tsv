@@ -3131,3 +3131,44 @@ rail	Shortcuts	Raccourcis
 	LOW	FAIBLE
 	info	info
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot écartée|{n} MR de bots écartées
+	Monte Carlo forecast	Prévision Monte-Carlo
+	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10 000 futurs tirés des {n} dernières semaines de fusions, avec la capacité ci-dessous. Une fourchette avec ses chances, plutôt qu'un seul chiffre.
+	Not enough weeks of merges to forecast.	Pas assez de semaines de fusions pour prévoir.
+@plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	Quand la {n} MR ouverte sera-t-elle fusionnée ?|Quand les {n} MR ouvertes seront-elles fusionnées ?
+	{share} by	{share} d'ici le
+	How many merged by {date}?	Combien fusionnées d'ici le {date} ?
+	Date	Date
+	A date from today on, as 2026-12-31.	Une date à partir d'aujourd'hui, comme 2026-12-31.
+	{share} sure	{share} sûr
+	at least {n}	au moins {n}
+	Capacity ahead	Capacité à venir
+	The usual throughput, lowered by the public holidays and the absences known on Availability. Feeds the forecast above.	Le débit habituel, diminué des jours fériés et des absences connues dans Disponibilité. Alimente la prévision ci-dessus.
+	{n} away	{n} absents
+	expected	prévue
+	usual week	semaine habituelle
+	Absences are not counted: turn them on in Settings › Availability.	Les absences ne sont pas comptées : activez-les dans Réglages › Disponibilité.
+	HOLDS	TIENT
+	DOESN'T HOLD	NE TIENT PAS
+	Is the queue model valid?	Le modèle de file tient-il ?
+	Little’s law: open MRs ÷ throughput should give the time an MR spends open. When it doesn’t, the flow isn’t steady and the queue figures below are only indicative.	Loi de Little : MR ouvertes ÷ débit devrait donner le temps qu'une MR reste ouverte. Sinon, le flux n'est pas stable et les chiffres de file ci-dessous ne sont qu'indicatifs.
+	Implied ({open} ÷ {throughput})	Déduit ({open} ÷ {throughput})
+	Observed (mean time open)	Observé (temps moyen ouverte)
+	Within ×{ratio}: the flow is steady enough for the queue figures.	À ×{ratio} près : le flux est assez stable pour les chiffres de file.
+	×{ratio} apart: arrivals outpace merges ({net} this window).	×{ratio} d'écart : les arrivées dépassent les fusions ({net} sur la période).
+	×{ratio} apart: the merges take MRs older than the queue suggests.	×{ratio} d'écart : les fusions prennent des MR plus anciennes que ne le suggère la file.
+	How right were past forecasts?	Les prévisions passées étaient-elles justes ?
+	What this tab forecast a few weeks ago, against what happened.	Ce que cet onglet prévoyait il y a quelques semaines, face à ce qui s'est passé.
+	What this tab forecast on {made} for the {n} weeks to {until}, against what happened.	Ce que cet onglet prévoyait le {made} pour les {n} semaines jusqu'au {until}, face à ce qui s'est passé.
+	Open MRs at the end	MR ouvertes à la fin
+	yes	oui
+	no	non
+	Figure	Chiffre
+	85% range	Fourchette à 85 %
+	Actual	Réel
+	In range	Dans la fourchette
+@plural	Over the last {n} forecast:|Over the last {n} forecasts:	Sur {n} prévision :|Sur les {n} dernières prévisions :
+	{hits} of {scored} figures	{hits} chiffres sur {scored}
+	in their 85% range ({percent}).	dans leur fourchette à 85 % ({percent}).
+	Below 85%: the ranges are too narrow.	Sous 85 % : les fourchettes sont trop étroites.
+	Nearly all: the ranges may be too wide.	Presque tous : les fourchettes sont peut-être trop larges.
+	Close to 85%: the ranges are about right.	Proche de 85 % : les fourchettes sont à peu près justes.
