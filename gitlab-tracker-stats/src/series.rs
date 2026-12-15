@@ -4,7 +4,10 @@
 //!
 //! Each figure reads as its card does: the throughput per week, the medians
 //! in hours, the pipeline failure rate as a share. The merges are counted at
-//! their merge; the open MRs at the end of each period.
+//! their merge, the closes at their close, the open MRs at the end of each
+//! period, the promotions at their arrival. The first period takes the days
+//! the others leave (a 30-day window: a week of 9 days, then three of 7), so
+//! the periods cover the whole window, as its figures do.
 
 use std::collections::{HashMap, HashSet};
 
@@ -14,6 +17,7 @@ use serde::{Deserialize, Serialize};
 use crate::aggregator::{percentile, QueryFilter, TimeWindow};
 use crate::db::StoredSnapshot;
 use crate::metrics::PerMrMetrics;
+use crate::promotion::BranchArrival;
 use crate::snapshot::SnapshotTrigger;
 
 /// How long one period of a series is.
@@ -60,6 +64,33 @@ pub struct StatPeriod {
     pub pipeline_sample_size: usize,
     /// MRs open at its end: opened before, not merged or closed yet.
     pub open_at_end: usize,
+    /// MRs closed in it without being merged (and not reopened since).
+    #[serde(default)]
+    pub closed: usize,
+    /// Mean lines changed (added + removed) of the MRs merged or closed in
+    /// it; `None` when none was.
+    #[serde(default)]
+    pub avg_diff_size: Option<f64>,
+}
+
+impl StatPeriod {
+    /// Share of the MRs finished in it that were closed without a merge;
+    /// `None` when none finished.
+    pub fn abandon_rate(&self) -> Option<f64> {
+        let finished = self.merged + self.closed;
+        (finished > 0).then(|| self.closed as f64 / finished as f64)
+    }
+}
+
+/// The promotions to one branch period by period, by their arrival.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BranchSeries {
+    pub branch: String,
+    /// Median time from the merge to the arrival, in hours, of each period's
+    /// arrivals; `None` for a period without any.
+    pub median_hours: Vec<Option<f64>>,
+    /// Arrivals with a known merge date, each period.
+    pub arrivals: Vec<usize>,
 }
 
 /// The window's periods, oldest first, and how long each is.
@@ -67,6 +98,59 @@ pub struct StatPeriod {
 pub struct StatSeries {
     pub step: SeriesStep,
     pub periods: Vec<StatPeriod>,
+    /// The promotions to each other tracked branch, by branch name.
+    #[serde(default)]
+    pub promotions: Vec<BranchSeries>,
+}
+
+impl StatSeries {
+    /// Adds the promotions of `arrivals` (the window's), period by period:
+    /// an arrival before its merge (copied from an open MR) counts as 0, one
+    /// without merge date is skipped, as in [`crate::promotion::lead_times`].
+    pub fn with_promotions(mut self, arrivals: &[BranchArrival]) -> Self {
+        let bounds: Vec<(DateTime<Utc>, DateTime<Utc>)> = self
+            .periods
+            .iter()
+            .filter_map(|p| Some((p.start.parse().ok()?, p.end.parse().ok()?)))
+            .collect();
+        if bounds.len() != self.periods.len() {
+            return self;
+        }
+        let mut by_branch: std::collections::BTreeMap<&str, Vec<Vec<f64>>> = Default::default();
+        for arrival in arrivals {
+            let Some(merged) = parse(arrival.merged_at.as_deref()) else {
+                continue;
+            };
+            let Some(i) = bounds.iter().position(|(start, stop)| {
+                arrival.arrived_at >= *start && arrival.arrived_at < *stop
+            }) else {
+                continue;
+            };
+            let hours = (arrival.arrived_at - merged).num_seconds() as f64 / 3600.0;
+            by_branch
+                .entry(&arrival.branch)
+                .or_insert_with(|| vec![Vec::new(); bounds.len()])[i]
+                .push(hours.max(0.0));
+        }
+        self.promotions = by_branch
+            .into_iter()
+            .map(|(branch, periods)| {
+                let mut medians = Vec::with_capacity(periods.len());
+                let mut counts = Vec::with_capacity(periods.len());
+                for mut hours in periods {
+                    hours.sort_by(f64::total_cmp);
+                    medians.push(percentile(&hours, 50.0));
+                    counts.push(hours.len());
+                }
+                BranchSeries {
+                    branch: branch.to_string(),
+                    median_hours: medians,
+                    arrivals: counts,
+                }
+            })
+            .collect();
+        self
+    }
 }
 
 /// An MR's life: when it was opened, and when it was merged or closed
@@ -77,15 +161,21 @@ fn parse(at: Option<&str>) -> Option<DateTime<Utc>> {
     at?.parse().ok()
 }
 
-/// The periods of `filter`'s window at `now`: (start, length, step). A window
-/// up to four months goes week by week, the last week ending now; a longer
-/// one month by month. All time starts at the oldest date in `snapshots`, at
-/// most [`MAX_MONTHS`] back.
+/// The bounds of `filter`'s periods at `now`, oldest first (one more than
+/// periods), and their step. A window up to four months goes week by week,
+/// the last week ending now and the first taking the days left over; a
+/// longer one month by month, in equal spans. All time starts at the oldest
+/// date in `snapshots`, at most [`MAX_MONTHS`] back.
 fn periods(
     filter: &QueryFilter,
     snapshots: &[StoredSnapshot],
     now: DateTime<Utc>,
-) -> Option<(DateTime<Utc>, Duration, usize, SeriesStep)> {
+) -> Option<(Vec<DateTime<Utc>>, SeriesStep)> {
+    let back = |end: DateTime<Utc>, length: Duration, count: usize| -> Vec<DateTime<Utc>> {
+        (0..=count)
+            .map(|i| end - length * (count - i) as i32)
+            .collect()
+    };
     let (end, days) = match &filter.window {
         Some(TimeWindow::LastDays(days)) => (now, i64::from(*days)),
         Some(TimeWindow::Range { from, to }) => {
@@ -98,7 +188,7 @@ fn periods(
             let months = (((now - oldest).num_days() as f64) / MONTH_DAYS).ceil() as usize;
             let months = months.clamp(1, MAX_MONTHS);
             let length = Duration::seconds((MONTH_DAYS * 86_400.0) as i64);
-            return Some((now, length, months, SeriesStep::Month));
+            return Some((back(now, length, months), SeriesStep::Month));
         }
     };
     if days <= 0 {
@@ -106,11 +196,16 @@ fn periods(
     }
     if days <= WEEKLY_UP_TO_DAYS {
         let weeks = (days / 7).max(1) as usize;
-        Some((end, Duration::days(7), weeks, SeriesStep::Week))
+        let mut bounds = back(end, Duration::days(7), weeks);
+        // The first week starts at the window's start: it takes the days over.
+        bounds[0] = end - Duration::days(days);
+        Some((bounds, SeriesStep::Week))
     } else {
         let months = ((days as f64 / MONTH_DAYS).round() as usize).max(1);
         let length = Duration::seconds(days * 86_400 / months as i64);
-        Some((end, length, months, SeriesStep::Month))
+        let mut bounds = back(end, length, months);
+        bounds[0] = end - Duration::days(days);
+        Some((bounds, SeriesStep::Month))
     }
 }
 
@@ -123,8 +218,7 @@ pub fn series(
     filter: &QueryFilter,
     now: DateTime<Utc>,
 ) -> Option<StatSeries> {
-    let (end, length, count, step) = periods(filter, snapshots, now)?;
-    let start_of = |i: usize| end - length * (count - i) as i32;
+    let (bounds, step) = periods(filter, snapshots, now)?;
 
     // Each merge once (a backfill may record it twice), at its merge.
     let mut seen = HashSet::new();
@@ -142,6 +236,14 @@ pub fn series(
     // Each MR's life: opened when, finished (merged or closed) when, as its
     // latest snapshot says (reopened: open again).
     let mut lives: HashMap<(&str, &str), Life> = HashMap::new();
+    // Each MR's latest snapshot, by index: a close counts if it is the last.
+    let mut latest: HashMap<(&str, &str), usize> = HashMap::new();
+    for (i, s) in snapshots.iter().enumerate() {
+        latest.insert(
+            (s.snapshot.project_id.as_str(), s.snapshot.mr_id.as_str()),
+            i,
+        );
+    }
     for s in snapshots {
         let snap = &s.snapshot;
         let finished = match s.snapshot.trigger {
@@ -159,9 +261,22 @@ pub fn series(
         life.1 = finished;
     }
 
-    let periods = (0..count)
-        .map(|i| {
-            let (start, stop) = (start_of(i), start_of(i + 1));
+    // The closes (not reopened since), at their close, with their metrics.
+    let closes: Vec<(DateTime<Utc>, &PerMrMetrics)> = latest
+        .values()
+        .filter(|&&i| snapshots[i].snapshot.trigger == SnapshotTrigger::OnClose)
+        .filter_map(|&i| {
+            let s = &snapshots[i];
+            let at = parse(s.snapshot.updated_at.as_deref())
+                .or_else(|| parse(Some(s.recorded_at.as_str())))?;
+            Some((at, &metrics[i]))
+        })
+        .collect();
+
+    let periods = bounds
+        .windows(2)
+        .map(|w| {
+            let (start, stop) = (w[0], w[1]);
             let within: Vec<&PerMrMetrics> = merges
                 .iter()
                 .filter(|(at, _)| *at >= start && *at < stop)
@@ -183,6 +298,12 @@ pub fn series(
                 .iter()
                 .filter_map(|m| m.pipeline_failure_rate)
                 .collect();
+            let closed: Vec<&PerMrMetrics> = closes
+                .iter()
+                .filter(|(at, _)| *at >= start && *at < stop)
+                .map(|(_, m)| *m)
+                .collect();
+            let finished = within.len() + closed.len();
             let days = (stop - start).num_seconds() as f64 / 86_400.0;
             StatPeriod {
                 start: start.to_rfc3339(),
@@ -202,10 +323,23 @@ pub fn series(
                         opened.is_some_and(|o| o < stop) && finished.is_none_or(|f| f >= stop)
                     })
                     .count(),
+                closed: closed.len(),
+                avg_diff_size: (finished > 0).then(|| {
+                    within
+                        .iter()
+                        .chain(&closed)
+                        .map(|m| f64::from(m.diff_size))
+                        .sum::<f64>()
+                        / finished as f64
+                }),
             }
         })
         .collect();
-    Some(StatSeries { step, periods })
+    Some(StatSeries {
+        step,
+        periods,
+        promotions: Vec::new(),
+    })
 }
 
 #[cfg(test)]
@@ -364,5 +498,106 @@ mod tests {
         );
         let s = read(&[closed, reopened], Some(TimeWindow::LastDays(30)), now);
         assert_eq!(s.periods.last().map(|p| p.open_at_end), Some(1));
+    }
+
+    #[test]
+    fn the_first_week_takes_the_days_over_so_the_periods_cover_the_window() {
+        let now = "2026-12-15T12:00:00Z";
+        // Merged 29 days ago: in the window's figures, so in its line too.
+        let snapshots = vec![snapshot(
+            "1",
+            SnapshotTrigger::OnMerge,
+            "2026-11-15T12:00:00Z",
+            Some("2026-11-16T12:00:00Z"),
+            "2026-11-16T12:00:00Z",
+        )];
+        let s = read(&snapshots, Some(TimeWindow::LastDays(30)), now);
+        assert_eq!(s.periods[0].start, at("2026-11-15T12:00:00Z").to_rfc3339());
+        assert_eq!(s.periods[0].end, at("2026-11-24T12:00:00Z").to_rfc3339());
+        assert_eq!(s.periods[0].merged, 1);
+        // Per week of its 9 days.
+        assert!((s.periods[0].throughput_per_week - 7.0 / 9.0).abs() < 1e-9);
+        // A year, month by month, starts a year back too.
+        let year = read(&snapshots, Some(TimeWindow::LastDays(365)), now);
+        assert_eq!(
+            year.periods[0].start,
+            at("2025-12-15T12:00:00Z").to_rfc3339()
+        );
+    }
+
+    #[test]
+    fn a_period_counts_its_closes_and_the_size_of_what_it_finished() {
+        let now = "2026-12-15T12:00:00Z";
+        let merged = snapshot(
+            "1",
+            SnapshotTrigger::OnMerge,
+            "2026-12-10T12:00:00Z",
+            Some("2026-12-12T12:00:00Z"),
+            "2026-12-12T12:00:00Z",
+        );
+        let mut closed = snapshot(
+            "2",
+            SnapshotTrigger::OnClose,
+            "2026-12-09T12:00:00Z",
+            None,
+            "2026-12-13T12:00:00Z",
+        );
+        closed.snapshot.updated_at = Some("2026-12-13T12:00:00Z".into());
+        closed.snapshot.additions = 30;
+        let s = read(&[merged, closed], Some(TimeWindow::LastDays(30)), now);
+        let last = s.periods.last().unwrap();
+        assert_eq!((last.merged, last.closed), (1, 1));
+        assert_eq!(last.abandon_rate(), Some(0.5));
+        // (1 + 30) lines over the two.
+        assert_eq!(last.avg_diff_size, Some(15.5));
+        assert_eq!(s.periods[0].abandon_rate(), None);
+        assert_eq!(s.periods[0].avg_diff_size, None);
+    }
+
+    #[test]
+    fn promotions_count_at_their_arrival_per_branch() {
+        use crate::promotion::ArrivalKind;
+        let now = "2026-12-15T12:00:00Z";
+        let s = read(
+            &[snapshot(
+                "1",
+                SnapshotTrigger::OnRefresh,
+                "2026-11-20T12:00:00Z",
+                None,
+                "2026-12-14T12:00:00Z",
+            )],
+            Some(TimeWindow::LastDays(30)),
+            now,
+        );
+        let arrival = |branch: &str, merged: Option<&str>, arrived: &str| BranchArrival {
+            project_id: "1".into(),
+            mr_id: "1".into(),
+            branch: branch.into(),
+            arrived_at: at(arrived),
+            how: ArrivalKind::Merge,
+            merged_at: merged.map(Into::into),
+        };
+        let s = s.with_promotions(&[
+            arrival("prod", Some("2026-12-12T12:00:00Z"), "2026-12-13T12:00:00Z"),
+            arrival("prod", Some("2026-12-12T12:00:00Z"), "2026-12-14T12:00:00Z"),
+            arrival("prod", Some("2026-12-12T12:00:00Z"), "2026-12-15T11:00:00Z"),
+            // At the window's end, which is not in it.
+            arrival("prod", Some("2026-12-12T12:00:00Z"), "2026-12-15T12:00:00Z"),
+            // Copied before its merge: 0.
+            arrival(
+                "preprod",
+                Some("2026-11-20T12:00:00Z"),
+                "2026-11-19T12:00:00Z",
+            ),
+            // No merge date: skipped.
+            arrival("preprod", None, "2026-12-01T12:00:00Z"),
+        ]);
+        let branches: Vec<&str> = s.promotions.iter().map(|b| b.branch.as_str()).collect();
+        assert_eq!(branches, vec!["preprod", "prod"]);
+        // 24, 48 and 71 h: a median of 48 h.
+        assert_eq!(s.promotions[1].median_hours[3], Some(48.0));
+        assert_eq!(s.promotions[1].arrivals, vec![0, 0, 0, 3]);
+        assert_eq!(s.promotions[0].median_hours[0], Some(0.0));
+        assert_eq!(s.promotions[0].arrivals, vec![1, 0, 0, 0]);
     }
 }

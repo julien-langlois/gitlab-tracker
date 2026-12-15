@@ -3044,3 +3044,6 @@ country	Wales	Gales
 rail	Shortcuts	Atajos
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} MR con pipelines|{n} MR con pipelines
 @plural	{n} MR merged so far|{n} MRs merged so far	{n} MR fusionada hasta ahora|{n} MR fusionadas hasta ahora
+	No MR merged or closed	Ningún MR fusionado ni cerrado
+	No arrival	Ninguna llegada
+	Median over the window	Mediana en el periodo

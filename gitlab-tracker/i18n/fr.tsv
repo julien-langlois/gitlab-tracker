@@ -3044,3 +3044,6 @@ country	Wales	Pays de Galles
 rail	Shortcuts	Raccourcis
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} MR avec des pipelines|{n} MR avec des pipelines
 @plural	{n} MR merged so far|{n} MRs merged so far	{n} MR fusionnée jusque-là|{n} MR fusionnées jusque-là
+	No MR merged or closed	Aucune MR fusionnée ni fermée
+	No arrival	Aucune arrivée
+	Median over the window	Médiane sur la période

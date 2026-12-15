@@ -3044,3 +3044,6 @@ country	Wales	威尔士
 rail	Shortcuts	快捷键
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} 个有流水线的 MR
 @plural	{n} MR merged so far|{n} MRs merged so far	截至此时已合并 {n} 个 MR
+	No MR merged or closed	没有已合并或已关闭的 MR
+	No arrival	没有到达
+	Median over the window	该时段的中位数

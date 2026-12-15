@@ -44,5 +44,5 @@ pub use poisson::{
 };
 pub use promotion::{ArrivalKind, BranchArrival, PromotionLeadTime};
 pub use report::StatReport;
-pub use series::{SeriesStep, StatPeriod, StatSeries};
+pub use series::{BranchSeries, SeriesStep, StatPeriod, StatSeries};
 pub use snapshot::{MrStatsSnapshot, SnapshotTrigger};

@@ -390,11 +390,7 @@ pub(super) fn backlog(ui: &mut Ui, theme: &Theme, report: &StatReport, live: &Li
         // How many were open at the end of each period of the window, from
         // the statistics recorded.
         if let Some(line) = sparks(theme, report.series.as_ref()).open {
-            let (band, _) = ui.allocate_exact_size(
-                Vec2::new(ui.available_width(), crate::gui::board::SPARK_HEIGHT - 8.0),
-                Sense::hover(),
-            );
-            crate::gui::board::paint_spark(ui, theme, band, &line, "open_mrs");
+            spark_band(ui, theme, &line, "open_mrs");
             ui.add_space(6.0);
         }
         meter(

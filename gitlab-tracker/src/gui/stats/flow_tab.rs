@@ -76,6 +76,20 @@ pub(super) fn flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                     ui.end_row();
                 }
             });
+        // Each branch's median over the window, period by period.
+        let lines = promotion_sparks(theme, report.series.as_ref());
+        if !lines.is_empty() {
+            ui.add_space(4.0);
+            super::super::widgets::rule(ui, theme);
+            ui.label(muted(theme, tl("Median over the window")));
+            for (i, (branch, line)) in lines.iter().enumerate() {
+                if i > 0 {
+                    ui.add_space(8.0);
+                }
+                ui.label(mono(branch, theme.text_size - 1.0));
+                spark_band(ui, theme, line, branch);
+            }
+        }
     });
     let a = &report.aggregated;
     let per_row = fit(ui, 300.0, 3);

@@ -1003,14 +1003,18 @@ when worse, grey when either period has fewer than five MRs behind it (the
 previous value on hover); the legend gives both periods' dates.
 
 Under the merges, the throughput, both times to merge and the pipeline failure
-rate, a line shows the window period by period: week by week over 30 or 90 days, month by
-month over a year and for all time (the last two years at most). Each point
-reads in its card's unit — the merges added up (the total as it grew), the
-merges per week, the medians of the period's
-merges, the failure rate of its merged MRs — and says on hover its dates and
-how many MRs it stands on; a period without any is a gap. Under the backlog's
-**Open MRs**, a line gives how many were open at the end of each period, from
-the statistics recorded.
+rate, a line shows the window period by period: week by week over 30 or 90
+days, month by month over a year and for all time (the last two years at
+most), the first period taking the days the others leave so that the line
+covers the whole window, as its card does. Each point reads in its card's
+unit — the merges added up (the total as it grew), the merges per week, the
+medians of the period's merges, the failure rate of its merged MRs — and says
+on hover its dates and how many MRs it stands on; a period without any is a
+gap. Under the backlog's **Open MRs**, a line gives how many were open at the
+end of each period, from the statistics recorded. On **Quality**, the average
+diff and the abandoned share have theirs (the MRs merged or closed in each
+period), and on **Flow** each branch's median lead time from the merge, by
+the arrival.
 
 ![Stats: throughput, time to merge and ready → merge, by size, backlog health](assets/desktop/stats.png)
 

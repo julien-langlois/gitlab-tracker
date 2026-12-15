@@ -75,17 +75,19 @@ impl StatReport {
         };
 
         let window = build_snapshot_query(filter);
-        let promotions = match &filter.project_id {
-            Some(project_id) => lead_times(
-                &db.query_branch_arrivals(
+        let arrivals = match &filter.project_id {
+            Some(project_id) => {
+                db.query_branch_arrivals(
                     project_id,
                     window.from_date.as_deref(),
                     window.to_date.as_deref(),
                 )
-                .await?,
-            ),
+                .await?
+            }
             None => Vec::new(),
         };
+        let promotions = lead_times(&arrivals);
+        let series = series.map(|s| s.with_promotions(&arrivals));
 
         Ok(Self {
             promotions,

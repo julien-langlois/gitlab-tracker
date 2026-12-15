@@ -3044,3 +3044,6 @@ country	Wales	Wales
 rail	Shortcuts	Tastenkürzel
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} MR mit Pipelines|{n} MRs mit Pipelines
 @plural	{n} MR merged so far|{n} MRs merged so far	{n} MR bisher gemergt|{n} MRs bisher gemergt
+	No MR merged or closed	Kein MR gemergt oder geschlossen
+	No arrival	Keine Ankunft
+	Median over the window	Median über den Zeitraum

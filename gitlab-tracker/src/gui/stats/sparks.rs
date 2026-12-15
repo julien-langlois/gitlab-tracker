@@ -17,6 +17,10 @@ pub(super) struct Sparks {
     pub(super) ready: Option<Spark>,
     pub(super) failures: Option<Spark>,
     pub(super) open: Option<Spark>,
+    /// Quality: the mean size of the MRs finished each period, and the share
+    /// of them closed without a merge.
+    pub(super) diff: Option<Spark>,
+    pub(super) abandoned: Option<Spark>,
 }
 
 fn local(at: &str) -> Option<DateTime<Local>> {
@@ -81,6 +85,8 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         ready: None,
         failures: None,
         open: None,
+        diff: None,
+        abandoned: None,
     };
     let Some(series) = series.filter(|s| s.periods.len() >= 2) else {
         return none();
@@ -170,7 +176,69 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         open: line(&|p| Some(p.open_at_end as f64), &|p| {
             tn(p.open_at_end as u64, "{n} open MR", "{n} open MRs")
         }),
+        diff: line(&|p| p.avg_diff_size, &|p| match p.avg_diff_size {
+            Some(size) => format!(
+                "{} ({})",
+                tf("{n} lines", &[("n", &format!("{size:.0}"))]),
+                tn((p.merged + p.closed) as u64, "{n} MR", "{n} MRs")
+            ),
+            None => tl("No MR merged or closed").to_string(),
+        }),
+        abandoned: line(&|p| p.abandon_rate(), &|p| match p.abandon_rate() {
+            Some(rate) => format!(
+                "{} · {}",
+                tf(
+                    "{percent} ({n} closed)",
+                    &[
+                        ("percent", &percent(Some(rate))),
+                        ("n", &p.closed.to_string())
+                    ]
+                ),
+                merged(p)
+            ),
+            None => tl("No MR merged or closed").to_string(),
+        }),
     }
+}
+
+/// The lead time to each other tracked branch period by period: its median
+/// each period (a gap without an arrival), by branch name.
+pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Vec<(String, Spark)> {
+    let Some(series) = series.filter(|s| s.periods.len() >= 2) else {
+        return Vec::new();
+    };
+    let (first, last) = ends(series);
+    series
+        .promotions
+        .iter()
+        .filter(|b| b.median_hours.iter().any(Option::is_some))
+        .map(|b| {
+            let tips = series
+                .periods
+                .iter()
+                .zip(b.median_hours.iter().zip(&b.arrivals))
+                .map(|(p, (median, n))| {
+                    let what = match median {
+                        Some(h) => format!(
+                            "{} ({})",
+                            hours(Some(*h)),
+                            tn(*n as u64, "{n} MR", "{n} MRs")
+                        ),
+                        None => tl("No arrival").to_string(),
+                    };
+                    format!("{} · {what}", range(p))
+                })
+                .collect();
+            let spark = Spark {
+                points: b.median_hours.clone(),
+                first: first.clone(),
+                last: last.clone(),
+                tips,
+                color: theme.palette.accent,
+            };
+            (b.branch.clone(), spark)
+        })
+        .collect()
 }
 
 #[cfg(test)]
@@ -190,6 +258,8 @@ mod tests {
             pipeline_failure_rate: None,
             pipeline_sample_size: 0,
             open_at_end: 3,
+            closed: 1,
+            avg_diff_size: Some(40.0),
         }
     }
 
@@ -207,6 +277,7 @@ mod tests {
                 ),
                 period("2026-12-07T12:00:00Z", "2026-12-14T12:00:00Z", 0, None),
             ],
+            promotions: Vec::new(),
         };
         let s = sparks(&theme, Some(&series));
         // Merged adds up: 2, then still 2.
@@ -225,6 +296,10 @@ mod tests {
         let cycle = s.cycle.expect("a cycle line");
         assert_eq!(cycle.points, vec![Some(30.0), None]);
         assert!(cycle.tips[0].contains(&hours(Some(30.0))));
+        // Abandoned in shares: 1 closed of 3 finished, then 1 of 1.
+        let abandoned = s.abandoned.expect("an abandoned line");
+        assert_eq!(abandoned.points[1], Some(1.0));
+        assert!(s.diff.is_some());
         // Never recorded: no line.
         assert!(s.ready.is_none() && s.failures.is_none());
         assert_eq!(
@@ -235,7 +310,21 @@ mod tests {
         let one = StatSeries {
             step: SeriesStep::Month,
             periods: series.periods[..1].to_vec(),
+            promotions: Vec::new(),
         };
         assert!(sparks(&theme, Some(&one)).throughput.is_none());
+        // A branch's promotions: a gap where nothing arrived.
+        let with = StatSeries {
+            promotions: vec![gitlab_tracker_stats::BranchSeries {
+                branch: "prod".into(),
+                median_hours: vec![Some(5.0), None],
+                arrivals: vec![2, 0],
+            }],
+            ..series
+        };
+        let branches = promotion_sparks(&theme, Some(&with));
+        assert_eq!(branches.len(), 1);
+        assert_eq!(branches[0].1.points, vec![Some(5.0), None]);
+        assert!(branches[0].1.tips[1].ends_with(tl("No arrival")));
     }
 }

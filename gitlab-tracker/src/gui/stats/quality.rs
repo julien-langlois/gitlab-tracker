@@ -60,6 +60,9 @@ pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     let review = |ui: &mut Ui| {
         card(ui, theme, tl("Review signals"), |ui| {
             let b = report.baseline.as_ref();
+            // The lines of the figures that move with the work: the size of
+            // the MRs and the share abandoned (pipelines: on the overview).
+            let lines_of = sparks(theme, report.series.as_ref());
             let lines = |n: f64| tf("{n} lines", &[("n", &format!("{n:.0}"))]);
             let comments = |n: f64| tf("{n} per MR", &[("n", &format!("{n:.1}"))]);
             let density = |d: f64| tf("{n} per 100 lines", &[("n", &format!("{d:.1}"))]);
@@ -81,7 +84,8 @@ pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                         Change::Relative,
                         Better::Lower,
                         lines,
-                    )),
+                    ))
+                    .spark(lines_of.diff),
                     Figure::new(
                         tl("Comments"),
                         comments(a.avg_comments),
@@ -152,7 +156,8 @@ pub(super) fn quality(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                         Change::Points,
                         Better::Lower,
                         share,
-                    )),
+                    ))
+                    .spark(lines_of.abandoned),
                 ],
             );
         });

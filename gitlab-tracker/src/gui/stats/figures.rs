@@ -175,6 +175,8 @@ pub(super) struct Figure<'a> {
     pub(super) hint: &'a str,
     pub(super) severity: Option<&'a AnomalySeverity>,
     pub(super) trend: Option<Trend>,
+    /// Its line over the window, under the row.
+    pub(super) spark: Option<crate::gui::board::Spark>,
 }
 
 impl<'a> Figure<'a> {
@@ -185,7 +187,13 @@ impl<'a> Figure<'a> {
             hint,
             severity: None,
             trend: None,
+            spark: None,
         }
+    }
+
+    pub(super) fn spark(mut self, spark: Option<crate::gui::board::Spark>) -> Self {
+        self.spark = spark;
+        self
     }
 
     pub(super) fn flag(mut self, severity: Option<&'a AnomalySeverity>) -> Self {
@@ -238,8 +246,21 @@ pub(super) fn figures(ui: &mut Ui, theme: &Theme, rows: Vec<Figure<'_>>) {
                     }
                 });
             });
+            if let Some(spark) = &row.spark {
+                spark_band(ui, theme, spark, row.caption);
+                ui.add_space(6.0);
+            }
         }
     });
+}
+
+/// `spark` across the available width, at the height of a card's line.
+pub(super) fn spark_band(ui: &mut Ui, theme: &Theme, spark: &crate::gui::board::Spark, id: &str) {
+    let (band, _) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width(), crate::gui::board::SPARK_HEIGHT - 8.0),
+        Sense::hover(),
+    );
+    crate::gui::board::paint_spark(ui, theme, band, spark, id);
 }
 
 /// One row of a bar list: label on the left, bar in the middle, value on the right.
