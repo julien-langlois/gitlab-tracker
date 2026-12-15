@@ -38,13 +38,24 @@ fn side_panels_follow_the_window_width() {
 fn the_tracker_page_widens_the_inspector() {
     let widened = |width: f32| {
         let mut sizes = Sizes::for_width(width, None, Some(true));
-        sizes.widen_inspector(width);
+        sizes.widen_inspector(width, RAIL_WIDTH);
         sizes.inspector.unwrap()
     };
     // 1080p: much wider, the list keeps over 1200 points.
     assert!((widened(1920.0) - 576.0).abs() < 0.01);
     // A laptop: wider, the list keeps its minimum.
     assert!(1440.0 - RAIL_WIDTH - widened(1440.0) >= TRACKER_LIST_MIN_WIDTH);
+    // The rail expanded: the list still keeps its minimum on a laptop.
+    let mut beside_wide = Sizes::for_width(1440.0, None, Some(true));
+    beside_wide.widen_inspector(1440.0, rail_width(true));
+    let inspector = beside_wide.inspector.unwrap();
+    assert!(1440.0 - rail_width(true) - inspector >= TRACKER_LIST_MIN_WIDTH);
+    assert!(
+        inspector
+            >= Sizes::for_width(1440.0, None, Some(true))
+                .inspector
+                .unwrap()
+    );
     assert!(widened(1440.0) > 400.0);
     // A small window: a little wider, the list still keeps its minimum.
     assert!((widened(1024.0) - 332.0).abs() < 0.01);

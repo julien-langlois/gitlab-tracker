@@ -63,6 +63,8 @@ pub struct Prefs {
     pub rail_names: bool,
     /// The rail without a rule per role's group (Settings › Pages).
     pub rail_ungrouped: bool,
+    /// The rail widened, the pages' names beside their icons (its button, `Ctrl+B`).
+    pub rail_expanded: bool,
     /// What each rail entry flagged when its page was last open, by project:
     /// its dot stays off after a restart until that changes.
     pub rail_seen: Vec<RailSeen>,
@@ -173,6 +175,7 @@ pub(super) fn rail(prefs: &Prefs) -> super::persona::Rail {
             .unwrap_or_default(),
         names: prefs.rail_names,
         ungrouped: prefs.rail_ungrouped,
+        expanded: prefs.rail_expanded,
     }
 }
 
@@ -288,6 +291,7 @@ pub fn current(g: &GuiApp) -> Prefs {
         start: Some(g.rail.start.key().to_string()),
         rail_names: g.rail.names,
         rail_ungrouped: g.rail.ungrouped,
+        rail_expanded: g.rail.expanded,
         rail_seen: {
             let mut seen: Vec<RailSeen> = g
                 .rail_seen
@@ -360,6 +364,7 @@ mod tests {
             start: Some("persona".into()),
             rail_names: true,
             rail_ungrouped: false,
+            rail_expanded: true,
             rail_seen: vec![
                 RailSeen {
                     project: "42".into(),
@@ -390,7 +395,7 @@ mod tests {
         assert_eq!(read.added, vec!["stacks".to_string()]);
         assert_eq!(read.removed, vec!["stats".to_string()]);
         assert_eq!(read.start, super::super::persona::Start::Persona);
-        assert!(read.names && !read.ungrouped);
+        assert!(read.names && !read.ungrouped && read.expanded);
         // The rail's marks seen, an unknown page left out.
         let seen = rail_seen(&back);
         assert_eq!(seen.len(), 1);

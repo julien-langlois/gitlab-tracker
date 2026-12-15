@@ -836,7 +836,8 @@ impl eframe::App for GuiApp {
             // `GITLAB_TRACKER_GUI_RAIL=tech_lead,+releases,-stats,start=cockpit`:
             // a persona, pages shown (+) or hidden (-) on top, the start page
             // (`persona`, `left_off` or a page), as Settings › Pages would;
-            // `names` shows the captions, `ungrouped` drops the role groups.
+            // `names` shows the captions, `ungrouped` drops the role groups,
+            // `expanded` widens the rail.
             if let Ok(spec) = std::env::var("GITLAB_TRACKER_GUI_RAIL") {
                 let mut rail = persona::Rail::default();
                 for part in spec.split(',') {
@@ -850,6 +851,8 @@ impl eframe::App for GuiApp {
                         rail.names = true;
                     } else if part == "ungrouped" {
                         rail.ungrouped = true;
+                    } else if part == "expanded" {
+                        rail.expanded = true;
                     } else {
                         rail.persona = persona::Persona::from_key(part);
                     }

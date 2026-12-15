@@ -2381,7 +2381,7 @@ rail	Release	Release
 rail	Manager	Gestor
 	The pages of this role	As páginas desta função
 	Show page names in the rail	Mostrar o nome das páginas na barra
-	Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Desligado: só os ícones, o nome deles nas dicas. Ligado: um nome sob cada ícone enquanto a janela for alta o bastante.
+	Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Só com a barra recolhida: expandida, ela sempre mostra o nome das páginas. Desligado: só os ícones, o nome deles nas dicas. Ligado: um nome sob cada ícone enquanto a janela for alta o bastante.
 	Group the rail by role	Agrupar a barra por função
 	A rule between the groups below; the role's short name under it when page names show.	Uma linha entre os grupos abaixo; o nome curto da função embaixo quando os nomes das páginas aparecem.
 	For everyone	Para todos
@@ -3039,3 +3039,10 @@ country	Wales	País de Gales
 	nobody known to be away	nenhuma ausência conhecida
 	{holiday} off for {n}	{holiday} feriado para {n}
 	{there} of {total} person-days	{there} de {total} dias-pessoa
+	Collapse the rail	Recolher a barra
+	Expand the rail	Expandir a barra
+	Collapse the rail (Ctrl+B)	Recolher a barra (Ctrl+B)
+	Expand the rail (Ctrl+B)	Expandir a barra (Ctrl+B)
+	Collapse	Recolher
+	Expand / collapse the rail	Expandir / recolher a barra
+rail	Shortcuts	Atalhos

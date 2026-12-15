@@ -52,6 +52,16 @@ impl GuiApp {
         }
     }
 
+    /// Widens the rail, or brings it back to its icons (its button, `Ctrl+B`),
+    /// saved at once (not in the demo, which never writes).
+    pub(super) fn toggle_rail(&mut self) {
+        self.rail.expanded = !self.rail.expanded;
+        self.rail_draft.expanded = self.rail.expanded;
+        if !self.demo {
+            prefs::save(&prefs::current(self));
+        }
+    }
+
     /// Shows `key` in the rail again (from Ctrl+K), saved at once.
     pub(super) fn show_in_rail(&mut self, key: &str) {
         if !self.rail.shows(key) {

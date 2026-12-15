@@ -31,6 +31,11 @@ pub fn handle(g: &mut GuiApp, ctx: &egui::Context) {
     if g.palette.is_some() || typing {
         return;
     }
+    // Ctrl+B: the rail widened or narrowed, as in an editor's side bar.
+    if ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND, Key::B)) {
+        g.toggle_rail();
+        return;
+    }
     // Ctrl+Shift+C: the table's MRs, in the export's last format.
     if g.page() == Page::MergeRequests
         && ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::C))

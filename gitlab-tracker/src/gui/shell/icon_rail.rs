@@ -1,13 +1,18 @@
-//! The icon rail: its entries, their badges, captions on a tall window.
+//! The icon rail: its entries, their badges, captions on a tall window; expanded,
+//! each page's name beside its icon.
 
 use super::*;
 use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
     let theme = g.theme;
+    let wide = g.rail.expanded;
+    let rail_w = rail_width(wide);
+    // Expanded, the rows sit closer: their names tell them apart.
+    let gap = if wide { 2.0 } else { 6.0 };
     egui::Panel::left("rail")
         .show_separator_line(false)
-        .exact_size(RAIL_WIDTH)
+        .exact_size(rail_w)
         .resizable(false)
         .frame(
             egui::Frame::new()
@@ -18,7 +23,7 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
             let edge = ui.max_rect().expand2(Vec2::new(6.0, 10.0));
             ui.painter()
                 .hairline_v(edge.right() - 0.5, edge.y_range(), theme.palette.border);
-            ui.spacing_mut().item_spacing.y = 6.0;
+            ui.spacing_mut().item_spacing.y = gap;
             let count = |key: &str| g.members.get(key).map_or(0, Vec::len);
             let tones = &theme.tones;
             // The rail's rule: a number only on Today, the one page about what
@@ -193,31 +198,41 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                     })
                     .collect();
                 let rules = shown.windows(2).filter(|w| w[0].0 != w[1].0).count();
-                // Captions (when asked for) while every entry fits with them,
-                // else icons alone, smaller still on a short window; past that
-                // the pages scroll between the home and the settings.
-                let room = ui.available_height() - 2.0 * (34.0 + 6.0) - 16.0;
-                let names = g.rail.names;
+                // Expanded, a row per page, names always shown. Narrow: captions
+                // (when asked for) while every entry fits with them, else icons
+                // alone, smaller still on a short window. Past that the pages
+                // scroll between the home and the buttons at the bottom.
+                let bottom = 3.0 * (bottom_height(wide) + gap) + 1.0 + gap;
+                let room = ui.available_height() - bottom - 16.0;
+                let names = (g.rail.names || wide) && !g.rail.ungrouped;
                 let needed = |size: RailSize| {
-                    shown.len() as f32 * (size.height() + 6.0)
-                        + rules as f32 * (rule_height(size, names && !g.rail.ungrouped) + 6.0)
+                    shown.len() as f32 * (size.height() + gap)
+                        + rules as f32 * (rule_height(size, names) + gap)
                         + 9.0
                 };
-                let size = [RailSize::Labeled, RailSize::Icon, RailSize::Small]
-                    .into_iter()
-                    .filter(|size| names || *size != RailSize::Labeled)
-                    .find(|size| needed(*size) <= room)
-                    .unwrap_or(RailSize::Small);
+                let size = if wide {
+                    RailSize::Wide
+                } else {
+                    [RailSize::Labeled, RailSize::Icon, RailSize::Small]
+                        .into_iter()
+                        .filter(|size| g.rail.names || *size != RailSize::Labeled)
+                        .find(|size| needed(*size) <= room)
+                        .unwrap_or(RailSize::Small)
+                };
                 let scrolls = needed(size) > room;
                 let ungrouped = g.rail.ungrouped;
                 let entries = |ui: &mut Ui| {
                     let mut previous = None;
                     for (group, (target, icon, label, hint)) in shown {
                         if previous.is_some_and(|before| before != group) {
-                            group_rule(ui, &theme, group, size, names && !ungrouped);
+                            group_rule(ui, &theme, group, size, names && !ungrouped, rail_w);
                         }
                         previous = Some(group);
-                        let label = (size == RailSize::Labeled).then_some(label);
+                        let label = match size {
+                            RailSize::Labeled => Some(label),
+                            RailSize::Wide => Some(items_label(target)),
+                            RailSize::Icon | RailSize::Small => None,
+                        };
                         let badge = badges
                             .iter()
                             .find(|b| b.0 == target)
@@ -232,7 +247,7 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                             icon,
                             label,
                             items_label(target),
-                            size.height(),
+                            size,
                             page == target,
                         );
                         if scrolls && page == target {
@@ -245,12 +260,12 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         }
                         match badge {
                             Some((n, tone, _)) if target == Page::Today => {
-                                rail_badge(ui, &theme, response.rect, n, tone);
+                                rail_badge(ui, &theme, response.rect, n, tone, wide);
                             }
                             Some((_, tone, what))
                                 if g.rail_seen.get(&(project.clone(), target)) != Some(&what) =>
                             {
-                                rail_dot(ui, &theme, response.rect, tone);
+                                rail_dot(ui, &theme, response.rect, tone, wide);
                             }
                             Some(_) => {}
                             None => {}
@@ -267,7 +282,7 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         .scroll_bar_visibility(egui::scroll_area::ScrollBarVisibility::AlwaysHidden)
                         .show(ui, |ui| {
                             ui.vertical_centered(|ui| {
-                                ui.spacing_mut().item_spacing.y = 6.0;
+                                ui.spacing_mut().item_spacing.y = gap;
                                 entries(ui);
                             });
                         });
@@ -278,14 +293,42 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                 } else {
                     entries(ui);
                 }
+                // From the bottom: the rail's own button, a hairline, then the
+                // settings and the shortcuts.
                 ui.with_layout(Layout::bottom_up(Align::Center), |ui| {
+                    let bottom = if wide { RailSize::Wide } else { RailSize::Icon };
+                    let (icon, name, tip) = if wide {
+                        (
+                            Icon::ChevronsLeft,
+                            tl("Collapse the rail"),
+                            tl("Collapse the rail (Ctrl+B)"),
+                        )
+                    } else {
+                        (
+                            Icon::ChevronsRight,
+                            tl("Expand the rail"),
+                            tl("Expand the rail (Ctrl+B)"),
+                        )
+                    };
+                    let caption = wide.then(|| tl("Collapse"));
+                    if rail_item(ui, &theme, icon, caption, name, bottom, false)
+                        .tip(tip)
+                        .clicked()
+                    {
+                        g.toggle_rail();
+                    }
+                    let (rule, _) = ui
+                        .allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
+                    ui.painter()
+                        .hairline_h(rule.x_range(), rule.center().y, theme.palette.border);
+                    let settings = wide.then(|| tl("Settings"));
                     if rail_item(
                         ui,
                         &theme,
                         Icon::Settings,
-                        None,
+                        settings,
                         tl("Settings"),
-                        34.0,
+                        bottom,
                         false,
                     )
                     .tip(tl("Settings (,)"))
@@ -293,13 +336,14 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                     {
                         g.pending.push(Action::OpenSettings);
                     }
+                    let shortcuts = wide.then(|| crate::i18n::tc("rail", "Shortcuts"));
                     if rail_item(
                         ui,
                         &theme,
                         Icon::Help,
-                        None,
+                        shortcuts,
                         tl("Keyboard shortcuts"),
-                        34.0,
+                        bottom,
                         false,
                     )
                     .tip(tl("Keyboard shortcuts (?)"))
@@ -312,26 +356,49 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
         });
 }
 
+/// The height of the buttons under the pages.
+fn bottom_height(wide: bool) -> f32 {
+    if wide {
+        RailSize::Wide.height()
+    } else {
+        RailSize::Icon.height()
+    }
+}
+
 /// A count on a rail entry's top-right corner, in `tone` (the kit's
 /// [`bevel_widgets::kit::Counter`]), ringed with the rail's colour so it stands
-/// off the icon. A wider number grows it leftwards: its right edge stays inside
-/// the rail.
+/// off the icon; at the row's end on the expanded rail. A wider number grows it
+/// leftwards: its right edge stays inside the rail.
 pub(super) fn rail_badge(
     ui: &mut Ui,
     theme: &Theme,
     item: Rect,
     n: usize,
     tone: bevel_theme::Tone,
+    wide: bool,
 ) {
     let ring = ui.painter().add(egui::Shape::Noop);
-    let area = Rect::from_min_max(
-        egui::pos2(item.left(), item.top() - 2.0),
-        egui::pos2(item.right() + 2.0, item.top() + 14.0),
-    );
+    let (area, align) = if wide {
+        (
+            Rect::from_min_max(
+                egui::pos2(item.left(), item.top()),
+                egui::pos2(item.right() - 8.0, item.bottom()),
+            ),
+            Align::Center,
+        )
+    } else {
+        (
+            Rect::from_min_max(
+                egui::pos2(item.left(), item.top() - 2.0),
+                egui::pos2(item.right() + 2.0, item.top() + 14.0),
+            ),
+            Align::Min,
+        )
+    };
     let mut corner = ui.new_child(
         egui::UiBuilder::new()
             .max_rect(area)
-            .layout(Layout::right_to_left(Align::Min)),
+            .layout(Layout::right_to_left(align)),
     );
     let count = corner
         .add(bevel_widgets::kit::Counter::new(n as u64).tone(tone))
@@ -346,10 +413,14 @@ pub(super) fn rail_badge(
     );
 }
 
-/// A dot on a rail entry's top-right corner, in `tone`: the page flags
-/// something, its tooltip says what.
-pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::Tone) {
-    let center = egui::pos2(item.right() - 3.0, item.top() + 3.0);
+/// A dot on a rail entry's top-right corner (at the row's end on the expanded
+/// rail), in `tone`: the page flags something, its tooltip says what.
+pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::Tone, wide: bool) {
+    let center = if wide {
+        egui::pos2(item.right() - 14.0, item.center().y)
+    } else {
+        egui::pos2(item.right() - 3.0, item.top() + 3.0)
+    };
     ui.painter().circle_filled(center, 5.5, theme.palette.rail);
     ui.painter().circle_filled(center, 4.0, tone.fg);
 }
@@ -357,52 +428,65 @@ pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::To
 /// A rail entry: its page, icon, caption and what its tooltip says.
 type RailEntry = (Page, Icon, &'static str, &'static str);
 
-/// The height of the band between two groups: with the role's short name in
-/// it while captions show.
+/// The height of the band between two groups: with the role's name in it
+/// while captions show (its full name on the expanded rail).
 fn rule_height(size: RailSize, names: bool) -> f32 {
-    if size == RailSize::Labeled && names {
-        13.0
-    } else {
-        3.0
+    match size {
+        RailSize::Wide if names => 24.0,
+        RailSize::Labeled if names => 13.0,
+        _ => 3.0,
     }
 }
 
 /// The band before the pages of `group` (see [`super::super::persona::GROUPS`]),
-/// from edge to edge of the rail so it doesn't read as one more entry: a thick
-/// rule, or the role's short name on it when `captioned`; hovered, it names the
-/// role.
-fn group_rule(ui: &mut Ui, theme: &Theme, group: usize, size: RailSize, captioned: bool) {
+/// from edge to edge of the rail (`rail_w` wide) so it doesn't read as one more
+/// entry: a thick rule, or the role's name on it when `captioned` (its short
+/// name on the narrow rail, centred; its full name on the expanded one, where
+/// the pages' names start); hovered, it names the role.
+fn group_rule(
+    ui: &mut Ui,
+    theme: &Theme,
+    group: usize,
+    size: RailSize,
+    captioned: bool,
+    rail_w: f32,
+) {
     let p = &theme.palette;
     let persona = super::super::persona::GROUPS
         .get(group)
         .and_then(|(persona, _)| *persona);
-    let captioned = captioned && size == RailSize::Labeled && persona.is_some();
+    let wide = size == RailSize::Wide;
+    let captioned =
+        captioned && matches!(size, RailSize::Labeled | RailSize::Wide) && persona.is_some();
     let height = rule_height(size, captioned);
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(40.0, height), Sense::hover());
-    // The caption's band takes a point of the spacing on each side: the rail
-    // needs no more height for it.
-    let band = Rect::from_center_size(
-        rect.center(),
-        Vec2::new(
-            RAIL_WIDTH - 1.0,
-            if captioned { height + 2.0 } else { height },
-        ),
-    )
-    .translate(Vec2::new(-0.5, 0.0));
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
+    // The narrow caption's band takes a point of the spacing on each side:
+    // the rail needs no more height for it. The wide one keeps a little air.
+    let band_height = match (captioned, wide) {
+        (true, true) => height - 4.0,
+        (true, false) => height + 2.0,
+        (false, _) => height,
+    };
+    let band = Rect::from_center_size(rect.center(), Vec2::new(rail_w - 1.0, band_height))
+        .translate(Vec2::new(-0.5, 0.0));
     ui.painter().rect_filled(band, CornerRadius::ZERO, p.border);
     let Some(persona) = persona else {
         return;
     };
     if captioned {
-        let galley = super::super::board::one_line(
-            ui,
-            persona.short_label(),
-            fonts::semibold(9.5),
-            p.text,
-            RAIL_WIDTH - 4.0,
-        );
-        ui.painter()
-            .galley(band.center() - galley.size() / 2.0, galley, p.text);
+        let (text, font) = if wide {
+            (persona.label(), fonts::semibold(11.0))
+        } else {
+            (persona.short_label(), fonts::semibold(9.5))
+        };
+        let galley = super::super::board::one_line(ui, text, font, p.text, rail_w - 20.0);
+        let at = if wide {
+            egui::pos2(band.left() + 16.0, band.center().y - galley.size().y / 2.0)
+        } else {
+            band.center() - galley.size() / 2.0
+        };
+        ui.painter().galley(at, galley, p.text);
     }
     response.rich(
         Tip::new()
@@ -443,6 +527,8 @@ pub(super) enum RailSize {
     Icon,
     /// The icon alone, packed tighter: a short window.
     Small,
+    /// The expanded rail: the icon, its page's name beside it.
+    Wide,
 }
 
 impl RailSize {
@@ -451,6 +537,7 @@ impl RailSize {
             RailSize::Labeled => 46.0,
             RailSize::Icon => 34.0,
             RailSize::Small => 28.0,
+            RailSize::Wide => 30.0,
         }
     }
 }
@@ -480,19 +567,22 @@ pub(super) fn items_label(page: Page) -> &'static str {
     }
 }
 
-/// A rail entry: an icon over a short caption, highlighted when `active`.
-/// An entry of the icon rail. `name` is what a screen reader announces, the
-/// caption being hidden on a short window.
+/// An entry of the icon rail, highlighted when `active`: its icon over a short
+/// caption (`label`, when the narrow rail shows them), or beside its page's
+/// name on the expanded rail (`size` [`RailSize::Wide`]). `name` is what a
+/// screen reader announces, the caption being hidden on a short window.
 pub(super) fn rail_item(
     ui: &mut Ui,
     theme: &Theme,
     icon: Icon,
     label: Option<&str>,
     name: &str,
-    height: f32,
+    size: RailSize,
     active: bool,
 ) -> egui::Response {
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(40.0, height), Sense::click());
+    let wide = size == RailSize::Wide;
+    let width = if wide { ui.available_width() } else { 40.0 };
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, size.height()), Sense::click());
     response.widget_info(|| {
         egui::WidgetInfo::selected(egui::Role::Button, ui.is_enabled(), active, name)
     });
@@ -505,7 +595,15 @@ pub(super) fn rail_item(
         (Color32::TRANSPARENT, p.text_secondary)
     };
     ui.painter().rect_filled(rect, CornerRadius::same(8), fill);
+    let font = |size: f32| {
+        if active {
+            fonts::medium(size)
+        } else {
+            egui::FontId::proportional(size)
+        }
+    };
     let icon_center = match label {
+        _ if wide => egui::pos2(rect.left() + 20.0, rect.center().y),
         Some(_) => egui::pos2(rect.center().x, rect.top() + 16.0),
         None => rect.center(),
     };
@@ -515,36 +613,43 @@ pub(super) fn rail_item(
         icon,
         color,
     );
-    if let Some(label) = label {
-        // The caption fits the rail: a smaller size for a long word, cut short
-        // below 8.5 points.
-        let room = RAIL_WIDTH - 6.0;
-        let font = |size: f32| {
-            if active {
-                fonts::medium(size)
+    match label {
+        // Beside the icon, cut short before the row's mark.
+        Some(label) if wide => {
+            let left = rect.left() + 38.0;
+            let room = rect.right() - 24.0 - left;
+            let galley = super::super::board::one_line(ui, label, font(13.0), color, room);
+            ui.painter().galley(
+                egui::pos2(left, rect.center().y - galley.size().y / 2.0),
+                galley,
+                color,
+            );
+        }
+        Some(label) => {
+            // The caption fits the rail: a smaller size for a long word, cut
+            // short below 8.5 points.
+            let room = RAIL_WIDTH - 6.0;
+            let natural = ui
+                .painter()
+                .layout_no_wrap(label.to_owned(), font(10.0), color)
+                .size()
+                .x;
+            let size = if natural > room {
+                (10.0 * room / natural).max(8.5)
             } else {
-                egui::FontId::proportional(size)
-            }
-        };
-        let natural = ui
-            .painter()
-            .layout_no_wrap(label.to_owned(), font(10.0), color)
-            .size()
-            .x;
-        let size = if natural > room {
-            (10.0 * room / natural).max(8.5)
-        } else {
-            10.0
-        };
-        let galley = super::super::board::one_line(ui, label, font(size), color, room);
-        ui.painter().galley(
-            egui::pos2(
-                rect.center().x - galley.size().x / 2.0,
-                rect.bottom() - 10.0 - galley.size().y / 2.0,
-            ),
-            galley,
-            color,
-        );
+                10.0
+            };
+            let galley = super::super::board::one_line(ui, label, font(size), color, room);
+            ui.painter().galley(
+                egui::pos2(
+                    rect.center().x - galley.size().x / 2.0,
+                    rect.bottom() - 10.0 - galley.size().y / 2.0,
+                ),
+                galley,
+                color,
+            );
+        }
+        None => {}
     }
     super::super::widgets::focus_ring(ui, theme, &response, 8);
     response.on_hover_cursor(egui::CursorIcon::PointingHand)

@@ -87,7 +87,7 @@ fn rail_options(g: &mut GuiApp, ui: &mut Ui) {
         (
             g.rail_draft.names,
             tl("Show page names in the rail"),
-            tl("Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough."),
+            tl("Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough."),
         ),
         (
             !g.rail_draft.ungrouped,

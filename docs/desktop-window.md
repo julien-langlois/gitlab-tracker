@@ -180,6 +180,16 @@ tall enough; a shorter window drops the captions, then packs the icons tighter,
 then lets the pages scroll between the home button and the settings, a fade
 showing where more of them hide.
 
+**Expanded rail.** The button at the bottom of the rail (or `Ctrl+B`)
+widens it: each page's name beside its icon, each role's full name on its band,
+and the marks at the end of the rows. The rail takes 132 points more from the
+page, and keeps all its pages with their names on a window too short for the
+narrow rail's captions. The same button, *Collapse*, brings back the narrow
+rail of icons, the default; the choice is kept with the window's preferences.
+*Show page names in the rail* only acts on the collapsed rail.
+
+![The expanded rail: each page named beside its icon, each role on its band](assets/desktop/rail-expanded.png)
+
 A persona only picks the rail's pages and the start page: the data, filters and
 notifications are the same for everyone. The **Tracker** page shows whenever a
 ticket tracker is linked, whatever the persona. Without a persona (a window set
@@ -190,7 +200,8 @@ left, as before.
 it, the switches grouped as in the rail: the persona then reads *Tech lead
 (customised)*, with what changed and a way back to the persona's pages. The
 start page's switch is greyed: it stays in the rail while it is the start page.
-Two switches above them: *Show page names in the rail* (off by default) and
+Two switches above them: *Show page names in the rail* (off by default; the
+collapsed rail only) and
 *Group the rail by role* (on; off, a single band under the pages for everyone).
 
 ![Settings › Pages: the persona, the rail's options, a switch per page grouped by role](assets/desktop/settings-pages.png)

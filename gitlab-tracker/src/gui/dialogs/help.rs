@@ -33,6 +33,7 @@ pub(super) const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("/  or  I", "Search (Enter on a number tracks the MR)"),
             ("F", "Show / hide the views panel"),
+            ("Ctrl+B", "Expand / collapse the rail"),
             ("M", "Hide / show merged MRs"),
             ("S / Shift+S", "Next sort column / reverse the order"),
             ("C", "Columns"),

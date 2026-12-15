@@ -2381,7 +2381,7 @@ rail	Release	Release
 rail	Manager	Manager
 	The pages of this role	Die Seiten dieser Rolle
 	Show page names in the rail	Seitennamen in der Leiste zeigen
-	Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Aus: nur die Symbole, ihre Namen in den Tooltips. An: ein Name unter jedem Symbol, solange das Fenster hoch genug ist.
+	Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Nur bei eingeklappter Leiste: ausgeklappt zeigt sie immer die Seitennamen. Aus: nur die Symbole, ihre Namen in den Tooltips. An: ein Name unter jedem Symbol, solange das Fenster hoch genug ist.
 	Group the rail by role	Leiste nach Rolle gruppieren
 	A rule between the groups below; the role's short name under it when page names show.	Eine Linie zwischen den Gruppen unten; der Kurzname der Rolle darunter, wenn Seitennamen angezeigt werden.
 	For everyone	Für alle
@@ -3039,3 +3039,10 @@ country	Wales	Wales
 	nobody known to be away	keine Abwesenheit bekannt
 	{holiday} off for {n}	{holiday} frei für {n}
 	{there} of {total} person-days	{there} von {total} Personentagen
+	Collapse the rail	Leiste einklappen
+	Expand the rail	Leiste ausklappen
+	Collapse the rail (Ctrl+B)	Leiste einklappen (Ctrl+B)
+	Expand the rail (Ctrl+B)	Leiste ausklappen (Ctrl+B)
+	Collapse	Einklappen
+	Expand / collapse the rail	Leiste aus- / einklappen
+rail	Shortcuts	Tastenkürzel

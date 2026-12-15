@@ -344,6 +344,10 @@ pub struct Rail {
     pub names: bool,
     /// One rule under the pages for everyone, not one per role's group.
     pub ungrouped: bool,
+    /// The rail widened: each page's icon beside its name, each role's full
+    /// name on its band (its button at the bottom, `Ctrl+B`); off by default,
+    /// the narrow rail of icons.
+    pub expanded: bool,
 }
 
 impl Rail {

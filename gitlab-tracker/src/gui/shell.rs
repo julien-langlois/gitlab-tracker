@@ -36,7 +36,7 @@ pub fn draw(g: &mut GuiApp, ui: &mut Ui) {
     let mut sizes = Sizes::for_width(width, g.show_views, g.show_inspector);
     g.views_shown = page == Page::MergeRequests && sizes.views.is_some();
     if page == Page::Tracker {
-        sizes.widen_inspector(width);
+        sizes.widen_inspector(width, rail_width(g.rail.expanded));
     }
     title_bar(g, ui, &sizes, page);
     status_bar(g, ui);
@@ -135,6 +135,17 @@ const VIEWS_PANEL_BREAKPOINT: f32 = 1440.0;
 const INSPECTOR_BREAKPOINT: f32 = 1100.0;
 /// Width of the icon rail.
 const RAIL_WIDTH: f32 = 52.0;
+/// Width of the rail expanded, each page's name beside its icon.
+const RAIL_WIDE: f32 = 184.0;
+
+/// The rail's width, expanded or not.
+pub(super) fn rail_width(expanded: bool) -> f32 {
+    if expanded {
+        RAIL_WIDE
+    } else {
+        RAIL_WIDTH
+    }
+}
 /// What the tracker page keeps for its list when the inspector widens.
 const TRACKER_LIST_MIN_WIDTH: f32 = 640.0;
 
@@ -164,10 +175,10 @@ impl Sizes {
 
     /// A wider inspector, for the tracker page: its list needs less room than the
     /// table, and the ticket card more. Never narrower than the usual inspector, and
-    /// the list keeps [`TRACKER_LIST_MIN_WIDTH`].
-    pub fn widen_inspector(&mut self, width: f32) {
+    /// the list keeps [`TRACKER_LIST_MIN_WIDTH`] beside the `rail`'s width.
+    pub fn widen_inspector(&mut self, width: f32, rail: f32) {
         if let Some(inspector) = &mut self.inspector {
-            let room = width - RAIL_WIDTH - TRACKER_LIST_MIN_WIDTH;
+            let room = width - rail - TRACKER_LIST_MIN_WIDTH;
             *inspector = (width * 0.30).clamp(340.0, 580.0).min(room).max(*inspector);
         }
     }

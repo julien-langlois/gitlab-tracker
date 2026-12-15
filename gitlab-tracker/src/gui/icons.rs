@@ -80,6 +80,10 @@ pub enum Icon {
     Pencil,
     /// A bin: remove.
     Trash,
+    /// Two chevrons pointing left: collapse the rail.
+    ChevronsLeft,
+    /// Two chevrons pointing right: expand the rail.
+    ChevronsRight,
 }
 
 /// Paints `icon` centered in `rect`.
@@ -683,6 +687,23 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             ));
             line(p(10.0, 10.5), p(10.0, 16.5));
             line(p(14.0, 10.5), p(14.0, 16.5));
+        }
+        Icon::ChevronsLeft | Icon::ChevronsRight => {
+            let (tip, back) = if icon == Icon::ChevronsLeft {
+                (6.0, 6.0)
+            } else {
+                (18.0, -6.0)
+            };
+            for shift in [0.0, -back] {
+                painter.add(Shape::line(
+                    vec![
+                        p(tip + back + shift, 6.0),
+                        p(tip + shift, 12.0),
+                        p(tip + back + shift, 18.0),
+                    ],
+                    stroke,
+                ));
+            }
         }
     }
 }
