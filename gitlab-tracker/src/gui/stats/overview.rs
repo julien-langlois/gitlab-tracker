@@ -178,20 +178,15 @@ pub(super) fn overview(
         )
         .to_string();
         if let Some(days) = days {
-            let now = chrono::Utc::now();
-            let day = |t: chrono::DateTime<chrono::Utc>| {
-                t.with_timezone(&chrono::Local).format("%d/%m").to_string()
-            };
-            let start = now - chrono::Duration::days(days);
-            let earlier = start - chrono::Duration::days(days);
+            let [from, to, from_before, to_before] = compared_periods(chrono::Local::now(), days);
             legend.push_str(" · ");
             legend.push_str(&tf(
                 "{from} – {to} against {from_before} – {to_before}",
                 &[
-                    ("from", &day(start)),
-                    ("to", &day(now)),
-                    ("from_before", &day(earlier)),
-                    ("to_before", &day(start)),
+                    ("from", &from),
+                    ("to", &to),
+                    ("from_before", &from_before),
+                    ("to_before", &to_before),
                 ],
             ));
         }
@@ -441,4 +436,41 @@ pub(super) fn backlog(ui: &mut Ui, theme: &Theme, report: &StatReport, live: &Li
             t.amber.fg,
         );
     });
+}
+
+/// The window of `days` ending `now` and the one before it, as their bounds'
+/// days: "16/11", or "16/11/25" on all four when one falls in another year
+/// (over a year, the bounds would otherwise read alike).
+fn compared_periods(now: chrono::DateTime<chrono::Local>, days: i64) -> [String; 4] {
+    use chrono::Datelike as _;
+    let start = now - chrono::Duration::days(days);
+    let earlier = start - chrono::Duration::days(days);
+    let format = if earlier.year() == now.year() {
+        "%d/%m"
+    } else {
+        "%d/%m/%y"
+    };
+    [start, now, earlier, start].map(|t| t.format(format).to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use chrono::TimeZone as _;
+
+    #[test]
+    fn the_compared_periods_carry_their_year_when_one_is_not_this_one() {
+        let now = chrono::Local
+            .with_ymd_and_hms(2026, 12, 15, 12, 0, 0)
+            .single()
+            .expect("a local time");
+        assert_eq!(
+            compared_periods(now, 30),
+            ["15/11", "15/12", "16/10", "15/11"]
+        );
+        assert_eq!(
+            compared_periods(now, 365),
+            ["15/12/25", "15/12/26", "15/12/24", "15/12/25"]
+        );
+    }
 }
