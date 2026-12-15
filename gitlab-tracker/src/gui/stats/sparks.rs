@@ -10,6 +10,8 @@ use gitlab_tracker_stats::{SeriesStep, StatPeriod, StatSeries};
 
 /// The lines of the Overview, each `None` when its figure has no point.
 pub(super) struct Sparks {
+    /// The merges added up period by period: the card's total as it grew.
+    pub(super) merged: Option<Spark>,
     pub(super) throughput: Option<Spark>,
     pub(super) cycle: Option<Spark>,
     pub(super) ready: Option<Spark>,
@@ -73,6 +75,7 @@ fn ends(series: &StatSeries) -> (String, String) {
 /// The window's lines, from `series` (`None`: no line at all).
 pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
     let none = || Sparks {
+        merged: None,
         throughput: None,
         cycle: None,
         ready: None,
@@ -107,7 +110,35 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         None if p.merged == 0 => merged(p),
         None => tl("not kept yet").to_string(),
     };
+    // The merges so far at each period's end.
+    let totals: Vec<usize> = series
+        .periods
+        .iter()
+        .scan(0, |total, p| {
+            *total += p.merged;
+            Some(*total)
+        })
+        .collect();
+    let total_at = |p: &StatPeriod| {
+        let i = series
+            .periods
+            .iter()
+            .position(|q| std::ptr::eq(q, p))
+            .unwrap_or(0);
+        totals.get(i).copied().unwrap_or(0)
+    };
     Sparks {
+        merged: line(&|p| Some(total_at(p) as f64), &|p| {
+            format!(
+                "{} (+{})",
+                tn(
+                    total_at(p) as u64,
+                    "{n} MR merged so far",
+                    "{n} MRs merged so far"
+                ),
+                p.merged
+            )
+        }),
         throughput: line(&|p| Some(p.throughput_per_week), &|p| {
             format!("{} ({})", per_week(p.throughput_per_week), merged(p))
         }),
@@ -178,6 +209,10 @@ mod tests {
             ],
         };
         let s = sparks(&theme, Some(&series));
+        // Merged adds up: 2, then still 2.
+        let merged = s.merged.expect("a merged line");
+        assert_eq!(merged.points, vec![Some(2.0), Some(2.0)]);
+        assert!(merged.tips[1].ends_with("(+0)"), "{}", merged.tips[1]);
         let throughput = s.throughput.expect("a throughput line");
         assert_eq!(throughput.points, vec![Some(2.0), Some(0.0)]);
         // Per week, as its card, even at zero.

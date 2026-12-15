@@ -1002,10 +1002,11 @@ signals is set against the period of the same length just before, as on
 when worse, grey when either period has fewer than five MRs behind it (the
 previous value on hover); the legend gives both periods' dates.
 
-Under the throughput, both times to merge and the pipeline failure rate, a line
-shows the window period by period: week by week over 30 or 90 days, month by
+Under the merges, the throughput, both times to merge and the pipeline failure
+rate, a line shows the window period by period: week by week over 30 or 90 days, month by
 month over a year and for all time (the last two years at most). Each point
-reads in its card's unit — the merges per week, the medians of the period's
+reads in its card's unit — the merges added up (the total as it grew), the
+merges per week, the medians of the period's
 merges, the failure rate of its merged MRs — and says on hover its dates and
 how many MRs it stands on; a period without any is a gap. Under the backlog's
 **Open MRs**, a line gives how many were open at the end of each period, from

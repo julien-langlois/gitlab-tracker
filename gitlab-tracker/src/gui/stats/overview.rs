@@ -131,15 +131,16 @@ pub(super) fn overview(
             |v| percent(Some(v)),
         ),
     ];
-    // Each figure's line over the window, but the merges' own: the
-    // throughput draws it, per week.
+    // Each figure's line over the window; the merges' adds them up, the
+    // throughput's gives their pace.
     let lines = sparks(theme, report.series.as_ref());
-    let any_line = lines.throughput.is_some()
+    let any_line = lines.merged.is_some()
+        || lines.throughput.is_some()
         || lines.cycle.is_some()
         || lines.ready.is_some()
         || lines.failures.is_some();
     let lines = [
-        None,
+        lines.merged.as_ref(),
         lines.throughput.as_ref(),
         lines.cycle.as_ref(),
         lines.ready.as_ref(),
