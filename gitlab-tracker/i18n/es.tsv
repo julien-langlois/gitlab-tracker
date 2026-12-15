@@ -2375,15 +2375,11 @@ saved view	Restore	Restablecer
 	In your rail · {n} of {total} pages	En tu barra · {n} de {total} páginas
 	Opens on {page}	Se abre en {page}
 	Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays.	Haz clic en una página para añadirla o quitarla. Las páginas en gris siguen accesibles con Ctrl+K. Tickets aparece en cuanto hay un gestor de tickets vinculado; la página de inicio se queda.
-rail	Dev	Dev
-rail	Lead	Lead
-rail	Release	Release
-rail	Manager	Mánager
 	The pages of this role	Las páginas de este rol
 	Show page names in the rail	Mostrar el nombre de las páginas en la barra
 	Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Solo con la barra plegada: desplegada, siempre muestra el nombre de las páginas. Desactivado: solo los iconos, su nombre en las descripciones emergentes. Activado: un nombre bajo cada icono mientras la ventana sea lo bastante alta.
 	Group the rail by role	Agrupar la barra por rol
-	A rule between the groups below; the role's short name under it when page names show.	Una línea entre los grupos de abajo; el nombre corto del rol debajo cuando se muestran los nombres de las páginas.
+	A band between the groups below; the role's name on it when the rail is expanded.	Una banda entre los grupos de abajo; el nombre del rol en ella cuando la barra está desplegada.
 	For everyone	Para todos
 	{page}: your start page	{page}: tu página de inicio
 	Your start page · change it in Startup	Tu página de inicio · cámbiala en Inicio

@@ -2375,15 +2375,11 @@ saved view	Restore	Wiederherstellen
 	In your rail · {n} of {total} pages	In Ihrer Leiste · {n} von {total} Seiten
 	Opens on {page}	Öffnet mit {page}
 	Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays.	Klicken Sie auf eine Seite, um sie hinzuzufügen oder zu entfernen. Ausgegraute Seiten bleiben mit Strg+K erreichbar. Tickets erscheint, sobald ein Ticket-Tracker verknüpft ist; die Startseite bleibt.
-rail	Dev	Dev
-rail	Lead	Lead
-rail	Release	Release
-rail	Manager	Manager
 	The pages of this role	Die Seiten dieser Rolle
 	Show page names in the rail	Seitennamen in der Leiste zeigen
 	Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	Nur bei eingeklappter Leiste: ausgeklappt zeigt sie immer die Seitennamen. Aus: nur die Symbole, ihre Namen in den Tooltips. An: ein Name unter jedem Symbol, solange das Fenster hoch genug ist.
 	Group the rail by role	Leiste nach Rolle gruppieren
-	A rule between the groups below; the role's short name under it when page names show.	Eine Linie zwischen den Gruppen unten; der Kurzname der Rolle darunter, wenn Seitennamen angezeigt werden.
+	A band between the groups below; the role's name on it when the rail is expanded.	Ein Band zwischen den Gruppen unten; der Name der Rolle darauf, wenn die Leiste ausgeklappt ist.
 	For everyone	Für alle
 	{page}: your start page	{page}: Ihre Startseite
 	Your start page · change it in Startup	Ihre Startseite · in „Start“ ändern

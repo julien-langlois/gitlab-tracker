@@ -188,17 +188,6 @@ impl Persona {
         })
     }
 
-    /// The role's short name, under the rule of its group in the rail.
-    pub fn short_label(self) -> &'static str {
-        match self {
-            Persona::Developer => tc("rail", "Dev"),
-            Persona::TechLead => tc("rail", "Lead"),
-            Persona::ReleaseManager => tc("rail", "Release"),
-            Persona::EngineeringManager => tc("rail", "Manager"),
-            Persona::Everything => "",
-        }
-    }
-
     /// What the role looks at, under its name on the first launch.
     pub fn blurb(self) -> &'static str {
         tl(match self {

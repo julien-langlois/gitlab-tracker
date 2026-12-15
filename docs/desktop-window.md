@@ -167,16 +167,17 @@ stays).
 ![First launch: a card per persona, its pages group by group, a click adds or removes one](assets/desktop/persona-first-run.png)
 
 **Groups.** The rail lists its pages in groups, a band between them: the
-pages for everyone (Today, MRs, Tracker), then those of each role — *Dev*
-(Journal, CI, Overlaps, Stacks), *Lead* (Team, Availability, Stats, Retro), *Release* (Promote,
-Envs, Plan, Releases, Delivery), *Manager* (Portfolio, Cockpit). A page sits in the group
-of the role it serves first; another persona that shows it shows it in the same
-place. Hovering a band names the role.
+pages for everyone (Today, MRs, Tracker), then those of each role — *Developer*
+(Journal, CI, Overlaps, Stacks), *Tech lead* (Team, Availability, Stats, Retro),
+*Release manager* (Promote, Envs, Plan, Releases, Delivery), *Engineering
+manager* (Portfolio, Cockpit). A page sits in the group of the role it serves
+first; another persona that shows it shows it in the same place. The expanded
+rail writes the role's name on its band; on the collapsed rail, hovering a band
+names the role.
 
 **Page names.** By default the rail shows the icons alone, each one named in its
 tooltip (and for screen readers). *Show page names in the rail* puts a caption
-under each icon, and the role's short name on each band, while the window is
-tall enough; a shorter window drops the captions, then packs the icons tighter,
+under each icon while the window is tall enough; a shorter window drops the captions, then packs the icons tighter,
 then lets the pages scroll between the home button and the settings, a fade
 showing where more of them hide.
 

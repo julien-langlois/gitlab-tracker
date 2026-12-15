@@ -204,7 +204,8 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                 // scroll between the home and the buttons at the bottom.
                 let bottom = 3.0 * (bottom_height(wide) + gap) + 1.0 + gap;
                 let room = ui.available_height() - bottom - 16.0;
-                let names = (g.rail.names || wide) && !g.rail.ungrouped;
+                // Only the expanded rail names the roles on their bands.
+                let names = wide && !g.rail.ungrouped;
                 let needed = |size: RailSize| {
                     shown.len() as f32 * (size.height() + gap)
                         + rules as f32 * (rule_height(size, names) + gap)
@@ -220,12 +221,11 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         .unwrap_or(RailSize::Small)
                 };
                 let scrolls = needed(size) > room;
-                let ungrouped = g.rail.ungrouped;
                 let entries = |ui: &mut Ui| {
                     let mut previous = None;
                     for (group, (target, icon, label, hint)) in shown {
                         if previous.is_some_and(|before| before != group) {
-                            group_rule(ui, &theme, group, size, names && !ungrouped, rail_w);
+                            group_rule(ui, &theme, group, size, names, rail_w);
                         }
                         previous = Some(group);
                         let label = match size {
@@ -428,21 +428,21 @@ pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::To
 /// A rail entry: its page, icon, caption and what its tooltip says.
 type RailEntry = (Page, Icon, &'static str, &'static str);
 
-/// The height of the band between two groups: with the role's name in it
-/// while captions show (its full name on the expanded rail).
+/// The height of the band between two groups: with the role's name in it on
+/// the expanded rail (`names`), a thick rule on the narrow one.
 fn rule_height(size: RailSize, names: bool) -> f32 {
-    match size {
-        RailSize::Wide if names => 24.0,
-        RailSize::Labeled if names => 13.0,
-        _ => 3.0,
+    if size == RailSize::Wide && names {
+        24.0
+    } else {
+        3.0
     }
 }
 
 /// The band before the pages of `group` (see [`super::super::persona::GROUPS`]),
 /// from edge to edge of the rail (`rail_w` wide) so it doesn't read as one more
-/// entry: a thick rule, or the role's name on it when `captioned` (its short
-/// name on the narrow rail, centred; its full name on the expanded one, where
-/// the pages' names start); hovered, it names the role.
+/// entry: a thick rule on the narrow rail; on the expanded one, the role's name
+/// on it when `captioned`, where the pages' names start. Hovered, it names the
+/// role.
 fn group_rule(
     ui: &mut Ui,
     theme: &Theme,
@@ -455,19 +455,12 @@ fn group_rule(
     let persona = super::super::persona::GROUPS
         .get(group)
         .and_then(|(persona, _)| *persona);
-    let wide = size == RailSize::Wide;
-    let captioned =
-        captioned && matches!(size, RailSize::Labeled | RailSize::Wide) && persona.is_some();
+    let captioned = captioned && size == RailSize::Wide && persona.is_some();
     let height = rule_height(size, captioned);
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), height), Sense::hover());
-    // The narrow caption's band takes a point of the spacing on each side:
-    // the rail needs no more height for it. The wide one keeps a little air.
-    let band_height = match (captioned, wide) {
-        (true, true) => height - 4.0,
-        (true, false) => height + 2.0,
-        (false, _) => height,
-    };
+    // The caption's band keeps a little air above and below it.
+    let band_height = if captioned { height - 4.0 } else { height };
     let band = Rect::from_center_size(rect.center(), Vec2::new(rail_w - 1.0, band_height))
         .translate(Vec2::new(-0.5, 0.0));
     ui.painter().rect_filled(band, CornerRadius::ZERO, p.border);
@@ -475,18 +468,18 @@ fn group_rule(
         return;
     };
     if captioned {
-        let (text, font) = if wide {
-            (persona.label(), fonts::semibold(11.0))
-        } else {
-            (persona.short_label(), fonts::semibold(9.5))
-        };
-        let galley = super::super::board::one_line(ui, text, font, p.text, rail_w - 20.0);
-        let at = if wide {
-            egui::pos2(band.left() + 16.0, band.center().y - galley.size().y / 2.0)
-        } else {
-            band.center() - galley.size() / 2.0
-        };
-        ui.painter().galley(at, galley, p.text);
+        let galley = super::super::board::one_line(
+            ui,
+            persona.label(),
+            fonts::semibold(11.0),
+            p.text,
+            rail_w - 20.0,
+        );
+        ui.painter().galley(
+            egui::pos2(band.left() + 16.0, band.center().y - galley.size().y / 2.0),
+            galley,
+            p.text,
+        );
     }
     response.rich(
         Tip::new()

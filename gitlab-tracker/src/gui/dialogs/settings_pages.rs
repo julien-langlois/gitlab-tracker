@@ -92,7 +92,7 @@ fn rail_options(g: &mut GuiApp, ui: &mut Ui) {
         (
             !g.rail_draft.ungrouped,
             tl("Group the rail by role"),
-            tl("A rule between the groups below; the role's short name under it when page names show."),
+            tl("A band between the groups below; the role's name on it when the rail is expanded."),
         ),
     ];
     let mut flipped = None;

@@ -2375,15 +2375,11 @@ saved view	Restore	恢复
 	In your rail · {n} of {total} pages	侧栏中 · {total} 个页面中的 {n} 个
 	Opens on {page}	启动时打开 {page}
 	Click a page to add it or take it out. Greyed pages stay reachable with Ctrl+K. Tracker shows whenever a ticket tracker is linked; the start page stays.	点击页面即可添加或移除。灰色页面仍可通过 Ctrl+K 打开。关联工单系统后始终显示“工单”；起始页始终保留。
-rail	Dev	开发
-rail	Lead	负责人
-rail	Release	发布
-rail	Manager	经理
 	The pages of this role	该角色的页面
 	Show page names in the rail	在侧栏中显示页面名称
 	Only on the collapsed rail: expanded, it always shows the pages' names. Off: the icons alone, their names in the tooltips. On: a name under each icon while the window is tall enough.	仅适用于收起的侧栏：展开时始终显示页面名称。关闭：仅显示图标，名称在提示中。开启：窗口足够高时，每个图标下显示名称。
 	Group the rail by role	按角色分组侧栏
-	A rule between the groups below; the role's short name under it when page names show.	下方各组之间一条分隔线；显示页面名称时，线下显示角色简称。
+	A band between the groups below; the role's name on it when the rail is expanded.	下方各组之间一条色带；侧栏展开时，色带上显示角色名称。
 	For everyone	所有人
 	{page}: your start page	{page}：你的起始页
 	Your start page · change it in Startup	你的启动页 · 可在“启动”中更改
