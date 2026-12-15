@@ -94,13 +94,7 @@ fn periods(
             (to, (to - from).num_days())
         }
         None => {
-            let oldest = snapshots
-                .iter()
-                .filter_map(|s| {
-                    parse(s.snapshot.created_at.as_deref())
-                        .or_else(|| parse(Some(s.recorded_at.as_str())))
-                })
-                .min()?;
+            let oldest = crate::aggregator::oldest_date(snapshots)?;
             let months = (((now - oldest).num_days() as f64) / MONTH_DAYS).ceil() as usize;
             let months = months.clamp(1, MAX_MONTHS);
             let length = Duration::seconds((MONTH_DAYS * 86_400.0) as i64);

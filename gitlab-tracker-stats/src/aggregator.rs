@@ -84,8 +84,9 @@ pub struct AggregatedStats {
     /// MRs merged during the last 30 rolling days.
     pub merged_last_30_days: usize,
 
-    /// Average number of MRs merged per calendar week in the window.
-    /// `None` when the window duration is unknown or zero.
+    /// Average number of MRs merged per calendar week in the window; over all
+    /// time, since the oldest date recorded. `None` when the window duration is
+    /// unknown or zero.
     pub throughput_per_week: Option<f64>,
 
     // ── Cycle time (hours) ────────────────────────────────────────────────────
@@ -321,7 +322,7 @@ pub(crate) fn compute_stats(
     );
 
     // ── Throughput ────────────────────────────────────────────────────────────
-    let throughput_per_week = compute_throughput_per_week(filter, merged.len());
+    let throughput_per_week = compute_throughput_per_week(filter, merged.len(), snapshots, now);
 
     let mut throughput_by_milestone: HashMap<String, u32> = HashMap::new();
     for m in &merged {
@@ -497,8 +498,30 @@ where
     counts
 }
 
-/// Computes the weekly throughput from the number of merged MRs and the query window.
-fn compute_throughput_per_week(filter: &QueryFilter, merged_count: usize) -> Option<f64> {
+/// The oldest date the statistics know: the earliest MR opening, else the
+/// earliest snapshot. `None` with nothing recorded.
+pub(crate) fn oldest_date(snapshots: &[StoredSnapshot]) -> Option<DateTime<Utc>> {
+    let parse = |at: &str| at.parse::<DateTime<Utc>>().ok();
+    snapshots
+        .iter()
+        .filter_map(|s| {
+            s.snapshot
+                .created_at
+                .as_deref()
+                .and_then(parse)
+                .or_else(|| parse(&s.recorded_at))
+        })
+        .min()
+}
+
+/// Computes the weekly throughput from the number of merged MRs and the query
+/// window; over all time, from the oldest date recorded to `now`.
+fn compute_throughput_per_week(
+    filter: &QueryFilter,
+    merged_count: usize,
+    snapshots: &[StoredSnapshot],
+    now: DateTime<Utc>,
+) -> Option<f64> {
     let window_days = match &filter.window {
         Some(TimeWindow::LastDays(d)) => *d as f64,
         Some(TimeWindow::Range { from, to }) => {
@@ -506,7 +529,11 @@ fn compute_throughput_per_week(filter: &QueryFilter, merged_count: usize) -> Opt
             let t: DateTime<Utc> = to.parse().ok()?;
             t.signed_duration_since(f).num_days() as f64
         }
-        None => return None,
+        None => {
+            now.signed_duration_since(oldest_date(snapshots)?)
+                .num_seconds() as f64
+                / 86_400.0
+        }
     };
     if window_days <= 0.0 {
         return None;
@@ -693,6 +720,21 @@ mod tests {
             "MR !1 of project p and MR !1 of project q"
         );
         assert_eq!(stats.merged_last_7_days, 2);
+    }
+
+    #[test]
+    fn all_time_throughput_runs_from_the_oldest_date_recorded() {
+        // Opened 1 January 2024, merged; 14 days later, two merges: one a week.
+        let snapshots = vec![
+            stored(1, "1", SnapshotTrigger::OnMerge, "merged", 10),
+            stored(2, "2", SnapshotTrigger::OnMerge, "merged", 10),
+        ];
+        let now: DateTime<Utc> = "2024-01-15T00:00:00Z".parse().unwrap();
+        let all = QueryFilter::default();
+        let per_week = compute_throughput_per_week(&all, 2, &snapshots, now);
+        assert_eq!(per_week, Some(1.0));
+        // Nothing recorded: no span, no throughput.
+        assert_eq!(compute_throughput_per_week(&all, 0, &[], now), None);
     }
 
     #[test]
