@@ -10,6 +10,8 @@ use crate::snapshot::SnapshotTrigger;
 #[derive(Debug, Clone)]
 pub struct PerMrMetrics {
     pub mr_id: String,
+    /// The MR's title, to name it (a dot on a scatter plot).
+    pub title: String,
     pub project_id: String,
     pub author: String,
     pub milestone: Option<String>,
@@ -94,6 +96,7 @@ impl PerMrMetrics {
 
         Self {
             mr_id: snap.snapshot.mr_id.clone(),
+            title: snap.snapshot.title.clone(),
             project_id: snap.snapshot.project_id.clone(),
             author: snap.snapshot.author.clone(),
             milestone: snap.snapshot.milestone.clone(),

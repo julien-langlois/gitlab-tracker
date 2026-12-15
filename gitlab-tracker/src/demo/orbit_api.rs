@@ -520,7 +520,9 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
 "#)]))
             .shipped(&[&ALEX, &THOMAS], d(24, 14, 0), d(23, 10, 0), d(20, 11, 0), d(20, 11, 10),
                 ("Two shipments created in the same millisecond get skipped: sort on (created_at, id).", "Done, with a test creating 500 at once."),
-                Some("fix(api): Tie-break the cursor on the id")),
+                Some("fix(api): Tie-break the cursor on the id"))
+            // A first try at the fix failed its tests.
+            .at(d(23, 10, 40), Push(&["fix(api): Sort the page on (created_at, id)"], Ci::Fail(&["unit-tests"]))),
         MrSpec::new("label-templates", "feat(labels): Carrier label templates per country", &MARINA)
             .branch("feat/4066-label-templates", "main")
             .milestone("v2.3.0")
@@ -558,7 +560,8 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
 "#)]))
             .shipped(&[&THOMAS, &SARAH], d(25, 9, 30), d(24, 10, 0), d(21, 14, 0), d(21, 14, 30),
                 ("The existing keys: are they rehashed on next use?", "Yes, on their first successful use; a column flags the old ones."),
-                Some("feat(auth): Rehash legacy keys on first use")),
+                Some("feat(auth): Rehash legacy keys on first use"))
+            .at(d(24, 10, 30), Push(&["feat(auth): Flag the legacy keys"], Ci::Fail(&["unit-tests"]))),
         MrSpec::new("no-stack-traces", "fix(api): Stop leaking stack traces in 500 responses", &SARAH)
             .branch("fix/4102-no-stack-traces", "main")
             // On production for two weeks, its ticket still In Progress.
@@ -575,7 +578,8 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
 "#)]))
             .shipped(&[&ALEX, &MARINA], d(18, 10, 0), d(17, 9, 0), d(17, 11, 0), d(16, 9, 30),
                 ("Keep the request id in the body: support asks customers for it.", "Kept, as `request_id`."),
-                Some("fix(api): Keep the request id in error bodies")),
+                Some("fix(api): Keep the request id in error bodies"))
+            .at(d(17, 9, 40), Push(&["fix(api): Request id in the error body"], Ci::Fail(&["api-tests"]))),
         MrSpec::new("relay-points", "chore(data): Import the 2 400 relay points", &NADIA)
             .branch("chore/import-relay-points", "main")
             .labels(&["database", "data"])
@@ -671,7 +675,8 @@ pub async fn on_eta_change(ctx: &Ctx, shipment: &Shipment, old: Eta, new: Eta) -
 "#))
             .shipped(&[&THOMAS, &MARINA], d(16, 9, 0), d(15, 10, 0), d(14, 9, 30), d(14, 10, 10),
                 ("Throttle these: a depot outage would send thousands.", "One email per shipment per day at most."),
-                Some("fix(notif): One delay email per shipment per day")),
+                Some("fix(notif): One delay email per shipment per day"))
+            .at(d(15, 10, 40), Push(&["fix(notif): Throttle the delay emails"], Ci::Fail(&["unit-tests"]))),
         bot("rustls-0-23-16", "chore(deps): Update rustls to 0.23.16 (RUSTSEC-2024-0399)", d(12, 5, 40), d(12, 9, 5), d(12, 9, 40))
             .branch("renovate/rustls-vulnerability", "main")
             .milestone("Security audit")
@@ -687,7 +692,7 @@ pub async fn on_eta_change(ctx: &Ctx, shipment: &Shipment, old: Eta, new: Eta) -
 -    let opens = Local.from_local_datetime(&day.and_time(depot.opens_at)).unwrap();
 +    let opens = depot.tz.from_local_datetime(&day.and_time(depot.opens_at)).unwrap();
 "#)]))
-            .shipped(&[&SARAH, &ALEX], d(11, 14, 0), d(10, 9, 30), d(9, 10, 0), d(9, 10, 20),
+            .shipped(&[&SARAH], d(11, 14, 0), d(10, 9, 30), d(9, 10, 0), d(9, 10, 20),
                 ("Take the depot's zone from the DB, not the server's.", "Done: `depots.tz`."),
                 None),
         MrSpec::new("statement-timeout", "perf(db): Statement timeout per query", &NADIA)

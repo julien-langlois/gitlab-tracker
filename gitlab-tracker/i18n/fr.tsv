@@ -341,7 +341,6 @@ clipboard	Copied	Copié
 	MRs per week the team can get through, from the median time to merge.	MR par semaine que l'équipe peut traiter, d'après le délai médian de fusion.
 	MRs expected to be waiting or in review at any time.	MR attendues en attente ou en relecture à tout moment.
 	How long a new MR should wait before it is merged.	Le temps qu'une nouvelle MR devrait attendre avant d'être fusionnée.
-	Grayed out: not significant (p ≥ 0.05). Hover a row for its p-value and sample size.	En grisé : non significatif (p ≥ 0,05). Survolez une ligne pour sa p-valeur et la taille de l'échantillon.
 	See {tab} →	Voir {tab} →
 	λ = {n} merges per week	λ = {n} fusions par semaine
 	Review queue	File de relecture
@@ -3172,3 +3171,24 @@ rail	Shortcuts	Raccourcis
 	Below 85%: the ranges are too narrow.	Sous 85 % : les fourchettes sont trop étroites.
 	Nearly all: the ranges may be too wide.	Presque tous : les fourchettes sont peut-être trop larges.
 	Close to 85%: the ranges are about right.	Proche de 85 % : les fourchettes sont à peu près justes.
+	“At equal size” removes the share of the link that MR size explains. “q” is the p-value corrected for testing {n} pairs at once (Benjamini–Hochberg). Greyed out: q ≥ 0.05. Click a row to plot it.	« À taille égale » retire la part du lien qu'explique la taille de la MR. « q » est la p-valeur corrigée pour {n} paires testées à la fois (Benjamini–Hochberg). Grisé : q ≥ 0,05. Cliquez une ligne pour la tracer.
+	Pair	Paire
+	95% CI	IC à 95 %
+	At equal size	À taille égale
+	Reading	Lecture
+	mostly size	surtout la taille
+	not after correction	pas après correction
+	{n} pairs tested: {alone} pass p < 0.05 on their own,	{n} paires testées : {alone} passent p < 0,05 seules,
+@plural	{n} remains after correction.|{n} remain after correction.	{n} tient après correction.|{n} tiennent après correction.
+	Reviewers ↔ time to merge	Relecteurs ↔ délai de fusion
+	Files changed ↔ comments	Fichiers modifiés ↔ commentaires
+	Draft time ↔ review time	Temps en brouillon ↔ temps de relecture
+	One dot per merged MR. Hover for the MR, click to open it.	Un point par MR fusionnée. Survolez pour la voir, cliquez pour l'ouvrir.
+	Group comparisons	Comparaisons de groupes
+	Median time to merge of two groups, compared with a Mann-Whitney test. Read as a gap in days, not a coefficient.	Délai médian de fusion de deux groupes, comparé par un test de Mann-Whitney. Se lit comme un écart en jours, pas comme un coefficient.
+	Not enough merged MRs in two groups to compare yet.	Pas encore assez de MR fusionnées dans deux groupes pour comparer.
+	With a failed pipeline	Avec un pipeline en échec
+	{first} vs {second}	{first} contre {second}
+	Opened as a draft vs opened ready	Ouverte en brouillon contre ouverte prête
+	2+ reviewers vs 1	2+ relecteurs contre 1
+	review time {medians}	temps de relecture {medians}

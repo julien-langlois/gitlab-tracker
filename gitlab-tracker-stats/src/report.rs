@@ -79,6 +79,11 @@ pub struct StatReport {
     /// what happened; `None` without enough weeks of merges.
     #[serde(default)]
     pub backtest: Option<crate::Backtest>,
+
+    /// Two groups of merged MRs compared (failed pipeline or not, types,
+    /// drafts, reviewers).
+    #[serde(default)]
+    pub groups: Vec<crate::GroupComparison>,
 }
 
 impl StatReport {
@@ -99,10 +104,15 @@ impl StatReport {
         // Correlations use one point per MR (its latest snapshot): an MR open for 30
         // days has 30 daily refresh snapshots, and counting each of them would weigh
         // it like 30 MRs and inflate n (pseudo-replication), crushing the p-values.
-        let latest_metrics: Vec<PerMrMetrics> = latest_per_mr(&snapshots)
-            .into_iter()
-            .map(|i| metrics[i].clone())
-            .collect();
+        let latest = latest_per_mr(&snapshots);
+        let latest_metrics: Vec<PerMrMetrics> =
+            latest.iter().map(|&i| metrics[i].clone()).collect();
+        let groups = crate::groups::comparisons(
+            &latest
+                .iter()
+                .map(|&i| (&snapshots[i], &metrics[i]))
+                .collect::<Vec<_>>(),
+        );
         let baseline = match build_baseline_filter(filter) {
             Some(baseline_filter) => Some(aggregate(db, &baseline_filter).await?),
             None => None,
@@ -131,6 +141,7 @@ impl StatReport {
             cumulative: crate::flow::cumulative(&snapshots, filter, Utc::now()),
             quality: crate::quality::quality(&snapshots, bots),
             backtest: backtest(db, filter).await?,
+            groups,
             ..Self::build_with_baseline(aggregated, baseline.as_ref(), &latest_metrics, filter)
         })
     }
@@ -161,6 +172,7 @@ impl StatReport {
             cumulative: Vec::new(),
             quality: crate::Quality::default(),
             backtest: None,
+            groups: Vec::new(),
         }
     }
 }

@@ -255,6 +255,9 @@ pub(super) fn pair_label(pair: &MetricPair) -> &'static str {
         MetricPair::PipelineFailuresVsCycleTime => "Pipeline failures ↔ time to merge",
         MetricPair::CommitsCountVsCycleTime => "Commits ↔ time to merge",
         MetricPair::DiffDifficultyVsCycleTime => "Review effort ↔ time to merge",
+        MetricPair::ReviewersVsCycleTime => "Reviewers ↔ time to merge",
+        MetricPair::FilesChangedVsComments => "Files changed ↔ comments",
+        MetricPair::DraftTimeVsReviewTime => "Draft time ↔ review time",
     })
 }
 

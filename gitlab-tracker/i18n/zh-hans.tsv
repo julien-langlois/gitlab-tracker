@@ -341,7 +341,6 @@ clipboard	Copied	已复制
 	MRs per week the team can get through, from the median time to merge.	团队每周能处理的 MR 数，由合并耗时中位数推算。
 	MRs expected to be waiting or in review at any time.	任一时刻预计在等待或评审中的 MR 数。
 	How long a new MR should wait before it is merged.	新 MR 预计等待多久才会被合并。
-	Grayed out: not significant (p ≥ 0.05). Hover a row for its p-value and sample size.	灰色：不显著（p ≥ 0.05）。悬停某行可查看其 p 值和样本量。
 	See {tab} →	查看{tab} →
 	λ = {n} merges per week	λ = 每周 {n} 次合并
 	Review queue	评审队列
@@ -3172,3 +3171,24 @@ rail	Shortcuts	快捷键
 	Below 85%: the ranges are too narrow.	低于 85%：区间过窄。
 	Nearly all: the ranges may be too wide.	几乎全部：区间可能过宽。
 	Close to 85%: the ranges are about right.	接近 85%：区间大致合适。
+	“At equal size” removes the share of the link that MR size explains. “q” is the p-value corrected for testing {n} pairs at once (Benjamini–Hochberg). Greyed out: q ≥ 0.05. Click a row to plot it.	“同等规模”去除了由 MR 规模解释的那部分关联。“q”是针对同时检验 {n} 对而校正后的 p 值（Benjamini–Hochberg）。灰色：q ≥ 0.05。点击一行即可绘图。
+	Pair	指标对
+	95% CI	95% 置信区间
+	At equal size	同等规模
+	Reading	解读
+	mostly size	主要是规模
+	not after correction	校正后不显著
+	{n} pairs tested: {alone} pass p < 0.05 on their own,	共检验 {n} 对：{alone} 对单独满足 p < 0.05，
+@plural	{n} remains after correction.|{n} remain after correction.	校正后仍有 {n} 对。
+	Reviewers ↔ time to merge	评审人数 ↔ 合并耗时
+	Files changed ↔ comments	变更文件数 ↔ 评论数
+	Draft time ↔ review time	草稿时长 ↔ 评审时长
+	One dot per merged MR. Hover for the MR, click to open it.	每个已合并的 MR 一个点。悬停查看 MR，点击打开。
+	Group comparisons	分组比较
+	Median time to merge of two groups, compared with a Mann-Whitney test. Read as a gap in days, not a coefficient.	两组的合并耗时中位数，用 Mann-Whitney 检验比较。按天数差值解读，而非系数。
+	Not enough merged MRs in two groups to compare yet.	两组中已合并的 MR 还不足以比较。
+	With a failed pipeline	有失败的流水线
+	{first} vs {second}	{first} 对比 {second}
+	Opened as a draft vs opened ready	以草稿打开 对比 直接就绪打开
+	2+ reviewers vs 1	2 名以上评审人 对比 1 名
+	review time {medians}	评审时长 {medians}

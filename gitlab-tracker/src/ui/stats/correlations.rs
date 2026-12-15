@@ -103,6 +103,9 @@ fn pair_label(pair: &MetricPair) -> &'static str {
         MetricPair::PipelineFailuresVsCycleTime => "Pipeline failures  ↔  Cycle time",
         MetricPair::CommitsCountVsCycleTime => "Commits  ↔  Cycle time",
         MetricPair::DiffDifficultyVsCycleTime => "Diff difficulty  ↔  Cycle time",
+        MetricPair::ReviewersVsCycleTime => "Reviewers  ↔  Cycle time",
+        MetricPair::FilesChangedVsComments => "Files changed  ↔  Comments",
+        MetricPair::DraftTimeVsReviewTime => "Draft time  ↔  Review time",
     }
 }
 
@@ -146,6 +149,10 @@ mod tests {
             p_value,
             sample_size: 12,
             interpretation,
+            ci95: None,
+            at_equal_size: None,
+            q_value: None,
+            points: Vec::new(),
         }
     }
 
@@ -205,14 +212,7 @@ mod tests {
 
     #[test]
     fn every_metric_pair_has_its_own_label() {
-        let pairs = [
-            MetricPair::DiffSizeVsCycleTime,
-            MetricPair::DiffSizeVsComments,
-            MetricPair::CommentsVsCycleTime,
-            MetricPair::PipelineFailuresVsCycleTime,
-            MetricPair::CommitsCountVsCycleTime,
-            MetricPair::DiffDifficultyVsCycleTime,
-        ];
+        let pairs = MetricPair::ALL;
         let labels: std::collections::HashSet<&str> = pairs.iter().map(pair_label).collect();
         assert_eq!(labels.len(), pairs.len());
         // Labels fit the 36-column pair column of `correlation_line`.

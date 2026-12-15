@@ -341,7 +341,6 @@ clipboard	Copied	Copiado
 	MRs per week the team can get through, from the median time to merge.	MRs por semana que a equipe consegue concluir, pela mediana do tempo até a mesclagem.
 	MRs expected to be waiting or in review at any time.	MRs que se espera estarem aguardando ou em revisão a qualquer momento.
 	How long a new MR should wait before it is merged.	Quanto um novo MR deve esperar até ser mesclado.
-	Grayed out: not significant (p ≥ 0.05). Hover a row for its p-value and sample size.	Em cinza: não significativo (p ≥ 0,05). Passe o mouse sobre uma linha para ver o valor-p e o tamanho da amostra.
 	See {tab} →	Ver {tab} →
 	λ = {n} merges per week	λ = {n} mesclagens por semana
 	Review queue	Fila de revisão
@@ -3172,3 +3171,24 @@ rail	Shortcuts	Atalhos
 	Below 85%: the ranges are too narrow.	Abaixo de 85%: os intervalos são estreitos demais.
 	Nearly all: the ranges may be too wide.	Quase todos: os intervalos talvez sejam largos demais.
 	Close to 85%: the ranges are about right.	Perto de 85%: os intervalos estão mais ou menos certos.
+	“At equal size” removes the share of the link that MR size explains. “q” is the p-value corrected for testing {n} pairs at once (Benjamini–Hochberg). Greyed out: q ≥ 0.05. Click a row to plot it.	“Com tamanho igual” remove a parte da relação explicada pelo tamanho da MR. “q” é o p-valor corrigido por testar {n} pares ao mesmo tempo (Benjamini–Hochberg). Em cinza: q ≥ 0,05. Clique numa linha para desenhá-la.
+	Pair	Par
+	95% CI	IC 95%
+	At equal size	Com tamanho igual
+	Reading	Leitura
+	mostly size	sobretudo tamanho
+	not after correction	não após a correção
+	{n} pairs tested: {alone} pass p < 0.05 on their own,	{n} pares testados: {alone} passam p < 0,05 sozinhos,
+@plural	{n} remains after correction.|{n} remain after correction.	{n} se mantém após a correção.|{n} se mantêm após a correção.
+	Reviewers ↔ time to merge	Revisores ↔ tempo até o merge
+	Files changed ↔ comments	Arquivos alterados ↔ comentários
+	Draft time ↔ review time	Tempo em rascunho ↔ tempo de revisão
+	One dot per merged MR. Hover for the MR, click to open it.	Um ponto por MR com merge. Passe o cursor para vê-la, clique para abri-la.
+	Group comparisons	Comparações de grupos
+	Median time to merge of two groups, compared with a Mann-Whitney test. Read as a gap in days, not a coefficient.	Mediana do tempo até o merge de dois grupos, comparada com um teste de Mann-Whitney. Lê-se como uma diferença em dias, não um coeficiente.
+	Not enough merged MRs in two groups to compare yet.	Ainda não há MRs com merge suficientes em dois grupos para comparar.
+	With a failed pipeline	Com um pipeline com falha
+	{first} vs {second}	{first} vs {second}
+	Opened as a draft vs opened ready	Aberta como rascunho vs aberta pronta
+	2+ reviewers vs 1	2+ revisores vs 1
+	review time {medians}	tempo de revisão {medians}

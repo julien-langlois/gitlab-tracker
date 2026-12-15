@@ -12,6 +12,7 @@
 //! - [`calendar`]    — working time: weekends and the team's public holidays left out.
 //! - [`spread`]      — confidence intervals of medians, and groups' spreads.
 //! - [`correlation`] — Spearman rank correlation between pairs of metrics.
+//! - [`groups`]      — two groups' times to merge compared (Mann-Whitney).
 //! - [`dora`]        — the four DORA measures month by month, for the Delivery trend.
 //! - [`promotion`]   — promotion lead time: merge → arrival on the other tracked branches.
 //! - [`series`]      — the window's figures period by period, for the lines under them.
@@ -30,6 +31,7 @@ pub mod correlation;
 pub mod db;
 pub mod dora;
 pub mod flow;
+pub mod groups;
 pub mod metrics;
 pub mod poisson;
 pub mod promotion;
@@ -44,10 +46,13 @@ pub mod spread;
 pub use aggregator::{AggregatedStats, MrSizeBucketStats, QueryFilter, TimeWindow};
 pub use backtest::{Backtest, BacktestFigure, BacktestKind};
 pub use calendar::WorkCalendar;
-pub use correlation::{CorrelationResult, CorrelationStrength, MetricPair};
+pub use correlation::{
+    CorrelationPoint, CorrelationReading, CorrelationResult, CorrelationStrength, MetricPair,
+};
 pub use db::{Deployment, SqliteStatsDb, StatsError};
 pub use dora::DoraMonth;
 pub use flow::FlowPoint;
+pub use groups::{GroupComparison, GroupKind};
 pub use metrics::PerMrMetrics;
 pub use poisson::{
     AnomalySeverity, AnomalySignal, PoissonInsights, QueueInsight, QueueStatus, ThroughputForecast,

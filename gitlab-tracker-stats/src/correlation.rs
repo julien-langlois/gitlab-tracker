@@ -18,6 +18,60 @@ pub enum MetricPair {
     CommitsCountVsCycleTime,
     /// Do more difficult MRs (diff_difficulty) take longer to merge?
     DiffDifficultyVsCycleTime,
+    /// Do MRs with more reviewers take longer to merge?
+    ReviewersVsCycleTime,
+    /// Do MRs touching more files get more comments?
+    FilesChangedVsComments,
+    /// Does a longer draft shorten the review (from up for review to merge)?
+    DraftTimeVsReviewTime,
+}
+
+impl MetricPair {
+    /// Every pair, in the order they are computed.
+    pub const ALL: [MetricPair; 9] = [
+        MetricPair::DiffSizeVsCycleTime,
+        MetricPair::DiffSizeVsComments,
+        MetricPair::CommentsVsCycleTime,
+        MetricPair::PipelineFailuresVsCycleTime,
+        MetricPair::CommitsCountVsCycleTime,
+        MetricPair::DiffDifficultyVsCycleTime,
+        MetricPair::ReviewersVsCycleTime,
+        MetricPair::FilesChangedVsComments,
+        MetricPair::DraftTimeVsReviewTime,
+    ];
+
+    /// Whether one side of the pair is the diff size itself: then "at equal
+    /// size" means nothing.
+    pub fn involves_size(&self) -> bool {
+        matches!(
+            self,
+            MetricPair::DiffSizeVsCycleTime | MetricPair::DiffSizeVsComments
+        )
+    }
+}
+
+/// How a correlation reads once the corrections are made.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CorrelationReading {
+    /// Significant after the correction for the pairs tested together: its
+    /// strength.
+    Holds,
+    /// Significant, but most of it goes when the MR size is held equal.
+    MostlySize,
+    /// p < 0.05 on its own, but not once corrected for the pairs tested.
+    NotAfterCorrection,
+    /// Not significant.
+    NotSignificant,
+}
+
+/// One MR of a correlation: its id and both values.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CorrelationPoint {
+    pub mr_id: String,
+    #[serde(default)]
+    pub title: String,
+    pub x: f64,
+    pub y: f64,
 }
 
 /// Qualitative strength label derived from the absolute Spearman ρ value.
@@ -72,6 +126,47 @@ pub struct CorrelationResult {
 
     /// Human-readable interpretation of |ρ|.
     pub interpretation: CorrelationStrength,
+
+    /// The 95 % confidence interval of ρ (Fisher's z, with the
+    /// Fieller–Hartley–Pearson variance for Spearman); `None` under 4 MRs.
+    #[serde(default)]
+    pub ci95: Option<[f64; 2]>,
+
+    /// ρ with the MR size held equal (partial Spearman correlation on the
+    /// diff size); `None` when one side is the size itself.
+    #[serde(default)]
+    pub at_equal_size: Option<f64>,
+
+    /// The p-value corrected for every pair tested together
+    /// (Benjamini–Hochberg); `None` before the correction.
+    #[serde(default)]
+    pub q_value: Option<f64>,
+
+    /// The MRs, for a scatter plot.
+    #[serde(default)]
+    pub points: Vec<CorrelationPoint>,
+}
+
+/// Below this q a correlation is read as significant.
+pub const SIGNIFICANCE: f64 = 0.05;
+
+impl CorrelationResult {
+    /// How it reads: significant after the correction, mostly size, or not.
+    pub fn reading(&self) -> CorrelationReading {
+        let q = self.q_value.unwrap_or(self.p_value);
+        if q >= SIGNIFICANCE {
+            return if self.p_value < SIGNIFICANCE {
+                CorrelationReading::NotAfterCorrection
+            } else {
+                CorrelationReading::NotSignificant
+            };
+        }
+        match self.at_equal_size {
+            // Less than half of it left at equal size: the size explains it.
+            Some(partial) if partial.abs() < self.rho.abs() / 2.0 => CorrelationReading::MostlySize,
+            _ => CorrelationReading::Holds,
+        }
+    }
 }
 
 /// Computes all defined [`MetricPair`] correlations over a slice of metrics.
@@ -79,19 +174,47 @@ pub struct CorrelationResult {
 /// MRs missing either value for a given pair are silently excluded from that
 /// pair's sample — this avoids artificially deflating ρ with imputed zeros.
 pub fn compute_all_correlations(metrics: &[PerMrMetrics]) -> Vec<CorrelationResult> {
-    let pairs = [
-        MetricPair::DiffSizeVsCycleTime,
-        MetricPair::DiffSizeVsComments,
-        MetricPair::CommentsVsCycleTime,
-        MetricPair::PipelineFailuresVsCycleTime,
-        MetricPair::CommitsCountVsCycleTime,
-        MetricPair::DiffDifficultyVsCycleTime,
-    ];
-
-    pairs
+    let mut results: Vec<CorrelationResult> = MetricPair::ALL
         .into_iter()
         .filter_map(|pair| compute_correlation(metrics, pair))
-        .collect()
+        .collect();
+    let q = benjamini_hochberg(&results.iter().map(|r| r.p_value).collect::<Vec<_>>());
+    for (r, q) in results.iter_mut().zip(q) {
+        r.q_value = Some(q);
+    }
+    results
+}
+
+/// The Benjamini–Hochberg q-values of `p`, in the same order: each p-value
+/// corrected for the number tested at once.
+pub fn benjamini_hochberg(p: &[f64]) -> Vec<f64> {
+    let m = p.len();
+    let mut order: Vec<usize> = (0..m).collect();
+    order.sort_by(|a, b| p[*a].total_cmp(&p[*b]));
+    let mut q = vec![1.0; m];
+    let mut running = 1.0_f64;
+    for (rank, &i) in order.iter().enumerate().rev() {
+        running = running.min(p[i] * m as f64 / (rank + 1) as f64);
+        q[i] = running.min(1.0);
+    }
+    q
+}
+
+/// The 95 % confidence interval of a Spearman ρ over `n` points.
+fn fisher_ci(rho: f64, n: usize) -> Option<[f64; 2]> {
+    if n < 4 {
+        return None;
+    }
+    let z = rho.clamp(-0.9999, 0.9999).atanh();
+    // Fieller, Hartley & Pearson (1957): Spearman's z varies by 1.06/(n−3).
+    let se = (1.06 / (n - 3) as f64).sqrt();
+    Some([(z - 1.96 * se).tanh(), (z + 1.96 * se).tanh()])
+}
+
+/// The partial correlation of x and y given z, from the three pairwise ones.
+fn partial(r_xy: f64, r_xz: f64, r_yz: f64) -> Option<f64> {
+    let denominator = ((1.0 - r_xz * r_xz) * (1.0 - r_yz * r_yz)).sqrt();
+    (denominator > 1e-9).then(|| ((r_xy - r_xz * r_yz) / denominator).clamp(-1.0, 1.0))
 }
 
 /// Computes the Spearman ρ for a single [`MetricPair`].
@@ -99,11 +222,12 @@ pub fn compute_all_correlations(metrics: &[PerMrMetrics]) -> Vec<CorrelationResu
 /// Returns `None` when fewer than 3 data points are available (ρ would be
 /// meaningless and the p-value approximation breaks down).
 fn compute_correlation(metrics: &[PerMrMetrics], pair: MetricPair) -> Option<CorrelationResult> {
-    // Extract the (x, y) pairs for this metric combination.
-    let points: Vec<(f64, f64)> = metrics
+    // Extract the (x, y) pairs for this metric combination, with the size.
+    let kept: Vec<(&PerMrMetrics, (f64, f64))> = metrics
         .iter()
-        .filter_map(|m| extract_pair(m, &pair))
+        .filter_map(|m| Some((m, extract_pair(m, &pair)?)))
         .collect();
+    let points: Vec<(f64, f64)> = kept.iter().map(|(_, xy)| *xy).collect();
 
     let n = points.len();
     if n < 3 {
@@ -112,6 +236,17 @@ fn compute_correlation(metrics: &[PerMrMetrics], pair: MetricPair) -> Option<Cor
 
     let rho = spearman_rho(&points);
     let p_value = spearman_p_value(rho, n);
+    let at_equal_size = (!pair.involves_size())
+        .then(|| {
+            let size: Vec<f64> = kept.iter().map(|(m, _)| m.diff_size as f64).collect();
+            let with = |side: fn(&(f64, f64)) -> f64| {
+                let pairs: Vec<(f64, f64)> =
+                    points.iter().map(side).zip(size.iter().copied()).collect();
+                spearman_rho(&pairs)
+            };
+            partial(rho, with(|p| p.0), with(|p| p.1))
+        })
+        .flatten();
 
     Some(CorrelationResult {
         interpretation: CorrelationStrength::from_rho(rho),
@@ -119,6 +254,18 @@ fn compute_correlation(metrics: &[PerMrMetrics], pair: MetricPair) -> Option<Cor
         rho,
         p_value,
         sample_size: n,
+        ci95: fisher_ci(rho, n),
+        at_equal_size,
+        q_value: None,
+        points: kept
+            .iter()
+            .map(|(m, (x, y))| CorrelationPoint {
+                mr_id: m.mr_id.clone(),
+                title: m.title.clone(),
+                x: *x,
+                y: *y,
+            })
+            .collect(),
     })
 }
 
@@ -133,6 +280,11 @@ fn extract_pair(m: &PerMrMetrics, pair: &MetricPair) -> Option<(f64, f64)> {
         }
         MetricPair::CommitsCountVsCycleTime => Some((m.commits_count as f64, m.cycle_time_hours?)),
         MetricPair::DiffDifficultyVsCycleTime => Some((m.diff_difficulty?, m.cycle_time_hours?)),
+        MetricPair::ReviewersVsCycleTime => Some((m.reviewers_count as f64, m.cycle_time_hours?)),
+        MetricPair::FilesChangedVsComments => {
+            Some((m.files_changed as f64, m.user_notes_count as f64))
+        }
+        MetricPair::DraftTimeVsReviewTime => Some((m.draft_hours?, m.ready_to_merge_hours?)),
     }
 }
 
@@ -156,7 +308,7 @@ fn spearman_rho(points: &[(f64, f64)]) -> f64 {
 }
 
 /// Assigns ranks to a vector of values, using average ranks for ties.
-fn rank_vector(values: &[f64]) -> Vec<f64> {
+pub(crate) fn rank_vector(values: &[f64]) -> Vec<f64> {
     let n = values.len();
     // Build (value, original_index) pairs sorted by value.
     let mut indexed: Vec<(f64, usize)> = values
@@ -326,6 +478,85 @@ mod tests {
                 "rho={rho} n={n}: expected p≈{expected}, got {p}"
             );
         }
+    }
+
+    #[test]
+    fn benjamini_hochberg_matches_reference() {
+        // R: p.adjust(c(0.01, 0.04, 0.03, 0.005), "BH").
+        let q = benjamini_hochberg(&[0.01, 0.04, 0.03, 0.005]);
+        let expected = [0.02, 0.04, 0.04, 0.02];
+        for (q, e) in q.iter().zip(expected) {
+            assert!((q - e).abs() < 1e-9, "{q} vs {e}");
+        }
+        assert!(benjamini_hochberg(&[]).is_empty());
+    }
+
+    #[test]
+    fn the_interval_holds_rho_and_narrows_with_more_mrs() {
+        let [lo, hi] = fisher_ci(0.5, 20).expect("enough MRs");
+        assert!(lo < 0.5 && 0.5 < hi);
+        let [lo2, hi2] = fisher_ci(0.5, 200).expect("enough MRs");
+        assert!(hi2 - lo2 < hi - lo);
+        assert!(fisher_ci(0.5, 3).is_none());
+    }
+
+    #[test]
+    fn a_link_carried_by_size_goes_at_equal_size() {
+        // x and y both follow z, nothing else: no link left at equal z.
+        let r = partial(0.64, 0.8, 0.8).expect("defined");
+        assert!(r.abs() < 1e-9, "{r}");
+        // x and y unrelated to z: the link stays whole.
+        assert!((partial(0.5, 0.0, 0.0).expect("defined") - 0.5).abs() < 1e-9);
+    }
+
+    fn metric(id: usize, size: u32, files: u32, notes: u32, hours: f64) -> PerMrMetrics {
+        PerMrMetrics {
+            mr_id: id.to_string(),
+            title: format!("MR {id}"),
+            project_id: "1".into(),
+            author: "a".into(),
+            milestone: None,
+            trigger: crate::snapshot::SnapshotTrigger::OnMerge,
+            cycle_time_hours: Some(hours),
+            cycle_time_calendar_hours: Some(hours),
+            draft_hours: Some(0.0),
+            ready_to_merge_hours: Some(hours),
+            diff_size: size,
+            files_changed: files,
+            reviewers_count: 1,
+            diff_difficulty: None,
+            user_notes_count: notes,
+            commits_count: 1,
+            pipeline_failure_rate: None,
+            comment_density: None,
+        }
+    }
+
+    #[test]
+    fn files_and_comments_that_only_follow_size_read_as_mostly_size() {
+        // Files and comments both grow with the size, with their own noise.
+        let metrics: Vec<PerMrMetrics> = (0..40)
+            .map(|i| {
+                let size = 10 * (i as u32 + 1);
+                let files = size / 10 + [0, 3, 1, 4][i % 4];
+                let notes = size / 10 + [2, 0, 4, 1][(i / 2) % 4];
+                metric(i, size, files, notes, 1.0)
+            })
+            .collect();
+        let all = compute_all_correlations(&metrics);
+        let files = all
+            .iter()
+            .find(|r| r.pair == MetricPair::FilesChangedVsComments)
+            .expect("computed");
+        assert!(files.rho > 0.8 && files.q_value.is_some());
+        assert_eq!(files.reading(), CorrelationReading::MostlySize);
+        assert_eq!(files.points.len(), 40);
+        let size = all
+            .iter()
+            .find(|r| r.pair == MetricPair::DiffSizeVsComments)
+            .expect("computed");
+        assert!(size.at_equal_size.is_none());
+        assert_eq!(size.reading(), CorrelationReading::Holds);
     }
 
     #[test]

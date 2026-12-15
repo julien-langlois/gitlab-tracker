@@ -414,7 +414,11 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
                     forecasts(ui, &theme, &report, ahead);
                 }
             }
-            StatsTab::Correlations => correlations(ui, &theme, &report),
+            StatsTab::Correlations => {
+                if let Some(id) = correlations(ui, &theme, &report) {
+                    opened = Some(id);
+                }
+            }
         }
         ui.add_space(4.0);
         let generated = report

@@ -87,23 +87,71 @@ pub(super) fn table(
     columns: &[(&str, f32, bool)],
     rows: Vec<Vec<Cell>>,
 ) {
+    rows_table(ui, theme, columns, rows, None);
+}
+
+/// The same table, its rows clickable: the `selected` one stands out, its
+/// first cell in semibold. Returns the row clicked.
+pub(super) fn pick_table(
+    ui: &mut Ui,
+    theme: &Theme,
+    columns: &[(&str, f32, bool)],
+    rows: Vec<Vec<Cell>>,
+    selected: usize,
+) -> Option<usize> {
+    rows_table(ui, theme, columns, rows, Some(selected))
+}
+
+fn rows_table(
+    ui: &mut Ui,
+    theme: &Theme,
+    columns: &[(&str, f32, bool)],
+    rows: Vec<Vec<Cell>>,
+    selected: Option<usize>,
+) -> Option<usize> {
     let width = ui.available_width();
     let pad = 10.0;
-    let row = |ui: &mut Ui, cells: Vec<Cell>, header: bool| {
+    let mut clicked = None;
+    // `pick`: whether the row is clickable, and whether it is the selected one.
+    let row = |ui: &mut Ui, cells: Vec<Cell>, header: bool, pick: Option<bool>| {
         let height = if header { 30.0 } else { 34.0 };
-        let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
+        let sense = if pick.is_some() {
+            Sense::click()
+        } else {
+            Sense::hover()
+        };
+        let (rect, response) = ui.allocate_exact_size(Vec2::new(width, height), sense);
+        if let Some(chosen) = pick {
+            let name = cells.first().map(|c| c.0.clone()).unwrap_or_default();
+            response.widget_info(|| {
+                egui::WidgetInfo::selected(egui::accesskit::Role::Button, true, chosen, &name)
+            });
+            if chosen {
+                ui.painter()
+                    .rect_filled(rect, CornerRadius::same(4), theme.palette.selection);
+            } else if response.hovered() {
+                ui.painter()
+                    .rect_filled(rect, CornerRadius::same(4), theme.palette.raised);
+            }
+            if response.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+        }
         let size = if header {
             theme.text_size - 1.0
         } else {
             theme.text_size
         };
         let mut x = rect.left();
-        for ((text, color), (_, share, right)) in cells.into_iter().zip(columns) {
+        for (i, ((text, color), (_, share, right))) in cells.into_iter().zip(columns).enumerate() {
             let w = share * width;
             let cell = egui::Rect::from_x_y_ranges(x + pad..=x + w - pad, rect.y_range());
-            let galley =
-                ui.painter()
-                    .layout(text, egui::FontId::proportional(size), color, f32::INFINITY);
+            let font = if i == 0 && pick == Some(true) {
+                bevel_theme::fonts::semibold(size)
+            } else {
+                egui::FontId::proportional(size)
+            };
+            let galley = ui.painter().layout(text, font, color, f32::INFINITY);
             let at = if *right {
                 egui::pos2(
                     cell.right() - galley.size().x,
@@ -115,7 +163,7 @@ pub(super) fn table(
             ui.painter().with_clip_rect(cell).galley(at, galley, color);
             x += w;
         }
-        rect
+        (rect, response.clicked())
     };
     let spacing = ui.spacing().item_spacing.y;
     ui.spacing_mut().item_spacing.y = 0.0;
@@ -123,18 +171,23 @@ pub(super) fn table(
         .iter()
         .map(|(name, _, _)| (name.to_string(), theme.palette.text_muted))
         .collect();
-    let rect = row(ui, headings, true);
+    let (rect, _) = row(ui, headings, true, None);
     ui.painter()
         .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
     let count = rows.len();
     for (i, cells) in rows.into_iter().enumerate() {
-        let rect = row(ui, cells, false);
+        let pick = selected.map(|s| s == i);
+        let (rect, hit) = row(ui, cells, false, pick);
+        if hit {
+            clicked = Some(i);
+        }
         if i + 1 < count {
             ui.painter()
                 .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
         }
     }
     ui.spacing_mut().item_spacing.y = spacing;
+    clicked
 }
 
 /// How many columns of at least `min` points fit.
