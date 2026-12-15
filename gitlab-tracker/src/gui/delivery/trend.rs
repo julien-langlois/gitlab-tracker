@@ -10,25 +10,26 @@ use gitlab_tracker_stats::DoraMonth;
 /// The trend lengths offered, in months (0: off).
 pub(super) const TRENDS: [(usize, &str); 3] = [(0, "Off"), (6, "6 months"), (12, "12 months")];
 
+/// The last `months` months of `all` (none when the trend is off).
+pub(super) fn shown(all: &[DoraMonth], months: usize) -> &[DoraMonth] {
+    &all[all.len().saturating_sub(months)..]
+}
+
 /// The four figures' lines over the last `months` months, and a sentence for
-/// each (how it went since the first month with a point); `None` when the
-/// database covers no month of them.
-pub(super) fn sparks(theme: &Theme, all: &[DoraMonth], months: usize) -> Option<Trend> {
-    let shown = &all[all.len().saturating_sub(months)..];
+/// each (how it went since the first month with a point), the frequency in
+/// `unit` as on its tile; `None` when the database covers no month of them.
+pub(super) fn sparks(
+    theme: &Theme,
+    all: &[DoraMonth],
+    months: usize,
+    unit: FreqUnit,
+) -> Option<Trend> {
+    let shown = shown(all, months);
     if months == 0 || !shown.iter().any(DoraMonth::covered) {
         return None;
     }
     let name = |m: &DoraMonth| super::super::widgets::month_short(m.start.month0() as usize);
-    let freq_text = |per_week: f64| {
-        if per_week >= 1.0 || per_week == 0.0 {
-            tf("{n} / week", &[("n", &format!("{per_week:.1}"))])
-        } else {
-            tf(
-                "{n} / month",
-                &[("n", &format!("{:.1}", per_week * 30.0 / 7.0))],
-            )
-        }
-    };
+    let freq_text = |per_week: f64| unit.text(per_week);
     // One figure: its value each month, what each point says, how a value
     // reads, and whether a rise is good news.
     let figure = |value: &dyn Fn(&DoraMonth) -> Option<f64>,
@@ -199,8 +200,8 @@ mod tests {
             month("2026-07-01", None),
             month("2026-08-01", Some(6.0)),
         ];
-        assert!(sparks(&theme, &all, 0).is_none());
-        let (lines, sentences) = sparks(&theme, &all, 4).expect("a trend");
+        assert!(sparks(&theme, &all, 0, FreqUnit::Week).is_none());
+        let (lines, sentences) = sparks(&theme, &all, 4, FreqUnit::Week).expect("a trend");
         let lead = lines[1].as_ref().expect("the lead time's line");
         // The last four months; a month without a point is a gap.
         assert_eq!(lead.points, vec![None, Some(12.0), None, Some(6.0)]);
@@ -218,6 +219,6 @@ mod tests {
             Some(theme.palette.text_muted)
         );
         // Nothing covered in the months shown: no trend.
-        assert!(sparks(&theme, &all[1..2], 1).is_none());
+        assert!(sparks(&theme, &all[1..2], 1, FreqUnit::Week).is_none());
     }
 }

@@ -253,3 +253,30 @@ async fn the_demo_lists_its_revert_and_hotfixes() {
         assert!(d.undos.iter().any(|u| &u.id == id && u.counted), "!{id}");
     }
 }
+
+/// Regression: a tile read "3.0 / month" over "from 0.0 / week", the period
+/// before in another unit. Figures read together share one unit.
+#[test]
+fn a_frequency_and_the_one_it_is_compared_with_share_their_unit() {
+    use super::dora::FreqUnit;
+    // Below one a week, a zero beside it: both per month.
+    let unit = FreqUnit::for_values([0.7, 0.0]);
+    assert_eq!(unit, FreqUnit::Month);
+    assert_eq!(
+        unit.text(0.7),
+        crate::i18n::tf("{n} / month", &[("n", "3.0")])
+    );
+    assert_eq!(
+        unit.text(0.0),
+        crate::i18n::tf("{n} / month", &[("n", "0.0")])
+    );
+    // One of them at one a week or more: both per week.
+    let unit = FreqUnit::for_values([0.7, 1.5]);
+    assert_eq!(
+        unit.text(0.7),
+        crate::i18n::tf("{n} / week", &[("n", "0.7")])
+    );
+    // Nothing shipped at all: per week, as before.
+    assert_eq!(FreqUnit::for_values([0.0, 0.0]), FreqUnit::Week);
+    assert_eq!(FreqUnit::for_values([]), FreqUnit::Week);
+}

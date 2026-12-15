@@ -191,7 +191,7 @@ pub fn weekly_report(
         out,
         "- {}: {}{}",
         tl("Deployment frequency"),
-        tf("{n} / week", &[("n", &format!("{:.1}", dora.per_week))]),
+        dora::FreqUnit::for_values([dora.per_week]).text(dora.per_week),
         band((dora.per_week > 0.0).then(|| Level::of_frequency(dora.per_week)))
     );
     let _ = writeln!(

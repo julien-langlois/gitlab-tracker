@@ -312,15 +312,27 @@ fn main(
         );
     }
     ui.add_space(14.0);
+    // One unit for the frequency's tile: its value, the period before and
+    // the months of its trend.
     #[cfg(feature = "stats")]
-    let trend = trend::sparks(
-        &theme,
-        &g.app.dora_months,
-        trend::TRENDS[g.delivery.trend.min(trend::TRENDS.len() - 1)].0,
+    let months = trend::TRENDS[g.delivery.trend.min(trend::TRENDS.len() - 1)].0;
+    #[cfg(feature = "stats")]
+    let monthly = trend::shown(&g.app.dora_months, months)
+        .iter()
+        .filter_map(|m| m.per_week);
+    #[cfg(not(feature = "stats"))]
+    let monthly = std::iter::empty();
+    let unit = FreqUnit::for_values(
+        [d.dora.per_week]
+            .into_iter()
+            .chain(before.map(|b| b.dora.per_week))
+            .chain(monthly),
     );
+    #[cfg(feature = "stats")]
+    let trend = trend::sparks(&theme, &g.app.dora_months, months, unit);
     #[cfg(not(feature = "stats"))]
     let trend = None;
-    dora_figures(ui, &theme, d, before, period, trend);
+    dora_figures(ui, &theme, d, before, period, trend, unit);
 
     let mut picked = None;
     let selected = g.delivery.selected.as_deref();

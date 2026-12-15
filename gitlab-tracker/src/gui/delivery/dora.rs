@@ -238,6 +238,42 @@ pub(super) fn trend(
     )
 }
 
+/// How a deployment frequency reads: per week, or per month when it is below
+/// one a week. Figures shown side by side (a tile's value, the period before,
+/// the months of its trend) share one unit, so they compare at a glance.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FreqUnit {
+    Week,
+    Month,
+}
+
+impl FreqUnit {
+    /// The unit for `per_week` values read together: per week once one of
+    /// them reaches one a week, else per month (none, or only zeros: per week).
+    pub fn for_values(per_week: impl IntoIterator<Item = f64>) -> Self {
+        let top = per_week.into_iter().fold(None, |top: Option<f64>, v| {
+            Some(top.map_or(v, |t| t.max(v)))
+        });
+        match top {
+            Some(top) if top > 0.0 && top < 1.0 => FreqUnit::Month,
+            _ => FreqUnit::Week,
+        }
+    }
+
+    /// `per_week` in this unit ("2.5 / week", "3.0 / month").
+    pub fn text(self, per_week: f64) -> String {
+        match self {
+            FreqUnit::Week => tf("{n} / week", &[("n", &format!("{per_week:.1}"))]),
+            FreqUnit::Month => tf(
+                "{n} / month",
+                &[("n", &format!("{:.1}", per_week * 30.0 / 7.0))],
+            ),
+        }
+    }
+}
+
+/// The DORA tiles; `unit` is the frequency's, shared with the period before
+/// and the trend (see [`FreqUnit::for_values`]).
 pub(super) fn dora_figures(
     ui: &mut Ui,
     theme: &Theme,
@@ -245,6 +281,7 @@ pub(super) fn dora_figures(
     before: Option<&Delivery>,
     period: Period,
     monthly: Option<Trend>,
+    unit: FreqUnit,
 ) {
     let dora = &d.dora;
     // Compared: the period before says it all, under each figure.
@@ -262,14 +299,7 @@ pub(super) fn dora_figures(
             None => (detail, None),
         }
     };
-    let freq = if dora.per_week >= 1.0 || dora.per_week == 0.0 {
-        tf("{n} / week", &[("n", &format!("{:.1}", dora.per_week))])
-    } else {
-        tf(
-            "{n} / month",
-            &[("n", &format!("{:.1}", dora.per_week * 30.0 / 7.0))],
-        )
-    };
+    let freq = unit.text(dora.per_week);
     let shipped_before = dora.deploys_before;
     let (freq_caption, freq_color) = if dora.has_deployments {
         let delta = dora.deploys as i64 - shipped_before as i64;
@@ -370,16 +400,6 @@ pub(super) fn dora_figures(
         board::figures_full(ui, theme, &figures, &sentences, &sparks);
         return;
     };
-    let freq_text = |per_week: f64| {
-        if per_week >= 1.0 || per_week == 0.0 {
-            tf("{n} / week", &[("n", &format!("{per_week:.1}"))])
-        } else {
-            tf(
-                "{n} / month",
-                &[("n", &format!("{:.1}", per_week * 30.0 / 7.0))],
-            )
-        }
-    };
     let notes = [
         Some(versus_note(
             theme,
@@ -390,7 +410,7 @@ pub(super) fn dora_figures(
                 true,
                 0.05,
             ),
-            &freq_text(b.per_week),
+            &unit.text(b.per_week),
             period,
         )),
         dora.lead.zip(b.lead).map(|(now, then)| {
