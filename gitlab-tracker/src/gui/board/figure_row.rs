@@ -26,7 +26,7 @@ pub struct Spark {
 }
 
 /// The height a spark adds to its card.
-const SPARK_HEIGHT: f32 = 50.0;
+pub const SPARK_HEIGHT: f32 = 50.0;
 
 /// A row of figures, as many per line as fit (each at least 170 points wide),
 /// all the same height. Painted in exact rects: nothing in a figure can widen
@@ -143,8 +143,9 @@ pub fn figures_full(
 }
 
 /// `spark` in `band`: the line over its upper part, the first and last
-/// periods under its ends; on hover, the nearest point's tip.
-fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &str) {
+/// periods under its ends; on hover, the nearest point's tip. `id` tells the
+/// lines of a page apart.
+pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &str) {
     let line = Rect::from_min_max(band.min, egui::pos2(band.right(), band.bottom() - 14.0))
         .shrink2(Vec2::new(3.0, 3.0));
     let n = spark.points.len();

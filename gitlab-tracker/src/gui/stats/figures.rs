@@ -327,15 +327,18 @@ pub(super) fn bar_list(
 
 // ── Overview ─────────────────────────────────────────────────────────────────
 
-/// [`super::super::widgets::kpi`] with the figure's trend on the label's line.
+/// [`super::super::widgets::kpi`] with the figure's trend on the label's line,
+/// its caption in its colour and, at the bottom, its line over the window.
+/// `spark`: `None` when no tile of the row has a line, `Some(None)` to keep
+/// the room of one so the tiles of a row keep the same height.
 pub(super) fn kpi(
     ui: &mut Ui,
     theme: &Theme,
     label: &str,
     value: &str,
-    caption: &str,
-    caption_color: Color32,
+    (caption, caption_color): (&str, Color32),
     trend: Option<&Trend>,
+    spark: Option<Option<&crate::gui::board::Spark>>,
 ) {
     crate::gui::widgets::card_frame(ui, theme)
         .inner_margin(Margin::symmetric(16, 14))
@@ -375,6 +378,15 @@ pub(super) fn kpi(
                 .show_tooltip_when_elided(false),
             )
             .tip(caption);
+            if let Some(spark) = spark {
+                let (band, _) = ui.allocate_exact_size(
+                    Vec2::new(ui.available_width(), crate::gui::board::SPARK_HEIGHT - 8.0),
+                    Sense::hover(),
+                );
+                if let Some(spark) = spark {
+                    crate::gui::board::paint_spark(ui, theme, band, spark, label);
+                }
+            }
         });
 }
 

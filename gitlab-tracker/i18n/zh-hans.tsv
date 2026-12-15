@@ -3042,3 +3042,4 @@ country	Wales	威尔士
 	Collapse	收起
 	Expand / collapse the rail	展开 / 收起侧栏
 rail	Shortcuts	快捷键
+@plural	{n} MR with pipelines|{n} MRs with pipelines	{n} 个有流水线的 MR

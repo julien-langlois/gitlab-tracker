@@ -23,6 +23,7 @@ mod forecasts;
 mod insights;
 mod overview;
 mod quality;
+mod sparks;
 
 use bevel_widgets::kit::paint::Crisp as _;
 use correlations::*;
@@ -32,6 +33,7 @@ use forecasts::*;
 use insights::*;
 use overview::*;
 use quality::*;
+use sparks::*;
 
 const TABS: [StatsTab; 5] = [
     StatsTab::Overview,

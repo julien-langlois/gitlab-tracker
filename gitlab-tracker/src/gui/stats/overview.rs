@@ -131,10 +131,25 @@ pub(super) fn overview(
             |v| percent(Some(v)),
         ),
     ];
+    // Each figure's line over the window, but the merges' own: the
+    // throughput draws it, per week.
+    let lines = sparks(theme, report.series.as_ref());
+    let any_line = lines.throughput.is_some()
+        || lines.cycle.is_some()
+        || lines.ready.is_some()
+        || lines.failures.is_some();
+    let lines = [
+        None,
+        lines.throughput.as_ref(),
+        lines.cycle.as_ref(),
+        lines.ready.as_ref(),
+        lines.failures.as_ref(),
+    ];
     let mut trends = trends.into_iter();
     let cards: Vec<_> = kpis
         .into_iter()
-        .map(|k| (k, trends.next().flatten()))
+        .zip(lines)
+        .map(|(k, line)| (k, trends.next().flatten(), any_line.then_some(line)))
         .collect();
     // Five tiles in a row once each keeps its name whole; else three, then
     // two (never four and a lone one).
@@ -144,8 +159,16 @@ pub(super) fn overview(
     };
     for chunk in cards.chunks(per_row) {
         columns(ui, per_row, |ui, i| {
-            if let Some(((label, value, caption, color), trend)) = chunk.get(i) {
-                kpi(ui, theme, label, value, caption, *color, trend.as_ref());
+            if let Some(((label, value, caption, color), trend, line)) = chunk.get(i) {
+                kpi(
+                    ui,
+                    theme,
+                    label,
+                    value,
+                    (caption, *color),
+                    trend.as_ref(),
+                    *line,
+                );
             }
         });
     }
@@ -368,6 +391,16 @@ pub(super) fn backlog(ui: &mut Ui, theme: &Theme, report: &StatReport, live: &Li
             (open as f32 / 25.0).min(1.0),
             theme.palette.accent,
         );
+        // How many were open at the end of each period of the window, from
+        // the statistics recorded.
+        if let Some(line) = sparks(theme, report.series.as_ref()).open {
+            let (band, _) = ui.allocate_exact_size(
+                Vec2::new(ui.available_width(), crate::gui::board::SPARK_HEIGHT - 8.0),
+                Sense::hover(),
+            );
+            crate::gui::board::paint_spark(ui, theme, band, &line, "open_mrs");
+            ui.add_space(6.0);
+        }
         meter(
             ui,
             theme,

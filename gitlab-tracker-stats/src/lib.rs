@@ -12,6 +12,7 @@
 //! - [`correlation`] — Spearman rank correlation between pairs of metrics.
 //! - [`dora`]        — the four DORA measures month by month, for the Delivery trend.
 //! - [`promotion`]   — promotion lead time: merge → arrival on the other tracked branches.
+//! - [`series`]      — the window's figures period by period, for the lines under them.
 //! - [`report`]      — [`StatReport`]: final output, serialisable to JSON or CSV.
 //!
 //! # Design constraints
@@ -28,6 +29,7 @@ pub mod metrics;
 pub mod poisson;
 pub mod promotion;
 pub mod report;
+pub mod series;
 pub mod settings;
 pub mod shortcuts;
 pub mod snapshot;
@@ -42,4 +44,5 @@ pub use poisson::{
 };
 pub use promotion::{ArrivalKind, BranchArrival, PromotionLeadTime};
 pub use report::StatReport;
+pub use series::{SeriesStep, StatPeriod, StatSeries};
 pub use snapshot::{MrStatsSnapshot, SnapshotTrigger};

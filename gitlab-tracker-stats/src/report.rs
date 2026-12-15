@@ -10,6 +10,7 @@ use crate::db::{SqliteStatsDb, StatsError};
 use crate::metrics::PerMrMetrics;
 use crate::poisson::PoissonInsights;
 use crate::promotion::{lead_times, PromotionLeadTime};
+use crate::series::{series, StatSeries};
 
 /// The final, fully-computed analytics report.
 ///
@@ -41,6 +42,12 @@ pub struct StatReport {
     /// trends. `None` for "all time".
     #[serde(default)]
     pub baseline: Option<AggregatedStats>,
+
+    /// The window's figures period by period (week by week, or month by
+    /// month over a long window), for the lines under them. `None` when the
+    /// window has no period.
+    #[serde(default)]
+    pub series: Option<StatSeries>,
 }
 
 impl StatReport {
@@ -54,6 +61,7 @@ impl StatReport {
             .map(PerMrMetrics::from_snapshot)
             .collect::<Vec<_>>();
         let aggregated = compute_stats(&snapshots, &metrics, filter);
+        let series = series(&snapshots, &metrics, filter, Utc::now());
         // Correlations use one point per MR (its latest snapshot): an MR open for 30
         // days has 30 daily refresh snapshots, and counting each of them would weigh
         // it like 30 MRs and inflate n (pseudo-replication), crushing the p-values.
@@ -81,6 +89,7 @@ impl StatReport {
 
         Ok(Self {
             promotions,
+            series,
             ..Self::build_with_baseline(aggregated, baseline.as_ref(), &latest_metrics, filter)
         })
     }
@@ -103,6 +112,7 @@ impl StatReport {
             poisson,
             promotions: Vec::new(),
             baseline: baseline.cloned(),
+            series: None,
         }
     }
 }

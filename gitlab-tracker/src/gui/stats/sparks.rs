@@ -1,0 +1,206 @@
+//! The lines under the Overview's figures: the window period by period (week by
+//! week, or month by month over a long window), each point in its card's unit
+//! (the throughput per week, the medians in hours, the failure rate in %), and
+//! the open MRs under the backlog's count.
+
+use super::*;
+use crate::gui::board::Spark;
+use chrono::{DateTime, Datelike, Local, Utc};
+use gitlab_tracker_stats::{SeriesStep, StatPeriod, StatSeries};
+
+/// The lines of the Overview, each `None` when its figure has no point.
+pub(super) struct Sparks {
+    pub(super) throughput: Option<Spark>,
+    pub(super) cycle: Option<Spark>,
+    pub(super) ready: Option<Spark>,
+    pub(super) failures: Option<Spark>,
+    pub(super) open: Option<Spark>,
+}
+
+fn local(at: &str) -> Option<DateTime<Local>> {
+    at.parse::<DateTime<Utc>>()
+        .ok()
+        .map(|t| t.with_timezone(&Local))
+}
+
+/// "16/11", with the year when it is not this one.
+fn day(at: DateTime<Local>) -> String {
+    if at.year() == Local::now().year() {
+        at.format("%d/%m").to_string()
+    } else {
+        at.format("%d/%m/%y").to_string()
+    }
+}
+
+/// A period's days, its last day included: "16/11 – 22/11".
+fn range(p: &StatPeriod) -> String {
+    match (local(&p.start), local(&p.end)) {
+        (Some(start), Some(end)) => {
+            let last = end - chrono::Duration::seconds(1);
+            format!("{} – {}", day(start), day(last))
+        }
+        _ => String::new(),
+    }
+}
+
+/// Under the line's ends: the first period's start and the last one's end,
+/// as days week by week, as months month by month.
+fn ends(series: &StatSeries) -> (String, String) {
+    let label = |at: Option<DateTime<Local>>| match (at, series.step) {
+        (Some(at), SeriesStep::Week) => day(at),
+        // With its year when it is not this one: a year back reads "Dec 2025".
+        (Some(at), SeriesStep::Month) => {
+            let month = crate::gui::widgets::month_short(at.month0() as usize);
+            if at.year() == Local::now().year() {
+                month.to_string()
+            } else {
+                format!("{month} {}", at.year())
+            }
+        }
+        (None, _) => String::new(),
+    };
+    let first = label(series.periods.first().and_then(|p| local(&p.start)));
+    let last = label(
+        series
+            .periods
+            .last()
+            .and_then(|p| local(&p.end))
+            .map(|t| t - chrono::Duration::seconds(1)),
+    );
+    (first, last)
+}
+
+/// The window's lines, from `series` (`None`: no line at all).
+pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
+    let none = || Sparks {
+        throughput: None,
+        cycle: None,
+        ready: None,
+        failures: None,
+        open: None,
+    };
+    let Some(series) = series.filter(|s| s.periods.len() >= 2) else {
+        return none();
+    };
+    let (first, last) = ends(series);
+    let merged = |p: &StatPeriod| tn(p.merged as u64, "{n} MR merged", "{n} MRs merged");
+    // One figure's line: its value each period and what each point says.
+    let line = |value: &dyn Fn(&StatPeriod) -> Option<f64>,
+                tip: &dyn Fn(&StatPeriod) -> String|
+     -> Option<Spark> {
+        let points: Vec<Option<f64>> = series.periods.iter().map(value).collect();
+        points.iter().any(Option::is_some).then(|| Spark {
+            points,
+            first: first.clone(),
+            last: last.clone(),
+            tips: series
+                .periods
+                .iter()
+                .map(|p| format!("{} · {}", range(p), tip(p)))
+                .collect(),
+            color: theme.palette.accent,
+        })
+    };
+    // A median of a period's merges, or why there is none.
+    let median = |value: Option<f64>, n: usize, p: &StatPeriod| match value {
+        Some(h) => format!("{} ({})", hours(Some(h)), tn(n as u64, "{n} MR", "{n} MRs")),
+        None if p.merged == 0 => merged(p),
+        None => tl("not kept yet").to_string(),
+    };
+    Sparks {
+        throughput: line(&|p| Some(p.throughput_per_week), &|p| {
+            format!("{} ({})", per_week(p.throughput_per_week), merged(p))
+        }),
+        cycle: line(&|p| p.cycle_time_median_hours, &|p| {
+            median(p.cycle_time_median_hours, p.cycle_time_sample_size, p)
+        }),
+        ready: line(&|p| p.ready_to_merge_median_hours, &|p| {
+            median(
+                p.ready_to_merge_median_hours,
+                p.ready_to_merge_sample_size,
+                p,
+            )
+        }),
+        failures: line(
+            &|p| p.pipeline_failure_rate,
+            &|p| match p.pipeline_failure_rate {
+                Some(rate) => format!(
+                    "{} ({})",
+                    percent(Some(rate)),
+                    tn(
+                        p.pipeline_sample_size as u64,
+                        "{n} MR with pipelines",
+                        "{n} MRs with pipelines"
+                    )
+                ),
+                None => merged(p),
+            },
+        ),
+        open: line(&|p| Some(p.open_at_end as f64), &|p| {
+            tn(p.open_at_end as u64, "{n} open MR", "{n} open MRs")
+        }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn period(start: &str, end: &str, merged: usize, cycle: Option<f64>) -> StatPeriod {
+        StatPeriod {
+            start: start.into(),
+            end: end.into(),
+            merged,
+            throughput_per_week: merged as f64,
+            cycle_time_median_hours: cycle,
+            cycle_time_sample_size: merged,
+            ready_to_merge_median_hours: None,
+            ready_to_merge_sample_size: 0,
+            pipeline_failure_rate: None,
+            pipeline_sample_size: 0,
+            open_at_end: 3,
+        }
+    }
+
+    #[test]
+    fn each_line_reads_in_its_cards_unit() {
+        let theme = Theme::dark();
+        let series = StatSeries {
+            step: SeriesStep::Week,
+            periods: vec![
+                period(
+                    "2026-11-30T12:00:00Z",
+                    "2026-12-07T12:00:00Z",
+                    2,
+                    Some(30.0),
+                ),
+                period("2026-12-07T12:00:00Z", "2026-12-14T12:00:00Z", 0, None),
+            ],
+        };
+        let s = sparks(&theme, Some(&series));
+        let throughput = s.throughput.expect("a throughput line");
+        assert_eq!(throughput.points, vec![Some(2.0), Some(0.0)]);
+        // Per week, as its card, even at zero.
+        assert!(
+            throughput.tips[1].contains(&per_week(0.0)),
+            "{}",
+            throughput.tips[1]
+        );
+        // A week without a merge has no median: a gap, said in its tip.
+        let cycle = s.cycle.expect("a cycle line");
+        assert_eq!(cycle.points, vec![Some(30.0), None]);
+        assert!(cycle.tips[0].contains(&hours(Some(30.0))));
+        // Never recorded: no line.
+        assert!(s.ready.is_none() && s.failures.is_none());
+        assert_eq!(
+            s.open.expect("an open line").points,
+            vec![Some(3.0), Some(3.0)]
+        );
+        // A single period is no line.
+        let one = StatSeries {
+            step: SeriesStep::Month,
+            periods: series.periods[..1].to_vec(),
+        };
+        assert!(sparks(&theme, Some(&one)).throughput.is_none());
+    }
+}
