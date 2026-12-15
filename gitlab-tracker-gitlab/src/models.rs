@@ -724,7 +724,13 @@ impl TrackedMr {
             deletions: diff.map(|d| d.deletions).unwrap_or(0),
             commits_count: diff.map(|d| d.commits_count).unwrap_or(0),
             diff_difficulty: diff.map(|d| d.difficulty(profile)),
-            user_notes_count: self.user_notes_count,
+            // The comments: GitLab's count of human notes when read, else the
+            // notes of the threads (`user_notes_count` here is the unresolved
+            // threads, not the comments).
+            user_notes_count: self.notes_seen.unwrap_or_else(|| {
+                let in_threads: u32 = self.threads.iter().map(|t| t.notes).sum();
+                in_threads.max(self.user_notes_count)
+            }),
             pipeline_count: self.pipelines.len() as u32,
             pipeline_failure_count: self
                 .pipelines

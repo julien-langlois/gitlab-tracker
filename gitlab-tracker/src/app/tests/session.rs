@@ -71,6 +71,32 @@ async fn stats_snapshot_stores_sentinels_as_null() {
     assert_eq!(snap.milestone.as_deref(), Some("v1.0"));
     assert_eq!(snap.project_id, "42");
 }
+/// The stats count the comments, not the threads left unresolved (what the
+/// MR row's `user_notes_count` holds): a merged MR has none of those.
+#[cfg(feature = "stats")]
+#[tokio::test]
+async fn stats_snapshot_counts_the_comments_not_the_unresolved_threads() {
+    use gitlab_tracker_stats::snapshot::SnapshotTrigger;
+    let mut app = app_with_mrs(&[("t", "None")]).await;
+    let profile = app.config.complexity_profile.clone();
+    let mr = &mut app.mrs[0];
+    mr.user_notes_count = 0;
+    let thread = |notes| crate::models::MrThread {
+        note_id: 1,
+        author: "Jane (@jane)".into(),
+        excerpt: String::new(),
+        created_at: "2026-12-01T10:00:00Z".into(),
+        last_note_at: "2026-12-01T11:00:00Z".into(),
+        notes,
+        resolved: true,
+    };
+    mr.threads = vec![thread(3), thread(2)];
+    let snap = mr.stats_snapshot(SnapshotTrigger::OnMerge, "42", &profile);
+    assert_eq!(snap.user_notes_count, 5, "the notes of the threads");
+    mr.notes_seen = Some(7);
+    let snap = mr.stats_snapshot(SnapshotTrigger::OnMerge, "42", &profile);
+    assert_eq!(snap.user_notes_count, 7, "GitLab's own count, when read");
+}
 #[test]
 fn mouse_focus_follows_rendered_pane_areas() {
     use crossterm::event::{KeyModifiers, MouseEvent, MouseEventKind};
