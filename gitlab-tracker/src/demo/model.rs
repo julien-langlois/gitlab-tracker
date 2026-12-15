@@ -274,6 +274,8 @@ impl MrSpec {
     /// then, as a team that opens its MRs when the work starts does (a review
     /// asked on a draft puts it up for review).
     pub fn ready(mut self, when: When) -> Self {
+        // It replaces the move to ready that `shipped` may have set.
+        self.log.retain(|(_, ev)| !matches!(ev, Ev::Ready));
         for (at, ev) in &mut self.log {
             if matches!(ev, Ev::Ask(_)) {
                 *at = when.plus(1);
@@ -308,7 +310,8 @@ impl MrSpec {
         self
     }
 
-    /// The usual life of a merged MR: opened and pushed, reviews asked, one
+    /// The usual life of a merged MR: opened and pushed (as a draft when its
+    /// review comes on a later day), reviews asked, one
     /// thread from the first reviewer (`review`: the remark, the answer),
     /// answered with a fix push when `fix` names one, approved by every
     /// reviewer, merged by the first.
@@ -329,8 +332,21 @@ impl MrSpec {
         let mut spec = self
             .at(opened, Ev::Open)
             .at(opened.plus(1), Ev::Push(leak_one(title), Ci::Pass));
+        // Opened as a draft when the work starts, when the review comes on a
+        // later day: a few hours in draft (a day when the review comes two or
+        // more days later), then up for review. Same-day ones were opened ready.
+        let ready = match (opened, reviewed) {
+            (When::Day(from, at), When::Day(to, _)) if from >= to + 2 => {
+                Some(When::Day(from - 1, at))
+            }
+            (When::Day(from, _), When::Day(to, _)) if from > to => Some(opened.plus(5 * 60)),
+            _ => None,
+        };
         for reviewer in reviewers {
-            spec = spec.at(opened.plus(4), Ev::Ask(reviewer));
+            spec = spec.at(ready.unwrap_or(opened).plus(4), Ev::Ask(reviewer));
+        }
+        if let Some(ready) = ready {
+            spec = spec.at(ready, Ev::Ready);
         }
         spec = spec.at(reviewed, Ev::Note(first, "review", None, review.0));
         if let Some(fix) = fix {

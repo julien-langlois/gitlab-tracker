@@ -1,4 +1,4 @@
-//! The Overview tab: KPIs, MR sizes, the backlog.
+//! The Overview tab: KPIs, where the time goes, the net flow, MR sizes, the backlog.
 
 use super::*;
 use bevel_widgets::kit::paint::Crisp as _;
@@ -229,6 +229,23 @@ pub(super) fn overview(
     }
 
     let side_by_side = ui.available_width() > 760.0;
+    // The MRs' lives: where their time goes, what each period adds to the backlog.
+    even_row(
+        ui,
+        theme,
+        "lives",
+        360.0,
+        vec![
+            (
+                tl("Where the time goes"),
+                Box::new(|ui: &mut Ui| where_the_time_goes(ui, theme, report)),
+            ),
+            (
+                tl("Net flow"),
+                Box::new(|ui: &mut Ui| net_flow(ui, theme, report)),
+            ),
+        ],
+    );
     let mut pick = None;
     let mut draw_sizes = |ui: &mut Ui| pick = size_chart(ui, theme, report);
     let draw_backlog = |ui: &mut Ui| backlog(ui, theme, report, live);

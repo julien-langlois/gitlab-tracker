@@ -3059,3 +3059,22 @@ rail	Shortcuts	Tastenkürzel
 	95% CI {low} – {high}	95-%-KI {low} – {high}
 	CI by bootstrap on the sample: wide = few MRs	KI per Bootstrap auf der Stichprobe: breit = wenige MRs
 	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MRs
+	Median MR life split in two: in draft (the work) and up for review → merge (the wait and the review).	Mediane MR-Lebensdauer in zwei Teilen: als Entwurf (die Arbeit) und zur Prüfung bereit → Merge (das Warten und die Prüfung).
+	Draft (median)	Entwurf (Median)
+	In review (median)	In Prüfung (Median)
+	Opened ready	Bereit eröffnet
+	Up for review → merge	Zur Prüfung bereit → Merge
+	Draft {draft} · up for review → merge {review}	Entwurf {draft} · zur Prüfung bereit → Merge {review}
+	{range} · review share {percent}	{range} · Anteil Prüfung {percent}
+	steady	stabil
+	MRs wait longer once ready	MRs warten länger, sobald sie bereit sind
+	MRs get through sooner once ready	MRs kommen schneller durch, sobald sie bereit sind
+	review share {from} → {to}: {how}	Anteil Prüfung {from} → {to}: {how}
+	Net flow	Nettofluss
+	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	Eröffnete MRs minus gemergte oder geschlossene, Woche für Woche. Über der Linie wächst der Rückstand, darunter schrumpft er.
+	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	Eröffnete MRs minus gemergte oder geschlossene, Monat für Monat. Über der Linie wächst der Rückstand, darunter schrumpft er.
+	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · {opened} eröffnet, {merged} gemergt, {closed} geschlossen
+	Over the window	Über den Zeitraum
+	No change in the backlog	Rückstand unverändert
+@plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR im Rückstand|+{n} MRs im Rückstand
+@plural	−{n} MR in the backlog|−{n} MRs in the backlog	−{n} MR im Rückstand|−{n} MRs im Rückstand

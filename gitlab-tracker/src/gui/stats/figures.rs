@@ -17,6 +17,55 @@ pub(super) fn columns(ui: &mut Ui, count: usize, mut cell: impl FnMut(&mut Ui, u
     });
 }
 
+/// A card drawn by [`even_row`]: its title and what it holds.
+pub(super) type EvenCard<'a> = (&'a str, Box<dyn FnOnce(&mut Ui) + 'a>);
+
+/// Cards side by side, each as tall as the tallest of the row (as a grid
+/// stretches its cells): the height the tallest took on the last frame is
+/// given to all of them. Stacked one under the other when they would be
+/// narrower than `min` points each.
+pub(super) fn even_row(ui: &mut Ui, theme: &Theme, id: &str, min: f32, cards: Vec<EvenCard<'_>>) {
+    let count = cards.len().max(1);
+    if fit(ui, min, count) < count {
+        for (title, body) in cards {
+            card(ui, theme, title, body);
+        }
+        return;
+    }
+    let key = ui.scope_id().with(("even_row", id));
+    let target: f32 = ui.data(|d| d.get_temp(key)).unwrap_or(0.0);
+    let mut tallest = 0.0_f32;
+    let mut cards: Vec<Option<EvenCard<'_>>> = cards.into_iter().map(Some).collect();
+    columns(ui, count, |ui, i| {
+        let Some((title, body)) = cards.get_mut(i).and_then(Option::take) else {
+            return;
+        };
+        crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.set_min_height(target);
+            let natural = ui
+                .vertical(|ui| {
+                    let kit = bevel_widgets::kit::Kit::for_ui(ui);
+                    ui.label(
+                        RichText::new(title)
+                            .font(kit.strong_font(0.0))
+                            .color(kit.text),
+                    );
+                    ui.add_space(8.0);
+                    body(ui);
+                })
+                .response
+                .rect
+                .height();
+            tallest = tallest.max(natural);
+        });
+    });
+    if (tallest - target).abs() > 0.5 {
+        ui.data_mut(|d| d.insert_temp(key, tallest));
+        ui.ctx().request_repaint();
+    }
+}
+
 /// How many columns of at least `min` points fit.
 pub(super) fn fit(ui: &Ui, min: f32, most: usize) -> usize {
     (((ui.available_width() + GAP) / (min + GAP)).floor() as usize).clamp(1, most)

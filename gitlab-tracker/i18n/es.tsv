@@ -3059,3 +3059,22 @@ rail	Shortcuts	Atajos
 	95% CI {low} – {high}	IC 95 % {low} – {high}
 	CI by bootstrap on the sample: wide = few MRs	IC por bootstrap sobre la muestra: ancho = pocas MR
 	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MR
+	Median MR life split in two: in draft (the work) and up for review → merge (the wait and the review).	Vida mediana de una MR en dos partes: en borrador (el trabajo) y lista para revisión → fusión (la espera y la revisión).
+	Draft (median)	Borrador (mediana)
+	In review (median)	En revisión (mediana)
+	Opened ready	Abiertas listas
+	Up for review → merge	Lista para revisión → fusión
+	Draft {draft} · up for review → merge {review}	Borrador {draft} · lista para revisión → fusión {review}
+	{range} · review share {percent}	{range} · parte de revisión {percent}
+	steady	estable
+	MRs wait longer once ready	las MR esperan más una vez listas
+	MRs get through sooner once ready	las MR pasan antes una vez listas
+	review share {from} → {to}: {how}	parte de revisión {from} → {to}: {how}
+	Net flow	Flujo neto
+	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	MR abiertas menos MR fusionadas o cerradas, cada semana. Por encima de la línea el backlog crece, por debajo se reduce.
+	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	MR abiertas menos MR fusionadas o cerradas, cada mes. Por encima de la línea el backlog crece, por debajo se reduce.
+	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · {opened} abiertas, {merged} fusionadas, {closed} cerradas
+	Over the window	En el periodo
+	No change in the backlog	Sin cambios en el backlog
+@plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR en el backlog|+{n} MR en el backlog
+@plural	−{n} MR in the backlog|−{n} MRs in the backlog	−{n} MR en el backlog|−{n} MR en el backlog

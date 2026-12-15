@@ -3059,3 +3059,22 @@ rail	Shortcuts	快捷键
 	95% CI {low} – {high}	95% 置信区间 {low} – {high}
 	CI by bootstrap on the sample: wide = few MRs	置信区间由样本自助抽样得出：越宽 = MR 越少
 	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} 个 MR
+	Median MR life split in two: in draft (the work) and up for review → merge (the wait and the review).	MR 生命周期中位数分为两段：草稿（工作）与待评审 → 合并（等待与评审）。
+	Draft (median)	草稿（中位数）
+	In review (median)	评审中（中位数）
+	Opened ready	直接以就绪状态创建
+	Up for review → merge	待评审 → 合并
+	Draft {draft} · up for review → merge {review}	草稿 {draft} · 待评审 → 合并 {review}
+	{range} · review share {percent}	{range} · 评审占比 {percent}
+	steady	平稳
+	MRs wait longer once ready	MR 就绪后等待更久
+	MRs get through sooner once ready	MR 就绪后更快通过
+	review share {from} → {to}: {how}	评审占比 {from} → {to}：{how}
+	Net flow	净流量
+	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	每周新建的 MR 减去合并或关闭的 MR。线上方表示积压增长，线下方表示减少。
+	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	每月新建的 MR 减去合并或关闭的 MR。线上方表示积压增长，线下方表示减少。
+	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · 新建 {opened}，合并 {merged}，关闭 {closed}
+	Over the window	整个时间段
+	No change in the backlog	积压无变化
+@plural	+{n} MR in the backlog|+{n} MRs in the backlog	积压 +{n} 个 MR
+@plural	−{n} MR in the backlog|−{n} MRs in the backlog	积压 −{n} 个 MR

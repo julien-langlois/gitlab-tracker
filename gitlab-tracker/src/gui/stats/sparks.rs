@@ -49,6 +49,23 @@ fn range(p: &StatPeriod) -> String {
     }
 }
 
+/// A period's days, as its tips say them.
+pub(super) fn period_range(p: &StatPeriod) -> String {
+    range(p)
+}
+
+/// A period's short name under a bar: its ISO week ("W47") week by week,
+/// its month month by month.
+pub(super) fn period_name(step: SeriesStep, p: &StatPeriod) -> String {
+    let Some(last) = local(&p.end).map(|t| t - chrono::Duration::seconds(1)) else {
+        return String::new();
+    };
+    match step {
+        SeriesStep::Week => tf("W{n}", &[("n", &last.iso_week().week().to_string())]),
+        SeriesStep::Month => crate::gui::widgets::month_short(last.month0() as usize).to_string(),
+    }
+}
+
 /// Under the line's ends: the first period's start and the last one's end,
 /// as days week by week, as months month by month.
 fn ends(series: &StatSeries) -> (String, String) {
@@ -281,9 +298,22 @@ mod tests {
             pipeline_failure_rate: None,
             pipeline_sample_size: 0,
             open_at_end: 3,
+            opened: 2,
+            draft_median_hours: None,
             closed: 1,
             avg_diff_size: Some(40.0),
         }
+    }
+
+    #[test]
+    fn a_period_is_named_by_its_iso_week_or_its_month() {
+        // Mid-day: the same day in every time zone.
+        let p = period("2026-11-16T12:00:00Z", "2026-11-22T12:00:00Z", 1, None);
+        assert_eq!(period_name(SeriesStep::Week, &p), "W47");
+        assert_eq!(
+            period_name(SeriesStep::Month, &p),
+            crate::gui::widgets::month_short(10)
+        );
     }
 
     #[test]

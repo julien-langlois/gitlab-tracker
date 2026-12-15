@@ -69,6 +69,13 @@ pub struct StatPeriod {
     pub pipeline_sample_size: usize,
     /// MRs open at its end: opened before, not merged or closed yet.
     pub open_at_end: usize,
+    /// MRs opened in it: with its merges and closes, the backlog's net flow.
+    #[serde(default)]
+    pub opened: usize,
+    /// Median time in draft (opening → up for review) of its merges that
+    /// know it; with the ready → merge median, where their time went.
+    #[serde(default)]
+    pub draft_median_hours: Option<f64>,
     /// MRs closed in it without being merged (and not reopened since).
     #[serde(default)]
     pub closed: usize,
@@ -85,6 +92,27 @@ impl StatPeriod {
         let finished = self.merged + self.closed;
         (finished > 0).then(|| self.closed as f64 / finished as f64)
     }
+
+    /// MRs opened minus MRs merged or closed in it: what it added to the
+    /// backlog (negative: what it took off).
+    pub fn net_flow(&self) -> i64 {
+        self.opened as i64 - self.merged as i64 - self.closed as i64
+    }
+
+    /// The share of its merges' median life spent up for review (the wait
+    /// and the review), against the time in draft; `None` without both.
+    pub fn review_share(&self) -> Option<f64> {
+        review_share(self.draft_median_hours, self.ready_to_merge_median_hours)
+    }
+}
+
+/// The share of `ready` (median up for review → merge) in `draft` + `ready`
+/// (the median time in draft): where an MR's life goes. `None` without both,
+/// or when both are 0.
+pub fn review_share(draft: Option<f64>, ready: Option<f64>) -> Option<f64> {
+    let (draft, ready) = (draft?, ready?);
+    let total = draft + ready;
+    (total > 0.0).then(|| ready / total)
 }
 
 /// The promotions to one branch period by period, by their arrival.
@@ -299,6 +327,7 @@ pub fn series(
                     .filter_map(|m| m.ready_to_merge_hours)
                     .collect(),
             );
+            let drafts = sorted(within.iter().filter_map(|m| m.draft_hours).collect());
             let failures: Vec<f64> = within
                 .iter()
                 .filter_map(|m| m.pipeline_failure_rate)
@@ -330,6 +359,11 @@ pub fn series(
                         opened.is_some_and(|o| o < stop) && finished.is_none_or(|f| f >= stop)
                     })
                     .count(),
+                opened: lives
+                    .values()
+                    .filter(|(opened, _)| opened.is_some_and(|o| o >= start && o < stop))
+                    .count(),
+                draft_median_hours: percentile(&drafts, 50.0),
                 closed: closed.len(),
                 avg_diff_size: (finished > 0).then(|| {
                     within
@@ -606,5 +640,42 @@ mod tests {
         assert_eq!(s.promotions[1].arrivals, vec![0, 0, 0, 3]);
         assert_eq!(s.promotions[0].median_hours[0], Some(0.0));
         assert_eq!(s.promotions[0].arrivals, vec![1, 0, 0, 0]);
+    }
+
+    #[test]
+    fn each_period_says_what_it_added_to_the_backlog_and_where_the_time_went() {
+        let now = "2026-12-15T12:00:00Z";
+        let mut merged = snapshot(
+            "1",
+            SnapshotTrigger::OnMerge,
+            "2026-12-09T12:00:00Z",
+            Some("2026-12-12T12:00:00Z"),
+            "2026-12-12T12:00:00Z",
+        );
+        // A day in draft, two up for review.
+        merged.snapshot.ready_at = Some("2026-12-10T12:00:00Z".into());
+        let open = snapshot(
+            "2",
+            SnapshotTrigger::OnRefresh,
+            "2026-12-11T12:00:00Z",
+            None,
+            "2026-12-14T12:00:00Z",
+        );
+        let opened = snapshot(
+            "3",
+            SnapshotTrigger::OnRefresh,
+            "2026-12-14T08:00:00Z",
+            None,
+            "2026-12-14T12:00:00Z",
+        );
+        let series = read(&[merged, open, opened], Some(TimeWindow::LastDays(30)), now);
+        let last = series.periods.last().expect("a last week");
+        // Three opened, one merged: two more in the backlog.
+        assert_eq!((last.opened, last.merged, last.net_flow()), (3, 1, 2));
+        assert_eq!(last.draft_median_hours, Some(24.0));
+        assert_eq!(last.review_share(), Some(48.0 / 72.0));
+        // The weeks before opened nothing.
+        assert_eq!(series.periods[0].net_flow(), 0);
+        assert_eq!(review_share(Some(0.0), Some(0.0)), None);
     }
 }

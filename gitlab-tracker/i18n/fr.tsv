@@ -3059,3 +3059,22 @@ rail	Shortcuts	Raccourcis
 	95% CI {low} – {high}	IC 95 % {low} – {high}
 	CI by bootstrap on the sample: wide = few MRs	IC par bootstrap sur l'échantillon : large = peu de MR
 	P75 {p75} · P90 {p90} · {n} MRs	P75 {p75} · P90 {p90} · {n} MR
+	Median MR life split in two: in draft (the work) and up for review → merge (the wait and the review).	Vie médiane d'une MR en deux parts : en brouillon (le travail) et prête pour relecture → fusion (l'attente et la relecture).
+	Draft (median)	Brouillon (médiane)
+	In review (median)	En relecture (médiane)
+	Opened ready	Ouvertes prêtes
+	Up for review → merge	Prête pour relecture → fusion
+	Draft {draft} · up for review → merge {review}	Brouillon {draft} · prête pour relecture → fusion {review}
+	{range} · review share {percent}	{range} · part de relecture {percent}
+	steady	stable
+	MRs wait longer once ready	les MR attendent plus une fois prêtes
+	MRs get through sooner once ready	les MR passent plus vite une fois prêtes
+	review share {from} → {to}: {how}	part de relecture {from} → {to} : {how}
+	Net flow	Flux net
+	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	MR ouvertes moins MR fusionnées ou fermées, chaque semaine. Au-dessus de la ligne le stock grossit, en dessous il fond.
+	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	MR ouvertes moins MR fusionnées ou fermées, chaque mois. Au-dessus de la ligne le stock grossit, en dessous il fond.
+	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · {opened} ouvertes, {merged} fusionnées, {closed} fermées
+	Over the window	Sur la période
+	No change in the backlog	Stock inchangé
+@plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR dans le stock|+{n} MR dans le stock
+@plural	−{n} MR in the backlog|−{n} MRs in the backlog	−{n} MR dans le stock|−{n} MR dans le stock

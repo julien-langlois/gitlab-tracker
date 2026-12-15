@@ -148,6 +148,16 @@ pub struct AggregatedStats {
     #[serde(default)]
     pub ready_to_merge_sample_size: usize,
 
+    /// Median time in draft (opening → up for review) of the merged MRs whose
+    /// `ready_at` is known, how many those are, and how many of them were
+    /// opened ready (no time in draft).
+    #[serde(default)]
+    pub draft_median_hours: Option<f64>,
+    #[serde(default)]
+    pub draft_sample_size: usize,
+    #[serde(default)]
+    pub opened_ready: usize,
+
     /// The 95 % confidence intervals of the two medians (bootstrap), low and
     /// high; `None` with too few merged MRs to tell.
     #[serde(default)]
@@ -309,6 +319,10 @@ pub(crate) fn compute_stats(
     let ready_to_merge_median_hours = percentile(&ready_times, 50.0);
     let ready_to_merge_p75_hours = percentile(&ready_times, 75.0);
     let ready_to_merge_p90_hours = percentile(&ready_times, 90.0);
+    let mut draft_times: Vec<f64> = merged.iter().filter_map(|m| m.draft_hours).collect();
+    draft_times.sort_by(f64::total_cmp);
+    // Under a minute from the opening to up for review: opened ready.
+    let opened_ready = draft_times.iter().filter(|h| **h < 1.0 / 60.0).count();
     let cycle_time_ci_hours = crate::spread::median_interval(&cycle_times);
     let ready_to_merge_ci_hours = crate::spread::median_interval(&ready_times);
 
@@ -442,6 +456,9 @@ pub(crate) fn compute_stats(
         ready_to_merge_p75_hours,
         ready_to_merge_p90_hours,
         ready_to_merge_sample_size: ready_times.len(),
+        draft_median_hours: percentile(&draft_times, 50.0),
+        draft_sample_size: draft_times.len(),
+        opened_ready,
         cycle_time_ci_hours,
         ready_to_merge_ci_hours,
         pipeline_sample_size,
