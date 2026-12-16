@@ -3118,7 +3118,7 @@ rail	Shortcuts	Raccourcis
 	Level	Niveau
 	Affects	Concerne
 	LOW	FAIBLE
-	info	info
+	INFO	INFO
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot écartée|{n} MR de bots écartées
 	Monte Carlo forecast	Prévision Monte-Carlo
 	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10 000 futurs tirés des {n} dernières semaines de fusions, avec la capacité ci-dessous. Une fourchette avec ses chances, plutôt qu'un seul chiffre.

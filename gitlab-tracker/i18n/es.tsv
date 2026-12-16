@@ -3118,7 +3118,7 @@ rail	Shortcuts	Atajos
 	Level	Nivel
 	Affects	Afecta a
 	LOW	BAJA
-	info	info
+	INFO	INFO
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot excluida|{n} MR de bots excluidas
 	Monte Carlo forecast	Previsión Monte Carlo
 	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10 000 futuros extraídos de las últimas {n} semanas de fusiones, con la capacidad de abajo. Un rango con sus probabilidades, en lugar de un solo número.

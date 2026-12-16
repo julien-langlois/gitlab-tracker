@@ -88,7 +88,20 @@ pub(super) fn table(
     rows: Vec<Vec<Cell>>,
     tips: Vec<Tip>,
 ) {
-    rows_table(ui, theme, columns, rows, None, tips);
+    rows_table(ui, theme, columns, rows, None, None, tips);
+}
+
+/// The same table, one column drawn as badges: `badges` names it and gives
+/// each row's tone.
+pub(super) fn badge_table(
+    ui: &mut Ui,
+    theme: &Theme,
+    columns: &[(&str, f32, bool)],
+    rows: Vec<Vec<Cell>>,
+    badges: (usize, Vec<bevel_theme::Tone>),
+    tips: Vec<Tip>,
+) {
+    rows_table(ui, theme, columns, rows, None, Some(badges), tips);
 }
 
 /// The same table, its rows clickable: the `selected` one stands out, its
@@ -101,7 +114,7 @@ pub(super) fn pick_table(
     selected: usize,
     tips: Vec<Tip>,
 ) -> Option<usize> {
-    rows_table(ui, theme, columns, rows, Some(selected), tips)
+    rows_table(ui, theme, columns, rows, Some(selected), None, tips)
 }
 
 fn rows_table(
@@ -110,6 +123,7 @@ fn rows_table(
     columns: &[(&str, f32, bool)],
     rows: Vec<Vec<Cell>>,
     selected: Option<usize>,
+    badges: Option<(usize, Vec<bevel_theme::Tone>)>,
     tips: Vec<Tip>,
 ) -> Option<usize> {
     let width = ui.available_width();
@@ -117,82 +131,102 @@ fn rows_table(
     let mut clicked = None;
     // `pick`: whether the row is clickable, and whether it is the selected one.
     // `tip`: what the row says on hover, laid out (none: the cells say it all).
-    let row =
-        |ui: &mut Ui, cells: Vec<Cell>, header: bool, pick: Option<bool>, tip: Option<Tip>| {
-            let height = if header { 30.0 } else { 34.0 };
-            let sense = if pick.is_some() {
-                Sense::click()
-            } else {
-                Sense::hover()
-            };
-            let (rect, mut response) = ui.allocate_exact_size(Vec2::new(width, height), sense);
-            if let Some(tip) = tip {
-                if pick.is_none() && response.hovered() {
-                    ui.painter()
-                        .rect_filled(rect, CornerRadius::same(4), theme.palette.raised);
-                }
-                response = response.rich(tip);
-            }
-            if let Some(chosen) = pick {
-                let name = cells.first().map(|c| c.0.clone()).unwrap_or_default();
-                response.widget_info(|| {
-                    egui::WidgetInfo::selected(egui::accesskit::Role::Button, true, chosen, &name)
-                });
-                if chosen {
-                    ui.painter()
-                        .rect_filled(rect, CornerRadius::same(4), theme.palette.selection);
-                } else if response.hovered() {
-                    ui.painter()
-                        .rect_filled(rect, CornerRadius::same(4), theme.palette.raised);
-                }
-                if response.hovered() {
-                    ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
-                }
-            }
-            let size = if header {
-                theme.text_size - 1.0
-            } else {
-                theme.text_size
-            };
-            let mut x = rect.left();
-            for (i, ((text, color), (_, share, right))) in
-                cells.into_iter().zip(columns).enumerate()
-            {
-                let w = share * width;
-                let cell = egui::Rect::from_x_y_ranges(x + pad..=x + w - pad, rect.y_range());
-                let font = if i == 0 && pick == Some(true) {
-                    bevel_theme::fonts::semibold(size)
-                } else {
-                    egui::FontId::proportional(size)
-                };
-                let galley = ui.painter().layout(text, font, color, f32::INFINITY);
-                let at = if *right {
-                    egui::pos2(
-                        cell.right() - galley.size().x,
-                        rect.center().y - galley.size().y / 2.0,
-                    )
-                } else {
-                    egui::pos2(cell.left(), rect.center().y - galley.size().y / 2.0)
-                };
-                ui.painter().with_clip_rect(cell).galley(at, galley, color);
-                x += w;
-            }
-            (rect, response.clicked())
+    // `badge`: the column drawn as a badge, and its tone.
+    let row = |ui: &mut Ui,
+               cells: Vec<Cell>,
+               header: bool,
+               pick: Option<bool>,
+               tip: Option<Tip>,
+               badge: Option<(usize, bevel_theme::Tone)>| {
+        let height = if header { 30.0 } else { 34.0 };
+        let sense = if pick.is_some() {
+            Sense::click()
+        } else {
+            Sense::hover()
         };
+        let (rect, mut response) = ui.allocate_exact_size(Vec2::new(width, height), sense);
+        if let Some(tip) = tip {
+            if pick.is_none() && response.hovered() {
+                ui.painter()
+                    .rect_filled(rect, CornerRadius::same(4), theme.palette.raised);
+            }
+            response = response.rich(tip);
+        }
+        if let Some(chosen) = pick {
+            let name = cells.first().map(|c| c.0.clone()).unwrap_or_default();
+            response.widget_info(|| {
+                egui::WidgetInfo::selected(egui::accesskit::Role::Button, true, chosen, &name)
+            });
+            if chosen {
+                ui.painter()
+                    .rect_filled(rect, CornerRadius::same(4), theme.palette.selection);
+            } else if response.hovered() {
+                ui.painter()
+                    .rect_filled(rect, CornerRadius::same(4), theme.palette.raised);
+            }
+            if response.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+        }
+        let size = if header {
+            theme.text_size - 1.0
+        } else {
+            theme.text_size
+        };
+        let mut x = rect.left();
+        for (i, ((text, color), (_, share, right))) in cells.into_iter().zip(columns).enumerate() {
+            let w = share * width;
+            let cell = egui::Rect::from_x_y_ranges(x + pad..=x + w - pad, rect.y_range());
+            if let Some((_, tone)) = badge.filter(|(column, _)| *column == i) {
+                if !text.is_empty() {
+                    let layout = if *right {
+                        egui::Layout::right_to_left(egui::Align::Center)
+                    } else {
+                        egui::Layout::left_to_right(egui::Align::Center)
+                    };
+                    ui.scope_builder(egui::UiBuilder::new().max_rect(cell).layout(layout), |ui| {
+                        ui.add(bevel_widgets::kit::Badge::new(&text, tone).strong())
+                    });
+                }
+                x += w;
+                continue;
+            }
+            let font = if i == 0 && pick == Some(true) {
+                bevel_theme::fonts::semibold(size)
+            } else {
+                egui::FontId::proportional(size)
+            };
+            let galley = ui.painter().layout(text, font, color, f32::INFINITY);
+            let at = if *right {
+                egui::pos2(
+                    cell.right() - galley.size().x,
+                    rect.center().y - galley.size().y / 2.0,
+                )
+            } else {
+                egui::pos2(cell.left(), rect.center().y - galley.size().y / 2.0)
+            };
+            ui.painter().with_clip_rect(cell).galley(at, galley, color);
+            x += w;
+        }
+        (rect, response.clicked())
+    };
     let spacing = ui.spacing().item_spacing.y;
     ui.spacing_mut().item_spacing.y = 0.0;
     let headings = columns
         .iter()
         .map(|(name, _, _)| (name.to_string(), theme.palette.text_muted))
         .collect();
-    let (rect, _) = row(ui, headings, true, None, None);
+    let (rect, _) = row(ui, headings, true, None, None, None);
     ui.painter()
         .hairline_h(rect.x_range(), rect.bottom(), theme.palette.border);
     let count = rows.len();
     let mut tips = tips.into_iter();
     for (i, cells) in rows.into_iter().enumerate() {
         let pick = selected.map(|s| s == i);
-        let (rect, hit) = row(ui, cells, false, pick, tips.next());
+        let badge = badges
+            .as_ref()
+            .and_then(|(column, tones)| Some((*column, *tones.get(i)?)));
+        let (rect, hit) = row(ui, cells, false, pick, tips.next(), badge);
         if hit {
             clicked = Some(i);
         }

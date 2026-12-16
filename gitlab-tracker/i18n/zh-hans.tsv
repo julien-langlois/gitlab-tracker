@@ -3118,7 +3118,7 @@ rail	Shortcuts	快捷键
 	Level	级别
 	Affects	影响
 	LOW	低
-	info	信息
+	INFO	信息
 @plural	{n} bot MR left out|{n} bot MRs left out	已排除 {n} 个机器人 MR
 	Monte Carlo forecast	蒙特卡洛预测
 	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	从最近 {n} 周的合并中抽取 10,000 种未来，并结合下方的容量。给出带概率的区间，而不是单一数字。

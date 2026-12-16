@@ -3118,7 +3118,7 @@ rail	Shortcuts	Atalhos
 	Level	Nível
 	Affects	Afeta
 	LOW	BAIXA
-	info	info
+	INFO	INFO
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} MR de bot excluída|{n} MRs de bots excluídas
 	Monte Carlo forecast	Previsão Monte Carlo
 	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10.000 futuros sorteados das últimas {n} semanas de merges, com a capacidade abaixo. Um intervalo com suas chances, em vez de um único número.

@@ -610,17 +610,20 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                 tip.stat(Stat::new(tl("Affects"), *affects))
             })
             .collect();
+        // The level as a badge: its tone by row.
+        let mut tones = Vec::with_capacity(rows.len());
         let cells: Vec<Vec<Cell>> = rows
             .into_iter()
             .map(|(signal, covered, info, affects)| match covered {
                 Some((n, total)) => {
                     let share = (total > 0).then(|| n as f64 / total as f64);
-                    let (level, color) = match share {
-                        Some(s) if s >= 0.9 => (tl("OK"), theme.tones.green.fg),
-                        Some(s) if s >= 0.6 => (tl("WARNING"), theme.tones.amber.fg),
-                        Some(_) => (tl("LOW"), theme.tones.red.fg),
-                        None => ("—", muted_c),
+                    let (level, tone) = match share {
+                        Some(s) if s >= 0.9 => (tl("OK"), theme.tones.green),
+                        Some(s) if s >= 0.6 => (tl("WARNING"), theme.tones.amber),
+                        Some(_) => (tl("LOW"), theme.tones.red),
+                        None => ("", theme.tones.gray),
                     };
+                    tones.push(tone);
                     vec![
                         (signal.to_string(), text),
                         (format!("{n} / {total}"), text),
@@ -628,20 +631,23 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                             share.map_or("—".into(), |s| format!("{:.0}%", s * 100.0)),
                             text,
                         ),
-                        (level.to_string(), color),
+                        (level.to_string(), tone.fg),
                         (affects.to_string(), muted_c),
                     ]
                 }
-                None => vec![
-                    (signal.to_string(), text),
-                    (info, text),
-                    (String::new(), text),
-                    (tl("info").to_string(), muted_c),
-                    (affects.to_string(), muted_c),
-                ],
+                None => {
+                    tones.push(theme.tones.gray);
+                    vec![
+                        (signal.to_string(), text),
+                        (info, text),
+                        (String::new(), text),
+                        (tl("INFO").to_string(), muted_c),
+                        (affects.to_string(), muted_c),
+                    ]
+                }
             })
             .collect();
-        table(
+        badge_table(
             ui,
             theme,
             &[
@@ -652,6 +658,7 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                 (tl("Affects"), 0.22, false),
             ],
             cells,
+            (3, tones),
             tips,
         );
         // A small sample makes every share above shaky.

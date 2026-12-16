@@ -3118,7 +3118,7 @@ rail	Shortcuts	Tastenkürzel
 	Level	Stufe
 	Affects	Betrifft
 	LOW	NIEDRIG
-	info	Info
+	INFO	INFO
 @plural	{n} bot MR left out|{n} bot MRs left out	{n} Bot-MR ausgelassen|{n} Bot-MRs ausgelassen
 	Monte Carlo forecast	Monte-Carlo-Prognose
 	10,000 futures drawn from the last {n} weeks of merges, with the capacity below. A range with its odds, rather than one number.	10.000 Zukünfte, gezogen aus den letzten {n} Wochen an Merges, mit der Kapazität unten. Eine Spanne mit ihren Chancen statt einer einzigen Zahl.
