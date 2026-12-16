@@ -3210,3 +3210,25 @@ count	Opened	新建
 	Expected	预期
 people	Away	不在
 @plural	{n} future|{n} futures	{n} 个模拟未来
+	Not known yet.	尚不可知。
+	Inside its 85% range.	在其 85% 区间内。
+	Outside its 85% range.	超出其 85% 区间。
+	Share of the sample	样本占比
+	Value	值
+	OK from 90%, warning from 60%, low below.	90% 及以上为正常，60% 及以上为警告，低于此为偏低。
+	Large MRs	大型 MR
+	The link holds once corrected for the pairs tested together.	按同时检验的各组校正后，关联依然成立。
+	Most of the link goes at equal size: the MR size drives both.	在同等规模下关联大部分消失：MR 规模同时驱动两者。
+	Passes p < 0.05 on its own, not once corrected for the pairs tested together.	单独检验时 p < 0.05，按同时检验的各组校正后则不成立。
+	Too weak to tell apart from chance.	太弱，无法与偶然区分。
+	Plotted below	已在下方绘出
+	Click to plot it	点击绘出
+	Without	无
+	Opened as a draft	以草稿打开
+	2+ reviewers	2 名及以上审阅者
+	1 reviewer	1 名审阅者
+	Median review time	审阅时间中位数
+	Gap	差距
+	Mann-Whitney	Mann-Whitney
+	Below 0.05: the gap is unlikely to be chance.	低于 0.05：差距不太可能是偶然。
+	0.05 or more: the gap may be chance.	0.05 及以上：差距可能是偶然。

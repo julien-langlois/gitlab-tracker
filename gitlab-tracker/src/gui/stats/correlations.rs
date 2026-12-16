@@ -81,9 +81,10 @@ fn table_of(
     rows: &[&CorrelationResult],
     selected: usize,
 ) -> Option<usize> {
-    let cells = rows
+    let (cells, tips): (Vec<Vec<Cell>>, Vec<Tip>) = rows
         .iter()
-        .map(|c| {
+        .enumerate()
+        .map(|(i, c)| {
             let reading = c.reading();
             let shown = matches!(
                 reading,
@@ -118,16 +119,66 @@ fn table_of(
                 CorrelationReading::NotAfterCorrection => tl("not after correction"),
                 CorrelationReading::NotSignificant => tl("not significant"),
             };
-            vec![
+            let (read_tone, why) = match reading {
+                CorrelationReading::Holds => (
+                    theme.tones.green,
+                    tl("The link holds once corrected for the pairs tested together."),
+                ),
+                CorrelationReading::MostlySize => (
+                    theme.tones.orange,
+                    tl("Most of the link goes at equal size: the MR size drives both."),
+                ),
+                CorrelationReading::NotAfterCorrection => (
+                    theme.tones.gray,
+                    tl("Passes p < 0.05 on its own, not once corrected for the pairs tested together."),
+                ),
+                CorrelationReading::NotSignificant => (
+                    theme.tones.gray,
+                    tl("Too weak to tell apart from chance."),
+                ),
+            };
+            let p = if c.p_value < 0.01 {
+                format!("{:.3}", c.p_value)
+            } else {
+                format!("{:.2}", c.p_value)
+            };
+            let tip = Tip::new()
+                .title(pair_label(&c.pair))
+                .chip(read, read_tone)
+                .stat(
+                    Stat::new("ρ", signed(c.rho))
+                        .note(tn(c.sample_size as u64, "{n} MR", "{n} MRs"))
+                        .strong(),
+                )
+                .stat(Stat::new(tl("95% CI"), ci.clone()))
+                .stat({
+                    let row = Stat::new(tl("At equal size"), equal.0.clone());
+                    // Orange when the size explains the link, as in the table.
+                    if reading == CorrelationReading::MostlySize {
+                        row.color(equal.1)
+                    } else {
+                        row
+                    }
+                })
+                .stat(Stat::new("p", p))
+                .stat(Stat::new("q", q.clone()))
+                .note(why)
+                .hint(if i == selected {
+                    tl("Plotted below")
+                } else {
+                    tl("Click to plot it")
+                });
+            let cells = vec![
                 (pair_label(&c.pair).to_string(), ink),
                 (signed(c.rho), ink),
                 (ci, ink),
                 equal,
                 (q, ink),
                 (read.to_string(), ink),
-            ]
+            ];
+            (cells, tip)
         })
-        .collect();
+        .unzip();
     pick_table(
         ui,
         theme,
@@ -141,6 +192,7 @@ fn table_of(
         ],
         cells,
         selected,
+        tips,
     )
 }
 
@@ -441,9 +493,9 @@ fn groups(ui: &mut Ui, theme: &Theme, groups: &[GroupComparison]) {
                     theme.palette.text_muted
                 };
                 ui.horizontal(|ui| {
-                    ui.label(RichText::new(name).color(ink));
+                    ui.label(RichText::new(&name).color(ink));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        ui.label(semibold(gap_text, theme.text_size).color(gap_ink));
+                        ui.label(semibold(&gap_text, theme.text_size).color(gap_ink));
                     });
                 });
                 ui.label(
@@ -451,8 +503,59 @@ fn groups(ui: &mut Ui, theme: &Theme, groups: &[GroupComparison]) {
                         .size(theme.text_size - 1.0)
                         .color(theme.palette.text_muted),
                 );
-            });
+            })
+            .response
+            .rich(group_tip(theme, g, &name, &gap_text, gap_ink));
     }
+}
+
+/// A comparison's figures, a row each: the two groups' medians and sizes,
+/// the gap, the test's p.
+fn group_tip(theme: &Theme, g: &GroupComparison, name: &str, gap: &str, ink: Color32) -> Tip {
+    let (first, second) = match &g.kind {
+        GroupKind::FailedPipeline => (
+            tl("With a failed pipeline").to_string(),
+            tl("Without").to_string(),
+        ),
+        GroupKind::Types { first, second } => (first.clone(), second.clone()),
+        GroupKind::OpenedAsDraft => (
+            tl("Opened as a draft").to_string(),
+            tl("Opened ready").to_string(),
+        ),
+        GroupKind::Reviewers => (tl("2+ reviewers").to_string(), tl("1 reviewer").to_string()),
+    };
+    let median = |k: usize| days(g.medians[k] / 24.0, 1);
+    let mrs = |k: usize| tn(g.sizes[k] as u64, "{n} MR", "{n} MRs");
+    let p = if g.p_value < 0.1 {
+        format!("{:.3}", g.p_value)
+    } else {
+        format!("{:.2}", g.p_value)
+    };
+    let subtitle = if g.kind == GroupKind::OpenedAsDraft {
+        tl("Median review time")
+    } else {
+        tl("Median time to merge")
+    };
+    Tip::new()
+        .title(name)
+        .subtitle(subtitle)
+        .stat(
+            Stat::new(first, median(0))
+                .square(theme.tones.orange.fg)
+                .note(mrs(0)),
+        )
+        .stat(
+            Stat::new(second, median(1))
+                .square(theme.palette.accent)
+                .note(mrs(1)),
+        )
+        .stat(Stat::new(tl("Gap"), gap).color(ink).strong())
+        .stat(Stat::new("p", p).note(tl("Mann-Whitney")))
+        .note(if g.significant() {
+            tl("Below 0.05: the gap is unlikely to be chance.")
+        } else {
+            tl("0.05 or more: the gap may be chance.")
+        })
 }
 
 #[cfg(test)]

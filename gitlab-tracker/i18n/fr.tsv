@@ -3210,3 +3210,25 @@ count	Opened	Ouvertes
 	Expected	Prévue
 people	Away	Absents
 @plural	{n} future|{n} futures	{n} futur|{n} futurs
+	Not known yet.	Pas encore connu.
+	Inside its 85% range.	Dans sa fourchette à 85 %.
+	Outside its 85% range.	Hors de sa fourchette à 85 %.
+	Share of the sample	Part de l'échantillon
+	Value	Valeur
+	OK from 90%, warning from 60%, low below.	OK dès 90 %, attention dès 60 %, faible en dessous.
+	Large MRs	Grosses MR
+	The link holds once corrected for the pairs tested together.	Le lien tient une fois corrigé pour les paires testées ensemble.
+	Most of the link goes at equal size: the MR size drives both.	L'essentiel du lien disparaît à taille égale : la taille de la MR pilote les deux.
+	Passes p < 0.05 on its own, not once corrected for the pairs tested together.	Passe p < 0,05 seul, mais plus une fois corrigé pour les paires testées ensemble.
+	Too weak to tell apart from chance.	Trop faible pour se distinguer du hasard.
+	Plotted below	Tracée ci-dessous
+	Click to plot it	Cliquer pour la tracer
+	Without	Sans
+	Opened as a draft	Ouvertes en brouillon
+	2+ reviewers	2 relecteurs ou plus
+	1 reviewer	1 relecteur
+	Median review time	Durée médiane de relecture
+	Gap	Écart
+	Mann-Whitney	Mann-Whitney
+	Below 0.05: the gap is unlikely to be chance.	Sous 0,05 : l'écart a peu de chances d'être dû au hasard.
+	0.05 or more: the gap may be chance.	0,05 ou plus : l'écart peut être dû au hasard.

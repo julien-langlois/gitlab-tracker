@@ -330,19 +330,7 @@ pub(super) fn size_chart(
                     theme.palette.raised.gamma_multiply(0.6),
                 );
             }
-            let range = match bucket.max_changed_lines {
-                Some(max) => tf(
-                    "{min}–{max} changed lines",
-                    &[
-                        ("min", &bucket.min_changed_lines.to_string()),
-                        ("max", &max.to_string()),
-                    ],
-                ),
-                None => tf(
-                    "{min}+ changed lines",
-                    &[("min", &bucket.min_changed_lines.to_string())],
-                ),
-            };
+            let range = lines_range(bucket.min_changed_lines, bucket.max_changed_lines);
             let response = response
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .rich_at_pointer(
@@ -502,6 +490,17 @@ fn compared_periods(now: chrono::DateTime<chrono::Local>, days: i64) -> [String;
         "%d/%m/%y"
     };
     [start, now, earlier, start].map(|t| t.format(format).to_string())
+}
+
+/// A size bucket's lines: "50–199 changed lines", "1000+ changed lines".
+pub(super) fn lines_range(min: u32, max: Option<u32>) -> String {
+    match max {
+        Some(max) => tf(
+            "{min}–{max} changed lines",
+            &[("min", &min.to_string()), ("max", &max.to_string())],
+        ),
+        None => tf("{min}+ changed lines", &[("min", &min.to_string())]),
+    }
 }
 
 #[cfg(test)]

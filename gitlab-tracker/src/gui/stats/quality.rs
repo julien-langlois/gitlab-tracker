@@ -167,6 +167,23 @@ pub(super) fn quality(
                 share,
                 theme.palette.accent,
                 &value,
+            )
+            .rich(
+                Tip::new()
+                    .title(tl(&bucket.label))
+                    .subtitle(super::overview::lines_range(
+                        bucket.min_changed_lines,
+                        bucket.max_changed_lines,
+                    ))
+                    .stat(
+                        Stat::new(tl("Share of the sample"), format!("{:.0}%", share * 100.0))
+                            .square(theme.palette.accent)
+                            .note(tn(bucket.total_mrs as u64, "{n} MR", "{n} MRs")),
+                    )
+                    .stat(Stat::new(
+                        tl("Median time to merge"),
+                        hours(bucket.cycle_time_median_hours),
+                    )),
             );
         }
         ui.label(muted(
@@ -376,7 +393,8 @@ fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     };
     let points: Vec<Option<f64>> = series.periods.iter().map(|p| p.large_share).collect();
     let previous = report.baseline.as_ref().and_then(|b| b.large_share);
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 130.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 130.0), Sense::hover());
     let most = points
         .iter()
         .flatten()
@@ -421,6 +439,24 @@ fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
     if let Some(last) = line.last() {
         painter.circle_filled(*last, 4.0, color);
     }
+    // The period under the pointer: a guide, its point, its figures.
+    let hovered = response.hover_pos().map(|at| {
+        let k = ((at.x - rect.left()) / rect.width() * (points.len() - 1) as f32).round();
+        (k.max(0.0) as usize).min(points.len() - 1)
+    });
+    if let Some(k) = hovered {
+        let x = x_of(k);
+        painter.hairline_v(x, rect.y_range(), theme.palette.border);
+        if let Some(v) = points[k] {
+            painter.circle_filled(egui::pos2(x, y_of(v)), 4.5, color);
+            painter.circle_stroke(
+                egui::pos2(x, y_of(v)),
+                4.5,
+                egui::Stroke::new(1.5, theme.palette.content),
+            );
+        }
+        response.rich_at_pointer(large_tip(theme, &series.periods[k], previous));
+    }
     ui.horizontal(|ui| {
         let first = series.periods.first().map(|p| period_name(series.step, p));
         let last = series.periods.last().map(|p| period_name(series.step, p));
@@ -450,6 +486,37 @@ fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             }
         });
     });
+}
+
+/// One period of the large-MR line: its share, out of its merges, against
+/// the previous period's.
+fn large_tip(theme: &Theme, p: &gitlab_tracker_stats::StatPeriod, previous: Option<f64>) -> Tip {
+    let tip = Tip::new().title(period_range(p));
+    let tip = match p.large_share {
+        Some(share) => tip.stat(
+            Stat::new(tl("Large MRs"), format!("{:.0}%", share * 100.0))
+                .dot(theme.tones.orange.fg)
+                .note(tf(
+                    "{n} of {total}",
+                    &[
+                        (
+                            "n",
+                            &((share * p.merged as f64).round() as usize).to_string(),
+                        ),
+                        ("total", &p.merged.to_string()),
+                    ],
+                ))
+                .strong(),
+        ),
+        None => tip.note(tl("No MR merged")),
+    };
+    match previous {
+        Some(v) => tip.stat(
+            Stat::new(tl("Previous period"), format!("{:.0}%", v * 100.0))
+                .dash(theme.palette.text_muted),
+        ),
+        None => tip,
+    }
 }
 
 /// How much each figure can be trusted: what share of the sample carries
@@ -520,6 +587,29 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
         ];
         let muted_c = theme.palette.text_muted;
         let text = theme.palette.text;
+        let tips: Vec<Tip> = rows
+            .iter()
+            .map(|(signal, covered, info, affects)| {
+                let tip = Tip::new().title(*signal);
+                let tip = match covered {
+                    Some((n, total)) => {
+                        let share = (*total > 0).then(|| *n as f64 / *total as f64);
+                        tip.stat(Stat::new(tl("Covered"), format!("{n} / {total}")))
+                            .stat(
+                                Stat::new(
+                                    tl("Share"),
+                                    share.map_or("—".into(), |s| format!("{:.0}%", s * 100.0)),
+                                )
+                                .color(level_color(theme, share))
+                                .strong(),
+                            )
+                            .note(tl("OK from 90%, warning from 60%, low below."))
+                    }
+                    None => tip.stat(Stat::new(tl("Value"), info.clone())),
+                };
+                tip.stat(Stat::new(tl("Affects"), *affects))
+            })
+            .collect();
         let cells: Vec<Vec<Cell>> = rows
             .into_iter()
             .map(|(signal, covered, info, affects)| match covered {
@@ -562,6 +652,7 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                 (tl("Affects"), 0.22, false),
             ],
             cells,
+            tips,
         );
         // A small sample makes every share above shaky.
         if a.cycle_time_sample_size < SAMPLE_TARGET {
@@ -573,6 +664,16 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
             );
         }
     });
+}
+
+/// A coverage's colour: green from 90%, amber from 60%, red below.
+fn level_color(theme: &Theme, share: Option<f64>) -> Color32 {
+    match share {
+        Some(s) if s >= 0.9 => theme.tones.green.fg,
+        Some(s) if s >= 0.6 => theme.tones.amber.fg,
+        Some(_) => theme.tones.red.fg,
+        None => theme.palette.text_muted,
+    }
 }
 
 // ── Forecasts ────────────────────────────────────────────────────────────────

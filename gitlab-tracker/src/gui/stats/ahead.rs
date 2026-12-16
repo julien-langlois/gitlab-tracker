@@ -674,7 +674,7 @@ pub(super) fn backtest(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             ),
         );
         let text = theme.palette.text;
-        let rows: Vec<Vec<Cell>> = b
+        let (rows, tips): (Vec<Vec<Cell>>, Vec<Tip>) = b
             .figures
             .iter()
             .map(|f| {
@@ -708,15 +708,33 @@ pub(super) fn backtest(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 } else {
                     (format!("✘ {}", tl("no")), theme.tones.orange.fg)
                 };
-                vec![
+                let actual = if known { show(f.actual) } else { "—".into() };
+                let tip = Tip::new()
+                    .title(name)
+                    .stat(Stat::new(tl("Forecast"), show(f.forecast)).dot(theme.palette.accent))
+                    .stat(Stat::new(tl("85% range"), range.clone()))
+                    .stat(
+                        Stat::new(tl("Actual"), actual.clone())
+                            .color(color)
+                            .strong(),
+                    )
+                    .note(if !known {
+                        tl("Not known yet.")
+                    } else if f.in_range() {
+                        tl("Inside its 85% range.")
+                    } else {
+                        tl("Outside its 85% range.")
+                    });
+                let cells = vec![
                     (name.to_string(), text),
                     (show(f.forecast), text),
                     (range, text),
-                    (if known { show(f.actual) } else { "—".into() }, text),
+                    (actual, text),
                     (verdict, color),
-                ]
+                ];
+                (cells, tip)
             })
-            .collect();
+            .unzip();
         table(
             ui,
             theme,
@@ -728,6 +746,7 @@ pub(super) fn backtest(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 (tl("In range"), 0.16, false),
             ],
             rows,
+            tips,
         );
         if b.scored > 0 {
             let share = b.hits as f64 / b.scored as f64;

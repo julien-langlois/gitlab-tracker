@@ -3210,3 +3210,25 @@ count	Opened	Abertas
 	Expected	Prevista
 people	Away	Ausentes
 @plural	{n} future|{n} futures	{n} futuro|{n} futuros
+	Not known yet.	Ainda não conhecido.
+	Inside its 85% range.	Dentro da faixa de 85%.
+	Outside its 85% range.	Fora da faixa de 85%.
+	Share of the sample	Parte da amostra
+	Value	Valor
+	OK from 90%, warning from 60%, low below.	OK a partir de 90%, alerta a partir de 60%, baixo abaixo disso.
+	Large MRs	MRs grandes
+	The link holds once corrected for the pairs tested together.	A relação se mantém após a correção pelos pares testados juntos.
+	Most of the link goes at equal size: the MR size drives both.	A maior parte da relação some com tamanho igual: o tamanho da MR move os dois.
+	Passes p < 0.05 on its own, not once corrected for the pairs tested together.	Passa em p < 0,05 sozinho, mas não após a correção pelos pares testados juntos.
+	Too weak to tell apart from chance.	Fraca demais para distinguir do acaso.
+	Plotted below	Plotada abaixo
+	Click to plot it	Clique para plotá-la
+	Without	Sem
+	Opened as a draft	Abertas como rascunho
+	2+ reviewers	2+ revisores
+	1 reviewer	1 revisor
+	Median review time	Tempo mediano de revisão
+	Gap	Diferença
+	Mann-Whitney	Mann-Whitney
+	Below 0.05: the gap is unlikely to be chance.	Abaixo de 0,05: é improvável que a diferença seja acaso.
+	0.05 or more: the gap may be chance.	0,05 ou mais: a diferença pode ser acaso.
