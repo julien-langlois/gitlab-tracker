@@ -545,15 +545,15 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bevel-fonts-build"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b00827863deb4d8992f2f1d3ae4242a6e8bff7c4579a7f2395c0e741e85304f9"
+checksum = "a8683bdc91feaa373a166a71340019ea3707e29b1ca0c8feca8eac83e43e4426"
 
 [[package]]
 name = "bevel-i18n"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e9394edf11243a0c13b2662b11f4e78f0c5cea3426c21cfa0a60b4792a2706bd"
+checksum = "db85a64cd401c2b2e9989fcebcc099b3530023b8b9a20ae265dda84d6dd0ba3a"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -575,9 +575,9 @@ dependencies = [
 
 [[package]]
 name = "bevel-theme"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02d83d94b71c36e4605765ba0077b6a7cf20e48cd361055ce11fef74a8cbb601"
+checksum = "0e8d0e57b6a7f43f2f5991f0d07316a302b4d0fbdcdeb94aaee991c3dc905b8d"
 dependencies = [
  "bevel-widgets",
  "egui",
@@ -585,9 +585,9 @@ dependencies = [
 
 [[package]]
 name = "bevel-widgets"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "60f78a638005b2b424e7e42ff3e176334832e675fd1767f63148276cee4ccec8"
+checksum = "0271f8819d5823c1ae0e148ded6d82a2927d8b9b89752c6509082bead6043f5b"
 dependencies = [
  "bevel-fonts-build",
  "bevel-i18n",
@@ -606,9 +606,9 @@ dependencies = [
 
 [[package]]
 name = "bevel-window"
-version = "0.1.6"
+version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5462fd3ca5f3c10025bab98e86a5ed33e84da8413eb4ec5892a2936f72a06eef"
+checksum = "d502d1799bb1d1fc48cb0c3f57907acf0f34529ec76e354c990ba4e7f30bc6a6"
 dependencies = [
  "egui",
  "objc2 0.6.4",
