@@ -191,6 +191,20 @@ impl Tip {
         response.on_hover_ui(move |ui| self.ui(ui))
     }
 
+    /// Attaches the tooltip to `response`, beside the pointer and at once (no
+    /// delay, still shown while the pointer moves): for a chart read by
+    /// sweeping across it.
+    #[cfg_attr(not(feature = "stats"), allow(dead_code))]
+    pub fn show_at_pointer(self, response: Response) -> Response {
+        if response.hovered() {
+            egui::Tooltip::for_widget(&response)
+                .at_pointer()
+                .gap(12.0)
+                .show(move |ui| self.ui(ui));
+        }
+        response
+    }
+
     /// Attaches the tooltip to `response`, shown while it is disabled.
     pub fn show_disabled(self, response: Response) -> Response {
         response.on_disabled_hover_ui(move |ui| self.ui(ui))
@@ -287,6 +301,12 @@ pub trait TipExt {
     fn tip_lines(self, text: impl AsRef<str>) -> Response;
     /// A tooltip built with [`Tip`].
     fn rich(self, tip: Tip) -> Response;
+    /// [`TipExt::tip`] beside the pointer, at once: see [`Tip::show_at_pointer`].
+    #[cfg_attr(not(feature = "stats"), allow(dead_code))]
+    fn tip_at_pointer(self, text: impl AsRef<str>) -> Response;
+    /// [`TipExt::rich`] beside the pointer, at once: see [`Tip::show_at_pointer`].
+    #[cfg_attr(not(feature = "stats"), allow(dead_code))]
+    fn rich_at_pointer(self, tip: Tip) -> Response;
 }
 
 impl TipExt for Response {
@@ -304,6 +324,14 @@ impl TipExt for Response {
 
     fn rich(self, tip: Tip) -> Response {
         tip.show(self)
+    }
+
+    fn tip_at_pointer(self, text: impl AsRef<str>) -> Response {
+        Tip::plain(text.as_ref()).show_at_pointer(self)
+    }
+
+    fn rich_at_pointer(self, tip: Tip) -> Response {
+        tip.show_at_pointer(self)
     }
 }
 

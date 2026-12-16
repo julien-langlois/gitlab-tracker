@@ -298,19 +298,44 @@ pub(super) fn cumulative_flow(ui: &mut Ui, theme: &Theme, points: &[FlowPoint]) 
         let draft = theme.tones.purple.fg;
         let review = theme.palette.accent;
         let merged = theme.tones.green.fg.gamma_multiply(0.75);
-        for (upto, color) in [(1, merged), (2, review), (3, draft)] {
-            let mut mesh = egui::Mesh::default();
-            for k in 0..points.len() {
-                let x = x_of(k);
-                mesh.colored_vertex(pos2(x, level(k, upto - 1)), color);
-                mesh.colored_vertex(pos2(x, level(k, upto)), color);
+        // Each stage's top edge, a smooth curve through the daily counts that
+        // never overshoots them (monotone cubic), sampled every few points.
+        let steps = ((rect.width() / 3.0).ceil() as usize).max(points.len());
+        let xs: Vec<f32> = (0..=steps)
+            .map(|i| rect.left() + rect.width() * i as f32 / steps as f32)
+            .collect();
+        let edge = |upto: usize| -> Vec<f32> {
+            if upto == 0 {
+                return vec![rect.bottom(); xs.len()];
             }
-            for k in 0..points.len() as u32 - 1 {
-                let (a, b, c, d) = (2 * k, 2 * k + 1, 2 * k + 2, 2 * k + 3);
+            let ys: Vec<f32> = (0..points.len()).map(|k| level(k, upto)).collect();
+            let curve = monotone(&ys);
+            xs.iter()
+                .map(|x| {
+                    let t = (x - rect.left()) / rect.width() * (points.len() - 1) as f32;
+                    curve(t)
+                })
+                .collect()
+        };
+        let edges: Vec<Vec<f32>> = (0..=3).map(edge).collect();
+        for (upto, color) in [(1, merged), (2, review), (3, draft)] {
+            let (low, high) = (&edges[upto - 1], &edges[upto]);
+            let mut mesh = egui::Mesh::default();
+            for (i, x) in xs.iter().enumerate() {
+                mesh.colored_vertex(pos2(*x, low[i]), color);
+                mesh.colored_vertex(pos2(*x, high[i]), color);
+            }
+            for i in 0..xs.len() as u32 - 1 {
+                let (a, b, c, d) = (2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 3);
                 mesh.add_triangle(a, b, c);
                 mesh.add_triangle(b, d, c);
             }
             ui.painter().add(egui::Shape::mesh(mesh));
+            // A mesh has no anti-aliasing: a thin line of the same colour along
+            // the top edge, which the tessellator feathers, smooths it.
+            let line: Vec<Pos2> = xs.iter().zip(high).map(|(x, y)| pos2(*x, *y)).collect();
+            ui.painter()
+                .add(egui::Shape::line(line, Stroke::new(1.0, color)));
         }
         // The day under the pointer.
         if let Some(pointer) = response.hover_pos() {
@@ -321,7 +346,7 @@ pub(super) fn cumulative_flow(ui: &mut Ui, theme: &Theme, points: &[FlowPoint]) 
             ui.painter()
                 .hairline_v(x, rect.y_range(), theme.palette.text_muted);
             let p = &points[k];
-            response.tip(tf(
+            response.tip_at_pointer(tf(
                 "{date} · {draft} in draft, {review} up for review, {merged} merged",
                 &[
                     ("date", &point_day(p)),
@@ -375,6 +400,45 @@ pub(super) fn cumulative_flow(ui: &mut Ui, theme: &Theme, points: &[FlowPoint]) 
             }
         });
     });
+}
+
+/// A monotone cubic (Fritsch–Carlson) through `ys` at 0, 1, 2…: smooth, and
+/// never above or below the two values it joins, so a flat stretch stays flat.
+fn monotone(ys: &[f32]) -> impl Fn(f32) -> f32 + '_ {
+    let n = ys.len();
+    let delta: Vec<f32> = ys.windows(2).map(|w| w[1] - w[0]).collect();
+    let mut m = vec![0.0f32; n];
+    if n > 1 {
+        m[0] = delta[0];
+        m[n - 1] = delta[n - 2];
+    }
+    for k in 1..n.saturating_sub(1) {
+        let (a, b) = (delta[k - 1], delta[k]);
+        m[k] = if a * b <= 0.0 {
+            0.0
+        } else {
+            2.0 * a * b / (a + b)
+        };
+    }
+    for (k, d) in delta.iter().enumerate() {
+        if *d == 0.0 {
+            m[k] = 0.0;
+            m[k + 1] = 0.0;
+        }
+    }
+    move |t: f32| {
+        if n < 2 {
+            return ys.first().copied().unwrap_or_default();
+        }
+        let t = t.clamp(0.0, (n - 1) as f32);
+        let k = (t.floor() as usize).min(n - 2);
+        let s = t - k as f32;
+        let (s2, s3) = (s * s, s * s * s);
+        (2.0 * s3 - 3.0 * s2 + 1.0) * ys[k]
+            + (s3 - 2.0 * s2 + s) * m[k]
+            + (-2.0 * s3 + 3.0 * s2) * ys[k + 1]
+            + (s3 - s2) * m[k + 1]
+    }
 }
 
 fn point_day(p: &FlowPoint) -> String {
@@ -448,6 +512,24 @@ mod tests {
         assert_eq!(past(30.0, Some(20.0), Some(40.0)), Past::P85);
         assert_eq!(past(50.0, Some(20.0), Some(40.0)), Past::P95);
         assert_eq!(past(50.0, None, None), Past::No);
+    }
+
+    #[test]
+    fn the_smoothed_flow_passes_through_each_day_and_never_overshoots() {
+        let ys = [10.0, 10.0, 10.0, 6.0, 6.0, 2.0];
+        let curve = monotone(&ys);
+        for (k, y) in ys.iter().enumerate() {
+            assert!((curve(k as f32) - y).abs() < 1e-4);
+        }
+        for i in 0..=50 {
+            let t = i as f32 / 10.0;
+            let (k, s) = ((t.floor() as usize).min(4), t);
+            let (lo, hi) = (ys[k].min(ys[k + 1]), ys[k].max(ys[k + 1]));
+            let y = curve(s);
+            assert!(y >= lo - 1e-4 && y <= hi + 1e-4, "t={t} y={y}");
+        }
+        // A flat stretch stays flat.
+        assert!((curve(0.5) - 10.0).abs() < 1e-4);
     }
 
     #[test]
