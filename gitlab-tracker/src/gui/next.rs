@@ -758,16 +758,14 @@ pub fn lifecycle_strip(ui: &mut Ui, theme: &Theme, stages: &[Stage], tone: Tone)
                     fonts::semibold(theme.text_size - 1.5),
                     label_color,
                 );
-                let when = s
-                    .at
-                    .map(|at| crate::utils::day_text(at.with_timezone(&chrono::Local).date_naive()))
-                    .unwrap_or_else(|| {
-                        if s.reached {
-                            "—".into()
-                        } else {
-                            String::new()
-                        }
-                    });
+                // The day and the local time: hops of the same day stay apart.
+                let when = s.at.map(crate::utils::moment_text).unwrap_or_else(|| {
+                    if s.reached {
+                        "—".into()
+                    } else {
+                        String::new()
+                    }
+                });
                 if !when.is_empty() {
                     text(
                         when,
