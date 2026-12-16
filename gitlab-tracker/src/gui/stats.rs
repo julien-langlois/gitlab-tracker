@@ -188,20 +188,114 @@ fn nav(g: &mut GuiApp, ui: &mut Ui) {
                 .size(theme.text_size - 2.0)
                 .color(theme.palette.text_muted),
             );
-            ui.add_space(8.0);
-            if super::widgets::button(
-                ui,
-                &theme,
-                Some(super::icons::Icon::Refresh),
-                tl("Recompute"),
-                false,
-            )
-            .tip(tl("Recompute the report (R)"))
-            .clicked()
-            {
-                g.pending.push(Action::RefreshStats);
-            }
         });
+    footer(g, ui);
+}
+
+/// Height of the side panel's footer (its hairline included).
+const FOOTER: f32 = 60.0;
+
+/// The side panel's foot: when the report was computed, and the button that
+/// computes it again.
+fn footer(g: &mut GuiApp, ui: &mut Ui) {
+    let theme = g.theme;
+    let report = g.app.stats_view.report.as_ref();
+    let at = report.and_then(computed_at);
+    let sample = report.map(|r| r.aggregated.total_mrs);
+    let room = ui.available_height() - FOOTER;
+    if room > 0.0 {
+        ui.add_space(room);
+    }
+    let edge = ui.cursor().top();
+    ui.painter()
+        .hairline_h(ui.max_rect().x_range(), edge + 0.5, theme.palette.border);
+    egui::Frame::new()
+        .inner_margin(Margin::symmetric(14, 12))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 10.0;
+                let (icon, _) = ui.allocate_exact_size(Vec2::splat(16.0), Sense::hover());
+                super::icons::paint(
+                    ui.painter(),
+                    icon,
+                    super::icons::Icon::Clock,
+                    theme.palette.text_muted,
+                );
+                let loading = g.app.stats_view.loading;
+                let when = ui
+                    .vertical(|ui| {
+                        ui.spacing_mut().item_spacing.y = 1.0;
+                        ui.label(
+                            RichText::new(tl("Last computed"))
+                                .size(theme.text_size - 2.0)
+                                .color(theme.palette.text_muted),
+                        );
+                        let value = if loading {
+                            tl("Computing…").to_string()
+                        } else {
+                            at.map_or_else(|| tl("Not yet").to_string(), relative)
+                        };
+                        ui.label(semibold(value, theme.text_size));
+                    })
+                    .response;
+                let mut tip = Tip::new()
+                    .title(tl("Last computed"))
+                    .subtitle(g.app.stats_view.window.label());
+                if let Some(at) = at {
+                    tip = tip.stat(Stat::new(
+                        tl("Computed on"),
+                        at.format("%d/%m/%Y %H:%M").to_string(),
+                    ));
+                }
+                if let Some(sample) = sample {
+                    tip = tip.stat(Stat::new(tl("MRs in sample"), sample.to_string()));
+                }
+                when.rich(tip.hint(tl("R computes the report again")));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    let style = theme.icon_button();
+                    if super::widgets::icon_button_tip(
+                        ui,
+                        tl("Recompute"),
+                        super::icons::Icon::Refresh,
+                        &style,
+                        28.0,
+                        Tip::new().text(tl("Recompute the report (R)")),
+                    )
+                    .clicked()
+                    {
+                        g.pending.push(Action::RefreshStats);
+                    }
+                });
+            });
+        });
+}
+
+/// When the report was computed, in local time.
+fn computed_at(report: &StatReport) -> Option<chrono::DateTime<chrono::Local>> {
+    chrono::DateTime::parse_from_rfc3339(&report.generated_at)
+        .ok()
+        .map(|at| at.with_timezone(&chrono::Local))
+}
+
+/// "Today, 13:39", "Yesterday, 18:02", or the day before that.
+fn relative(at: chrono::DateTime<chrono::Local>) -> String {
+    let time = at.format("%H:%M").to_string();
+    let today = chrono::Local::now().date_naive();
+    match (today - at.date_naive()).num_days() {
+        0 => tf("Today, {time}", &[("time", &time)]),
+        1 => tf("Yesterday, {time}", &[("time", &time)]),
+        _ => at.format("%d/%m/%Y %H:%M").to_string(),
+    }
+}
+
+/// When the report was computed, in local time: "Generated 16/12/2026 14:32".
+fn generated(report: &StatReport) -> String {
+    let date = computed_at(report).map_or_else(
+        || report.generated_at.clone(),
+        |at| at.format("%d/%m/%Y %H:%M").to_string(),
+    );
+    tf("Generated {date}", &[("date", &date)])
 }
 
 /// The time windows as a segmented control.
@@ -386,7 +480,6 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
         ));
         return;
     };
-    let window = view.window.label();
     let live = Live::of(&g.app);
     let mut pick = None;
     let mut opened = None;
@@ -433,19 +526,11 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
                 }
             }
         }
-        ui.add_space(4.0);
-        let generated = report
-            .generated_at
-            .get(..16)
-            .unwrap_or(&report.generated_at)
-            .replace('T', " ");
-        ui.label(muted(
-            &theme,
-            tf(
-                "Generated {date} · {window}",
-                &[("date", &generated), ("window", window)],
-            ),
-        ));
+        // Without the side panel, the report's time closes the page.
+        if compact {
+            ui.add_space(4.0);
+            ui.label(muted(&theme, generated(&report)));
+        }
     });
     if let Some((key, label)) = pick {
         g.focus_on(&key, label);

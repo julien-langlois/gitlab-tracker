@@ -260,7 +260,7 @@ clipboard	Copied	Kopiert
 	All time	Gesamter Zeitraum
 	Computing statistics…	Statistiken werden berechnet…
 	No stats available yet. They are recorded as MRs are merged or refreshed: come back after a few MR events.	Noch keine Statistiken. Sie werden aufgezeichnet, wenn MRs gemergt oder aktualisiert werden: schau nach ein paar MR-Ereignissen wieder vorbei.
-	Generated {date} · {window}	Erstellt {date} · {window}
+	Generated {date}	Erstellt {date}
 	{n} h	{n} Std.
 	{n} d	{n} T
 	{n} / week	{n} / Woche
@@ -3254,3 +3254,11 @@ people	Away	Abwesend
 	{share} of the period	{share} des Zeitraums
 @plural	{n} day early|{n} days early	{n} Tag früher|{n} Tage früher
 @plural	{n} simulation|{n} simulations	{n} Simulation|{n} Simulationen
+	Last computed	Zuletzt berechnet
+	Computed on	Berechnet am
+	MRs in sample	MRs in der Stichprobe
+	R computes the report again	R berechnet den Bericht neu
+	Today, {time}	Heute, {time}
+	Yesterday, {time}	Gestern, {time}
+	Not yet	Noch nicht
+	Computing…	Wird berechnet…

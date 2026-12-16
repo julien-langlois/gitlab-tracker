@@ -260,7 +260,7 @@ clipboard	Copied	Copié
 	All time	Depuis le début
 	Computing statistics…	Calcul des statistiques…
 	No stats available yet. They are recorded as MRs are merged or refreshed: come back after a few MR events.	Aucune statistique pour l'instant. Elles sont enregistrées à mesure que les MR sont fusionnées ou rafraîchies : revenez après quelques événements.
-	Generated {date} · {window}	Généré le {date} · {window}
+	Generated {date}	Généré le {date}
 	{n} h	{n} h
 	{n} d	{n} j
 	{n} / week	{n} / semaine
@@ -3254,3 +3254,11 @@ people	Away	Absents
 	{share} of the period	{share} de la période
 @plural	{n} day early|{n} days early	{n} jour d'avance|{n} jours d'avance
 @plural	{n} simulation|{n} simulations	{n} simulation|{n} simulations
+	Last computed	Dernier calcul
+	Computed on	Calculé le
+	MRs in sample	MR dans l'échantillon
+	R computes the report again	R recalcule le rapport
+	Today, {time}	Aujourd'hui, {time}
+	Yesterday, {time}	Hier, {time}
+	Not yet	Pas encore
+	Computing…	Calcul en cours…

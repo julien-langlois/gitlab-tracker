@@ -260,7 +260,7 @@ clipboard	Copied	Copiado
 	All time	Todo o período
 	Computing statistics…	Calculando estatísticas…
 	No stats available yet. They are recorded as MRs are merged or refreshed: come back after a few MR events.	Ainda não há estatísticas. Elas são registradas conforme as MRs são mescladas ou atualizadas: volte após alguns eventos de MR.
-	Generated {date} · {window}	Gerado em {date} · {window}
+	Generated {date}	Gerado em {date}
 	{n} h	{n} h
 	{n} d	{n} d
 	{n} / week	{n} / semana
@@ -3254,3 +3254,11 @@ people	Away	Ausentes
 	{share} of the period	{share} do período
 @plural	{n} day early|{n} days early	{n} dia antes|{n} dias antes
 @plural	{n} simulation|{n} simulations	{n} simulação|{n} simulações
+	Last computed	Último cálculo
+	Computed on	Calculado em
+	MRs in sample	MRs na amostra
+	R computes the report again	R recalcula o relatório
+	Today, {time}	Hoje, {time}
+	Yesterday, {time}	Ontem, {time}
+	Not yet	Ainda não
+	Computing…	Calculando…
