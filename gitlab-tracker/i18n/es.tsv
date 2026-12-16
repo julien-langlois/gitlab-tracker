@@ -3126,8 +3126,6 @@ rail	Shortcuts	Atajos
 @plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	¿Cuándo se fusionará la {n} MR abierta?|¿Cuándo se fusionarán las {n} MR abiertas?
 	{share} by	{share} para el
 	How many merged by {date}?	¿Cuántas fusionadas para el {date}?
-	Date	Fecha
-	A date from today on, as 2026-12-31.	Una fecha a partir de hoy, como 2026-12-31.
 	{share} sure	{share} seguro
 	at least {n}	al menos {n}
 	Capacity ahead	Capacidad próxima

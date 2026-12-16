@@ -3126,8 +3126,6 @@ rail	Shortcuts	快捷键
 @plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	这 {n} 个未合并的 MR 何时合并？
 	{share} by	{share} 截至
 	How many merged by {date}?	截至 {date} 能合并多少？
-	Date	日期
-	A date from today on, as 2026-12-31.	从今天起的日期，例如 2026-12-31。
 	{share} sure	{share} 把握
 	at least {n}	至少 {n}
 	Capacity ahead	未来容量

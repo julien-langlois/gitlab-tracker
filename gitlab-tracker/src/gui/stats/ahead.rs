@@ -256,30 +256,26 @@ fn by_date(ui: &mut Ui, theme: &Theme, ahead: &Ahead, today: NaiveDate) {
     ui.set_width(ui.available_width());
     ui.spacing_mut().item_spacing.y = 8.0;
     let id = ui.scope_id().with("stats_by_date");
-    let mut text: String = ui
+    // The day asked of, picked on a calendar; a day gone by counts as today.
+    let mut date: NaiveDate = ui
         .data(|d| d.get_temp(id))
-        .unwrap_or_else(|| default_date(today).format("%Y-%m-%d").to_string());
-    let date = NaiveDate::parse_from_str(text.trim(), "%Y-%m-%d").ok();
+        .unwrap_or_else(|| default_date(today))
+        .max(today);
     ui.label(semibold(
-        tf(
-            "How many merged by {date}?",
-            &[("date", &date.map_or_else(|| "…".to_string(), day))],
-        ),
+        tf("How many merged by {date}?", &[("date", &day(date))]),
         theme.text_size,
     ));
-    bevel_widgets::kit::FormField::new(tl("Date")).show(ui, |ui| {
-        bevel_widgets::kit::Field::new(&mut text)
-            .hint("YYYY-MM-DD")
-            .error(date.is_none_or(|d| d < today))
-            .mono()
-            .id_salt("stats_by_date")
-            .show(ui)
-    });
-    ui.data_mut(|d| d.insert_temp(id, text));
-    let Some(date) = date.filter(|d| *d >= today) else {
-        ui.label(muted(theme, tl("A date from today on, as 2026-12-31.")));
-        return;
-    };
+    if let Some(picked) = crate::gui::calendar::date_button(
+        ui,
+        theme,
+        "stats_by_date",
+        Some(date),
+        "",
+        (Some(today), Some(date)),
+    ) {
+        date = picked.max(today);
+    }
+    ui.data_mut(|d| d.insert_temp(id, date));
     let within = (date - today).num_days();
     let Some(counts) = memo(ui, key(&ahead.pace, &[within, 1]), || {
         merged_within(within, &ahead.pace, 0xB1_DA7E, RUNS)

@@ -3126,8 +3126,6 @@ rail	Shortcuts	Tastenkürzel
 @plural	When will the {n} open MR be merged?|When will the {n} open MRs be merged?	Wann wird der {n} offene MR gemergt?|Wann werden die {n} offenen MRs gemergt?
 	{share} by	{share} bis
 	How many merged by {date}?	Wie viele bis {date} gemergt?
-	Date	Datum
-	A date from today on, as 2026-12-31.	Ein Datum ab heute, etwa 2026-12-31.
 	{share} sure	{share} sicher
 	at least {n}	mindestens {n}
 	Capacity ahead	Kommende Kapazität
