@@ -972,6 +972,10 @@ impl eframe::App for GuiApp {
                 style.interaction.tooltip_delay = 0.0;
                 style.animation_time = 0.0;
             });
+        }
+        // Again each pass: the pointer leaving the window (none over it in a
+        // headless run) would end the hover.
+        if ctx.cumulative_pass_nr() >= 5 {
             raw_input
                 .events
                 .push(egui::Event::PointerMoved(egui::pos2(x, y)));
