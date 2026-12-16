@@ -203,7 +203,7 @@ pub(super) fn aging(
                 response.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, format!("!{}", o.id))
                 });
-                let response = response.tip(tf(
+                let response = response.tip_at_pointer(tf(
                     "!{id} · {title} · open for {age}",
                     &[
                         ("id", &o.id),

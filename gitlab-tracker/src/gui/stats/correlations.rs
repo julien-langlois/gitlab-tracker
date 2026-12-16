@@ -340,7 +340,7 @@ fn scatter(ui: &mut Ui, theme: &Theme, c: &CorrelationResult) -> Option<String> 
     };
     let (x_name, y_name) = (capital(x_name), capital(y_name));
     let response = match hovered {
-        Some(p) => response.rich(
+        Some(p) => response.rich_at_pointer(
             Tip::new()
                 .mr(&p.mr_id, &p.title)
                 .fact(x_name, tick(x_unit, p.x, true))

@@ -345,7 +345,7 @@ pub(super) fn size_chart(
             };
             let response = response
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .rich(
+                .rich_at_pointer(
                     Tip::new()
                         .title(format!("{} · {range}", tl(&bucket.label)))
                         .text(tf(

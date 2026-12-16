@@ -302,7 +302,7 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 rect.y_range(),
             );
             ui.interact(column, ui.scope_id().with(("net_flow", i)), Sense::hover())
-                .tip(tf(
+                .tip_at_pointer(tf(
                     "{range} · {opened} opened, {merged} merged, {closed} closed",
                     &[
                         ("range", &period_range(period)),
