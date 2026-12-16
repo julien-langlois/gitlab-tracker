@@ -3232,3 +3232,27 @@ people	Away	不在
 	Mann-Whitney	Mann-Whitney
 	Below 0.05: the gap is unlikely to be chance.	低于 0.05：差距不太可能是偶然。
 	0.05 or more: the gap may be chance.	0.05 及以上：差距可能是偶然。
+	After the due date.	晚于截止日期。
+	Against the most loaded person. A review weighs more the longer it waits, an MR by its effort.	相对于负载最高的人。审阅等待越久权重越大，MR 按工作量计。
+	Ahead: today's figures	未来：今天的数字
+	Already on {to}	已在 {to} 上
+	Average of the weeks before	此前各周平均
+	Click to show them below	点击在下方显示
+	Daily average	日均
+	Done by its end	截至周末完成
+	Done that week	当周完成
+	Everything on {from} is on {to}.	{from} 上的一切都已在 {to} 上。
+	Left	剩余
+	Left to merge	待合并
+	Over 20% above the period median.	比该期间中位数高出 20% 以上。
+	On the day	当天
+	Pace lately	近期节奏
+	Period median	期间中位数
+	Projected	预计
+	Still to come	尚待到来
+	When it lands	何时完成
+	With this promotion	随本次推进
+	oldest {age}	最早 {age}
+	{share} of the period	占该期间 {share}
+@plural	{n} day early|{n} days early	提前 {n} 天
+@plural	{n} simulation|{n} simulations	{n} 次模拟

@@ -299,6 +299,13 @@ pub(super) fn people_table(
                 ui.painter()
                     .rect_filled(fill, CornerRadius::same(3), tone.fg);
             }
+            let cell = Rect::from_x_y_ranges(left..=left + c.load.1, rect.y_range());
+            ui.interact(
+                cell,
+                ui.scope_id().with(("load", &person.login)),
+                Sense::hover(),
+            )
+            .rich(load_tip(theme, person, now));
         }
         if super::super::widgets::double_clicked(ui, &response, ("team", &person.login)) {
             *opened = Some(person.login.clone());
@@ -310,6 +317,35 @@ pub(super) fn people_table(
 
 /// Pairs of (MR id, tag) painted in a cell, as many as fit, then "+n"; the MR
 /// whose id was clicked.
+/// What makes up someone's load: what waits on them, never how much they
+/// work.
+fn load_tip(theme: &Theme, person: &Person, now: DateTime<Utc>) -> Tip {
+    let tone = person.level.tone(theme);
+    let oldest = person
+        .reviews
+        .iter()
+        .filter_map(|r| r.waited(now))
+        .fold(None, |m: Option<f64>, d| Some(m.map_or(d, |m| m.max(d))));
+    let mut reviews = Stat::new(tl("Reviews waiting"), person.reviews.len().to_string());
+    if let Some(days) = oldest.filter(|_| !person.reviews.is_empty()) {
+        reviews = reviews.note(tf("oldest {age}", &[("age", &board::duration_text(days))]));
+    }
+    Tip::new()
+        .title(&person.name)
+        .chip(person.level.label(), tone)
+        .stat(reviews)
+        .stat(Stat::new(tl("Their open MRs"), person.mrs.len().to_string()))
+        .stat(Stat::new(tl("Threads to answer"), person.threads.to_string()))
+        .stat(
+            Stat::new(tl("Load"), board::percent(f64::from(person.load)))
+                .square(tone.fg)
+                .strong(),
+        )
+        .note(tl(
+            "Against the most loaded person. A review weighs more the longer it waits, an MR by its effort.",
+        ))
+}
+
 pub(super) fn pair_cell(
     ui: &mut Ui,
     theme: &Theme,

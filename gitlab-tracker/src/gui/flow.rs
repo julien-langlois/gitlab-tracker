@@ -6,7 +6,7 @@ use bevel_theme::{fonts, Theme};
 use chrono::{DateTime, Utc};
 use egui::{CornerRadius, RichText, Sense, Ui, Vec2};
 
-use super::tip::TipExt;
+use super::tip::{Tip, TipExt};
 use super::widgets::muted;
 use crate::app::App;
 use crate::i18n::{tf, tl, tn};
@@ -558,12 +558,29 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
             .trend_name(spoken);
     }
     let response = stat.show(ui);
-    if let Some((_, _, _, avg, _)) = moved {
-        response.tip(tf(
-            "against {avg} on average the weeks before",
-            &[("avg", &avg)],
-        ));
+    let mut tip = Tip::new()
+        .title(&t.name)
+        .subtitle(&caption)
+        .stat(crate::gui::tip::Stat::new(tl("This week"), &value).square(theme.palette.accent));
+    if let Some(avg) = average {
+        tip = tip.stat(
+            crate::gui::tip::Stat::new(tl("Average of the weeks before"), (t.format)(avg))
+                .dash(theme.palette.text_muted)
+                .note(tn(before.len() as u64, "{n} week", "{n} weeks")),
+        );
     }
+    if let Some((_, tone, diff, _, _)) = &moved {
+        let up = current.zip(average).is_some_and(|(now, avg)| now > avg);
+        tip = tip.stat(
+            crate::gui::tip::Stat::new(
+                tl("Difference"),
+                format!("{}{diff}", if up { "+" } else { "−" }),
+            )
+            .color(tone.fg)
+            .strong(),
+        );
+    }
+    response.rich(tip);
 }
 
 #[cfg(test)]

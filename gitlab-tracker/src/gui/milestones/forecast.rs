@@ -326,13 +326,7 @@ pub(super) fn forecast_section(
                         ui.scope_id().with(("forecast_week", w)),
                         Sense::hover(),
                     )
-                    .tip(tf(
-                        "{share} done by {date}",
-                        &[
-                            ("share", &board::percent(f64::from(share))),
-                            ("date", &crate::utils::day_text(today + Duration::days(end))),
-                        ],
-                    ));
+                    .rich(forecast_week_tip(theme, &days, w, today, m.due, color));
                     if w % (weeks / 4).max(1) == 0 {
                         board::paint_text(
                             ui,
@@ -371,6 +365,46 @@ pub(super) fn forecast_section(
             board::facts(ui, theme, &rows);
         },
     );
+}
+
+/// One coming week of the forecast: the share of the simulations done in it
+/// and by its end, and the due date when it falls in it.
+fn forecast_week_tip(
+    theme: &Theme,
+    days: &[i64],
+    w: usize,
+    today: NaiveDate,
+    due: Option<NaiveDate>,
+    color: Color32,
+) -> Tip {
+    let end = (w as i64 + 1) * 7;
+    let runs = days.len().max(1);
+    let by_end = days.iter().filter(|d| **d <= end).count();
+    let in_week = days.iter().filter(|d| **d > end - 7 && **d <= end).count();
+    let first = today + Duration::days(end - 6);
+    let last = today + Duration::days(end);
+    let share = |n: usize| board::percent(n as f64 / runs as f64);
+    let mut tip = Tip::new()
+        .title(tf("W{n}", &[("n", &(w + 1).to_string())]))
+        .subtitle(format!(
+            "{} – {}",
+            crate::utils::day_text(first),
+            crate::utils::day_text(last)
+        ))
+        .stat(
+            Stat::new(tl("Done that week"), share(in_week))
+                .square(color)
+                .note(tn(in_week as u64, "{n} simulation", "{n} simulations")),
+        )
+        .stat(Stat::new(tl("Done by its end"), share(by_end)).strong());
+    if let Some(due) = due.filter(|d| *d >= first && *d <= last) {
+        tip = tip.stat(
+            Stat::new(tl("Due date"), crate::utils::day_text(due)).dash(theme.tones.amber.fg),
+        );
+    } else if due.is_some_and(|d| d < first) {
+        tip = tip.note(tl("After the due date."));
+    }
+    tip
 }
 
 /// When the milestone can be promised: the forecast's 85 % date.

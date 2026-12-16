@@ -138,7 +138,8 @@ pub(super) fn burn_up(ui: &mut Ui, theme: &Theme, m: &Milestone, pace: &Pace, no
     let end = end.min(today + Duration::days(120));
     let span = (end - start).num_days().max(1) as f32;
     let total = m.items.len().max(1);
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 150.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 150.0), Sense::hover());
     let plot = Rect::from_min_max(
         rect.min + Vec2::new(26.0, 8.0),
         rect.max - Vec2::new(6.0, 18.0),
@@ -260,6 +261,39 @@ pub(super) fn burn_up(ui: &mut Ui, theme: &Theme, m: &Milestone, pace: &Pace, no
             50.0,
         );
     }
+    // The day under the pointer: a guide, its points, its figures.
+    if let Some(at) = response
+        .hover_pos()
+        .filter(|p| plot.x_range().contains(p.x))
+    {
+        let offset = ((at.x - plot.left()) / plot.width() * span).round() as i64;
+        let day = start + Duration::days(offset.clamp(0, span as i64));
+        let x = x_of(day);
+        ui.painter()
+            .hairline_v(x, plot.y_range(), theme.palette.text_muted);
+        let counts = |day: NaiveDate| {
+            let created = m
+                .items
+                .iter()
+                .filter(|i| i.created.is_none_or(|c| c.date_naive() <= day))
+                .count();
+            let delivered = m
+                .items
+                .iter()
+                .filter(|i| i.delivered.is_some_and(|d| d.date_naive() <= day))
+                .count();
+            (created, delivered)
+        };
+        let past = day <= today;
+        let (created, delivered) = counts(day.min(today));
+        if past {
+            for (n, color) in [(created, muted_line), (delivered, theme.tones.green.fg)] {
+                ui.painter()
+                    .circle_filled(egui::pos2(x, y_of(n as f32)), 3.5, color);
+            }
+        }
+        response.rich_at_pointer(burn_up_tip(theme, m, day, past, (created, delivered), eta));
+    }
     ui.add_space(6.0);
     board::legend(
         ui,
@@ -270,6 +304,55 @@ pub(super) fn burn_up(ui: &mut Ui, theme: &Theme, m: &Milestone, pace: &Pace, no
             (theme.tones.amber.fg, tl("Due date").to_string()),
         ],
     );
+}
+
+/// One day of the burn-up: its scope, what was delivered, what was left; a
+/// day ahead says where the projection and the due date stand instead.
+fn burn_up_tip(
+    theme: &Theme,
+    m: &Milestone,
+    day: NaiveDate,
+    past: bool,
+    (created, delivered): (usize, usize),
+    eta: Option<NaiveDate>,
+) -> Tip {
+    let muted_line = theme.palette.text_secondary;
+    let mut tip = Tip::new().title(crate::utils::day_text(day));
+    if !past {
+        tip = tip.subtitle(tl("Ahead: today's figures"));
+    }
+    tip = tip
+        .stat(Stat::new(tl("Scope"), created.to_string()).square(muted_line))
+        .stat(Stat::new(tl("Delivered"), delivered.to_string()).square(theme.tones.green.fg))
+        .stat(Stat::new(tl("Left"), created.saturating_sub(delivered).to_string()).strong());
+    if let Some(eta) = eta {
+        tip = tip.stat(
+            Stat::new(tl("Projected"), crate::utils::day_text(eta))
+                .dash(theme.tones.green.fg)
+                .note(tf("{share} sure", &[("share", "85%")])),
+        );
+    }
+    if let Some(due) = m.due {
+        tip = tip.stat(
+            Stat::new(tl("Due date"), crate::utils::day_text(due)).dash(theme.tones.amber.fg),
+        );
+        if let Some(eta) = eta {
+            let late = (eta - due).num_days();
+            let (text, color) = match late {
+                d if d > 0 => (
+                    tn(d as u64, "{n} day late", "{n} days late"),
+                    theme.tones.red.fg,
+                ),
+                0 => (tl("On the day").to_string(), theme.tones.green.fg),
+                d => (
+                    tn((-d) as u64, "{n} day early", "{n} days early"),
+                    theme.tones.green.fg,
+                ),
+            };
+            tip = tip.stat(Stat::new(tl("Gap"), text).color(color).strong());
+        }
+    }
+    tip
 }
 
 pub(in crate::gui) fn dashed(ui: &Ui, from: egui::Pos2, to: egui::Pos2, color: Color32) {

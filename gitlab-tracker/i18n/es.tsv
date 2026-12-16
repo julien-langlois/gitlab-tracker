@@ -3232,3 +3232,27 @@ people	Away	Ausentes
 	Mann-Whitney	Mann-Whitney
 	Below 0.05: the gap is unlikely to be chance.	Por debajo de 0,05: es poco probable que la diferencia sea azar.
 	0.05 or more: the gap may be chance.	0,05 o más: la diferencia puede ser azar.
+	After the due date.	Después de la fecha límite.
+	Against the most loaded person. A review weighs more the longer it waits, an MR by its effort.	Frente a la persona más cargada. Una revisión pesa más cuanto más espera, una MR según su esfuerzo.
+	Ahead: today's figures	Por delante: cifras de hoy
+	Already on {to}	Ya en {to}
+	Average of the weeks before	Media de las semanas anteriores
+	Click to show them below	Clic para mostrarlas abajo
+	Daily average	Media diaria
+	Done by its end	Terminado a su final
+	Done that week	Terminado esa semana
+	Everything on {from} is on {to}.	Todo lo que está en {from} está en {to}.
+	Left	Restante
+	Left to merge	Por fusionar
+	Over 20% above the period median.	Más de un 20 % por encima de la mediana del periodo.
+	On the day	El mismo día
+	Pace lately	Ritmo reciente
+	Period median	Mediana del periodo
+	Projected	Previsto
+	Still to come	Aún por llegar
+	When it lands	Cuándo llega
+	With this promotion	Con esta promoción
+	oldest {age}	la más antigua {age}
+	{share} of the period	{share} del periodo
+@plural	{n} day early|{n} days early	{n} día antes|{n} días antes
+@plural	{n} simulation|{n} simulations	{n} simulación|{n} simulaciones

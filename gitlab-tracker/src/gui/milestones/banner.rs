@@ -186,7 +186,8 @@ pub(super) fn projection_banner(
     } else {
         Rect::from_min_max(egui::pos2(row.left(), banner.bottom() + GAP), row.max)
     };
-    landing_tile(ui, theme, tile, eta, m.due);
+    let tip = eta.map(|eta| landing_tip(theme, &f, eta, m.due, left, pace));
+    landing_tile(ui, theme, tile, eta, m.due, tip);
 }
 
 /// What the absences and public holidays change to the forecast: the days off
@@ -225,6 +226,7 @@ pub(super) fn landing_tile(
     rect: Rect,
     eta: Option<NaiveDate>,
     due: Option<NaiveDate>,
+    tip: Option<Tip>,
 ) {
     let response = ui.interact(rect, ui.scope_id().with("landing_tile"), Sense::hover());
     let t = &theme.tones;
@@ -303,13 +305,56 @@ pub(super) fn landing_tile(
             theme.palette.text_secondary,
         );
     }
-    if let (Some(eta), Some(due)) = (eta, due) {
-        response.tip(tf(
-            "Due {due}, projected {eta}",
-            &[
-                ("due", &crate::utils::day_text(due)),
-                ("eta", &crate::utils::day_text(eta)),
-            ],
+    if let Some(tip) = tip {
+        response.rich(tip);
+    }
+}
+
+/// The landing in figures: the forecast's dates against the due date, the
+/// chance to make it, what is left and the pace it is drawn from.
+fn landing_tip(
+    theme: &Theme,
+    f: &Forecast,
+    eta: NaiveDate,
+    due: Option<NaiveDate>,
+    left: usize,
+    pace: f64,
+) -> Tip {
+    let sure = |share: &str| tf("{share} sure", &[("share", share)]);
+    let mut tip = Tip::new().title(tl("When it lands"));
+    if let Some(due) = due {
+        tip = tip.stat(
+            Stat::new(tl("Due date"), crate::utils::day_text(due)).dash(theme.tones.amber.fg),
+        );
+    }
+    if let Some(p50) = f.p50 {
+        tip = tip.stat(Stat::new(sure("50%"), crate::utils::day_text(p50)));
+    }
+    tip = tip.stat(Stat::new(sure("85%"), crate::utils::day_text(eta)).dash(theme.tones.green.fg));
+    if let Some(due) = due {
+        let late = (eta - due).num_days();
+        let (text, color) = match late {
+            d if d > 0 => (
+                tn(d as u64, "{n} day late", "{n} days late"),
+                theme.tones.red.fg,
+            ),
+            0 => (tl("On the day").to_string(), theme.tones.green.fg),
+            d => (
+                tn((-d) as u64, "{n} day early", "{n} days early"),
+                theme.tones.green.fg,
+            ),
+        };
+        tip = tip.stat(Stat::new(tl("Gap"), text).color(color).strong());
+    }
+    if let Some(chance) = f.chance {
+        tip = tip.stat(Stat::new(
+            tl("Chance by the due date"),
+            board::percent(chance),
         ));
     }
+    tip.stat(Stat::new(tl("Left to merge"), left.to_string()))
+        .stat(Stat::new(
+            tl("Pace lately"),
+            tf("{n} / week", &[("n", &format!("{pace:.1}"))]),
+        ))
 }

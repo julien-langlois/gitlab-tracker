@@ -716,6 +716,10 @@ impl Columns {
     const NOTE_GAP: f32 = 6.0;
     const SWATCH: f32 = 16.0;
 
+    /// After the notes: a note measured to the point is clipped by the
+    /// popup's edge.
+    const SLACK: f32 = 4.0;
+
     fn measure(ui: &Ui, theme: &Theme, rows: &[Stat]) -> Self {
         let width = |text: &str, font: FontId| {
             ui.fonts_mut(|f| {
@@ -746,7 +750,7 @@ impl Columns {
     }
 
     fn total(&self) -> f32 {
-        self.swatch + self.label + Self::GAP + self.value + self.note
+        self.swatch + self.label + Self::GAP + self.value + self.note + Self::SLACK
     }
 }
 
@@ -781,7 +785,7 @@ fn stats_ui(ui: &mut Ui, theme: &Theme, rows: &[Stat]) {
         .sum();
     let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), egui::Sense::hover());
     let painter = ui.painter();
-    let value_right = rect.right() - columns.note;
+    let value_right = rect.right() - columns.note - Columns::SLACK;
     let mut top = rect.top();
     for (i, row) in rows.iter().enumerate() {
         if ruled(i, row) {

@@ -142,5 +142,50 @@ fn row(ui: &mut Ui, theme: &Theme, week: &Week) {
     );
     let name = format!("{days}: {total}, {reasons}");
     response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, &name));
-    response.tip(format!("{total}\n{reasons}"));
+    response.rich(week_tip(theme, week, &days, tone));
+}
+
+/// A week's team, as the Stats capacity says it: who is there, the public
+/// holidays and who is away.
+fn week_tip(theme: &Theme, week: &Week, days: &str, tone: Color32) -> Tip {
+    let share = week.there as f64 / week.total.max(1) as f64;
+    let mut tip = Tip::new()
+        .title(days)
+        .bar([
+            (week.there as f64, tone),
+            ((week.total - week.there) as f64, theme.palette.border),
+        ])
+        .stat(
+            Stat::new(tl("Team there"), format!("{:.0}%", share * 100.0))
+                .square(tone)
+                .note(tf(
+                    "{there} of {total} person-days",
+                    &[
+                        ("there", &week.there.to_string()),
+                        ("total", &week.total.to_string()),
+                    ],
+                ))
+                .strong(),
+        );
+    if !week.holidays.is_empty() {
+        tip = tip.note(tl("Public holidays"));
+        for (holiday, people) in &week.holidays {
+            tip = tip.stat(
+                Stat::new(holiday, tn(*people as u64, "{n} person", "{n} people"))
+                    .dot(theme.tones.amber.fg),
+            );
+        }
+    }
+    if !week.away.is_empty() {
+        tip = tip.note(crate::i18n::tc("people", "Away"));
+        for (person, n) in &week.away {
+            tip = tip.stat(
+                Stat::new(person, tn(*n as u64, "{n} day", "{n} days")).dot(theme.tones.purple.fg),
+            );
+        }
+    }
+    if week.holidays.is_empty() && week.away.is_empty() {
+        tip = tip.note(tl("nobody known to be away"));
+    }
+    tip
 }

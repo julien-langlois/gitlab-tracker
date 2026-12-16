@@ -152,12 +152,22 @@ pub(super) fn budget_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                         egui::pos2(bar.left(), area.top()),
                         egui::pos2(bar.right(), area.bottom()),
                     );
+                    let average = b.runner_secs / n as f64;
                     ui.interact(hit, ui.scope_id().with(("budget_day", i)), Sense::hover())
-                        .tip(format!(
-                            "{} · {}",
-                            crate::utils::day_text(*day),
-                            hours_text(*secs)
-                        ));
+                        .rich(
+                            Tip::new()
+                                .title(crate::utils::day_text(*day))
+                                .stat(
+                                    Stat::new(tl("Runner time"), hours_text(*secs))
+                                        .square(theme.palette.accent)
+                                        .note(tf(
+                                            "{share} of the period",
+                                            &[("share", &board::percent(secs / b.runner_secs))],
+                                        ))
+                                        .strong(),
+                                )
+                                .stat(Stat::new(tl("Daily average"), hours_text(average))),
+                        );
                     let every = (b.by_day.len() / 6).max(1);
                     if i % every == 0 {
                         board::paint_text(

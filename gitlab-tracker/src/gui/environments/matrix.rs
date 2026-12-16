@@ -150,15 +150,15 @@ pub(super) fn matrix_card(
                             cell_w - 6.0,
                         );
                     }
-                    let hover = tf(
-                        "{n} on {from}, not on {to}",
-                        &[
-                            ("n", &list.len().to_string()),
-                            ("from", &from.name),
-                            ("to", &model.branches[j].name),
-                        ],
+                    let hover = gap_tip(
+                        theme,
+                        list,
+                        &from.name,
+                        &model.branches[j].name,
+                        tone.map(|t| t.fg),
+                        now,
                     );
-                    if response.tip(hover).clicked() {
+                    if response.rich(hover).clicked() {
                         *picked = Some((i, j));
                     }
                 }
@@ -182,4 +182,56 @@ pub(super) fn matrix_card(
             }
         },
     );
+}
+
+/// How many MRs the cell stands for, the oldest's age, then the first few by
+/// age.
+fn gap_tip(
+    theme: &Theme,
+    list: &[Waiting],
+    from: &str,
+    to: &str,
+    color: Option<Color32>,
+    now: DateTime<Utc>,
+) -> Tip {
+    const SHOWN: usize = 5;
+    let mut tip = Tip::new().title(format!("{from} → {to}"));
+    if list.is_empty() {
+        return tip.text(tf(
+            "Everything on {from} is on {to}.",
+            &[("from", from), ("to", to)],
+        ));
+    }
+    let color = color.unwrap_or(theme.palette.text);
+    tip = tip.stat(
+        Stat::new(
+            tf("On {from}, not on {to}", &[("from", from), ("to", to)]),
+            list.len().to_string(),
+        )
+        .color(color)
+        .strong(),
+    );
+    let mut sorted: Vec<&Waiting> = list.iter().collect();
+    sorted.sort_by_key(|w| w.2);
+    tip = tip.note(tl("Oldest first"));
+    for (id, title, since) in sorted.iter().take(SHOWN).map(|w| (&w.0, &w.1, w.2)) {
+        let title: String = if title.chars().count() > 34 {
+            format!("{}…", title.chars().take(33).collect::<String>())
+        } else {
+            title.clone()
+        };
+        let age = since.map_or_else(
+            || board::dash().to_string(),
+            |s| board::duration_text(board::days_between(s, now)),
+        );
+        tip = tip.stat(Stat::new(format!("!{id} {title}"), age).dot(color));
+    }
+    if list.len() > SHOWN {
+        tip = tip.note(tn(
+            (list.len() - SHOWN) as u64,
+            "and {n} more",
+            "and {n} more",
+        ));
+    }
+    tip.hint(tl("Click to show them below"))
 }

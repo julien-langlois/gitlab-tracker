@@ -12,7 +12,7 @@ use egui::{Align2, Color32, CornerRadius, FontId, Rect, RichText, Sense, Ui, Vec
 use super::board::{self, Figure, GAP};
 use super::rail_badges::{self, Badge};
 use super::shell::Sizes;
-use super::tip::{Tip, TipExt};
+use super::tip::{Stat, Tip, TipExt};
 use super::widgets::{avatar, button, muted, primary_button, semibold, split_person};
 use super::GuiApp;
 use crate::app::{App, Focus};

@@ -8,7 +8,7 @@
 use bevel_theme::{fonts, Theme};
 use egui::{Align, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
-use super::tip::{Tip, TipExt};
+use super::tip::{Stat, Tip, TipExt};
 use super::widgets::{button, mono, muted, page_title, semibold, split_person};
 use super::{tones, GuiApp};
 use crate::app::{App, Focus};

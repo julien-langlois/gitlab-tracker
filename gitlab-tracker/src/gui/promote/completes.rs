@@ -148,6 +148,7 @@ fn group_title(ui: &mut Ui, theme: &Theme, icon: Icon, text: &str, n: usize) {
 /// on `to`, green for those this promotion brings.
 fn milestone_row(ui: &mut Ui, theme: &Theme, step: &MilestoneStep, to: &str) {
     ui.add_space(4.0);
+    let top = ui.cursor().top();
     ui.horizontal(|ui| {
         ui.label(RichText::new(&step.name).size(theme.text_size - 0.5));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
@@ -177,15 +178,46 @@ fn milestone_row(ui: &mut Ui, theme: &Theme, step: &MilestoneStep, to: &str) {
             egui::Rect::from_min_size(rect.min, Vec2::new(width(step.before), rect.height()));
         painter.rect_filled(before, radius, theme.palette.text_muted);
     }
-    response.tip(tf(
-        "{before} already on {to}, {added} with this promotion, {left} still to come",
-        &[
-            ("before", &step.before.to_string()),
-            ("to", to),
-            ("added", &(step.after - step.before).to_string()),
-            ("left", &(step.all - step.after).to_string()),
-        ],
-    ));
+    // The whole row says it: the bar alone is a thin target.
+    let row = egui::Rect::from_min_max(egui::pos2(rect.left(), top), rect.max);
+    let _ = response;
+    let added = step.after - step.before;
+    let left = step.all - step.after;
+    ui.interact(
+        row,
+        ui.scope_id().with(("milestone_step", &step.name)),
+        Sense::hover(),
+    )
+    .rich(
+        Tip::new()
+            .title(&step.name)
+            .bar([
+                (step.before as f64, theme.palette.text_muted),
+                (added as f64, theme.tones.green.fg),
+                (left as f64, theme.palette.text_muted.gamma_multiply(0.4)),
+            ])
+            .stat(
+                Stat::new(
+                    tf("Already on {to}", &[("to", to)]),
+                    step.before.to_string(),
+                )
+                .square(theme.palette.text_muted),
+            )
+            .stat(
+                Stat::new(tl("With this promotion"), added.to_string())
+                    .square(theme.tones.green.fg)
+                    .strong(),
+            )
+            .stat(
+                Stat::new(tl("Still to come"), left.to_string())
+                    .square(theme.palette.text_muted.gamma_multiply(0.4)),
+            )
+            .note(tn(
+                step.all as u64,
+                "{n} MR in the milestone",
+                "{n} MRs in the milestone",
+            )),
+    );
     ui.add_space(6.0);
 }
 

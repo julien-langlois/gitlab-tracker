@@ -60,17 +60,49 @@ pub(super) fn durations_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                     );
                 }
             }
-            let tip = match value {
-                Some(v) => format!(
-                    "{} · {} · {}",
-                    day.format("%d/%m"),
-                    board::seconds_text(*v),
-                    tn(*count as u64, "{n} pipeline", "{n} pipelines")
-                ),
-                None => format!("{} · {}", day.format("%d/%m"), tl("no pipeline")),
+            let mut tip = Tip::new().title(crate::utils::day_text(*day));
+            tip = match value {
+                Some(v) => {
+                    let slow = *v > median * 1.2;
+                    let color = if slow {
+                        theme.tones.amber.fg
+                    } else {
+                        theme.palette.accent
+                    };
+                    tip = tip.stat(
+                        Stat::new(tl("Median duration"), board::seconds_text(*v))
+                            .square(color)
+                            .note(tn(*count as u64, "{n} pipeline", "{n} pipelines"))
+                            .strong(),
+                    );
+                    if median > 0.0 {
+                        tip = tip
+                            .stat(
+                                Stat::new(tl("Period median"), board::seconds_text(median))
+                                    .dash(theme.palette.text_muted),
+                            )
+                            .stat(
+                                Stat::new(
+                                    tl("Difference"),
+                                    format!("{:+.0}%", (*v / median - 1.0) * 100.0)
+                                        .replace('-', "−"),
+                                )
+                                .color(if slow {
+                                    color
+                                } else {
+                                    theme.palette.text
+                                }),
+                            );
+                    }
+                    if slow {
+                        tip = tip.note(tl("Over 20% above the period median."));
+                    }
+                    tip
+                }
+                None => tip.note(tl("no pipeline")),
             };
             ui.interact(column, ui.scope_id().with(("day", i)), Sense::hover())
-                .tip(tip);
+                .rich(tip);
         }
         if median > 0.0 {
             let y = rect.bottom() - rect.height() * (median / top) as f32;

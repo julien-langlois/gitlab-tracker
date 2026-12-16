@@ -13,7 +13,7 @@ use super::board::{self, Figure, GAP};
 use super::jump::{Entry, Jumps};
 use super::rail_badges::{self, Badge};
 use super::shell::Sizes;
-use super::tip::{Tip, TipExt};
+use super::tip::{Stat, Tip, TipExt};
 use super::widgets::{button, muted, primary_button};
 use super::GuiApp;
 use crate::app::{App, Focus};
