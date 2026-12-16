@@ -253,13 +253,8 @@ mod tests {
         assert_eq!(presence(None, true, t).2.fg, t.red.fg);
     }
 
-    /// bevel-theme 0.1's palette pairs below 4.5:1, to be fixed in bevel itself
-    /// (with text on the selection highlight: muted and accent, both themes).
-    /// The test fails once one is fixed, so the list only shrinks.
-    const KNOWN_IN_BEVEL: &[&str] = &["Dark text_muted on raised", "Light accent on chrome"];
-
     /// Every text color and tone the window draws reads at WCAG AA (4.5:1) on
-    /// every surface, in both themes, but for [`KNOWN_IN_BEVEL`].
+    /// every surface, in both themes.
     #[test]
     fn text_and_tones_read_at_aa_in_both_themes() {
         let mut failures = Vec::new();
@@ -300,15 +295,8 @@ mod tests {
             );
             let mut check = |what: String, fg: Color32, bg: Color32| {
                 let c = contrast(fg, bg);
-                let what = format!("{:?} {what}", theme.mode);
-                let known = KNOWN_IN_BEVEL.contains(&what.as_str());
-                if (c < AA) != known {
-                    let tag = if known {
-                        "fixed, drop from KNOWN_IN_BEVEL"
-                    } else {
-                        ""
-                    };
-                    failures.push(format!("{what}: {c:.2} {tag}"));
+                if c < AA {
+                    failures.push(format!("{:?} {what}: {c:.2}", theme.mode));
                 }
             };
             for (s, bg) in surfaces {
