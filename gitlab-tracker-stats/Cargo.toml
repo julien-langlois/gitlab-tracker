@@ -12,6 +12,9 @@ rust-version = "1.94"
 license.workspace = true
 repository.workspace = true
 
+[lints]
+workspace = true
+
 [dependencies]
 chrono = { workspace = true, features = ["serde"] }
 gitlab-tracker-core.workspace = true

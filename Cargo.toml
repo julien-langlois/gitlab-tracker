@@ -58,6 +58,11 @@ toml = { version = "0.8", features = ["parse"] }
 tracing = "0.1"
 zeroize = { version = "1", features = ["derive"] }
 
+[workspace.lints.rust]
+# `inventory::submit!` (0.3.25+) tests `target_os = "qnx"`, which only recent
+# compilers know; the test is expanded in our crates, so it is declared here.
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("qnx"))'] }
+
 [profile.release]
 opt-level = 3
 lto = true

@@ -43,6 +43,9 @@ gui = [
   "dep:spatie-holidays",
 ]
 
+[lints]
+workspace = true
+
 [dependencies]
 gitlab-tracker-core = { workspace = true, features = ["secrets", "pacing"] }
 gitlab-tracker-gitlab.workspace = true

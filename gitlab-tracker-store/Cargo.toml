@@ -17,6 +17,9 @@ categories = ["database", "development-tools"]
 # runtime per test) and `StateDb::events_of` is there.
 test-support = []
 
+[lints]
+workspace = true
+
 [dependencies]
 gitlab-tracker-core.workspace = true
 gitlab-tracker-gitlab.workspace = true

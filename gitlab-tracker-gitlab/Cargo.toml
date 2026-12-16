@@ -18,6 +18,9 @@ exclude = ["tests/"]
 # `TrackedMr::stats_snapshot`, the MR as the stats database records it.
 stats = ["dep:gitlab-tracker-stats"]
 
+[lints]
+workspace = true
+
 [dependencies]
 gitlab-tracker-core = { workspace = true, features = ["pacing"] }
 gitlab-tracker-stats = { workspace = true, optional = true }

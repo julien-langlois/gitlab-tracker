@@ -406,8 +406,8 @@ no token, but check it for project names you would rather not share.
 RUST_LOG=info gitlab-tracker gui
 
 # Terminal UI only, without the window's dependencies
-cargo install gitlab-tracker --no-default-features --features notifications
+cargo install --locked gitlab-tracker --no-default-features --features notifications
 
 # Terminal UI only, without desktop notifications either (headless / CI environments)
-cargo install gitlab-tracker --no-default-features
+cargo install --locked gitlab-tracker --no-default-features
 ```

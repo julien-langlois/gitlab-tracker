@@ -65,7 +65,7 @@ From the [Releases](https://github.com/julien-langlois/gitlab-tracker/releases) 
 Or build it (Rust **1.95+**):
 
 ```bash
-cargo install gitlab-tracker      # add --features stats,redmine as needed
+cargo install --locked gitlab-tracker   # add --features stats,redmine as needed
 
 gitlab-tracker --demo gui     # try it on demo data, no GitLab needed
 gitlab-tracker gui            # your projects
@@ -82,7 +82,7 @@ gitlab-tracker --demo             # demo data
 gitlab-tracker                    # prompts for the project and token on first launch
 ```
 
-A terminal-only build, without the window's dependencies: `cargo install gitlab-tracker --no-default-features --features notifications`. Keys and views: [docs/terminal.md](docs/terminal.md).
+A terminal-only build, without the window's dependencies: `cargo install --locked gitlab-tracker --no-default-features --features notifications`. Keys and views: [docs/terminal.md](docs/terminal.md).
 
 ### Linux prerequisites
 

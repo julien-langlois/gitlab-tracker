@@ -10,6 +10,9 @@ description = "Shared contracts and domain types for gitlab-tracker plugins"
 keywords = ["gitlab", "merge-request", "plugin", "contracts"]
 categories = ["development-tools"]
 
+[lints]
+workspace = true
+
 [dependencies]
 serde.workspace = true
 async-trait.workspace = true

@@ -67,11 +67,13 @@ The window is in the default build of the crate (feature `gui`). Building it nee
   on any desktop install.
 
 ```bash
-cargo install gitlab-tracker      # add --features stats,redmine as needed
+cargo install --locked gitlab-tracker   # add --features stats,redmine as needed
 
 gitlab-tracker gui            # the active project
 gitlab-tracker --demo gui     # demo data, read-only
 ```
+
+`--locked` builds with the dependency versions the release was tested with.
 
 On Linux the window draws its own title bar and buttons, laid out as the desktop
 sets them (`GITLAB_TRACKER_TITLEBAR=system` keeps the desktop's frame). The
