@@ -61,6 +61,7 @@ mod stacks;
 mod standup;
 #[cfg(feature = "stats")]
 mod stats;
+mod system_theme;
 mod table;
 mod team;
 mod themes;
@@ -183,6 +184,10 @@ struct GuiApp {
     theme: bevel_theme::Theme,
     /// Which theme `theme` is: what is saved, what the toggle switches from.
     theme_id: themes::ThemeId,
+    /// What the theme follows: one theme, or the desktop's appearance.
+    theme_choice: themes::ThemeChoice,
+    /// The desktop's appearance, for [`themes::ThemeChoice::System`].
+    system_appearance: system_theme::SystemAppearance,
     /// The demo project: events go through `demo::apply_demo_event`.
     demo: bool,
     /// The user's choice to show the side panels; `None` follows the window width.
@@ -424,6 +429,8 @@ impl GuiApp {
             frame,
             theme: themes::ThemeId::default().theme(),
             theme_id: themes::ThemeId::default(),
+            theme_choice: themes::ThemeChoice::default(),
+            system_appearance: system_theme::SystemAppearance::watch(&cc.egui_ctx),
             demo,
             show_views: None,
             show_inspector: None,
@@ -571,6 +578,7 @@ impl eframe::App for GuiApp {
         export::poll(self);
         // Keys move the selection and change the list: before the frame's snapshot.
         keys::handle(self, ui.ctx());
+        self.follow_system_appearance();
         // Development aid (debug builds): `GITLAB_TRACKER_GUI_KEYS=g` types these
         // shortcuts once the window is up, to check a view without clicking;
         // `GITLAB_TRACKER_GUI_PAGE=cockpit` opens that page, and
@@ -853,12 +861,13 @@ impl eframe::App for GuiApp {
                     None => self.settings_tab = tab,
                 }
             }
-            // `GITLAB_TRACKER_GUI_THEME=light` or a theme's key (`tracker-light`).
+            // `GITLAB_TRACKER_GUI_THEME=light`, a theme's key (`tracker-light`)
+            // or `system`.
             match std::env::var("GITLAB_TRACKER_GUI_THEME").as_deref() {
                 Ok("light") => self.set_theme(themes::ThemeId::for_mode(bevel_theme::Mode::Light)),
                 Ok(key) => {
-                    if let Some(id) = themes::ThemeId::from_key(key) {
-                        self.set_theme(id);
+                    if let Some(choice) = themes::ThemeChoice::from_key(key) {
+                        self.set_theme_choice(choice);
                     }
                 }
                 Err(_) => {}

@@ -3,10 +3,35 @@
 use super::*;
 
 impl GuiApp {
-    /// Makes `id` the window's theme, and its appearance that of the text the
-    /// terminal views produce. The pages' analyses are worked out again: some
-    /// carry their colors.
+    /// Makes `id` the window's theme, whatever the desktop's appearance.
     pub(super) fn set_theme(&mut self, id: super::themes::ThemeId) {
+        self.set_theme_choice(super::themes::ThemeChoice::Fixed(id));
+    }
+
+    /// Makes `choice` what the theme follows, and shows the theme it gives now.
+    pub(super) fn set_theme_choice(&mut self, choice: super::themes::ThemeChoice) {
+        self.theme_choice = choice;
+        let id = choice.resolve(self.system_appearance.mode(&self.ctx));
+        self.apply_theme(id);
+    }
+
+    /// Following the desktop: its theme once its appearance changed.
+    pub(super) fn follow_system_appearance(&mut self) {
+        if self.theme_choice != super::themes::ThemeChoice::System {
+            return;
+        }
+        let id = self
+            .theme_choice
+            .resolve(self.system_appearance.mode(&self.ctx));
+        if id != self.theme_id {
+            self.apply_theme(id);
+        }
+    }
+
+    /// Shows `id`, and gives its appearance to the text the terminal views
+    /// produce. The pages' analyses are worked out again: some carry their
+    /// colors.
+    pub(super) fn apply_theme(&mut self, id: super::themes::ThemeId) {
         self.theme_id = id;
         self.theme = id.theme();
         self.theme.apply(&self.ctx);

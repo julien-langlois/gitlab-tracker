@@ -2113,9 +2113,18 @@ rail	Releases	Releases
 	Merging by itself	Wird automatisch gemergt
 	merging by itself	wird automatisch gemergt
 	Theme	Design
-	Dark	Dunkel
-	Light	Hell
 	Applied at once, as with the title bar's button.	Sofort angewendet, wie mit der Schaltfläche in der Titelleiste.
+	GitLab Tracker Dark	GitLab Tracker dunkel
+	GitLab Tracker Light	GitLab Tracker hell
+	Same as the system	Wie das System
+	Default	Standard
+	Dark now	Gerade dunkel
+	Light now	Gerade hell
+	Not known here	Hier unbekannt
+	Your desktop doesn't say whether it is dark or light: the window stays dark.	Ihr Desktop gibt nicht an, ob er dunkel oder hell ist: Das Fenster bleibt dunkel.
+	Click to follow it once it says	Klicken, um ihm zu folgen, sobald er es angibt
+	Dark or light as the desktop is, and as it changes.	Dunkel oder hell wie der Desktop, auch wenn er wechselt.
+	Click to follow it	Klicken, um ihm zu folgen
 	What the merge request table shows	Was die Merge-Request-Tabelle zeigt
 	This window's look. Not part of the project's settings.	Das Aussehen dieses Fensters. Gehört nicht zu den Projekteinstellungen.
 	The project's name, merged MRs, activity and review reminders.	Name des Projekts, gemergte MRs, Aktivität und Review-Erinnerungen.

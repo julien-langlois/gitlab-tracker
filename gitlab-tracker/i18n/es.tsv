@@ -2113,9 +2113,18 @@ rail	Releases	Releases
 	Merging by itself	Fusión automática
 	merging by itself	fusión automática
 	Theme	Tema
-	Dark	Oscuro
-	Light	Claro
 	Applied at once, as with the title bar's button.	Se aplica al instante, como con el botón de la barra de título.
+	GitLab Tracker Dark	GitLab Tracker oscuro
+	GitLab Tracker Light	GitLab Tracker claro
+	Same as the system	Igual que el sistema
+	Default	Predeterminado
+	Dark now	Ahora oscuro
+	Light now	Ahora claro
+	Not known here	Desconocido aquí
+	Your desktop doesn't say whether it is dark or light: the window stays dark.	Su escritorio no indica si es oscuro o claro: la ventana sigue oscura.
+	Click to follow it once it says	Haga clic para seguirlo en cuanto lo indique
+	Dark or light as the desktop is, and as it changes.	Oscuro o claro como el escritorio, y según cambie.
+	Click to follow it	Haga clic para seguirlo
 	What the merge request table shows	Lo que muestra la tabla de merge requests
 	This window's look. Not part of the project's settings.	El aspecto de esta ventana. No forma parte de los ajustes del proyecto.
 	The project's name, merged MRs, activity and review reminders.	El nombre del proyecto, las MR fusionadas, la actividad y los recordatorios de revisión.

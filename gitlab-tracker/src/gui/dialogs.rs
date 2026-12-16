@@ -31,6 +31,7 @@ mod settings_availability;
 mod settings_holidays;
 mod settings_pages;
 mod settings_rows;
+mod settings_theme;
 
 use about::*;
 use bevel_widgets::kit::paint::Crisp as _;

@@ -2113,9 +2113,18 @@ rail	Releases	发布
 	Merging by itself	自动合并中
 	merging by itself	自动合并中
 	Theme	主题
-	Dark	深色
-	Light	浅色
 	Applied at once, as with the title bar's button.	立即生效，与标题栏按钮相同。
+	GitLab Tracker Dark	GitLab Tracker 深色
+	GitLab Tracker Light	GitLab Tracker 浅色
+	Same as the system	跟随系统
+	Default	默认
+	Dark now	当前为深色
+	Light now	当前为浅色
+	Not known here	此处未知
+	Your desktop doesn't say whether it is dark or light: the window stays dark.	您的桌面未说明是深色还是浅色：窗口保持深色。
+	Click to follow it once it says	点击以在其说明后跟随
+	Dark or light as the desktop is, and as it changes.	与桌面一致的深色或浅色，并随其变化。
+	Click to follow it	点击以跟随
 	What the merge request table shows	合并请求表格显示的内容
 	This window's look. Not part of the project's settings.	此窗口的外观，不属于项目设置。
 	The project's name, merged MRs, activity and review reminders.	项目名称、已合并的 MR、活动和评审提醒。

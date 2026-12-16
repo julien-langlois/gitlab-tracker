@@ -160,8 +160,11 @@ no state of its own beyond what the views need (page, panels, text being edited)
 * **Theme.** Colours come from `bevel-theme`; `gui/tones.rs` and `gui/colors.rs`
   map the app's states and the TUI palette onto it. `gui/themes.rs` lists the
   window's themes (`ThemeId`: an identity, saved by its key in the window's
-  preferences, and an appearance, dark or light); `GuiApp::set_theme` is the only
-  way to change it. Code reads the active `g.theme`, never `Theme::dark()` /
+  preferences, and an appearance, dark or light) and what the person picked
+  (`ThemeChoice`: a theme, or `System`, resolved each frame from
+  `gui/system_theme.rs`: egui's `system_theme()` on Windows and macOS, the XDG
+  desktop portal over D-Bus on a thread of its own on Linux).
+  `GuiApp::set_theme` / `set_theme_choice` are the only ways to change it. Code reads the active `g.theme`, never `Theme::dark()` /
   `Theme::light()` (tests aside), and asks `theme.mode` only for what depends on
   dark versus light, so a new theme needs no change outside `themes.rs`. Tests
   that cover every theme loop over `ThemeId::ALL`.

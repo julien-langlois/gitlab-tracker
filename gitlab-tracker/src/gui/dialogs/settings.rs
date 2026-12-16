@@ -379,7 +379,9 @@ pub(super) fn setting(g: &mut GuiApp, ui: &mut Ui, row: Row) {
     let modified = row_modified(g, row);
     let (enabled, nested) = row_state(g, row);
     // A text runs under its help, except the team's place: two lists beside it.
-    let stacked = matches!(row, Row::Item(i)
+    // The theme's cards too: the row's whole width.
+    let stacked = row == Row::Theme
+        || matches!(row, Row::Item(i)
         if g.app.settings_editor.items[i].def.kind == ProjectSettingKind::Text
             && g.app.settings_editor.items[i].def.id != crate::settings_core::PUBLIC_HOLIDAYS_SETTING);
     let indent: i8 = if nested { 20 } else { 0 };
@@ -470,7 +472,8 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
             }
             ProjectSettingKind::Text => CONTROL_WIDTH,
         },
-        Row::Language | Row::Theme => CONTROL_WIDTH,
+        Row::Language => CONTROL_WIDTH,
+        Row::Theme => 0.0,
         Row::UpdateCheck => 40.0,
         Row::OpenMrs => super::super::widgets::button_width_for(
             ui,
@@ -500,29 +503,7 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
         }
         Row::Language => language_control(ui, &mut g.language_draft),
         Row::Persona | Row::RailPages | Row::Start | Row::Absences => {}
-        Row::Theme => {
-            ui.allocate_ui_with_layout(
-                Vec2::new(CONTROL_WIDTH, 28.0),
-                Layout::left_to_right(Align::Center),
-                |ui| {
-                    let selected = usize::from(theme.mode == bevel_theme::Mode::Light);
-                    let labels = [tl("Dark"), tl("Light")];
-                    if let Some(i) = super::super::board::segmented(
-                        ui,
-                        &theme,
-                        "settings_theme",
-                        &labels,
-                        selected,
-                    ) {
-                        g.set_theme(crate::gui::themes::ThemeId::for_mode(if i == 1 {
-                            bevel_theme::Mode::Light
-                        } else {
-                            bevel_theme::Mode::Dark
-                        }));
-                    }
-                },
-            );
-        }
+        Row::Theme => super::settings_theme::cards(g, ui),
         Row::OpenMrs => open_mrs_control(g, ui),
         Row::Item(i) if g.app.settings_editor.items[i].def.id == DISCOVER_SETTING => {
             if let ProjectSettingValue::Bool(on) = &mut g.app.settings_editor.items[i].value {

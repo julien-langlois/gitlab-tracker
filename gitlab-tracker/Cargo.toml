@@ -41,6 +41,7 @@ gui = [
   "dep:bevel-window",
   "dep:rfd",
   "dep:spatie-holidays",
+  "dep:zbus",
 ]
 
 [lints]
@@ -133,6 +134,12 @@ bevel-window = { version = "0.1.6", optional = true, features = ["egui"] }
 # Releasing the console a Start-menu launch of the window opens (cli.rs).
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_System_Console"] }
+
+# The desktop's dark or light preference ("Same as the system"), read from the
+# XDG desktop portal over D-Bus: winit doesn't know it on Linux. Already in the
+# tree through AccessKit; local IPC, no network.
+[target.'cfg(target_os = "linux")'.dependencies]
+zbus = { version = "5", optional = true, default-features = false, features = ["async-io"] }
 
 [dev-dependencies]
 # Renders the window headless (no display, no GPU) in the GUI tests.

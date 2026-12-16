@@ -1035,6 +1035,17 @@ while it is off.
 
 ![Settings: a tab per section, the search, the signed commits' options](assets/desktop/settings.png)
 
+**Theme.** Settings › Interface shows a card per theme, each with a small
+window in its colours: *GitLab Tracker Dark* (the default), *GitLab Tracker
+Light*, and *Same as the system*, which follows the desktop's dark or light
+appearance, also when it changes. Windows and macOS tell the window; on Linux it
+asks the desktop portal (`org.freedesktop.appearance` over D-Bus, on your
+machine: nothing leaves it). A desktop that doesn't say keeps the window dark,
+and the card says *Not known here*. The sun/moon button in the title bar
+switches to the other theme, and stops following the system.
+
+![Settings › Interface: the theme cards, following the system](assets/desktop/settings-theme.png)
+
 **New versions.** Once a day at most, the window reads the latest release of
 gitlab-tracker on GitHub (`api.github.com`, without a token; with a linked
 [team calendar](#availability), the only call not made to your GitLab or your
