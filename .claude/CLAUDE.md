@@ -82,6 +82,17 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
 - **Tooltips** only through `gui/tip.rs` (`response.tip(..)`, `response.rich(Tip::new()..)`,
   `widgets::icon_button_tip`), never `on_hover_text`. On a `.truncate()` label with our
   tooltip, add `.show_tooltip_when_elided(false)`.
+- **Every tooltip looks finished**, readable at a glance; never a sentence of figures
+  glued with "·" or "\n". A plain `.tip(..)` is for an action, a shortcut or a cut
+  label only. Anything with figures is a `Tip` layout:
+  - `title` (what or when), then an optional `subtitle` (range, unit);
+  - one `.stat(Stat::new(label, value))` per figure, with a `.square`/`.dot`/`.dash`
+    swatch in the chart's own colour, a muted `.note(..)` (sample, "17 of 30"), and
+    `.strong()` + `.color(..)` on the total or verdict;
+  - `.bar(..)` for a split, `.chip(..)` for a state, `.note(..)` for a section
+    heading or a one-line reading, `.hint(..)` for what a click does.
+  - A chart highlights the hovered column/point and uses `rich_at_pointer`.
+  - Every chart, table row and figure gets one; check it in a screenshot.
 - **Form controls** from the bevel kit (`bevel_widgets::kit`): `Field`, `TextArea`,
   `Checkbox`, `Select`, `NumberField`, `Switch`, `Segmented`, and `FormField` around a labelled
   one (it names the control by its label). Never egui's `checkbox`, `ComboBox`, `DragValue`,
