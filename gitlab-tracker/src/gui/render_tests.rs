@@ -185,10 +185,27 @@ async fn every_stats_tab_draws_on_the_demo_report() {
                     gui.app.stats_view.tab = tab;
                     show(&mut harness, Page::Stats);
                     assert_eq!(harness.state().page(), Page::Stats);
+                    if dark && std::ptr::eq(report, &reports[0]) {
+                        sweep(&mut harness);
+                    }
                 }
             }
         }
     });
+}
+
+/// The pointer swept over the page, a frame at each stop: every chart's
+/// tooltip is laid out and drawn on the way.
+#[cfg(feature = "stats")]
+fn sweep(harness: &mut Harness<'_, GuiApp>) {
+    for y in (60..900).step_by(45) {
+        for x in (300..1440).step_by(80) {
+            harness.hover_at(egui::pos2(x as f32, y as f32));
+            harness.step();
+        }
+    }
+    harness.event(egui::Event::PointerGone);
+    harness.step();
 }
 
 #[tokio::test(flavor = "multi_thread")]

@@ -3202,3 +3202,11 @@ count	Opened	新建
 	Merged so far	截至此时已合并
 	Failure rate	失败率
 	Average size	平均大小
+	All merged that week	当周全部合并
+	All merged by its end	到周末全部合并
+	Dates in this week	本周内的日期
+	Usual week	通常的一周
+	Team there	在岗团队
+	Expected	预期
+people	Away	不在
+@plural	{n} future|{n} futures	{n} 个模拟未来

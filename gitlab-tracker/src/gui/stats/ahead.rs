@@ -126,15 +126,25 @@ fn completion(ui: &mut Ui, theme: &Theme, days: &[i64], left: usize, today: Naiv
             counts[w] += 1;
         }
     }
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 170.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 170.0), Sense::hover());
     let plot = Rect::from_min_max(
         pos2(rect.left(), rect.top() + 20.0),
         pos2(rect.right(), rect.bottom() - 30.0),
     );
     let slot = plot.width() / weeks as f32;
     let most = counts.iter().copied().max().unwrap_or(1).max(1) as f32;
+    let hovered = column(&response, plot, weeks);
     let painter = ui.painter();
     let small = FontId::proportional(theme.text_size - 2.0);
+    if let Some(w) = hovered {
+        let x = plot.left() + slot * w as f32;
+        painter.rect_filled(
+            Rect::from_min_max(pos2(x, plot.top()), pos2(x + slot, plot.bottom())),
+            CornerRadius::same(3),
+            theme.palette.raised,
+        );
+    }
     for (w, n) in counts.iter().enumerate() {
         let height = *n as f32 / most * plot.height();
         let x = plot.left() + slot * w as f32;
@@ -171,6 +181,42 @@ fn completion(ui: &mut Ui, theme: &Theme, days: &[i64], left: usize, today: Naiv
             small.clone(),
             color,
         );
+    }
+    if let Some(w) = hovered {
+        // The week's runs, the share done by its end, and the odds' dates in it.
+        let (first, last) = (7 * w as i64 + 1, 7 * w as i64 + 7);
+        let runs = days.len().max(1) as f64;
+        let share = |n: usize| format!("{:.0}%", n as f64 / runs * 100.0);
+        let done = days.iter().filter(|d| **d <= last).count();
+        let mut tip = Tip::new()
+            .title(format!(
+                "{} – {}",
+                day(today + Duration::days(first)),
+                day(today + Duration::days(last))
+            ))
+            .stat(
+                Stat::new(tl("All merged that week"), share(counts[w]))
+                    .square(theme.palette.accent)
+                    .note(tn(counts[w] as u64, "{n} future", "{n} futures")),
+            )
+            .stat(Stat::new(tl("All merged by its end"), share(done)).strong());
+        let inside: Vec<_> = marks
+            .iter()
+            .filter(|(d, _, _)| (first..=last).contains(d))
+            .collect();
+        if !inside.is_empty() {
+            tip = tip.note(tl("Dates in this week"));
+            for (d, name, color) in inside {
+                tip = tip.stat(
+                    Stat::new(
+                        tf("{share} sure", &[("share", name)]),
+                        day(today + Duration::days(*d)),
+                    )
+                    .dash(*color),
+                );
+            }
+        }
+        response.rich_at_pointer(tip);
     }
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
@@ -273,7 +319,7 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
         return;
     };
     // The next four calendar weeks, with what takes days out of each.
-    let weeks: Vec<(String, f64, String)> = match &ahead.pace.strength {
+    let weeks: Vec<(String, f64, String, Days)> = match &ahead.pace.strength {
         Some(strength) => strength
             .weeks
             .iter()
@@ -292,27 +338,53 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
                     why.push(tf("{n} away", &[("n", &w.away.len().to_string())]));
                 }
                 let name = tf("W{n}", &[("n", &w.first.iso_week().week().to_string())]);
-                (name, share, why.join(" · "))
+                let days = Days {
+                    first: w.first,
+                    last: w.last,
+                    team: Some((w.there, w.total)),
+                    holidays: w.holidays.clone(),
+                    away: w.away.clone(),
+                };
+                (name, share, why.join(" · "), days)
             })
             .collect(),
         None => (0..4)
             .map(|k| {
-                let monday = ahead.now.date_naive() + Duration::weeks(k);
-                let name = tf("W{n}", &[("n", &monday.iso_week().week().to_string())]);
-                (name, 1.0, String::new())
+                let today = ahead.now.date_naive();
+                let day = today + Duration::weeks(k);
+                let name = tf("W{n}", &[("n", &day.iso_week().week().to_string())]);
+                let monday = day - Duration::days(i64::from(day.weekday().num_days_from_monday()));
+                let days = Days {
+                    first: monday,
+                    last: monday + Duration::days(6),
+                    team: None,
+                    holidays: Vec::new(),
+                    away: Vec::new(),
+                };
+                (name, 1.0, String::new(), days)
             })
             .collect(),
     };
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 150.0), Sense::hover());
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 150.0), Sense::hover());
     let plot = Rect::from_min_max(
         pos2(rect.left(), rect.top() + 26.0),
         pos2(rect.right(), rect.bottom() - 34.0),
     );
     let slot = plot.width() / weeks.len().max(1) as f32;
     let width = (slot * 0.64).min(90.0);
+    let hovered = column(&response, plot, weeks.len());
     let painter = ui.painter();
     let usual_fill = theme.palette.text_muted.gamma_multiply(0.45);
-    for (k, (name, share, why)) in weeks.iter().enumerate() {
+    if let Some(k) = hovered {
+        let x = plot.left() + slot * k as f32;
+        painter.rect_filled(
+            Rect::from_min_max(pos2(x, rect.top()), pos2(x + slot, plot.bottom())),
+            CornerRadius::same(3),
+            theme.palette.raised,
+        );
+    }
+    for (k, (name, share, why, _)) in weeks.iter().enumerate() {
         let center = plot.left() + slot * (k as f32 + 0.5);
         let bar = |height: f32| {
             Rect::from_min_max(
@@ -358,6 +430,9 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
             );
         }
     }
+    if let Some((name, share, _, days)) = hovered.and_then(|k| weeks.get(k)) {
+        response.rich_at_pointer(capacity_tip(theme, usual, usual_fill, name, *share, days));
+    }
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         for (color, name) in [
@@ -382,6 +457,77 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
             tl("Absences are not counted: turn them on in Settings › Availability."),
         );
     }
+}
+
+/// A coming week's days, for its tooltip.
+struct Days {
+    first: NaiveDate,
+    last: NaiveDate,
+    /// The person-days there, and the team's.
+    team: Option<(usize, usize)>,
+    /// Each public holiday, and for how many people.
+    holidays: Vec<(String, usize)>,
+    /// Who is away, and how many of the week's days.
+    away: Vec<(String, usize)>,
+}
+
+/// The column of `plot` (`n` wide) under the pointer.
+fn column(response: &egui::Response, plot: Rect, n: usize) -> Option<usize> {
+    let pointer = response.hover_pos()?;
+    (n > 0 && plot.x_range().contains(pointer.x))
+        .then(|| (((pointer.x - plot.left()) / plot.width() * n as f32) as usize).min(n - 1))
+}
+
+/// A coming week's capacity: the usual week, the share of the team there,
+/// what is expected, then what takes days out of it.
+fn capacity_tip(
+    theme: &Theme,
+    usual: f64,
+    usual_fill: Color32,
+    name: &str,
+    share: f64,
+    days: &Days,
+) -> Tip {
+    let mut tip = Tip::new()
+        .title(name)
+        .subtitle(format!("{} – {}", day(days.first), day(days.last)))
+        .stat(Stat::new(tl("Usual week"), per_week(usual)).square(usual_fill));
+    if let Some((there, total)) = days.team {
+        tip = tip.stat(
+            Stat::new(tl("Team there"), format!("{:.0}%", share * 100.0)).note(tf(
+                "{there} of {total} person-days",
+                &[("there", &there.to_string()), ("total", &total.to_string())],
+            )),
+        );
+    }
+    tip = tip.stat(
+        Stat::new(tl("Expected"), per_week(usual * share))
+            .square(theme.palette.accent)
+            .strong(),
+    );
+    if !days.holidays.is_empty() {
+        tip = tip.note(tl("Public holidays"));
+        for (holiday, people) in &days.holidays {
+            tip = tip.stat(
+                Stat::new(holiday, tn(*people as u64, "{n} person", "{n} people"))
+                    .dot(theme.tones.amber.fg),
+            );
+        }
+    }
+    if !days.away.is_empty() {
+        tip = tip.note(tc("people", "Away"));
+        for (person, n) in &days.away {
+            tip = tip.stat(
+                Stat::new(person, tn(*n as u64, "{n} day", "{n} days")).dot(theme.tones.purple.fg),
+            );
+        }
+    }
+    if days.team.is_none() {
+        tip = tip.note(tl(
+            "Absences are not counted: turn them on in Settings › Availability.",
+        ));
+    }
+    tip
 }
 
 /// Little's law on the window: open MRs ÷ throughput against the time an MR
