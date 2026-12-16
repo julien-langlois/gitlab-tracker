@@ -343,8 +343,9 @@ fn scatter(ui: &mut Ui, theme: &Theme, c: &CorrelationResult) -> Option<String> 
         Some(p) => response.rich_at_pointer(
             Tip::new()
                 .mr(&p.mr_id, &p.title)
-                .fact(x_name, tick(x_unit, p.x, true))
-                .fact(y_name, tick(y_unit, p.y, true)),
+                .stat(Stat::new(x_name, tick(x_unit, p.x, true)))
+                .stat(Stat::new(y_name, tick(y_unit, p.y, true)))
+                .hint(tl("Open the MR")),
         ),
         None => response,
     };

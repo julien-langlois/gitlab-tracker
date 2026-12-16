@@ -329,7 +329,6 @@ clipboard	Copied	已复制
 	Not enough merged MRs to forecast.	已合并的 MR 不足，无法预测。
 	≥ {merges} in {weeks}	{weeks}内 ≥ {merges}
 	{n} pt	{n} 个百分点
-	Previous period: {value}	上一周期：{value}
 	Mean lines changed (added + removed) per MR.	每个 MR 平均改动行数（新增 + 删除）。
 	Mean number of comments per MR.	每个 MR 的平均评论数。
 	Comments per 100 changed lines: how much discussion each line draws.	每 100 行改动的评论数：每行代码引发的讨论量。
@@ -823,7 +822,6 @@ date	Merged	合并时间
 	Columns… (C)	列… (C)
 	{min}–{max} changed lines	{min}–{max} 行改动
 	{min}+ changed lines	{min}+ 行改动
-	Median time to merge: {time}	合并时间中位数：{time}
 	Click to list the tracked ones	点击列出已跟踪的
 	Size	规模
 	The tracked MRs open now, as on the cockpit	当前打开的已跟踪 MR，与驾驶舱一致
@@ -3040,7 +3038,6 @@ country	Wales	威尔士
 	Expand / collapse the rail	展开 / 收起侧栏
 rail	Shortcuts	快捷键
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} 个有流水线的 MR
-@plural	{n} MR merged so far|{n} MRs merged so far	截至此时已合并 {n} 个 MR
 	No MR merged or closed	没有已合并或已关闭的 MR
 	No arrival	没有到达
 	Median over the window	该时段的中位数
@@ -3051,7 +3048,6 @@ rail	Shortcuts	快捷键
 	Durations	时长
 	Weekends and public holidays (from Availability) are left out of every duration on every tab.	周末和公共假日（来自“可用性”）不计入所有标签页的任何时长。
 	durations in working days	时长按工作日计
-	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	中位数的 95% 置信区间（对样本自助抽样）：区间越宽，所依据的 MR 越少。
 	median	中位数
 	P90 (tail)	P90（长尾）
 	95% CI {low} – {high}	95% 置信区间 {low} – {high}
@@ -3062,8 +3058,6 @@ rail	Shortcuts	快捷键
 	In review (median)	评审中（中位数）
 	Opened ready	直接以就绪状态创建
 	Up for review → merge	待评审 → 合并
-	Draft {draft} · up for review → merge {review}	草稿 {draft} · 待评审 → 合并 {review}
-	{range} · review share {percent}	{range} · 评审占比 {percent}
 	steady	平稳
 	MRs wait longer once ready	MR 就绪后等待更久
 	MRs get through sooner once ready	MR 就绪后更快通过
@@ -3071,7 +3065,6 @@ rail	Shortcuts	快捷键
 	Net flow	净流量
 	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	每周新建的 MR 减去合并或关闭的 MR。线上方表示积压增长，线下方表示减少。
 	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	每月新建的 MR 减去合并或关闭的 MR。线上方表示积压增长，线下方表示减少。
-	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · 新建 {opened}，合并 {merged}，关闭 {closed}
 	Over the window	整个时间段
 	No change in the backlog	积压无变化
 @plural	+{n} MR in the backlog|+{n} MRs in the backlog	积压 +{n} 个 MR
@@ -3079,14 +3072,12 @@ rail	Shortcuts	快捷键
 	Aging of the open MRs	未合并 MR 的存续时长
 	Each dot is an open MR, by its stage and its age. The lines are how long the merged MRs of the window took: an MR above P85 is already slower than 85% of them. Click a dot to open the MR.	每个点是一个未合并的 MR，按阶段和存续时长排列。横线是该时间段内已合并 MR 的耗时：高于 P85 的 MR 已比其中 85% 更慢。点击一个点即可打开该 MR。
 	Up for review	待评审
-	!{id} · {title} · open for {age}	!{id} · {title} · 已开启 {age}
 	● {n} past P85	● {n} 个超过 P85
 	● {n} past P95	● {n} 个超过 P95
 	The oldest is still a draft.	最久的仍是草稿。
 	The oldest waits in review, not in draft.	最久的在等待评审，而不是草稿。
 	Cumulative flow	累积流
 	How many MRs sit in each stage, day by day. A band that widens is a stage that piles up; parallel bands are a steady flow. Rebuilt from the opened, ready and merged dates already recorded.	每天各阶段的 MR 数量。变宽的色带表示该阶段在积压；平行的色带表示流动平稳。根据已记录的创建、就绪和合并日期重建。
-	{date} · {draft} in draft, {review} up for review, {merged} merged	{date} · 草稿 {draft}，待评审 {review}，已合并 {merged}
 	· Up for review doubled since {date} ({from} → {to}).	· 待评审自 {date} 起翻倍（{from} → {to}）。
 	· Up for review halved since {date} ({from} → {to}).	· 待评审自 {date} 起减半（{from} → {to}）。
 	· Up for review: {from} on {date}, {to} now.	· 待评审：{date} 为 {from}，现在为 {to}。
@@ -3097,7 +3088,6 @@ rail	Shortcuts	快捷键
 	no type	无类型
 	too few · n {n}	太少 · n {n}
 	{median} · n {n}	{median} · n {n}
-	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · 中位数 {median} · P75 {p75} · {n} 个 MR
 	Merged without review	未经评审即合并
 	Reverted	已回滚
 	Diff size	差异大小
@@ -3192,3 +3182,23 @@ rail	Shortcuts	快捷键
 	Opened as a draft vs opened ready	以草稿打开 对比 直接就绪打开
 	2+ reviewers vs 1	2 名以上评审人 对比 1 名
 	review time {medians}	评审时长 {medians}
+	Open for	已开启
+	Past P85	超过 P85
+	Past P95	超过 P95
+	Still open	仍开启
+	Review share	评审占比
+	No MR merged	没有合并的 MR
+count	Opened	新建
+	More MRs came in than went out: the backlog grew.	进入的 MR 多于完成的：积压增加。
+	More MRs went out than came in: the backlog shrank.	完成的 MR 多于进入的：积压减少。
+	Too few MRs for a spread: the median alone.	MR 太少，无法给出分布：仅显示中位数。
+	Half of the MRs took between P25 and P75.	一半的 MR 耗时在 P25 与 P75 之间。
+	This period	本周期
+	Previous period	上一周期
+	Difference	差值
+	Too few MRs on one side to tell.	一侧的 MR 太少，无法判断。
+	95% confidence interval	95% 置信区间
+	Of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	中位数的区间（对样本自助抽样）：区间越宽，所依据的 MR 越少。
+	Merged so far	截至此时已合并
+	Failure rate	失败率
+	Average size	平均大小

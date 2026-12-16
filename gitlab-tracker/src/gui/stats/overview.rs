@@ -347,16 +347,19 @@ pub(super) fn size_chart(
                 .on_hover_cursor(egui::CursorIcon::PointingHand)
                 .rich_at_pointer(
                     Tip::new()
-                        .title(format!("{} · {range}", tl(&bucket.label)))
-                        .text(tf(
-                            "Median time to merge: {time}",
-                            &[("time", &hours(bucket.cycle_time_median_hours))],
-                        ))
-                        .text(tn(
-                            bucket.merged_mrs as u64,
-                            "{n} merged MR",
-                            "{n} merged MRs",
-                        ))
+                        .title(tl(&bucket.label))
+                        .subtitle(range)
+                        .stat(
+                            Stat::new(
+                                tl("Median time to merge"),
+                                hours(bucket.cycle_time_median_hours),
+                            )
+                            .square(theme.palette.accent),
+                        )
+                        .stat(
+                            Stat::new(tl("Merged MRs"), bucket.merged_mrs.to_string())
+                                .square(theme.tones.purple.fg),
+                        )
                         .hint(tl("Click to list the tracked ones")),
                 );
             if response.clicked() {

@@ -153,10 +153,12 @@ fn split_bar(ui: &mut Ui, theme: &Theme, review: f64) {
             }
         }
     }
-    response.tip(tf(
-        "Draft {draft} · up for review → merge {review}",
-        &[("draft", &draft_share), ("review", &review_share)],
-    ));
+    response.rich(
+        Tip::new()
+            .bar([(1.0 - review, draft_fill), (review, review_fill)])
+            .stat(Stat::new(tc("state", "Draft"), draft_share).square(draft_fill))
+            .stat(Stat::new(tl("Up for review → merge"), review_share).square(review_fill)),
+    );
 }
 
 /// The review's share of the life, period by period, and how it moved.
@@ -178,15 +180,15 @@ fn share_line(ui: &mut Ui, theme: &Theme, series: &StatSeries) {
         tips: series
             .periods
             .iter()
-            .map(|p| match p.review_share() {
-                Some(share) => tf(
-                    "{range} · review share {percent}",
-                    &[
-                        ("range", &period_range(p)),
-                        ("percent", &format!("{:.0}%", share * 100.0)),
-                    ],
-                ),
-                None => period_range(p),
+            .map(|p| {
+                let tip = Tip::new().title(period_range(p));
+                match p.review_share() {
+                    Some(share) => tip.stat(
+                        Stat::new(tl("Review share"), format!("{:.0}%", share * 100.0))
+                            .dot(theme.palette.accent),
+                    ),
+                    None => tip.note(tl("No MR merged")),
+                }
             })
             .collect(),
         points: points.iter().map(|p| p.map(|v| v * 100.0)).collect(),
@@ -302,15 +304,25 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 rect.y_range(),
             );
             ui.interact(column, ui.scope_id().with(("net_flow", i)), Sense::hover())
-                .tip_at_pointer(tf(
-                    "{range} · {opened} opened, {merged} merged, {closed} closed",
-                    &[
-                        ("range", &period_range(period)),
-                        ("opened", &period.opened.to_string()),
-                        ("merged", &period.merged.to_string()),
-                        ("closed", &period.closed.to_string()),
-                    ],
-                ));
+                .rich_at_pointer(
+                    Tip::new()
+                        .title(period_range(period))
+                        .stat(Stat::new(tc("count", "Opened"), period.opened.to_string()))
+                        .stat(Stat::new(tl("Merged"), period.merged.to_string()))
+                        .stat(Stat::new(tl("Closed"), period.closed.to_string()))
+                        .stat(
+                            Stat::new(tl("Net flow"), signed(*flow))
+                                .square(color)
+                                .strong(),
+                        )
+                        .note(if *flow > 0 {
+                            tl("More MRs came in than went out: the backlog grew.")
+                        } else if *flow < 0 {
+                            tl("More MRs went out than came in: the backlog shrank.")
+                        } else {
+                            ""
+                        }),
+                );
         }
         let total: i64 = flows.iter().sum();
         ui.horizontal(|ui| {

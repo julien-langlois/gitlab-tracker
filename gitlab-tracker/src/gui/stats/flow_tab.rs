@@ -110,16 +110,23 @@ fn spreads(ui: &mut Ui, theme: &Theme, about: &str, rows: &[Spread]) {
                     ],
                 )
             };
-            response.tip(tf(
-                "{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs",
-                &[
-                    ("name", name),
-                    ("p25", &hours(Some(s.p25))),
-                    ("median", &hours(Some(s.median))),
-                    ("p75", &hours(Some(s.p75))),
-                    ("n", &s.count.to_string()),
-                ],
+            let tip = Tip::new().title(name).subtitle(tn(
+                s.count as u64,
+                "{n} merged MR",
+                "{n} merged MRs",
             ));
+            let tip = if few {
+                tip.stat(
+                    Stat::new(tl("Median"), hours(Some(s.median))).dot(theme.palette.text_muted),
+                )
+                .note(tl("Too few MRs for a spread: the median alone."))
+            } else {
+                tip.stat(Stat::new("P25", hours(Some(s.p25))).square(theme.palette.accent))
+                    .stat(Stat::new(tl("Median"), hours(Some(s.median))).dot(theme.palette.text))
+                    .stat(Stat::new("P75", hours(Some(s.p75))).square(theme.palette.accent))
+                    .note(tl("Half of the MRs took between P25 and P75."))
+            };
+            response.rich_at_pointer(tip);
             ui.allocate_ui_with_layout(
                 Vec2::new(VALUE, 16.0),
                 Layout::right_to_left(Align::Center),

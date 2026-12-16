@@ -21,7 +21,7 @@ pub struct Spark {
     pub first: String,
     pub last: String,
     /// What each point says on hover.
-    pub tips: Vec<String>,
+    pub tips: Vec<Tip>,
     pub color: Color32,
     /// A second line on the same scale, dashed, in its colour: the P90 beside
     /// a median, say.
@@ -259,7 +259,7 @@ pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &s
             ui.painter()
                 .hairline_v(x(i), line.y_range(), theme.palette.border);
             if let Some(tip) = spark.tips.get(i) {
-                response.tip(tip);
+                response.rich(tip.clone());
             }
         }
     }

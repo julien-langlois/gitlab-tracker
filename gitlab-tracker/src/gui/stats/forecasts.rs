@@ -168,9 +168,17 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport, ahead: 
                     );
                 })
                 .response
-                .tip(tl(
-                    "How busy the review flow is: arrivals ÷ capacity. Above 100%, the backlog grows.",
-                ));
+                .rich(
+                    Tip::new()
+                        .stat(
+                            Stat::new(tl("Load"), format!("{:.0}%", load * 100.0))
+                                .square(color)
+                                .strong(),
+                        )
+                        .text(tl(
+                            "How busy the review flow is: arrivals ÷ capacity. Above 100%, the backlog grows.",
+                        )),
+                );
             }
             // Demand against capacity, on one scale: the gap is the slack.
             if let (Some(arrivals), Some(service)) =
@@ -208,7 +216,11 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport, ahead: 
                         );
                     })
                     .response
-                    .tip(hint);
+                    .rich(
+                        Tip::new()
+                            .stat(Stat::new(caption, per_week(rate)).square(color))
+                            .text(hint),
+                    );
                 }
                 ui.add_space(6.0);
             }

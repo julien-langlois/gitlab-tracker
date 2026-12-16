@@ -47,7 +47,7 @@ pub(super) fn open_mrs(
 }
 
 /// Where an open MR stands against the merged ones.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub(super) enum Past {
     /// Under P85.
     No,
@@ -203,14 +203,32 @@ pub(super) fn aging(
                 response.widget_info(|| {
                     egui::WidgetInfo::labeled(egui::Role::Button, true, format!("!{}", o.id))
                 });
-                let response = response.tip_at_pointer(tf(
-                    "!{id} · {title} · open for {age}",
-                    &[
-                        ("id", &o.id),
-                        ("title", &o.title),
-                        ("age", &hours(Some(o.age))),
-                    ],
-                ));
+                // Its stage and how late it is, then its age against the lines.
+                let tip = Tip::new().mr(&o.id, &o.title);
+                let tip = if draft {
+                    tip.chip(tc("state", "Draft"), theme.tones.purple)
+                } else {
+                    tip.chip(tl("Up for review"), theme.tones.blue)
+                };
+                let mut tip = match status {
+                    Past::No => tip,
+                    Past::P85 => tip.chip(tl("Past P85"), theme.tones.orange),
+                    Past::P95 => tip.chip(tl("Past P95"), theme.tones.red),
+                }
+                .stat(
+                    Stat::new(tl("Open for"), hours(Some(o.age)))
+                        .dot(color)
+                        .strong(),
+                );
+                for (line, value, name, tone) in [
+                    (Past::P85, p85, "P85", theme.tones.orange),
+                    (Past::P95, p95, "P95", theme.tones.red),
+                ] {
+                    if let Some(value) = value.filter(|_| status >= line) {
+                        tip = tip.stat(Stat::new(name, hours(Some(value))).dash(tone.fg));
+                    }
+                }
+                let response = response.rich_at_pointer(tip.hint(tl("Open the MR")));
                 if response.clicked() {
                     picked = Some(o.id.clone());
                 }
@@ -346,15 +364,19 @@ pub(super) fn cumulative_flow(ui: &mut Ui, theme: &Theme, points: &[FlowPoint]) 
             ui.painter()
                 .hairline_v(x, rect.y_range(), theme.palette.text_muted);
             let p = &points[k];
-            response.tip_at_pointer(tf(
-                "{date} · {draft} in draft, {review} up for review, {merged} merged",
-                &[
-                    ("date", &point_day(p)),
-                    ("draft", &p.draft.to_string()),
-                    ("review", &p.review.to_string()),
-                    ("merged", &p.merged.to_string()),
-                ],
-            ));
+            response.rich_at_pointer(
+                Tip::new()
+                    .title(point_day(p))
+                    .bar([
+                        (p.draft as f64, draft),
+                        (p.review as f64, review),
+                        (p.merged as f64, merged),
+                    ])
+                    .stat(Stat::new(tc("state", "Draft"), p.draft.to_string()).square(draft))
+                    .stat(Stat::new(tl("Up for review"), p.review.to_string()).square(review))
+                    .stat(Stat::new(tl("Merged"), p.merged.to_string()).square(merged))
+                    .stat(Stat::new(tl("Still open"), (p.draft + p.review).to_string()).strong()),
+            );
         }
         // Five dates under it.
         ui.horizontal(|ui| {

@@ -109,10 +109,13 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         return none();
     };
     let (first, last) = ends(series);
-    let merged = |p: &StatPeriod| tn(p.merged as u64, "{n} MR merged", "{n} MRs merged");
-    // One figure's line: its value each period and what each point says.
+    let accent = theme.palette.accent;
+    let p90_color = theme.tones.purple.fg;
+    let mrs = |n: usize| tn(n as u64, "{n} MR", "{n} MRs");
+    // One figure's line: its value each period and what each point says, under
+    // the period as the tooltip's title.
     let line = |value: &dyn Fn(&StatPeriod) -> Option<f64>,
-                tip: &dyn Fn(&StatPeriod) -> String|
+                tip: &dyn Fn(&StatPeriod, Tip) -> Tip|
      -> Option<Spark> {
         let points: Vec<Option<f64>> = series.periods.iter().map(value).collect();
         points.iter().any(Option::is_some).then(|| Spark {
@@ -122,9 +125,9 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
             tips: series
                 .periods
                 .iter()
-                .map(|p| format!("{} · {}", range(p), tip(p)))
+                .map(|p| tip(p, Tip::new().title(range(p))))
                 .collect(),
-            color: theme.palette.accent,
+            color: accent,
             tail: None,
         })
     };
@@ -134,18 +137,23 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
             let points: Vec<Option<f64>> = series.periods.iter().map(p90).collect();
             for (tip, value) in spark.tips.iter_mut().zip(&points) {
                 if let Some(h) = value {
-                    tip.push_str(&format!(" · P90 {}", hours(Some(*h))));
+                    *tip =
+                        std::mem::take(tip).stat(Stat::new("P90", hours(Some(*h))).dash(p90_color));
                 }
             }
-            spark.tail = Some((points, theme.tones.purple.fg));
+            spark.tail = Some((points, p90_color));
             spark
         })
     };
     // A median of a period's merges, or why there is none.
-    let median = |value: Option<f64>, n: usize, p: &StatPeriod| match value {
-        Some(h) => format!("{} ({})", hours(Some(h)), tn(n as u64, "{n} MR", "{n} MRs")),
-        None if p.merged == 0 => merged(p),
-        None => tl("not kept yet").to_string(),
+    let median = |value: Option<f64>, n: usize, p: &StatPeriod, tip: Tip| match value {
+        Some(h) => tip.stat(
+            Stat::new(tl("Median"), hours(Some(h)))
+                .dot(accent)
+                .note(mrs(n)),
+        ),
+        None if p.merged == 0 => tip.note(tn(p.merged as u64, "{n} MR merged", "{n} MRs merged")),
+        None => tip.note(tl("not kept yet")),
     };
     // The merges so far at each period's end.
     let totals: Vec<usize> = series
@@ -164,76 +172,74 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
             .unwrap_or(0);
         totals.get(i).copied().unwrap_or(0)
     };
+    let closed_merged = |p: &StatPeriod, tip: Tip| {
+        tip.stat(Stat::new(tl("Merged"), p.merged.to_string()))
+            .stat(Stat::new(tl("Closed"), p.closed.to_string()))
+    };
     Sparks {
-        merged: line(&|p| Some(total_at(p) as f64), &|p| {
-            format!(
-                "{} (+{})",
-                tn(
-                    total_at(p) as u64,
-                    "{n} MR merged so far",
-                    "{n} MRs merged so far"
-                ),
-                p.merged
+        merged: line(&|p| Some(total_at(p) as f64), &|p, tip| {
+            tip.stat(Stat::new(tl("Merged so far"), total_at(p).to_string()).dot(accent))
+                .stat(Stat::new(tl("This period"), format!("+{}", p.merged)))
+        }),
+        throughput: line(&|p| Some(p.throughput_per_week), &|p, tip| {
+            tip.stat(
+                Stat::new(tl("Throughput"), per_week(p.throughput_per_week))
+                    .dot(accent)
+                    .note(mrs(p.merged)),
             )
         }),
-        throughput: line(&|p| Some(p.throughput_per_week), &|p| {
-            format!("{} ({})", per_week(p.throughput_per_week), merged(p))
-        }),
         cycle: with_tail(
-            line(&|p| p.cycle_time_median_hours, &|p| {
-                median(p.cycle_time_median_hours, p.cycle_time_sample_size, p)
+            line(&|p| p.cycle_time_median_hours, &|p, tip| {
+                median(p.cycle_time_median_hours, p.cycle_time_sample_size, p, tip)
             }),
             &|p| p.cycle_time_p90_hours,
         ),
         ready: with_tail(
-            line(&|p| p.ready_to_merge_median_hours, &|p| {
+            line(&|p| p.ready_to_merge_median_hours, &|p, tip| {
                 median(
                     p.ready_to_merge_median_hours,
                     p.ready_to_merge_sample_size,
                     p,
+                    tip,
                 )
             }),
             &|p| p.ready_to_merge_p90_hours,
         ),
         failures: line(
             &|p| p.pipeline_failure_rate,
-            &|p| match p.pipeline_failure_rate {
-                Some(rate) => format!(
-                    "{} ({})",
-                    percent(Some(rate)),
-                    tn(
-                        p.pipeline_sample_size as u64,
-                        "{n} MR with pipelines",
-                        "{n} MRs with pipelines"
-                    )
+            &|p, tip| match p.pipeline_failure_rate {
+                Some(rate) => tip.stat(
+                    Stat::new(tl("Failure rate"), percent(Some(rate)))
+                        .dot(accent)
+                        .note(tn(
+                            p.pipeline_sample_size as u64,
+                            "{n} MR with pipelines",
+                            "{n} MRs with pipelines",
+                        )),
                 ),
-                None => merged(p),
+                None => tip.note(tn(p.merged as u64, "{n} MR merged", "{n} MRs merged")),
             },
         ),
-        open: line(&|p| Some(p.open_at_end as f64), &|p| {
-            tn(p.open_at_end as u64, "{n} open MR", "{n} open MRs")
+        open: line(&|p| Some(p.open_at_end as f64), &|p, tip| {
+            tip.stat(Stat::new(tl("Open MRs"), p.open_at_end.to_string()).dot(accent))
         }),
-        diff: line(&|p| p.avg_diff_size, &|p| match p.avg_diff_size {
-            Some(size) => format!(
-                "{} ({})",
-                tf("{n} lines", &[("n", &format!("{size:.0}"))]),
-                tn((p.merged + p.closed) as u64, "{n} MR", "{n} MRs")
+        diff: line(&|p| p.avg_diff_size, &|p, tip| match p.avg_diff_size {
+            Some(size) => tip.stat(
+                Stat::new(
+                    tl("Average size"),
+                    tf("{n} lines", &[("n", &format!("{size:.0}"))]),
+                )
+                .dot(accent)
+                .note(mrs(p.merged + p.closed)),
             ),
-            None => tl("No MR merged or closed").to_string(),
+            None => tip.note(tl("No MR merged or closed")),
         }),
-        abandoned: line(&|p| p.abandon_rate(), &|p| match p.abandon_rate() {
-            Some(rate) => format!(
-                "{} · {}",
-                tf(
-                    "{percent} ({n} closed)",
-                    &[
-                        ("percent", &percent(Some(rate))),
-                        ("n", &p.closed.to_string())
-                    ]
-                ),
-                merged(p)
+        abandoned: line(&|p| p.abandon_rate(), &|p, tip| match p.abandon_rate() {
+            Some(rate) => closed_merged(
+                p,
+                tip.stat(Stat::new(tl("Abandon rate"), percent(Some(rate))).dot(accent)),
             ),
-            None => tl("No MR merged or closed").to_string(),
+            None => tip.note(tl("No MR merged or closed")),
         }),
     }
 }
@@ -255,15 +261,15 @@ pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Ve
                 .iter()
                 .zip(b.median_hours.iter().zip(&b.arrivals))
                 .map(|(p, (median, n))| {
-                    let what = match median {
-                        Some(h) => format!(
-                            "{} ({})",
-                            hours(Some(*h)),
-                            tn(*n as u64, "{n} MR", "{n} MRs")
+                    let tip = Tip::new().title(range(p));
+                    match median {
+                        Some(h) => tip.stat(
+                            Stat::new(tl("Median"), hours(Some(*h)))
+                                .dot(theme.palette.accent)
+                                .note(tn(*n as u64, "{n} MR", "{n} MRs")),
                         ),
-                        None => tl("No arrival").to_string(),
-                    };
-                    format!("{} · {what}", range(p))
+                        None => tip.note(tl("No arrival")),
+                    }
                 })
                 .collect();
             let spark = Spark {
@@ -337,19 +343,17 @@ mod tests {
         // Merged adds up: 2, then still 2.
         let merged = s.merged.expect("a merged line");
         assert_eq!(merged.points, vec![Some(2.0), Some(2.0)]);
-        assert!(merged.tips[1].ends_with("(+0)"), "{}", merged.tips[1]);
+        let tip = merged.tips[1].plain_text();
+        assert!(tip.ends_with("+0"), "{tip}");
         let throughput = s.throughput.expect("a throughput line");
         assert_eq!(throughput.points, vec![Some(2.0), Some(0.0)]);
         // Per week, as its card, even at zero.
-        assert!(
-            throughput.tips[1].contains(&per_week(0.0)),
-            "{}",
-            throughput.tips[1]
-        );
+        let tip = throughput.tips[1].plain_text();
+        assert!(tip.contains(&per_week(0.0)), "{tip}");
         // A week without a merge has no median: a gap, said in its tip.
         let cycle = s.cycle.expect("a cycle line");
         assert_eq!(cycle.points, vec![Some(30.0), None]);
-        assert!(cycle.tips[0].contains(&hours(Some(30.0))));
+        assert!(cycle.tips[0].plain_text().contains(&hours(Some(30.0))));
         // Abandoned in shares: 1 closed of 3 finished, then 1 of 1.
         let abandoned = s.abandoned.expect("an abandoned line");
         assert_eq!(abandoned.points[1], Some(1.0));
@@ -379,6 +383,8 @@ mod tests {
         let branches = promotion_sparks(&theme, Some(&with));
         assert_eq!(branches.len(), 1);
         assert_eq!(branches[0].1.points, vec![Some(5.0), None]);
-        assert!(branches[0].1.tips[1].ends_with(tl("No arrival")));
+        assert!(branches[0].1.tips[1]
+            .plain_text()
+            .ends_with(tl("No arrival")));
     }
 }

@@ -258,7 +258,8 @@ pub(super) enum Change {
 pub(super) struct Trend {
     pub(super) text: String,
     pub(super) color: Color32,
-    pub(super) previous: String,
+    /// Now, before and the move, on hover.
+    pub(super) tip: Tip,
 }
 
 /// The MRs that had pipeline data, of `s`'s.
@@ -304,19 +305,20 @@ pub(super) fn trend(
     } else {
         format!("{} {amount}", if up { "▲" } else { "▼" })
     };
-    Some(Trend {
-        text,
-        color,
-        previous: if few && !steady {
-            format!(
-                "{} · {}",
-                tf("Previous period: {value}", &[("value", &format(previous))]),
-                tl("too few to tell")
-            )
+    let tip = Tip::new()
+        .stat(Stat::new(tl("This period"), format(current)))
+        .stat(Stat::new(tl("Previous period"), format(previous)))
+        .stat(
+            Stat::new(tl("Difference"), text.clone())
+                .color(color)
+                .strong(),
+        )
+        .note(if few && !steady {
+            tl("Too few MRs on one side to tell.")
         } else {
-            tf("Previous period: {value}", &[("value", &format(previous))])
-        },
-    })
+            ""
+        });
+    Some(Trend { text, color, tip })
 }
 
 /// How much a severity weighs, to keep the worst of several signals.
@@ -401,7 +403,7 @@ pub(super) fn figures(ui: &mut Ui, theme: &Theme, rows: Vec<Figure<'_>>) {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 ui.label(RichText::new(row.caption).color(theme.palette.text_secondary))
                     .on_hover_cursor(egui::CursorIcon::Help)
-                    .tip(row.hint);
+                    .rich(Tip::new().title(row.caption).text(row.hint));
                 if let Some((label, tone)) = flag {
                     badge(ui, theme, label, tone);
                 }
@@ -415,7 +417,7 @@ pub(super) fn figures(ui: &mut Ui, theme: &Theme, rows: Vec<Figure<'_>>) {
                                 .size(theme.text_size - 1.5)
                                 .color(trend.color),
                         )
-                        .tip(trend.previous);
+                        .rich(trend.tip);
                     }
                 });
             });
@@ -562,7 +564,7 @@ pub(super) fn kpi(
                                 .size(theme.text_size - 1.5)
                                 .color(trend.color),
                         )
-                        .tip(&trend.previous);
+                        .rich(trend.tip.clone());
                     }
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         ui.add(
@@ -583,9 +585,9 @@ pub(super) fn kpi(
             if let Some(interval) = interval {
                 // One line whether or not there is one: the row keeps its height.
                 ui.add(small(interval.unwrap_or(" "), theme.palette.text_secondary))
-                    .tip(tl(
-                        "95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.",
-                    ));
+                    .rich(Tip::new().title(tl("95% confidence interval")).text(tl(
+                        "Of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.",
+                    )));
             }
             // One line, so the tiles of a row keep the same height.
             ui.add(small(caption, caption_color)).tip(caption);

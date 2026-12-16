@@ -7,14 +7,14 @@ use gitlab_tracker_stats::poisson::{AnomalySeverity, QueueStatus};
 use gitlab_tracker_stats::{CorrelationStrength, MetricPair, StatReport};
 
 use super::shell::Sizes;
-use super::tip::{Tip, TipExt};
+use super::tip::{Stat, Tip, TipExt};
 use super::widgets::{
     badge, card, dot, mono, muted, page_title, rule, section_title, semibold, spinner,
 };
 use super::GuiApp;
 use crate::actions::Action;
 use crate::app::{StatsTab, StatsWindow};
-use crate::i18n::{tf, tl, tn};
+use crate::i18n::{tc, tf, tl, tn};
 
 mod aging;
 mod ahead;
@@ -224,9 +224,18 @@ fn durations_selector(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     let labels = [tl("Calendar"), tl("Working days")];
     let tips = [
-        tl("Every day counts, weekends included"),
-        tl("Weekends and public holidays left out"),
+        format!(
+            "{}\n{}",
+            labels[0],
+            tl("Every day counts, weekends included")
+        ),
+        format!(
+            "{}\n{}",
+            labels[1],
+            tl("Weekends and public holidays left out")
+        ),
     ];
+    let tips = tips.each_ref().map(String::as_str);
     let selected = usize::from(g.app.stats_view.working_days);
     if let Some(i) = segments(ui, &theme, "durations", &labels, &tips, selected) {
         g.app.stats_view.working_days = i == 1;
@@ -276,7 +285,11 @@ fn segments(
         );
         response
             .widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, *label));
-        if response.tip(tips.get(i).copied().unwrap_or("")).clicked() && !on {
+        if response
+            .tip_lines(tips.get(i).copied().unwrap_or(""))
+            .clicked()
+            && !on
+        {
             picked = Some(i);
         }
     }

@@ -329,7 +329,6 @@ clipboard	Copied	Kopiert
 	Not enough merged MRs to forecast.	Nicht genug gemergte MRs für eine Prognose.
 	≥ {merges} in {weeks}	≥ {merges} in {weeks}
 	{n} pt	{n} Pkt.
-	Previous period: {value}	Vorheriger Zeitraum: {value}
 	Mean lines changed (added + removed) per MR.	Durchschnittlich geänderte Zeilen (hinzugefügt + entfernt) pro MR.
 	Mean number of comments per MR.	Durchschnittliche Anzahl Kommentare pro MR.
 	Comments per 100 changed lines: how much discussion each line draws.	Kommentare pro 100 geänderte Zeilen: wie viel Diskussion jede Zeile auslöst.
@@ -823,7 +822,6 @@ date	Merged	Gemergt
 	Columns… (C)	Spalten… (C)
 	{min}–{max} changed lines	{min}–{max} geänderte Zeilen
 	{min}+ changed lines	{min}+ geänderte Zeilen
-	Median time to merge: {time}	Mediane Zeit bis zum Merge: {time}
 	Click to list the tracked ones	Klicken, um die verfolgten aufzulisten
 	Size	Größe
 	The tracked MRs open now, as on the cockpit	Die jetzt offenen verfolgten MRs, wie im Cockpit
@@ -3040,7 +3038,6 @@ country	Wales	Wales
 	Expand / collapse the rail	Leiste aus- / einklappen
 rail	Shortcuts	Tastenkürzel
 @plural	{n} MR with pipelines|{n} MRs with pipelines	{n} MR mit Pipelines|{n} MRs mit Pipelines
-@plural	{n} MR merged so far|{n} MRs merged so far	{n} MR bisher gemergt|{n} MRs bisher gemergt
 	No MR merged or closed	Kein MR gemergt oder geschlossen
 	No arrival	Keine Ankunft
 	Median over the window	Median über den Zeitraum
@@ -3051,7 +3048,6 @@ rail	Shortcuts	Tastenkürzel
 	Durations	Dauern
 	Weekends and public holidays (from Availability) are left out of every duration on every tab.	Wochenenden und Feiertage (aus Verfügbarkeit) zählen in keiner Dauer auf keinem Tab.
 	durations in working days	Dauern in Arbeitstagen
-	95% confidence interval of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	95-%-Konfidenzintervall des Medians, per Bootstrap auf der Stichprobe: je breiter, desto weniger MRs stützen ihn.
 	median	Median
 	P90 (tail)	P90 (Ausläufer)
 	95% CI {low} – {high}	95-%-KI {low} – {high}
@@ -3062,8 +3058,6 @@ rail	Shortcuts	Tastenkürzel
 	In review (median)	In Prüfung (Median)
 	Opened ready	Bereit eröffnet
 	Up for review → merge	Zur Prüfung bereit → Merge
-	Draft {draft} · up for review → merge {review}	Entwurf {draft} · zur Prüfung bereit → Merge {review}
-	{range} · review share {percent}	{range} · Anteil Prüfung {percent}
 	steady	stabil
 	MRs wait longer once ready	MRs warten länger, sobald sie bereit sind
 	MRs get through sooner once ready	MRs kommen schneller durch, sobald sie bereit sind
@@ -3071,7 +3065,6 @@ rail	Shortcuts	Tastenkürzel
 	Net flow	Nettofluss
 	MRs opened minus MRs merged or closed, each week. Above the line the backlog grows, below it shrinks.	Eröffnete MRs minus gemergte oder geschlossene, Woche für Woche. Über der Linie wächst der Rückstand, darunter schrumpft er.
 	MRs opened minus MRs merged or closed, each month. Above the line the backlog grows, below it shrinks.	Eröffnete MRs minus gemergte oder geschlossene, Monat für Monat. Über der Linie wächst der Rückstand, darunter schrumpft er.
-	{range} · {opened} opened, {merged} merged, {closed} closed	{range} · {opened} eröffnet, {merged} gemergt, {closed} geschlossen
 	Over the window	Über den Zeitraum
 	No change in the backlog	Rückstand unverändert
 @plural	+{n} MR in the backlog|+{n} MRs in the backlog	+{n} MR im Rückstand|+{n} MRs im Rückstand
@@ -3079,14 +3072,12 @@ rail	Shortcuts	Tastenkürzel
 	Aging of the open MRs	Alter der offenen MRs
 	Each dot is an open MR, by its stage and its age. The lines are how long the merged MRs of the window took: an MR above P85 is already slower than 85% of them. Click a dot to open the MR.	Jeder Punkt ist ein offener MR, nach Phase und Alter. Die Linien zeigen, wie lange die gemergten MRs des Zeitraums brauchten: Ein MR über P85 ist schon langsamer als 85 % von ihnen. Klick auf einen Punkt öffnet den MR.
 	Up for review	Zur Prüfung bereit
-	!{id} · {title} · open for {age}	!{id} · {title} · offen seit {age}
 	● {n} past P85	● {n} über P85
 	● {n} past P95	● {n} über P95
 	The oldest is still a draft.	Der älteste ist noch ein Entwurf.
 	The oldest waits in review, not in draft.	Der älteste wartet in der Prüfung, nicht als Entwurf.
 	Cumulative flow	Kumulativer Fluss
 	How many MRs sit in each stage, day by day. A band that widens is a stage that piles up; parallel bands are a steady flow. Rebuilt from the opened, ready and merged dates already recorded.	Wie viele MRs in jeder Phase stehen, Tag für Tag. Ein Band, das breiter wird, ist eine Phase, die sich staut; parallele Bänder sind ein gleichmäßiger Fluss. Aus den bereits erfassten Daten (eröffnet, bereit, gemergt) rekonstruiert.
-	{date} · {draft} in draft, {review} up for review, {merged} merged	{date} · {draft} als Entwurf, {review} zur Prüfung bereit, {merged} gemergt
 	· Up for review doubled since {date} ({from} → {to}).	· Zur Prüfung bereit hat sich seit {date} verdoppelt ({from} → {to}).
 	· Up for review halved since {date} ({from} → {to}).	· Zur Prüfung bereit hat sich seit {date} halbiert ({from} → {to}).
 	· Up for review: {from} on {date}, {to} now.	· Zur Prüfung bereit: {from} am {date}, jetzt {to}.
@@ -3097,7 +3088,6 @@ rail	Shortcuts	Tastenkürzel
 	no type	ohne Typ
 	too few · n {n}	zu wenige · n {n}
 	{median} · n {n}	{median} · n {n}
-	{name} · P25 {p25} · median {median} · P75 {p75} · {n} MRs	{name} · P25 {p25} · Median {median} · P75 {p75} · {n} MRs
 	Merged without review	Ohne Prüfung gemergt
 	Reverted	Zurückgenommen
 	Diff size	Diff-Größe
@@ -3192,3 +3182,23 @@ rail	Shortcuts	Tastenkürzel
 	Opened as a draft vs opened ready	Als Entwurf geöffnet vs. bereit geöffnet
 	2+ reviewers vs 1	2+ Reviewer vs. 1
 	review time {medians}	Review-Zeit {medians}
+	Open for	Offen seit
+	Past P85	Über P85
+	Past P95	Über P95
+	Still open	Noch offen
+	Review share	Anteil Prüfung
+	No MR merged	Kein MR gemergt
+count	Opened	Eröffnet
+	More MRs came in than went out: the backlog grew.	Mehr MRs kamen hinzu als abgeschlossen wurden: der Rückstand wuchs.
+	More MRs went out than came in: the backlog shrank.	Mehr MRs wurden abgeschlossen als hinzukamen: der Rückstand schrumpfte.
+	Too few MRs for a spread: the median alone.	Zu wenige MRs für eine Streuung: nur der Median.
+	Half of the MRs took between P25 and P75.	Die Hälfte der MRs brauchte zwischen P25 und P75.
+	This period	Dieser Zeitraum
+	Previous period	Vorheriger Zeitraum
+	Difference	Differenz
+	Too few MRs on one side to tell.	Zu wenige MRs auf einer Seite für eine Aussage.
+	95% confidence interval	95-%-Konfidenzintervall
+	Of the median, by bootstrap on the sample: the wider, the fewer MRs it stands on.	Des Medians, per Bootstrap auf der Stichprobe: je breiter, desto weniger MRs stützen ihn.
+	Merged so far	Bisher gemergt
+	Failure rate	Fehlerquote
+	Average size	Durchschnittliche Größe

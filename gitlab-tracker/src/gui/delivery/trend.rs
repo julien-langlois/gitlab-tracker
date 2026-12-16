@@ -46,7 +46,7 @@ pub(super) fn sparks(
                 } else {
                     tl("not kept yet").to_string()
                 };
-                format!("{} · {what}", name(m))
+                Tip::new().title(name(m)).text(what)
             })
             .collect();
         let read: Vec<(usize, f64)> = points
