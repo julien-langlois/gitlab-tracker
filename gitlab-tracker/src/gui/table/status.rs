@@ -39,7 +39,7 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
                     Vec2::new(width, HEIGHT),
                 );
                 x += width + GAP;
-                let swatch = tones::status_swatch(kind, &theme.tones);
+                let swatch = tones::status_swatch(kind, &theme);
                 let response = ui.interact(
                     segment.expand2(Vec2::new(GAP / 2.0, 4.0)),
                     ui.scope_id().with(("status segment", kind)),
@@ -130,9 +130,9 @@ pub(super) fn legend_item(
         bevel_widgets::kit::LegendChip::new(
             tl(kind.name()),
             &count,
-            tones::status_tone(kind, &theme.tones),
+            tones::status_tone(kind, theme),
         )
-        .dot_color(tones::status_swatch(kind, &theme.tones))
+        .dot_color(tones::status_swatch(kind, theme))
         .selected(on)
         .dimmed(dim),
     )

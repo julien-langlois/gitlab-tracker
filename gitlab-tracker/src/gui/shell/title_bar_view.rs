@@ -32,13 +32,10 @@ pub(super) fn title_bar(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes, page: Page) 
                         let right: Vec<_> = layout.right.iter().rev().copied().collect();
                         window_buttons(ui, &theme, &right);
                     }
-                    let (icon, label, next) = match theme.mode {
-                        bevel_theme::Mode::Dark => {
-                            (Icon::Sun, tl("Light theme"), bevel_theme::Mode::Light)
-                        }
-                        bevel_theme::Mode::Light => {
-                            (Icon::Moon, tl("Dark theme"), bevel_theme::Mode::Dark)
-                        }
+                    let next = g.theme_id.counterpart();
+                    let (icon, label) = match next.mode() {
+                        bevel_theme::Mode::Light => (Icon::Sun, tl("Light theme")),
+                        bevel_theme::Mode::Dark => (Icon::Moon, tl("Dark theme")),
                     };
                     if bar_button(ui, &theme, 44.0, label, icon).clicked() {
                         g.set_theme(next);

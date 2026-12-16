@@ -169,11 +169,10 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         .iter()
         .filter(|t| matches!(t.state, SlotState::Active | SlotState::Parked(_)))
         .count();
-    let light = g.theme.mode == bevel_theme::Mode::Light;
     let read = g
         .memo
         .journal
-        .get("", (days, open, light), || collect(g, since));
+        .get("", (days, open, g.theme_id), || collect(g, since));
     let (all, tabs) = (&read.0, &read.1);
     let me = g.app.config.gitlab_username.clone();
     let query = g.journal.search.trim().to_lowercase();

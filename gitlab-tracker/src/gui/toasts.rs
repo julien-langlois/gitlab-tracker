@@ -121,7 +121,7 @@ impl Toasts {
             if mr.title.is_empty() {
                 continue;
             }
-            let (status, tone) = tones::status(mr.state, &mr.mergeability, &theme.tones);
+            let (status, tone) = tones::status(mr.state, &mr.mergeability, theme);
             let pipeline = mr.pipelines.first().map(|p| p.status);
             let before = self.seen.insert(mr.id.clone(), (status, pipeline));
             let Some((was_status, was_pipeline)) = before else {

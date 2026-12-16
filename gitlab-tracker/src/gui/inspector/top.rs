@@ -17,7 +17,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     mono(format!("!{}", mr.id), theme.text_size - 1.0)
                         .color(theme.palette.text_secondary),
                 );
-                let (label, tone) = tones::status(mr.state, &mr.mergeability, tones);
+                let (label, tone) = tones::status(mr.state, &mr.mergeability, &theme);
                 badge(ui, &theme, label, tone);
                 let (label, tone) = activity(&g.app, mr.updated_at.as_deref(), &theme);
                 ui.spacing_mut().item_spacing.x = 5.0;

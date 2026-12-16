@@ -158,7 +158,13 @@ no state of its own beyond what the views need (page, panels, text being edited)
   until its Retry button. The demo serves canned answers
   (`demo::demo_*`).
 * **Theme.** Colours come from `bevel-theme`; `gui/tones.rs` and `gui/colors.rs`
-  map the app's states and the TUI palette onto it.
+  map the app's states and the TUI palette onto it. `gui/themes.rs` lists the
+  window's themes (`ThemeId`: an identity, saved by its key in the window's
+  preferences, and an appearance, dark or light); `GuiApp::set_theme` is the only
+  way to change it. Code reads the active `g.theme`, never `Theme::dark()` /
+  `Theme::light()` (tests aside), and asks `theme.mode` only for what depends on
+  dark versus light, so a new theme needs no change outside `themes.rs`. Tests
+  that cover every theme loop over `ThemeId::ALL`.
 * **Hairlines.** Separators, rules and 1-point borders go through
   `bevel_widgets::kit::paint::Crisp` (`hairline_h`, `hairline_v`, and `crisp_frame`
   for a fill with its border; `widgets::hairline` / `widgets::card_frame` for an

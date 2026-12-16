@@ -47,7 +47,7 @@ pub async fn run(mode: Option<Mode>) -> Result<SetupEnd, crate::gui::WindowError
                 let language =
                     futures::executor::block_on(crate::storage::load_projects_toml()).language;
                 super::super::i18n::set_language(language.as_deref());
-                let theme = Theme::dark();
+                let theme = super::super::themes::ThemeId::default().theme();
                 theme.apply(&cc.egui_ctx);
                 let first_run = mode.is_none();
                 let form = match mode {

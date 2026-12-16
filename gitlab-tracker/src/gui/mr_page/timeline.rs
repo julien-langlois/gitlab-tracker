@@ -338,7 +338,7 @@ pub(super) fn related(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let (status, tone) =
-                            tones::status(other.state, &other.mergeability, &theme.tones);
+                            tones::status(other.state, &other.mergeability, &theme);
                         badge(ui, &theme, status, tone);
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                             ui.add(egui::Label::new(&other.title).truncate());

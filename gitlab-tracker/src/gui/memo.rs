@@ -166,8 +166,8 @@ pub struct Memos {
     /// Every MR's next step, by id (the table's chips, the views panel).
     pub next_steps: Memo<(), std::collections::HashMap<String, crate::next_step::NextStep>>,
     /// Journal: the events of every open tab and the tabs, by (days, open tabs,
-    /// light theme: the events carry their tones).
-    pub journal: Memo<(i64, usize, bool), JournalRead>,
+    /// theme: the events carry their tones).
+    pub journal: Memo<(i64, usize, super::themes::ThemeId), JournalRead>,
     /// Environments: by whether the project overview is known.
     pub environments: Memo<bool, super::environments::Model>,
     /// Promote: the rows of a pair of branches (from, to).

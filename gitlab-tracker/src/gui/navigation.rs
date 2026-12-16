@@ -3,11 +3,15 @@
 use super::*;
 
 impl GuiApp {
-    /// Applies `mode` to the window and to the text the terminal views produce.
-    pub(super) fn set_theme(&mut self, mode: bevel_theme::Mode) {
-        self.theme = bevel_theme::Theme::for_mode(mode);
+    /// Makes `id` the window's theme, and its appearance that of the text the
+    /// terminal views produce. The pages' analyses are worked out again: some
+    /// carry their colors.
+    pub(super) fn set_theme(&mut self, id: super::themes::ThemeId) {
+        self.theme_id = id;
+        self.theme = id.theme();
         self.theme.apply(&self.ctx);
-        let light = mode == bevel_theme::Mode::Light;
+        super::memo::changed();
+        let light = id.mode() == bevel_theme::Mode::Light;
         crate::ui::theme::set_light(light);
         self.app.theme = crate::ui::theme::Palette::for_mode(if light {
             crate::ui::theme::ThemeMode::Light

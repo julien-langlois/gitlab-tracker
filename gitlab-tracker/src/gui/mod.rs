@@ -63,6 +63,7 @@ mod standup;
 mod stats;
 mod table;
 mod team;
+mod themes;
 mod tip;
 mod toasts;
 mod today;
@@ -180,6 +181,8 @@ struct GuiApp {
     /// Who draws the window frame; `Frame::App` adds window buttons to the title bar.
     frame: bevel_window::Frame,
     theme: bevel_theme::Theme,
+    /// Which theme `theme` is: what is saved, what the toggle switches from.
+    theme_id: themes::ThemeId,
     /// The demo project: events go through `demo::apply_demo_event`.
     demo: bool,
     /// The user's choice to show the side panels; `None` follows the window width.
@@ -419,7 +422,8 @@ impl GuiApp {
             skip_redmine: HashSet::new(),
             ctx: cc.egui_ctx.clone(),
             frame,
-            theme: bevel_theme::Theme::dark(),
+            theme: themes::ThemeId::default().theme(),
+            theme_id: themes::ThemeId::default(),
             demo,
             show_views: None,
             show_inspector: None,
@@ -518,10 +522,10 @@ impl GuiApp {
             slot.state = SlotState::Parked(Box::new(Tab::new(session, &cc.egui_ctx)));
             gui.tabs.push(slot);
         }
-        gui.set_theme(bevel_theme::Mode::Dark);
+        gui.set_theme(themes::ThemeId::default());
         if gui.demo {
-            let tones = gui.theme.tones;
-            seed_demo_bell(&mut gui.toasts, &gui.app, &tones);
+            let theme = gui.theme;
+            seed_demo_bell(&mut gui.toasts, &gui.app, &theme);
             // Staging was last delivered six days ago: "Since the last note" has a start.
             let six_days_ago = (chrono::Utc::now() - chrono::Duration::days(6)).timestamp();
             gui.delivery_note.delivered.insert(
@@ -533,7 +537,7 @@ impl GuiApp {
             availability::seed_demo(&mut gui.availability, &gui.app);
             for slot in &mut gui.tabs {
                 if let SlotState::Parked(tab) = &mut slot.state {
-                    seed_demo_bell(&mut tab.toasts, &tab.app, &tones);
+                    seed_demo_bell(&mut tab.toasts, &tab.app, &theme);
                     availability::seed_demo_tab(&mut gui.availability, &tab.app);
                 }
             }
@@ -849,8 +853,15 @@ impl eframe::App for GuiApp {
                     None => self.settings_tab = tab,
                 }
             }
-            if std::env::var("GITLAB_TRACKER_GUI_THEME").as_deref() == Ok("light") {
-                self.set_theme(bevel_theme::Mode::Light);
+            // `GITLAB_TRACKER_GUI_THEME=light` or a theme's key (`tracker-light`).
+            match std::env::var("GITLAB_TRACKER_GUI_THEME").as_deref() {
+                Ok("light") => self.set_theme(themes::ThemeId::for_mode(bevel_theme::Mode::Light)),
+                Ok(key) => {
+                    if let Some(id) = themes::ThemeId::from_key(key) {
+                        self.set_theme(id);
+                    }
+                }
+                Err(_) => {}
             }
             // `GITLAB_TRACKER_GUI_RAIL=tech_lead,+releases,-stats,start=cockpit`:
             // a persona, pages shown (+) or hidden (-) on top, the start page

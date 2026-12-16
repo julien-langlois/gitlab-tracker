@@ -575,13 +575,7 @@ fn execute(g: &mut GuiApp, command: Command) {
                 &projects,
             ));
         }
-        Command::Theme => {
-            let next = match g.theme.mode {
-                bevel_theme::Mode::Dark => bevel_theme::Mode::Light,
-                bevel_theme::Mode::Light => bevel_theme::Mode::Dark,
-            };
-            g.set_theme(next);
-        }
+        Command::Theme => g.set_theme(g.theme_id.counterpart()),
     }
 }
 

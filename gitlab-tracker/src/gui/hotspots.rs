@@ -482,8 +482,7 @@ fn detail(
                     shown.push(if ready(mr) {
                         (tl("ready to merge").to_string(), theme.tones.green)
                     } else {
-                        let (label, tone) =
-                            super::tones::status(mr.state, &mr.mergeability, &theme.tones);
+                        let (label, tone) = super::tones::status(mr.state, &mr.mergeability, theme);
                         (label.to_lowercase(), tone)
                     });
                 }

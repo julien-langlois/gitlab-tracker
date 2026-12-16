@@ -514,11 +514,11 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
                         &labels,
                         selected,
                     ) {
-                        g.set_theme(if i == 1 {
+                        g.set_theme(crate::gui::themes::ThemeId::for_mode(if i == 1 {
                             bevel_theme::Mode::Light
                         } else {
                             bevel_theme::Mode::Dark
-                        });
+                        }));
                     }
                 },
             );

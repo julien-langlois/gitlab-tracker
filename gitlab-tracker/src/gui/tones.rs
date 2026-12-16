@@ -1,6 +1,6 @@
 //! Which theme tone and label each MR state, branch cell and effort gets.
 
-use bevel_theme::{Theme, Tone, Tones};
+use bevel_theme::{Mode, Theme, Tone, Tones};
 use egui::Color32;
 
 use super::colors::{contrast, lerp};
@@ -14,52 +14,49 @@ use crate::status::StatusKind;
 pub fn status(
     state: GitlabMrState,
     mergeability: &MergeabilityStatus,
-    tones: &Tones,
+    theme: &Theme,
 ) -> (&'static str, Tone) {
     let kind = StatusKind::of(state, mergeability);
-    (tl(kind.short_badge()), status_tone(kind, tones))
+    (tl(kind.short_badge()), status_tone(kind, theme))
 }
 
 /// The color of a status's swatch (its segment of the status bar, its dot):
-/// its own hue, a little deeper on a light background.
-pub fn status_swatch(kind: StatusKind, tones: &Tones) -> Color32 {
+/// its own hue, a little deeper on a light theme.
+pub fn status_swatch(kind: StatusKind, theme: &Theme) -> Color32 {
     let (r, g, b) = kind.rgb();
-    let deeper = |c: u8| {
-        if tones.gray.bg.a() == 255 {
-            (c as f32 * 0.8) as u8
-        } else {
-            c
-        }
+    let deeper = |c: u8| match theme.mode {
+        Mode::Light => (c as f32 * 0.8) as u8,
+        Mode::Dark => c,
     };
     Color32::from_rgb(deeper(r), deeper(g), deeper(b))
 }
 
 /// The tone of a status: its own hue (see [`StatusKind::rgb`]), as the theme's
-/// tones are made: a tint of it under it on a dark background; on a light one,
+/// tones are made: a tint of it under it on a dark theme; on a light one,
 /// darkened over a pale tint. The text is then moved toward the theme's text
 /// color as far as needed to read (WCAG AA, 4.5:1) on its tint and on the bare
 /// surfaces it is also drawn on.
-pub fn status_tone(kind: StatusKind, tones: &Tones) -> Tone {
-    // The light theme's tones are opaque, the dark one's tints.
-    let light = tones.gray.bg.a() == 255;
+pub fn status_tone(kind: StatusKind, theme: &Theme) -> Tone {
+    let p = &theme.palette;
     let (r, g, b) = kind.rgb();
-    if light {
-        let (fr, fg, fb) = kind.rgb_on_light();
-        let pale = |c: u8| (255.0 - (255.0 - c as f32) * 0.2) as u8;
-        let bg = Color32::from_rgb(pale(r), pale(g), pale(b));
-        let p = Theme::light().palette;
-        Tone {
-            bg,
-            fg: readable(Color32::from_rgb(fr, fg, fb), &[bg, p.content], p.text),
+    match theme.mode {
+        Mode::Light => {
+            let (fr, fg, fb) = kind.rgb_on_light();
+            let pale = |c: u8| (255.0 - (255.0 - c as f32) * 0.2) as u8;
+            let bg = Color32::from_rgb(pale(r), pale(g), pale(b));
+            Tone {
+                bg,
+                fg: readable(Color32::from_rgb(fr, fg, fb), &[bg, p.content], p.text),
+            }
         }
-    } else {
-        let bg = Color32::from_rgba_unmultiplied(r, g, b, 41);
-        let p = Theme::dark().palette;
-        // The tint over the lightest surface it lies on: the least contrast.
-        let on_raised = blend(bg, p.raised);
-        Tone {
-            bg,
-            fg: readable(Color32::from_rgb(r, g, b), &[on_raised, p.raised], p.text),
+        Mode::Dark => {
+            let bg = Color32::from_rgba_unmultiplied(r, g, b, 41);
+            // The tint over the lightest surface it lies on: the least contrast.
+            let on_raised = blend(bg, p.raised);
+            Tone {
+                bg,
+                fg: readable(Color32::from_rgb(r, g, b), &[on_raised, p.raised], p.text),
+            }
         }
     }
 }
@@ -258,7 +255,7 @@ mod tests {
     #[test]
     fn text_and_tones_read_at_aa_in_both_themes() {
         let mut failures = Vec::new();
-        for theme in [Theme::dark(), Theme::light()] {
+        for theme in super::super::themes::ThemeId::ALL.map(super::super::themes::ThemeId::theme) {
             let p = theme.palette;
             let surfaces = [
                 ("chrome", p.chrome),
@@ -291,7 +288,7 @@ mod tests {
             tones.extend(
                 StatusKind::ALL
                     .iter()
-                    .map(|&k| (format!("status {}", k.name()), status_tone(k, &t))),
+                    .map(|&k| (format!("status {}", k.name()), status_tone(k, &theme))),
             );
             let mut check = |what: String, fg: Color32, bg: Color32| {
                 let c = contrast(fg, bg);
@@ -323,10 +320,10 @@ mod tests {
 
     #[test]
     fn a_status_hue_already_legible_is_kept() {
-        let tones = Theme::dark().tones;
+        let theme = Theme::dark();
         let (r, g, b) = StatusKind::Mergeable.rgb();
         assert_eq!(
-            status_tone(StatusKind::Mergeable, &tones).fg,
+            status_tone(StatusKind::Mergeable, &theme).fg,
             Color32::from_rgb(r, g, b)
         );
     }

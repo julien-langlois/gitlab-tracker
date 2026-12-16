@@ -91,7 +91,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                 ui.add_space(6.0);
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = Vec2::new(8.0, 6.0);
-                    let (status, tone) = tones::status(mr.state, &mr.mergeability, &theme.tones);
+                    let (status, tone) = tones::status(mr.state, &mr.mergeability, &theme);
                     badge(ui, &theme, status, tone);
                     let (name, _) = split_person(&mr.author);
                     avatar(ui, &theme, name, 20.0);

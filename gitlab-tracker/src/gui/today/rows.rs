@@ -204,7 +204,7 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
                     .truncate(),
                 );
                 // Why: the reasons, then the status, in the section's tone.
-                let (status, _) = tones::status(item.state, &item.mergeability, &theme.tones);
+                let (status, _) = tones::status(item.state, &item.mergeability, theme);
                 let mut why: Vec<String> = item.reasons.clone();
                 why.extend(item.away.clone());
                 why.push(status.to_string());

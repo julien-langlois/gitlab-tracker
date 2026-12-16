@@ -41,7 +41,7 @@ pub(in crate::gui) fn export_table(
             let mut cells = vec![
                 mr.title.clone(),
                 split_person(&mr.author).0.to_string(),
-                tones::status(mr.state, &mr.mergeability, tones)
+                tones::status(mr.state, &mr.mergeability, theme)
                     .0
                     .to_string(),
             ];
@@ -143,7 +143,7 @@ pub(super) fn lines(g: &GuiApp) -> Vec<Line> {
                 (bucket.label().to_string(), Some(bucket_tone(bucket, tones)))
             }
             GroupBy::Status => {
-                let (label, tone) = tones::status(mr.state, &mr.mergeability, tones);
+                let (label, tone) = tones::status(mr.state, &mr.mergeability, &g.theme);
                 (label.to_string(), Some(tone))
             }
             GroupBy::Milestone => (

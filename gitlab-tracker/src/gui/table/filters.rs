@@ -41,7 +41,7 @@ pub(super) fn active_filters(g: &mut GuiApp, ui: &mut Ui) {
     if let Some(kind) = g.app.status_pick {
         chips.push((
             tf("Status: {name}", &[("name", tl(kind.name()))]),
-            tones::status_tone(kind, tones),
+            tones::status_tone(kind, &theme),
             Undo::Status,
         ));
     }

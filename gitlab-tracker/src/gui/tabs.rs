@@ -336,7 +336,7 @@ impl GuiApp {
     /// Once another tab is shown: its colors, the picks of the last one dropped,
     /// and `projects.toml` marks it active, so the terminal opens it next.
     pub(super) fn after_swap(&mut self) {
-        self.set_theme(self.theme.mode);
+        self.set_theme(self.theme_id);
         self.bulk = None;
         self.bulk_mode = false;
         self.next_focus = None;

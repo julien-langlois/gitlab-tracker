@@ -79,13 +79,13 @@ const STEPS: &[fn(&mut GuiApp)] = &[
         );
     },
     |g| {
-        g.set_theme(bevel_theme::Mode::Light);
+        g.set_theme(super::themes::ThemeId::TrackerLight);
         g.open_page(Page::Cockpit);
     },
     // The second pass: the session card, density and bulk bar, folded
     // inspector sections, the live backlog, the tracker's statuses, the keys.
     |g| {
-        g.set_theme(bevel_theme::Mode::Dark);
+        g.set_theme(super::themes::ThemeId::TrackerDark);
         g.app.last_digest =
             Some("Since last session: 2 merged · 1 new on a branch · 1 CI failing".into());
         g.digest_closed = false;

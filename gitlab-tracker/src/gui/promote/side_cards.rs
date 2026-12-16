@@ -103,7 +103,7 @@ pub(super) fn open_groups<'a>(
         let (label, tone) = if r.blockers.iter().any(|b| b == ci) {
             (ci, theme.tones.red)
         } else {
-            tones::status(r.state, &r.mergeability, &theme.tones)
+            tones::status(r.state, &r.mergeability, theme)
         };
         match groups.iter_mut().find(|g| g.0 == label) {
             Some(group) => group.2.push(r),
@@ -183,7 +183,7 @@ pub(super) fn id_pill(
     );
     ui.painter()
         .galley(rect.center() - galley.size() / 2.0, galley, tone.fg);
-    let (status, status_tone) = tones::status(r.state, &r.mergeability, &theme.tones);
+    let (status, status_tone) = tones::status(r.state, &r.mergeability, theme);
     let why = r
         .blockers
         .iter()

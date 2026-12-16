@@ -17,7 +17,11 @@ fn yes() -> bool {
 #[serde(default)]
 pub struct Prefs {
     pub page: Option<String>,
+    /// Written for older versions, which know only dark and light; read when
+    /// `theme` is missing or unknown.
     pub light: bool,
+    /// The theme's key ([`super::themes::ThemeId::key`]).
+    pub theme: Option<String>,
     pub group_by: Option<String>,
     pub compact: bool,
     pub tracker_board: bool,
@@ -214,9 +218,7 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     if opening == "stats" {
         g.open_page(Page::Stats);
     }
-    if prefs.light {
-        g.set_theme(bevel_theme::Mode::Light);
-    }
+    g.set_theme(theme(prefs));
     g.update_check = !prefs.no_update_check;
     g.group_by = match prefs.group_by.as_deref() {
         Some("status") => GroupBy::Status,
@@ -247,6 +249,23 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.rail_seen = rail_seen(prefs);
 }
 
+/// The theme saved in `prefs`: by its key, else (saved by an older version, or
+/// a theme this version doesn't know) the default theme of the saved appearance.
+pub(super) fn theme(prefs: &Prefs) -> super::themes::ThemeId {
+    use super::themes::ThemeId;
+    prefs
+        .theme
+        .as_deref()
+        .and_then(ThemeId::from_key)
+        .unwrap_or_else(|| {
+            ThemeId::for_mode(if prefs.light {
+                bevel_theme::Mode::Light
+            } else {
+                bevel_theme::Mode::Dark
+            })
+        })
+}
+
 /// The rail marks seen, saved in `prefs`; an unknown page left out.
 pub(super) fn rail_seen(prefs: &Prefs) -> std::collections::HashMap<(String, Page), String> {
     prefs
@@ -260,7 +279,8 @@ pub(super) fn rail_seen(prefs: &Prefs) -> std::collections::HashMap<(String, Pag
 pub fn current(g: &GuiApp) -> Prefs {
     Prefs {
         page: Some(page_name(g.page()).to_string()),
-        light: g.theme.mode == bevel_theme::Mode::Light,
+        light: g.theme_id.mode() == bevel_theme::Mode::Light,
+        theme: Some(g.theme_id.key().to_string()),
         group_by: Some(group_name(g.group_by).to_string()),
         compact: g.compact,
         tracker_board: g.tracker_board,
@@ -329,6 +349,7 @@ mod tests {
         let prefs = Prefs {
             page: Some("cockpit".into()),
             light: true,
+            theme: Some("tracker-light".into()),
             group_by: Some("status".into()),
             compact: true,
             tracker_board: true,
@@ -436,5 +457,24 @@ mod tests {
         assert!(back.availability_hide_weekends && !partial.availability_hide_weekends);
         let off: Prefs = serde_json::from_str(r#"{"hide_zeros": false}"#).unwrap();
         assert!(!off.hide_zeros, "a choice made stays");
+    }
+
+    #[test]
+    fn the_theme_is_read_by_its_key_else_by_the_saved_appearance() {
+        use super::super::themes::ThemeId;
+        let saved = |theme: Option<&str>, light: bool| Prefs {
+            theme: theme.map(str::to_string),
+            light,
+            ..Prefs::default()
+        };
+        assert_eq!(
+            theme(&saved(Some("tracker-light"), false)),
+            ThemeId::TrackerLight
+        );
+        // Saved by an older version: only `light`.
+        assert_eq!(theme(&saved(None, true)), ThemeId::TrackerLight);
+        assert_eq!(theme(&saved(None, false)), ThemeId::TrackerDark);
+        // Saved by a newer version, with a theme this one doesn't know.
+        assert_eq!(theme(&saved(Some("nord"), true)), ThemeId::TrackerLight);
     }
 }

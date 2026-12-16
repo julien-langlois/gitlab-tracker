@@ -256,7 +256,7 @@ pub(super) fn row_views(g: &GuiApp, indexes: &[usize]) -> Vec<RowView> {
                 selected: selected == Some(index),
                 marked: g.marked.contains(&mr.id),
                 bulk_mode: g.bulk_mode,
-                status: tones::status(mr.state, &mr.mergeability, tones),
+                status: tones::status(mr.state, &mr.mergeability, theme),
                 effort: mr.diff_stats.as_ref().map(|s| {
                     let effort = Effort::from_score(s.difficulty(&app.config.complexity_profile));
                     tones::effort(effort, tones)

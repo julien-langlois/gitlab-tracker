@@ -114,7 +114,8 @@ pub(super) async fn install_language() {
 
 /// The demo's notifications of the last hours, kept for the bell (no toast:
 /// they came before the window opened).
-pub(super) fn seed_demo_bell(toasts: &mut toasts::Toasts, app: &App, tones: &bevel_theme::Tones) {
+pub(super) fn seed_demo_bell(toasts: &mut toasts::Toasts, app: &App, theme: &bevel_theme::Theme) {
+    let tones = &theme.tones;
     use crate::demo::Notice;
     for (id, title, notice, at, read) in crate::demo::demo_notifications(app) {
         let state = app
@@ -135,7 +136,7 @@ pub(super) fn seed_demo_bell(toasts: &mut toasts::Toasts, app: &App, tones: &bev
             ),
             Notice::Merged | Notice::Closed => {
                 let (state, mergeability) = state.unwrap_or_default();
-                let (status, tone) = tones::status(state, &mergeability, tones);
+                let (status, tone) = tones::status(state, &mergeability, theme);
                 let kind = if matches!(notice, Notice::Merged) {
                     toasts::Kind::Merged
                 } else {

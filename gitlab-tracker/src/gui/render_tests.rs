@@ -594,7 +594,7 @@ async fn settings_about_shows_the_build_and_copies_the_details() {
             .click();
         harness.run_steps(6);
         assert_eq!(harness.state().settings_tab, dialogs::about::ABOUT);
-        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+        for theme in super::themes::ThemeId::ALL {
             harness.state_mut().set_theme(theme);
             harness.run_steps(4);
         }
@@ -626,7 +626,7 @@ async fn a_refused_key_says_so_and_opens_the_form_to_replace_it() {
             g.app.tracker_key_refused = true;
         }
         show(&mut harness, Page::MergeRequests);
-        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+        for theme in super::themes::ThemeId::ALL {
             harness.state_mut().set_theme(theme);
             harness.run_steps(4);
         }
@@ -859,7 +859,7 @@ async fn team_code_knowledge_lists_the_folders_few_people_know() {
         assert!(harness
             .query(by().role(Role::Button).label_contains("src/api/ ·"))
             .is_none());
-        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+        for theme in super::themes::ThemeId::ALL {
             harness.state_mut().set_theme(theme);
             harness.run_steps(3);
         }
@@ -886,7 +886,7 @@ async fn a_retro_is_presented_slide_by_slide_with_its_team_notes() {
         harness.run_steps(3);
         assert_eq!(harness.state().retro.show, Some(3));
         harness.get_by_label("Merge approved MRs the same day");
-        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+        for theme in super::themes::ThemeId::ALL {
             harness.state_mut().set_theme(theme);
             harness.run_steps(3);
         }
@@ -938,7 +938,7 @@ async fn a_milestone_is_presented_slide_by_slide() {
         harness.run_steps(3);
         assert!(!harness.state().present.notes_shown);
         assert!(harness.query_by_label("Notes").is_none());
-        for theme in [bevel_theme::Mode::Light, bevel_theme::Mode::Dark] {
+        for theme in super::themes::ThemeId::ALL {
             harness.state_mut().set_theme(theme);
             harness.run_steps(3);
         }

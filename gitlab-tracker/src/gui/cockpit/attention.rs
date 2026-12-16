@@ -119,7 +119,7 @@ pub(super) fn urgent(g: &GuiApp) -> Vec<Urgent> {
                 id: mr.id.clone(),
                 title: mr.title.clone(),
                 author: mr.author.clone(),
-                status: tones::status(mr.state, &mr.mergeability, &g.theme.tones),
+                status: tones::status(mr.state, &mr.mergeability, &g.theme),
                 reasons,
                 kind,
                 heaviest: 0,
