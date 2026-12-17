@@ -271,6 +271,40 @@ mod tests {
         );
     }
 
+    /// The colours charts draw their data in (the theme's tones) tell apart in every
+    /// theme: no two series of a chart look alike (Dracula's amber and orange were one).
+    #[test]
+    fn chart_series_colours_tell_apart_in_every_theme() {
+        use bevel_theme::contrast::apart;
+        let mut failures = Vec::new();
+        for id in super::super::themes::ThemeId::all() {
+            let t = id.theme().tones;
+            let series = [
+                ("green", t.green.fg),
+                ("purple", t.purple.fg),
+                ("red", t.red.fg),
+                ("amber", t.amber.fg),
+                ("teal", t.teal.fg),
+                ("gray", t.gray.fg),
+                ("blue", t.blue.fg),
+                ("orange", t.orange.fg),
+            ];
+            for (i, (a, ca)) in series.iter().enumerate() {
+                for (b, cb) in &series[i + 1..] {
+                    let d = apart(*ca, *cb);
+                    if d < 0.04 {
+                        failures.push(format!("{} {a} ~ {b}: {d:.3}", id.key()));
+                    }
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "series alike:\n{}",
+            failures.join("\n")
+        );
+    }
+
     #[test]
     fn a_status_hue_already_legible_is_kept() {
         let theme = Theme::dark();
