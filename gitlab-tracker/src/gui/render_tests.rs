@@ -11,6 +11,7 @@ use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 mod rail;
+mod ticket;
 
 /// The characters no bundled font could draw: shown as a box ("tofu") on a
 /// machine whose system fonts lack them too.

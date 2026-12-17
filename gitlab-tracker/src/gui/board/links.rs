@@ -27,13 +27,13 @@ impl Links {
                 }
             }
             // The tickets the MRs name (only those: a `#` number in a title
-            // is not always a ticket).
+            // is not always a ticket), or the one chosen by hand.
             if let Some(tracker) = &app.tracker {
                 let id = mr
                     .linked_ticket
                     .as_ref()
                     .map(|t| t.id.clone())
-                    .or_else(|| tracker.detect_ticket_id(&mr.title, &mr.description));
+                    .or_else(|| app.ticket_ref(mr));
                 if let Some(id) = id {
                     let url = mr
                         .linked_ticket

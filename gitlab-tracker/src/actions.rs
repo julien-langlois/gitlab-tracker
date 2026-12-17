@@ -41,6 +41,22 @@ pub enum Action {
     OpenSelectedMr,
     /// Opens the selected MR's tracker ticket in the default browser.
     OpenSelectedTicket,
+    /// Asks the tracker for these tickets (the ticket picker's choices).
+    #[cfg_attr(
+        not(feature = "gui"),
+        allow(dead_code, reason = "only the window picks tickets")
+    )]
+    LookUpTickets(Vec<String>),
+    /// Links an MR to the ticket picked by hand (or back to the detected one),
+    /// and keeps the choice on this machine.
+    #[cfg_attr(
+        not(feature = "gui"),
+        allow(dead_code, reason = "only the window picks tickets")
+    )]
+    SetTicket {
+        mr_id: String,
+        pick: crate::app::TicketPick,
+    },
     /// Copies the git clone command for the selected MR's source branch.
     YankCloneCommand,
     /// Copies the visible MRs as a Markdown release checklist.
@@ -122,6 +138,23 @@ pub struct ActionContext<'a> {
     pub state_writer: Option<&'a StateWriter>,
 }
 
+/// Saves the tracked MRs: in the background in the window, at once in the TUI.
+async fn save_state(app: &App, ctx: &ActionContext<'_>) {
+    let file = StateFile::new(
+        &app.mrs,
+        ctx.last_known_branches,
+        app.discovery_started_at.as_deref(),
+        &app.dismissed_mr_ids,
+        &app.base_url,
+        &app.project_id,
+    );
+    match (file, ctx.state_writer) {
+        (Some(file), Some(writer)) => writer.save(file),
+        (Some(file), None) => file.write().await,
+        (None, _) => {}
+    }
+}
+
 /// Performs `action` on `app`.
 pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>) {
     let tx = ctx.tx;
@@ -199,24 +232,30 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
             }
         }
 
+        Action::LookUpTickets(ids) => app.look_up_tickets(ids, tx),
+
+        Action::SetTicket { mr_id, pick } => {
+            let Some(choice) = app.set_ticket_pick(&mr_id, pick, tx) else {
+                return;
+            };
+            if !app.read_only {
+                crate::storage::save_ticket_choice_async(
+                    &app.base_url,
+                    &app.project_id,
+                    &mr_id,
+                    choice.as_ref(),
+                )
+                .await;
+                save_state(app, ctx).await;
+            }
+        }
+
         Action::YankCloneCommand => app.yank_clone_command(),
         Action::CopyChecklist => app.yank_markdown_checklist(),
 
         Action::ToggleFlagSelected => {
             if app.toggle_flag_selected().is_some() && !app.read_only {
-                let file = StateFile::new(
-                    &app.mrs,
-                    ctx.last_known_branches,
-                    app.discovery_started_at.as_deref(),
-                    &app.dismissed_mr_ids,
-                    &app.base_url,
-                    &app.project_id,
-                );
-                match (file, ctx.state_writer) {
-                    (Some(file), Some(writer)) => writer.save(file),
-                    (Some(file), None) => file.write().await,
-                    (None, _) => {}
-                }
+                save_state(app, ctx).await;
             }
         }
 

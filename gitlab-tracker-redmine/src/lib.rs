@@ -151,6 +151,20 @@ impl TrackerProvider for RedmineProvider {
         detector::detect_ticket_id(title, description, &self.ticket_patterns)
     }
 
+    fn find_ticket_references(
+        &self,
+        title: &str,
+        description: &str,
+    ) -> Vec<gitlab_tracker_core::TicketReference> {
+        detector::find_ticket_references(title, description, &self.ticket_patterns)
+    }
+
+    /// An issue number: `4012`, `#4012`, or the issue's link on this Redmine (a
+    /// note anchor or a query after it is fine).
+    fn parse_ticket_ref(&self, input: &str) -> Option<String> {
+        detector::parse_issue_ref(input, &self.ticket_url(""))
+    }
+
     /// Exposes the colour maps configured under `[project.tracker]` in `projects.toml` to the orchestrator.
     ///
     /// The orchestrator converts the raw strings to `ratatui::Color` values — this

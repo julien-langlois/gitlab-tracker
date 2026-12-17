@@ -3275,3 +3275,35 @@ people	Away	Ausentes
 	Light schemes	Esquemas claros
 	Adjusted so every text and badge reads at WCAG AA.	Ajustado para que cada texto e cada selo sejam lidos em WCAG AA.
 	Click to use it	Clique para usá-lo
+
+# Ticket picker: an MR's ticket changed by hand
+	#{id} · not found	#{id} · não encontrado
+	Another ticket	Outro ticket
+	Back to the detected ticket	Voltar ao ticket detectado
+	Change ticket…	Trocar ticket…
+	Checked on {tracker} before it is saved.	Verificado no {tracker} antes de ser salvo.
+	Chosen by hand	Escolhido à mão
+	Detection would give	A detecção daria
+	Found in the description	Encontrado na descrição
+	Found in the title	Encontrado no título
+	Found in this MR	Encontrados nesta MR
+	Its number or its link on {tracker}.	O número ou o link no {tracker}.
+	Kept on this computer: GitLab and {tracker} are not changed.	Guardado neste computador: o GitLab e o {tracker} não são alterados.
+	No ticket for this MR	Sem ticket para esta MR
+	No ticket for this MR, chosen by hand.	Sem ticket para esta MR, escolhido à mão.
+	Not a ticket	Não é um ticket
+	Not a ticket number or a {tracker} link.	Não é um número de ticket nem um link do {tracker}.
+	Not found	Não encontrado
+	Not read	Não lido
+	Number or link, e.g. 4012	Número ou link, ex.: 4012
+	Pick the ticket of this MR	Escolher o ticket desta MR
+	Reading #{id}…	Lendo #{id}…
+	The MR names a number that is not a ticket.	A MR cita um número que não é um ticket.
+	This MR has no ticket	Esta MR não tem ticket
+	Ticket of this MR	Ticket desta MR
+	Ticket · change	Ticket · trocar
+	Use	Usar
+	Use {what}	Usar {what}
+	no ticket	nenhum ticket
+	{tracker} has no ticket #{id}, or its key cannot read it.	O {tracker} não tem o ticket #{id}, ou a chave não consegue lê-lo.
+	{tracker} has no ticket #{id}.	O {tracker} não tem o ticket #{id}.

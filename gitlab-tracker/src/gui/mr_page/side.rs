@@ -23,7 +23,13 @@ pub(super) fn tiles(
     };
     // Tall enough for every tracked branch; the tiles of a row share it.
     let branches = g.app.branches.len().min(MAX_BRANCH_LINES) as f32;
-    let tile_height = TILE_HEIGHT.max(52.0 + branches * BRANCH_LINE);
+    // The ticket picker grows its row (its height of the last frame).
+    let picker = g
+        .ticket_editor
+        .as_ref()
+        .filter(|e| e.mr_id == mr.id && with_ticket)
+        .map_or(0.0, |e| e.height.max(TILE_HEIGHT * 2.0) + 24.0);
+    let tile_height = TILE_HEIGHT.max(52.0 + branches * BRANCH_LINE).max(picker);
     // The card's border counts in its size.
     let border = 2.0 * crate::gui::widgets::hairline(ui.ctx(), g.theme.palette.border).width;
     let viewport = ui.clip_rect();
@@ -375,129 +381,6 @@ pub(super) fn fixed(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui)) {
             add(ui);
         },
     );
-}
-
-/// The linked ticket in short: status, time spent against the estimate, and its
-/// actions. Returns the action asked for.
-pub(super) fn ticket(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> {
-    let theme = g.theme;
-    let mut pick = None;
-    tile_title(ui, &theme, tl("Ticket"));
-    let Some(ticket) = &mr.linked_ticket else {
-        ui.label(muted(
-            &theme,
-            tl("No ticket linked: name it in the MR's title or description, e.g. #1234."),
-        ));
-        return None;
-    };
-    // The status on the right; the subject takes what is left.
-    ui.horizontal(|ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.add(bevel_widgets::kit::Badge::new(
-                &ticket.status,
-                tones::ticket_status(&ticket.status, &theme.tones),
-            ));
-            ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                let id = ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(format!("#{}", ticket.id))
-                                .color(theme.palette.accent)
-                                .font(fonts::medium(theme.text_size)),
-                        )
-                        .sense(Sense::click()),
-                    )
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .tip(tl("Open the ticket"));
-                if id.clicked() {
-                    pick = Some(Action::OpenSelectedTicket);
-                }
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(&ticket.subject).font(fonts::medium(theme.text_size)),
-                    )
-                    .truncate()
-                    .show_tooltip_when_elided(false),
-                )
-                .rich(Tip::new().ticket(&ticket.id, &ticket.subject).chip(
-                    &ticket.status,
-                    tones::ticket_status(&ticket.status, &theme.tones),
-                ));
-            });
-        });
-    });
-    ui.add_space(6.0);
-    // The bar as the inspector's card fills it (the done ratio first), the time
-    // below it.
-    let (fraction, over) = inspector::progress(ticket);
-    if let Some(fraction) = fraction {
-        let color = if over {
-            theme.tones.red.fg
-        } else {
-            theme.palette.accent
-        };
-        super::super::widgets::bar(ui, &theme, fraction, color, 6.0);
-        ui.add_space(3.0);
-    }
-    match (ticket.time_spent, ticket.time_estimate) {
-        (spent, Some(estimate)) if estimate > 0 => {
-            let spent = spent.unwrap_or(0);
-            ui.label(
-                muted(
-                    &theme,
-                    tf(
-                        "{spent} spent of {estimate}",
-                        &[
-                            ("spent", &inspector::duration(spent)),
-                            ("estimate", &inspector::duration(estimate)),
-                        ],
-                    ),
-                )
-                .size(theme.text_size - 1.5),
-            );
-        }
-        (Some(spent), _) => {
-            ui.label(
-                muted(
-                    &theme,
-                    tf(
-                        "{spent} spent, no estimate",
-                        &[("spent", &inspector::duration(spent))],
-                    ),
-                )
-                .size(theme.text_size - 1.5),
-            );
-        }
-        _ => {
-            ui.label(muted(&theme, tl("No time logged yet")).size(theme.text_size - 1.5));
-        }
-    }
-    if g.app.tracker.is_some() {
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 8.0;
-            if button(ui, &theme, Some(Icon::Clock), tl("Log time…"), true)
-                .tip(tl("Log time on this ticket (L)"))
-                .clicked()
-            {
-                pick = Some(Action::OpenLogTime);
-            }
-            if button(
-                ui,
-                &theme,
-                Some(Icon::ExternalLink),
-                tl("Open ticket"),
-                false,
-            )
-            .rich(Tip::plain(tl("Open the ticket in the browser (T)")).mono(&ticket.url))
-            .clicked()
-            {
-                pick = Some(Action::OpenSelectedTicket);
-            }
-        });
-    }
-    pick
 }
 
 // ── Right: the context ───────────────────────────────────────────────────────

@@ -22,8 +22,40 @@ impl TrackerProvider for DemoTracker {
         "Redmine"
     }
 
-    fn detect_ticket_id(&self, _title: &str, _description: &str) -> Option<String> {
-        None
+    /// The first `#n` of the title, then of the description, as Redmine's
+    /// default pattern finds it (the tickets themselves are canned).
+    fn detect_ticket_id(&self, title: &str, description: &str) -> Option<String> {
+        self.find_ticket_references(title, description)
+            .into_iter()
+            .next()
+            .map(|r| r.id)
+    }
+
+    fn find_ticket_references(
+        &self,
+        title: &str,
+        description: &str,
+    ) -> Vec<gitlab_tracker_core::TicketReference> {
+        let mut found: Vec<gitlab_tracker_core::TicketReference> = Vec::new();
+        for (text, in_title) in [(title, true), (description, false)] {
+            for line in text.lines() {
+                for (at, _) in line.match_indices('#') {
+                    let id: String = line[at + 1..]
+                        .chars()
+                        .take_while(char::is_ascii_digit)
+                        .collect();
+                    if id.is_empty() || found.iter().any(|r| r.id == id) {
+                        continue;
+                    }
+                    found.push(gitlab_tracker_core::TicketReference {
+                        id,
+                        in_title,
+                        excerpt: line.trim().to_string(),
+                    });
+                }
+            }
+        }
+        found
     }
 
     async fn fetch_ticket(&self, ticket_id: &str) -> Result<LinkedTicket, TrackerError> {

@@ -34,6 +34,7 @@ mod commits;
 mod discussion;
 mod header;
 mod side;
+mod ticket;
 mod timeline;
 
 pub use checks::*;
@@ -41,6 +42,8 @@ use commits::*;
 use discussion::*;
 pub use header::*;
 pub(in crate::gui) use side::*;
+use ticket::ticket;
+pub use ticket::{open_picker, TicketEditor};
 pub use timeline::*;
 
 /// The left column's tabs.

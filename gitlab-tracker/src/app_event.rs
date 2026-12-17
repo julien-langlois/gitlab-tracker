@@ -44,6 +44,12 @@ pub enum AppEvent {
         mr_id: String,
         ticket: Box<gitlab_tracker_core::LinkedTicket>,
     },
+    /// The tracker answered for a ticket asked by the ticket picker, or for a
+    /// linked ticket it does not have (`NotFound`).
+    TicketLookedUp {
+        id: String,
+        result: Result<Box<gitlab_tracker_core::LinkedTicket>, gitlab_tracker_core::TrackerError>,
+    },
     /// The ticket tracker refused its API key (expired, revoked): the tickets
     /// keep their cached copies until it is replaced.
     TrackerKeyRefused,

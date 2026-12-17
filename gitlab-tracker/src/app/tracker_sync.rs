@@ -40,6 +40,13 @@ pub(super) fn spawn_ticket_fetch(
             Err(error) => {
                 tracing::warn!(ticket_id = %ticket_id, error = %error, "Tracker ticket fetch failed; keeping cached copy");
                 refused(&error, &tx);
+                // The ticket card says the MR names a ticket the tracker lacks.
+                if matches!(error, gitlab_tracker_core::TrackerError::NotFound(_)) {
+                    let _ = tx.send(AppEvent::TicketLookedUp {
+                        id: ticket_id,
+                        result: Err(error),
+                    });
+                }
             }
         }
     });
@@ -309,10 +316,15 @@ impl App {
         let Some(provider) = self.tracker.clone() else {
             return;
         };
+        // The ticket chosen by hand, else the one the MR names.
+        let detected_id = self
+            .mrs
+            .iter()
+            .find(|mr| mr.id == mr_id)
+            .and_then(|mr| self.ticket_ref(mr));
         let Some(mr) = self.mrs.find_mut(mr_id) else {
             return;
         };
-        let detected_id = provider.detect_ticket_id(&mr.title, &mr.description);
         let cached_id = mr.linked_ticket.as_ref().map(|t| t.id.clone());
         let cache_is_stale = mr
             .linked_ticket

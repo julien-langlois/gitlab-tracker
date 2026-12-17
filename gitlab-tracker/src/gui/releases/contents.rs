@@ -158,8 +158,8 @@ impl Ticket {
     }
 }
 
-/// The ticket of MR `id` titled `title`: the one the app linked to it, else
-/// the one its title names, when a tracker is set.
+/// The ticket of MR `id` titled `title`: the one the app linked to it, else the
+/// one chosen by hand or its title names, when a tracker is set.
 pub(super) fn ticket_of(app: &App, id: &str, title: &str) -> Option<Ticket> {
     let tracker = app.tracker.as_ref()?;
     let mr = app.mrs.iter().find(|m| m.id == id);
@@ -174,8 +174,10 @@ pub(super) fn ticket_of(app: &App, id: &str, title: &str) -> Option<Ticket> {
             },
         });
     }
-    let description = mr.map_or("", |m| m.description.as_str());
-    let found = tracker.detect_ticket_id(title, description)?;
+    let found = match mr {
+        Some(mr) => app.ticket_ref(mr)?,
+        None => tracker.detect_ticket_id(title, "")?,
+    };
     Some(Ticket {
         url: tracker.ticket_url(&found),
         id: found,

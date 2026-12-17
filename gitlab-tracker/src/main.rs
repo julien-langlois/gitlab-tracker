@@ -446,6 +446,8 @@ async fn build_session(
     app.discovery_started_at = saved_discovery_started_at;
     // Restore manually dismissed MRs so discovery does not re-add them after restart.
     app.dismissed_mr_ids = dismissed_mr_ids;
+    // The tickets chosen by hand over the detected ones.
+    app.ticket_choices = crate::storage::load_ticket_choices_async(&base_url, &project_id).await;
 
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<AppEvent>();
     // One limit per GitLab instance, shared by every project (tab) open on it.

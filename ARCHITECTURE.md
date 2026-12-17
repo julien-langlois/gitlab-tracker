@@ -21,6 +21,7 @@ No code outside of `app::apply_event` is allowed to mutate `app.mrs` directly.
 | `app/filters.rs` · `app/selection.rs` · `app/clipboard.rs` | The visible list (filters, search, status picks) · selection, navigation, sort · clipboard actions |
 | `app/mr_changes.rs` | Change detection on MR loads (branches, `updated_at`, mergeability, milestone, complexity) → log + notifications |
 | `app/tracker_sync.rs` | Linked-ticket fetches, automatic status transitions, TimeLog cache |
+| `app/ticket_choice.rs` | Tickets chosen by hand (`ticket_ref`: the choice, else detection), the picker's lookups |
 | `app/stats_recorder.rs` | Stats snapshots on MR loads (`stats` feature) |
 | `app/stats_view.rs` | Stats overlay state: tab, window, last report, generation guard against late responses |
 
@@ -228,6 +229,11 @@ What keeps the request count low (details, figures and the GraphQL roadmap in
   [`docs/how-it-works.md`](docs/how-it-works.md#sentinel).
 * **Tracker bulk reads.** A cycle hands every linked ticket to
   `TrackerProvider::fetch_tickets` at once (`app::spawn_tickets_fetch`).
+* **Tickets chosen by hand.** Every reader of an MR's ticket goes through
+  `App::ticket_ref` (a `ticket_choices` row of `tracker.db` for this tracker,
+  else `detect_ticket_id`), never the detector directly. The picker is generic:
+  `TrackerProvider::find_ticket_references` and `parse_ticket_ref` have
+  defaults a new tracker may refine.
 * **Pacing per instance.** Every request goes through
   `gitlab_tracker_core::pacing::SendPaced`; projects on the same server share
   `pacing::permits` and the pauses a `429` sets.
@@ -276,6 +282,7 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │   ├── tests.rs          # App tests (test_app / app_with_mrs shared with other modules)
     │   ├── mr_changes.rs     # Change detection on MR loads → log + desktop notifications
     │   ├── tracker_sync.rs   # Linked-ticket fetches, status transitions, TimeLog cache
+    │   ├── ticket_choice.rs  # Tickets chosen by hand, the picker's lookups (+ tests.rs)
     │   ├── stats_recorder.rs # Stats snapshots on MR loads (feature `stats`)
     │   └── stats_view.rs     # Stats overlay state: tab, window, report, generation guard
     ├── models.rs        # MrData (single MR model), TrackedMr / SavedMr, AppEvent, MrStatus, Effort

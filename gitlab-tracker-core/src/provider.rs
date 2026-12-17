@@ -264,6 +264,19 @@ pub trait TicketTransitionProvider: Send + Sync {
     ) -> Result<(), TrackerError>;
 }
 
+/// A ticket reference found in an MR's title or description: what the user picks
+/// from when the detected ticket is the wrong one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TicketReference {
+    /// The raw ticket id, as [`TrackerProvider::detect_ticket_id`] returns it.
+    pub id: String,
+    /// Found in the title (else in the description).
+    pub in_title: bool,
+    /// The words around the reference, on one line (empty when the provider does
+    /// not say), e.g. `…Argument #1 ($address) must be…`.
+    pub excerpt: String,
+}
+
 /// Contract that every external tracker integration must implement.
 ///
 /// # Design
@@ -286,6 +299,45 @@ pub trait TrackerProvider: Send + Sync {
     /// Returns the raw ticket id string (e.g. "1234") when found, `None` otherwise.
     /// Implementations should prefer the title over the description when both match.
     fn detect_ticket_id(&self, title: &str, description: &str) -> Option<String>;
+
+    /// Every ticket reference in the MR's title then description, each id once, in
+    /// the order found: the choices offered when the detected one is wrong. The
+    /// first one is the ticket [`detect_ticket_id`] picks.
+    ///
+    /// The default offers that one alone, without excerpt; override it when the
+    /// tracker can tell every reference.
+    ///
+    /// [`detect_ticket_id`]: TrackerProvider::detect_ticket_id
+    fn find_ticket_references(&self, title: &str, description: &str) -> Vec<TicketReference> {
+        self.detect_ticket_id(title, description)
+            .map(|id| TicketReference {
+                in_title: self.detect_ticket_id(title, "").as_ref() == Some(&id),
+                id,
+                excerpt: String::new(),
+            })
+            .into_iter()
+            .collect()
+    }
+
+    /// The ticket id the user typed or pasted to link an MR by hand: an id, the
+    /// id with its usual prefix (`#1234`), or the ticket's URL. `None` when it
+    /// names no ticket.
+    ///
+    /// The default strips the tracker's ticket URL (as [`ticket_url`] builds it)
+    /// and a leading `#`, and refuses anything left with a space or a `/`.
+    ///
+    /// [`ticket_url`]: TrackerProvider::ticket_url
+    fn parse_ticket_ref(&self, input: &str) -> Option<String> {
+        let input = input.trim();
+        let base = self.ticket_url("");
+        let id = input
+            .strip_prefix(base.as_str())
+            .filter(|_| !base.is_empty())
+            .unwrap_or(input);
+        let id = id.trim_start_matches('#').trim_end_matches('/');
+        let valid = !id.is_empty() && !id.contains(char::is_whitespace) && !id.contains('/');
+        valid.then(|| id.to_string())
+    }
 
     /// Fetches the full ticket details for the given raw ticket id.
     ///
@@ -435,5 +487,62 @@ mod tests {
                 ("progress", "0%".into(), "50%".into()),
             ]
         );
+    }
+
+    /// A tracker that knows only its first reference, `#n`, and its URLs.
+    struct Minimal;
+
+    #[async_trait]
+    impl TrackerProvider for Minimal {
+        fn name(&self) -> &'static str {
+            "Minimal"
+        }
+        fn detect_ticket_id(&self, title: &str, description: &str) -> Option<String> {
+            [title, description].into_iter().find_map(|text| {
+                let at = text.find('#')?;
+                let id: String = text[at + 1..]
+                    .chars()
+                    .take_while(char::is_ascii_digit)
+                    .collect();
+                (!id.is_empty()).then_some(id)
+            })
+        }
+        async fn fetch_ticket(&self, id: &str) -> Result<LinkedTicket, TrackerError> {
+            Err(TrackerError::NotFound(id.into()))
+        }
+        fn ticket_url(&self, id: &str) -> String {
+            format!("https://tickets.test/issues/{id}")
+        }
+    }
+
+    #[test]
+    fn by_default_the_detected_ticket_is_the_only_reference() {
+        let found = Minimal.find_ticket_references("fix: crash", "Argument #1 failed, refs #42");
+        assert_eq!(
+            found,
+            [TicketReference {
+                id: "1".into(),
+                in_title: false,
+                excerpt: String::new()
+            }]
+        );
+        assert!(Minimal.find_ticket_references("#7 in the title", "")[0].in_title);
+        assert!(Minimal.find_ticket_references("no ticket", "").is_empty());
+    }
+
+    #[test]
+    fn a_typed_ticket_may_be_an_id_a_reference_or_its_link() {
+        let parse = |input: &str| Minimal.parse_ticket_ref(input);
+        assert_eq!(parse("4012").as_deref(), Some("4012"));
+        assert_eq!(parse(" #4012 ").as_deref(), Some("4012"));
+        assert_eq!(
+            parse("https://tickets.test/issues/4012").as_deref(),
+            Some("4012")
+        );
+        assert_eq!(parse("PROJ-42").as_deref(), Some("PROJ-42"));
+        assert_eq!(parse(""), None);
+        assert_eq!(parse("#"), None);
+        assert_eq!(parse("two words"), None);
+        assert_eq!(parse("https://elsewhere.test/issues/4012"), None);
     }
 }

@@ -193,6 +193,8 @@ struct GuiApp {
     /// The user's choice to show the side panels; `None` follows the window width.
     show_views: Option<bool>,
     show_inspector: Option<bool>,
+    /// The MR page's ticket picker, when open.
+    ticket_editor: Option<mr_page::TicketEditor>,
     /// Whether the views panel showed on the last frame, once the width is applied:
     /// the `F` key toggles from it.
     views_shown: bool,
@@ -438,6 +440,7 @@ impl GuiApp {
             demo,
             show_views: None,
             show_inspector: None,
+            ticket_editor: None,
             views_shown: false,
             page,
             history,
@@ -717,6 +720,17 @@ impl eframe::App for GuiApp {
                         self.select_id = Some(id);
                     }
                     self.open_page(Page::Mr);
+                    // `GITLAB_TRACKER_GUI_TICKET=change` opens the ticket picker.
+                    if std::env::var("GITLAB_TRACKER_GUI_TICKET").is_ok_and(|v| v == "change") {
+                        let mr = self
+                            .select_id
+                            .as_ref()
+                            .and_then(|id| self.app.mrs.iter().find(|mr| &mr.id == id).cloned());
+                        if let Some(mr) = mr {
+                            let action = mr_page::open_picker(self, &mr);
+                            self.pending.push(action);
+                        }
+                    }
                     if let Ok(tab) = std::env::var("GITLAB_TRACKER_GUI_MR_TAB") {
                         self.mr_tab = match tab.as_str() {
                             "changes" => mr_page::Tab::Changes,

@@ -376,3 +376,38 @@ async fn retro_notes_are_kept_by_milestone_in_order_edited_removed_and_go_with_t
         .is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn a_ticket_choice_is_kept_replaced_forgotten_and_goes_with_the_project() {
+    let (db, dir) = db().await;
+    assert!(db.load_ticket_choices(URL, "1").await.unwrap().is_empty());
+    let choice = |ticket: Option<&str>| TicketChoice {
+        tracker: "Redmine".into(),
+        ticket: ticket.map(str::to_string),
+        chosen_at: "2026-12-17T10:00:00Z".into(),
+    };
+    db.set_ticket_choice(URL, "1", "195", Some(&choice(Some("3987"))))
+        .await
+        .unwrap();
+    db.set_ticket_choice(URL, "1", "188", Some(&choice(None)))
+        .await
+        .unwrap();
+    // A second choice replaces the first.
+    db.set_ticket_choice(URL, "1", "195", Some(&choice(Some("4012"))))
+        .await
+        .unwrap();
+    let choices = db.load_ticket_choices(URL, "1").await.unwrap();
+    assert_eq!(choices.len(), 2);
+    assert_eq!(choices["195"], choice(Some("4012")));
+    assert_eq!(choices["188"].ticket, None, "no ticket is a choice too");
+    assert!(db.load_ticket_choices(URL, "2").await.unwrap().is_empty());
+
+    // Back to the detected ticket.
+    db.set_ticket_choice(URL, "1", "188", None).await.unwrap();
+    let choices = db.load_ticket_choices(URL, "1").await.unwrap();
+    assert_eq!(choices.keys().collect::<Vec<_>>(), ["195"]);
+
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db.load_ticket_choices(URL, "1").await.unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}

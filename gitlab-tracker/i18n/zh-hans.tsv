@@ -3275,3 +3275,35 @@ people	Away	不在
 	Light schemes	浅色配色方案
 	Adjusted so every text and badge reads at WCAG AA.	已调整，所有文字和徽章均达到 WCAG AA 可读性。
 	Click to use it	点击使用
+
+# Ticket picker: an MR's ticket changed by hand
+	#{id} · not found	#{id} · 未找到
+	Another ticket	其他工单
+	Back to the detected ticket	恢复为识别出的工单
+	Change ticket…	更换工单…
+	Checked on {tracker} before it is saved.	保存前会在 {tracker} 上核对。
+	Chosen by hand	手动选择
+	Detection would give	自动识别结果
+	Found in the description	在描述中找到
+	Found in the title	在标题中找到
+	Found in this MR	在此 MR 中找到
+	Its number or its link on {tracker}.	它在 {tracker} 上的编号或链接。
+	Kept on this computer: GitLab and {tracker} are not changed.	仅保存在本机：不会修改 GitLab 和 {tracker}。
+	No ticket for this MR	此 MR 没有工单
+	No ticket for this MR, chosen by hand.	此 MR 没有工单（手动选择）。
+	Not a ticket	不是工单
+	Not a ticket number or a {tracker} link.	不是工单编号，也不是 {tracker} 链接。
+	Not found	未找到
+	Not read	未读取
+	Number or link, e.g. 4012	编号或链接，例如 4012
+	Pick the ticket of this MR	选择此 MR 的工单
+	Reading #{id}…	正在读取 #{id}…
+	The MR names a number that is not a ticket.	MR 中提到的编号不是工单。
+	This MR has no ticket	此 MR 没有工单
+	Ticket of this MR	此 MR 的工单
+	Ticket · change	工单 · 更换
+	Use	使用
+	Use {what}	使用 {what}
+	no ticket	无工单
+	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} 中没有工单 #{id}，或其密钥无权读取。
+	{tracker} has no ticket #{id}.	{tracker} 中没有工单 #{id}。

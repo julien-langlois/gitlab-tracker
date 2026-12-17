@@ -382,3 +382,44 @@ impl StateWriter {
         }
     }
 }
+
+/// The tickets chosen by hand for the project's MRs (none when the database
+/// cannot be read: the detected tickets then apply).
+pub async fn load_ticket_choices_async(
+    gitlab_url: &str,
+    project_id: &str,
+) -> HashMap<String, crate::state_db::TicketChoice> {
+    let Some(dir) = get_save_dir() else {
+        return HashMap::new();
+    };
+    let loaded = match crate::state_db::open_in(&dir).await {
+        Ok(db) => db.load_ticket_choices(gitlab_url, project_id).await,
+        Err(e) => Err(e),
+    };
+    loaded.unwrap_or_else(|e| {
+        tracing::warn!(error = %e, "Cannot read the tickets chosen by hand");
+        HashMap::new()
+    })
+}
+
+/// Records the ticket chosen for `mr_id`, or forgets it (`None`).
+pub async fn save_ticket_choice_async(
+    gitlab_url: &str,
+    project_id: &str,
+    mr_id: &str,
+    choice: Option<&crate::state_db::TicketChoice>,
+) {
+    let Some(dir) = get_save_dir() else {
+        return;
+    };
+    let saved = match crate::state_db::open_in(&dir).await {
+        Ok(db) => {
+            db.set_ticket_choice(gitlab_url, project_id, mr_id, choice)
+                .await
+        }
+        Err(e) => Err(e),
+    };
+    if let Err(e) = saved {
+        tracing::warn!(error = %e, mr_id, "Cannot save the ticket chosen by hand");
+    }
+}

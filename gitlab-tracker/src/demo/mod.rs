@@ -199,6 +199,21 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
     app.tracker = Some(std::sync::Arc::new(DemoTracker));
     app.activities = tracker::activities();
     app.time_entries = tickets.time_entries(first_time_entry);
+    // A ticket chosen by hand: the audit finding's number is not a ticket.
+    if let Some(mr) = app
+        .mrs
+        .iter()
+        .find(|mr| mr.title == "feat(auth): Revoke API keys from the dashboard")
+    {
+        app.ticket_choices.insert(
+            mr.id.clone(),
+            crate::app::TicketChoice {
+                tracker: "Redmine".into(),
+                ticket: Some("4290".into()),
+                chosen_at: clock::clock().now.to_rfc3339(),
+            },
+        );
+    }
     app.sort_mrs();
     app.table_state.select(Some(0));
     // The demo runs the real key handler; this flag turns off its disk writes
@@ -238,6 +253,8 @@ pub fn apply_demo_event(app: &mut App, event: AppEvent) {
                 app.sentinel_left = app.sentinel_interval_secs;
             }
         }
+        // The ticket picker's lookups (the demo tracker has no other ticket).
+        AppEvent::TicketLookedUp { id, result } => app.on_ticket_looked_up(&id, result),
         // Route stats results into app state so the overlay re-renders.
         #[cfg(feature = "stats")]
         AppEvent::StatsReportLoaded { generation, result } => {

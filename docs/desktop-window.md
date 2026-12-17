@@ -307,7 +307,7 @@ on a page of its own; `Esc` goes back, `J` / `K` move to the next or previous MR
 
 - **Tiles:** where it is (each tracked branch, and whether the environment
   deployed from it includes the MR), people, and the ticket (status, time spent
-  against the estimate, Log time).
+  against the estimate, Log time). A wrong ticket is [changed there](#wrong-ticket).
 - **Why it can't merge:** conflicts, pipeline, threads, approval rules, commits
   behind (a click lists the merges and pushes on the target the MR lacks), draft,
   [unsigned commits](signed-commits.md), and a [conflict to come](#overlaps).
@@ -370,6 +370,21 @@ to its section. Delivery and CI / Pipelines have the same bar.
 ![An MR page: what holds it back, where it is, people, ticket, lifecycle](assets/desktop/mr-page.png)
 
 ![The reviewer is away: the banner says until when, and who else knows the files](assets/desktop/mr-absence.png)
+
+<a id="wrong-ticket"></a>
+**A wrong ticket.** The ticket is the first `#1234` of the MR's title, then of
+its description, so a number that is not a ticket (`Argument #1` in a stack
+trace, another tracker's issue) can be taken for one. When the tracker has no
+such ticket, the tile says *Not found* and where the number was found.
+*Change* (or *Change ticket…*) lists the numbers found in the MR with what the
+tracker says of each, *No ticket for this MR*, and *Another ticket* (its number
+or its link), checked with the tracker before *Use* saves it. The choice is kept
+on this computer only — GitLab and the tracker are not changed — and every page
+follows it (Tracker, Releases, Delivery…). A *Chosen by hand* chip says what
+detection would give; *Back to the detected ticket* undoes it. *No ticket* also
+stops the app from asking the tracker for that number again.
+
+![The ticket picker: the numbers found in the MR, no ticket, or another one](assets/desktop/mr-ticket.png)
 
 **Merge queue.** An MR on a merge train (GitLab Premium) shows the train on its
 page: the target branch, then each car from the first, the MR picked out; where

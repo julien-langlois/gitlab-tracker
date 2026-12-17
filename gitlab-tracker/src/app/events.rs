@@ -24,18 +24,30 @@ impl App {
                 self.tracker_key_refused = true;
                 false
             }
+            AppEvent::TicketLookedUp { id, result } => {
+                self.on_ticket_looked_up(&id, result);
+                false
+            }
             AppEvent::TrackerTicketLoaded { mr_id, ticket } => {
                 // The tracker took the key again.
                 self.tracker_key_refused = false;
                 let notify_allowed = self.pending_initial_fetches.is_empty();
-                let Some(provider) = &self.tracker else {
+                if self.tracker.is_none() {
                     return false;
-                };
+                }
+                // The picker shows the fresh copy too.
+                if self.ticket_lookup(&ticket.id).is_some() {
+                    self.on_ticket_looked_up(&ticket.id.clone(), Ok(ticket.clone()));
+                }
+                // A read started before the MR moved to another ticket (a refresh
+                // cycle reads every ticket at its start, the user may pick another
+                // one) must not bring the old one back.
+                let current = self
+                    .mrs
+                    .iter()
+                    .find(|mr| mr.id == mr_id)
+                    .and_then(|mr| self.ticket_ref(mr));
                 if let Some(mr) = self.mrs.find_mut(&mr_id) {
-                    // A read started before the MR moved to another ticket (a refresh
-                    // cycle reads every ticket at its start) must not bring the old
-                    // one back.
-                    let current = provider.detect_ticket_id(&mr.title, &mr.description);
                     if !current.is_some_and(|id| same_ticket(&id, &ticket.id)) {
                         tracing::debug!(
                             mr_id = %mr_id,

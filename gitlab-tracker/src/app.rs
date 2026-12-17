@@ -29,6 +29,7 @@ mod session;
 mod stats_recorder;
 #[cfg(feature = "stats")]
 mod stats_view;
+mod ticket_choice;
 mod ticks;
 mod tracker_sync;
 
@@ -44,6 +45,7 @@ pub use session::{ChangeKind, SessionChange};
 pub use stats_view::StatsWindow;
 #[cfg(feature = "stats")]
 pub use stats_view::{StatsTab, StatsViewState};
+pub use ticket_choice::{TicketChoice, TicketLookup, TicketPick};
 use ticks::DIGEST_TICKS;
 use tracker_sync::{
     same_ticket, spawn_ticket_transition_if_needed, ticket_changes, transition_target_for_state,
@@ -497,6 +499,12 @@ pub struct App {
     /// shown (see `ensure_time_entries`). Cleared at each refresh cycle (and `[R]`) so
     /// entries logged elsewhere show up — and a failed fetch is retried — within one cycle.
     pub time_entries: HashMap<String, TimeLogState>,
+    /// The tickets chosen by hand, by MR id (`ticket_choice.rs`), loaded with the
+    /// project.
+    pub ticket_choices: HashMap<String, TicketChoice>,
+    /// The tickets asked of the tracker for the ticket picker, by id without its
+    /// leading zeros; a detected ticket the tracker does not have lands here too.
+    pub ticket_lookups: HashMap<String, TicketLookup>,
     /// Error of the last activity-list fetch, shown in the Log Time popup.
     pub activities_error: Option<String>,
     /// System clipboard, created on first yank and kept alive: on Linux without a
@@ -725,6 +733,8 @@ impl App {
             tracker_colors: crate::ui::tracker::TrackerLabelColors::default(),
             activities: Vec::new(),
             time_entries: HashMap::new(),
+            ticket_choices: HashMap::new(),
+            ticket_lookups: HashMap::new(),
             activities_error: None,
             clipboard: None,
             log_time_form: LogTimeForm::default(),
