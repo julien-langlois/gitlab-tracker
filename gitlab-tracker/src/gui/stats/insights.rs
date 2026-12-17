@@ -45,7 +45,7 @@ pub(super) fn insights(report: &StatReport, theme: &Theme) -> Vec<(String, Color
                     ("branch", &last.branch),
                 ],
             ),
-            theme.palette.accent,
+            theme.tones.blue.fg,
             StatsTab::Flow,
         ));
     }

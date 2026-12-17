@@ -182,7 +182,7 @@ pub(super) fn aging(
                 let at = pos2(from + step * k as f32, y_of(o.age).max(plot.top()));
                 let status = past(o.age, p85, p95);
                 let (color, radius) = match status {
-                    Past::No => (theme.palette.accent, 6.0),
+                    Past::No => (theme.tones.blue.fg, 6.0),
                     Past::P85 => (theme.tones.orange.fg, 7.0),
                     Past::P95 => (theme.tones.red.fg, 7.0),
                 };
@@ -314,7 +314,7 @@ pub(super) fn cumulative_flow(ui: &mut Ui, theme: &Theme, points: &[FlowPoint]) 
             rect.bottom() - total as f32 * scale
         };
         let draft = theme.tones.purple.fg;
-        let review = theme.palette.accent;
+        let review = theme.tones.blue.fg;
         let merged = theme.tones.green.fg.gamma_multiply(0.75);
         // Each stage's top edge, a smooth curve through the daily counts that
         // never overshoots them (monotone cubic), sampled every few points.
@@ -512,7 +512,7 @@ pub(super) fn spread_bar(
             x_of(s.p25)..=x_of(s.p75).max(x_of(s.p25) + 10.0),
             track.y_range(),
         );
-        painter.rect_filled(bar, CornerRadius::same(5), theme.palette.accent);
+        painter.rect_filled(bar, CornerRadius::same(5), theme.tones.blue.fg);
     }
     let dot: Pos2 = pos2(x_of(s.median).max(track.left() + 8.0), track.center().y);
     let color = if few {

@@ -109,7 +109,7 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         return none();
     };
     let (first, last) = ends(series);
-    let accent = theme.palette.accent;
+    let accent = theme.tones.blue.fg;
     let p90_color = theme.tones.purple.fg;
     let mrs = |n: usize| tn(n as u64, "{n} MR", "{n} MRs");
     // One figure's line: its value each period and what each point says, under
@@ -265,7 +265,7 @@ pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Ve
                     match median {
                         Some(h) => tip.stat(
                             Stat::new(tl("Median"), hours(Some(*h)))
-                                .dot(theme.palette.accent)
+                                .dot(theme.tones.blue.fg)
                                 .note(tn(*n as u64, "{n} MR", "{n} MRs")),
                         ),
                         None => tip.note(tl("No arrival")),
@@ -277,7 +277,7 @@ pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Ve
                 first: first.clone(),
                 last: last.clone(),
                 tips,
-                color: theme.palette.accent,
+                color: theme.tones.blue.fg,
                 tail: None,
             };
             (b.branch.clone(), spark)

@@ -87,7 +87,7 @@ fn split_bar(ui: &mut Ui, theme: &Theme, review: f64) {
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 28.0), Sense::hover());
     let split = rect.left() + rect.width() * (1.0 - review as f32);
     let draft_fill = theme.tones.purple.fg;
-    let review_fill = theme.palette.accent;
+    let review_fill = theme.tones.blue.fg;
     let r = 6;
     let left = egui::Rect::from_min_max(rect.min, egui::pos2(split, rect.bottom()));
     let right = egui::Rect::from_min_max(egui::pos2(split, rect.top()), rect.max);
@@ -165,7 +165,7 @@ fn share_line(ui: &mut Ui, theme: &Theme, series: &StatSeries) {
                 match p.review_share() {
                     Some(share) => tip.stat(
                         Stat::new(tl("Review share"), format!("{:.0}%", share * 100.0))
-                            .dot(theme.palette.accent),
+                            .dot(theme.tones.blue.fg),
                     ),
                     None => tip.note(tl("No MR merged")),
                 }
@@ -174,7 +174,7 @@ fn share_line(ui: &mut Ui, theme: &Theme, series: &StatSeries) {
         points: points.iter().map(|p| p.map(|v| v * 100.0)).collect(),
         first: start,
         last: end,
-        color: theme.palette.accent,
+        color: theme.tones.blue.fg,
         tail: None,
     };
     let (band, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 60.0), Sense::hover());
@@ -253,7 +253,7 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
             let color = if *flow > 0 {
                 theme.tones.orange.fg
             } else {
-                theme.palette.accent
+                theme.tones.blue.fg
             };
             if bar.height() > 0.5 {
                 ui.painter().rect_filled(bar, CornerRadius::same(3), color);
@@ -327,7 +327,7 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                             "−{n} MR in the backlog",
                             "−{n} MRs in the backlog",
                         ),
-                        theme.palette.accent,
+                        theme.tones.blue.fg,
                     ),
                 };
                 ui.label(semibold(text, theme.text_size).color(color));

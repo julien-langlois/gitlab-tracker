@@ -153,7 +153,7 @@ fn completion(ui: &mut Ui, theme: &Theme, days: &[i64], left: usize, today: Naiv
             pos2(x + slot * 0.92, plot.bottom()),
         );
         if height > 0.5 {
-            painter.rect_filled(bar, CornerRadius::same(2), theme.palette.accent);
+            painter.rect_filled(bar, CornerRadius::same(2), theme.tones.blue.fg);
         }
         painter.text(
             pos2(x + slot / 2.0, rect.bottom() - 10.0),
@@ -196,7 +196,7 @@ fn completion(ui: &mut Ui, theme: &Theme, days: &[i64], left: usize, today: Naiv
             ))
             .stat(
                 Stat::new(tl("All merged that week"), share(counts[w]))
-                    .square(theme.palette.accent)
+                    .square(theme.tones.blue.fg)
                     .note(tn(counts[w] as u64, "{n} future", "{n} futures")),
             )
             .stat(Stat::new(tl("All merged by its end"), share(done)).strong());
@@ -391,7 +391,7 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
         painter.rect_filled(bar(plot.height()), CornerRadius::same(3), usual_fill);
         let expected = usual * share;
         let top = bar(plot.height() * *share as f32);
-        painter.rect_filled(top, CornerRadius::same(3), theme.palette.accent);
+        painter.rect_filled(top, CornerRadius::same(3), theme.tones.blue.fg);
         painter.text(
             pos2(center, top.top() - 4.0),
             Align2::CENTER_BOTTOM,
@@ -432,7 +432,7 @@ pub(super) fn capacity(ui: &mut Ui, theme: &Theme, ahead: &Ahead) {
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         for (color, name) in [
-            (theme.palette.accent, tl("expected")),
+            (theme.tones.blue.fg, tl("expected")),
             (usual_fill, tl("usual week")),
         ] {
             let (square, _) = ui.allocate_exact_size(Vec2::splat(10.0), Sense::hover());
@@ -498,7 +498,7 @@ fn capacity_tip(
     }
     tip = tip.stat(
         Stat::new(tl("Expected"), per_week(usual * share))
-            .square(theme.palette.accent)
+            .square(theme.tones.blue.fg)
             .strong(),
     );
     if !days.holidays.is_empty() {
@@ -707,7 +707,7 @@ pub(super) fn backtest(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 let actual = if known { show(f.actual) } else { "—".into() };
                 let tip = Tip::new()
                     .title(name)
-                    .stat(Stat::new(tl("Forecast"), show(f.forecast)).dot(theme.palette.accent))
+                    .stat(Stat::new(tl("Forecast"), show(f.forecast)).dot(theme.tones.blue.fg))
                     .stat(Stat::new(tl("85% range"), range.clone()))
                     .stat(
                         Stat::new(tl("Actual"), actual.clone())

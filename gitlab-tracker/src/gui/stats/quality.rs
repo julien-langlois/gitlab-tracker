@@ -165,7 +165,7 @@ pub(super) fn quality(
                 theme,
                 tl(&bucket.label),
                 share,
-                theme.palette.accent,
+                theme.tones.blue.fg,
                 &value,
             )
             .rich(
@@ -177,7 +177,7 @@ pub(super) fn quality(
                     ))
                     .stat(
                         Stat::new(tl("Share of the sample"), format!("{:.0}%", share * 100.0))
-                            .square(theme.palette.accent)
+                            .square(theme.tones.blue.fg)
                             .note(tn(bucket.total_mrs as u64, "{n} MR", "{n} MRs")),
                     )
                     .stat(Stat::new(

@@ -121,9 +121,9 @@ fn spreads(ui: &mut Ui, theme: &Theme, about: &str, rows: &[Spread]) {
                 )
                 .note(tl("Too few MRs for a spread: the median alone."))
             } else {
-                tip.stat(Stat::new("P25", hours(Some(s.p25))).square(theme.palette.accent))
+                tip.stat(Stat::new("P25", hours(Some(s.p25))).square(theme.tones.blue.fg))
                     .stat(Stat::new(tl("Median"), hours(Some(s.median))).dot(theme.palette.text))
-                    .stat(Stat::new("P75", hours(Some(s.p75))).square(theme.palette.accent))
+                    .stat(Stat::new("P75", hours(Some(s.p75))).square(theme.tones.blue.fg))
                     .note(tl("Half of the MRs took between P25 and P75."))
             };
             response.rich_at_pointer(tip);
@@ -203,11 +203,11 @@ fn promotions(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 let mut p90 = rect;
                 p90.set_width(rect.width() * (p.p90_hours.unwrap_or(0.0) / max) as f32);
                 ui.painter()
-                    .rect_filled(p90, radius, theme.palette.accent.gamma_multiply(0.3));
+                    .rect_filled(p90, radius, theme.tones.blue.fg.gamma_multiply(0.3));
                 let mut median = rect;
                 median.set_width(rect.width() * (p.median_hours.unwrap_or(0.0) / max) as f32);
                 ui.painter()
-                    .rect_filled(median, radius, theme.palette.accent);
+                    .rect_filled(median, radius, theme.tones.blue.fg);
                 ui.label(
                     RichText::new(tf(
                         "median {median} · P90 {p90}",
@@ -266,7 +266,7 @@ fn existing(ui: &mut Ui, theme: &Theme, report: &StatReport) {
         (
             tl("Time to merge by author"),
             top(&a.cycle_time_by_author, 8),
-            theme.palette.accent,
+            theme.tones.blue.fg,
         ),
         (
             tl("Time to merge by reviewer"),

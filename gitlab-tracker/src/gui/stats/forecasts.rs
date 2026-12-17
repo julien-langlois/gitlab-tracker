@@ -194,7 +194,7 @@ pub(super) fn forecasts(ui: &mut Ui, theme: &Theme, report: &StatReport, ahead: 
                     (
                         tl("Arrivals"),
                         arrivals,
-                        theme.palette.accent,
+                        theme.tones.blue.fg,
                         tl("MRs merged per week: the flow entering the queue."),
                     ),
                     (

@@ -324,7 +324,7 @@ fn scatter(ui: &mut Ui, theme: &Theme, c: &CorrelationResult) -> Option<String> 
             .map(|(p, _)| p)
     });
     for p in &c.points {
-        painter.circle_filled(at(p.x, p.y), 5.0, theme.palette.accent.gamma_multiply(0.85));
+        painter.circle_filled(at(p.x, p.y), 5.0, theme.tones.blue.fg.gamma_multiply(0.85));
     }
     if let Some(p) = hovered {
         let centre = at(p.x, p.y);
@@ -546,7 +546,7 @@ fn group_tip(theme: &Theme, g: &GroupComparison, name: &str, gap: &str, ink: Col
         )
         .stat(
             Stat::new(second, median(1))
-                .square(theme.palette.accent)
+                .square(theme.tones.blue.fg)
                 .note(mrs(1)),
         )
         .stat(Stat::new(tl("Gap"), gap).color(ink).strong())

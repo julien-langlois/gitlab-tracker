@@ -175,7 +175,7 @@ pub(super) fn release_block(
         let color = if r.at_risk {
             t.red.fg
         } else {
-            theme.palette.accent
+            theme.tones.blue.fg
         };
         let title = if r.at_risk {
             format!("⚠ {}", r.title)

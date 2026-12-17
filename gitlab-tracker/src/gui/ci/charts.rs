@@ -36,7 +36,7 @@ pub(super) fn durations_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                     let color = if *v > median * 1.2 {
                         theme.tones.amber.fg
                     } else {
-                        theme.palette.accent
+                        theme.tones.blue.fg
                     };
                     ui.painter().rect_filled(
                         bar,
@@ -67,7 +67,7 @@ pub(super) fn durations_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                     let color = if slow {
                         theme.tones.amber.fg
                     } else {
-                        theme.palette.accent
+                        theme.tones.blue.fg
                     };
                     tip = tip.stat(
                         Stat::new(tl("Median duration"), board::seconds_text(*v))

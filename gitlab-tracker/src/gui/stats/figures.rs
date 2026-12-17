@@ -664,7 +664,7 @@ pub(super) fn kpi(
                     Some(Foot::Tail) => {
                         let mut x = band.left();
                         for (color, dashed, text) in [
-                            (theme.palette.accent, false, tl("median")),
+                            (theme.tones.blue.fg, false, tl("median")),
                             (theme.tones.purple.fg, true, tl("P90 (tail)")),
                         ] {
                             swatch(painter, egui::pos2(x, y), color, dashed);

@@ -163,7 +163,12 @@ no state of its own beyond what the views need (page, panels, text being edited)
   label colour) goes through `theme.tone` (a badge), `theme.mark` (a swatch, a
   bar), `theme.readable` (text) or `theme.text_on` (text on a fill), which keep
   its hue and make it read at WCAG AA on the active theme;
-  `tones::text_and_tones_read_at_aa_in_every_theme` holds every theme to it. `gui/themes.rs` lists the
+  `tones::text_and_tones_read_at_aa_in_every_theme` holds every theme to it.
+  A chart's data is drawn in the theme's tones (`theme.tones.blue.fg` for the
+  main series), never in `palette.accent`: a scheme's accent may be one of its
+  tones' hues (Dracula's and Rosé Pine's are purple), and bevel keeps the tones
+  apart from each other, not from the accent. The accent stays for the interface:
+  links, focus, selection. `gui/themes.rs` lists the
   window's themes (`ThemeId`: an identity, saved by its key in the window's
   preferences, and an appearance, dark or light): the tracker's two, then the
   `bevel-schemes` catalogue (`ThemeId::Scheme(slug)`, the slug as key, made by

@@ -285,7 +285,7 @@ pub(super) fn size_chart(
     let mut pick = None;
     card(ui, theme, tl("Time to merge by MR size"), |ui| {
         ui.horizontal(|ui| {
-            dot(ui, theme.palette.accent, 8.0);
+            dot(ui, theme.tones.blue.fg, 8.0);
             ui.label(muted(theme, tl("Median time to merge")));
             ui.add_space(8.0);
             dot(ui, theme.tones.purple.fg, 8.0);
@@ -342,7 +342,7 @@ pub(super) fn size_chart(
                                 tl("Median time to merge"),
                                 hours(bucket.cycle_time_median_hours),
                             )
-                            .square(theme.palette.accent),
+                            .square(theme.tones.blue.fg),
                         )
                         .stat(
                             Stat::new(tl("Merged MRs"), bucket.merged_mrs.to_string())
@@ -379,7 +379,7 @@ pub(super) fn size_chart(
                 se: 0,
             };
             ui.painter()
-                .rect_filled(time_rect, radius, theme.palette.accent);
+                .rect_filled(time_rect, radius, theme.tones.blue.fg);
             ui.painter()
                 .rect_filled(count_rect, radius, theme.tones.purple.fg);
             ui.painter().text(
@@ -427,7 +427,7 @@ pub(super) fn backlog(ui: &mut Ui, theme: &Theme, report: &StatReport, live: &Li
             tl("Open MRs"),
             &open.to_string(),
             (open as f32 / 25.0).min(1.0),
-            theme.palette.accent,
+            theme.tones.blue.fg,
         );
         // How many were open at the end of each period of the window, from
         // the statistics recorded.

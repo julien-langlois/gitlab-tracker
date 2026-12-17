@@ -145,7 +145,7 @@ pub(super) fn budget_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                         ui.painter().rect_filled(
                             bar,
                             CornerRadius::same(2),
-                            theme.palette.accent.gamma_multiply(0.8),
+                            theme.tones.blue.fg.gamma_multiply(0.8),
                         );
                     }
                     let hit = Rect::from_min_max(
@@ -159,7 +159,7 @@ pub(super) fn budget_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                                 .title(crate::utils::day_text(*day))
                                 .stat(
                                     Stat::new(tl("Runner time"), hours_text(*secs))
-                                        .square(theme.palette.accent)
+                                        .square(theme.tones.blue.fg)
                                         .note(tf(
                                             "{share} of the period",
                                             &[("share", &board::percent(secs / b.runner_secs))],
@@ -223,7 +223,7 @@ pub(super) fn budget_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
                         let mut fill = track;
                         fill.set_width((track.width() * (secs / most) as f32).max(2.0));
                         ui.painter()
-                            .rect_filled(fill, CornerRadius::same(3), theme.palette.accent);
+                            .rect_filled(fill, CornerRadius::same(3), theme.tones.blue.fg);
                     }
                 }
             },
