@@ -378,7 +378,7 @@ link to the tracker's own issue, then a bare `#1234`. Numbers in code (a fenced
 block, `inline code`) and links to another site's issues are left out, and a
 number the tracker has no ticket for gives way to the next one the MR names.
 When none is left, the tile says *Not found* and where the number was found.
-*Change* (or *Change ticket…*) lists the numbers found in the MR with what the
+*Change* (or *Change ticket…*, or `#` on the selected MR) lists the numbers found in the MR with what the
 tracker says of each, *No ticket for this MR*, and *Another ticket* (its number
 or its link), checked with the tracker before *Use* saves it. The choice is kept
 on this computer only — GitLab and the tracker are not changed — and every page

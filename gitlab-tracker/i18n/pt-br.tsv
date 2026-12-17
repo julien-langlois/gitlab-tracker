@@ -3307,3 +3307,4 @@ people	Away	Ausentes
 	no ticket	nenhum ticket
 	{tracker} has no ticket #{id}, or its key cannot read it.	O {tracker} não tem o ticket #{id}, ou a chave não consegue lê-lo.
 	{tracker} has no ticket #{id}.	O {tracker} não tem o ticket #{id}.
+	Change the selected MR's ticket	Trocar o ticket da MR selecionada

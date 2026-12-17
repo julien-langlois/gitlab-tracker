@@ -9,10 +9,6 @@ use crate::gui::tip::Stat;
 use bevel_widgets::kit::paint::Crisp as _;
 use gitlab_tracker_core::{LinkedTicket, TicketReference};
 
-/// References offered at most: a description that names more is rare, and the
-/// "Another ticket" field takes the rest.
-const MAX_REFERENCES: usize = 4;
-
 /// The ticket picker, open in the tile of one MR.
 #[derive(Debug, Clone)]
 pub struct TicketEditor {
@@ -33,16 +29,12 @@ const LOOKUP_PAUSE: f64 = 0.5;
 
 impl TicketEditor {
     /// The picker for `mr`, on what is chosen now.
-    fn open(app: &App, mr: &TrackedMr, references: &[TicketReference]) -> Self {
-        let refs = references.len().min(MAX_REFERENCES);
-        let (selected, other) = match app.ticket_choice(&mr.id).map(|c| c.ticket.clone()) {
-            Some(None) => (refs, String::new()),
-            Some(Some(id)) => match references.iter().take(refs).position(|r| r.id == id) {
-                Some(index) => (index, String::new()),
-                None => (refs + 1, id),
-            },
-            None if refs > 0 => (0, String::new()),
-            None => (refs + 1, String::new()),
+    fn open(app: &App, mr: &TrackedMr) -> Self {
+        let options = app.ticket_options(mr);
+        let selected = app.ticket_option_now(mr, &options);
+        let other = match app.ticket_choice(&mr.id).and_then(|c| c.ticket.clone()) {
+            Some(id) if selected > options.len() => id,
+            _ => String::new(),
         };
         Self {
             mr_id: mr.id.clone(),
@@ -57,12 +49,7 @@ impl TicketEditor {
 /// The ticket tile: the linked ticket, the one the MR names that the tracker
 /// lacks, or none; with the picker when it is open. Returns the action asked for.
 pub(super) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> {
-    let references = g
-        .app
-        .tracker
-        .as_ref()
-        .map(|t| t.find_ticket_references(&mr.title, &mr.description))
-        .unwrap_or_default();
+    let references = g.app.ticket_options(mr);
     if g.ticket_editor.as_ref().is_some_and(|e| e.mr_id == mr.id) {
         return editor(g, ui, mr, &references);
     }
@@ -155,19 +142,9 @@ pub(in crate::gui) fn chosen_tip(
 
 /// Opens the picker on `mr`'s tile; the action asks the tracker for its choices.
 pub fn open_picker(g: &mut GuiApp, mr: &TrackedMr) -> Action {
-    let references = g
-        .app
-        .tracker
-        .as_ref()
-        .map(|t| t.find_ticket_references(&mr.title, &mr.description))
-        .unwrap_or_default();
-    let mut ids: Vec<String> = references
-        .iter()
-        .take(MAX_REFERENCES)
-        .map(|r| r.id.clone())
-        .collect();
+    let mut ids: Vec<String> = g.app.ticket_options(mr).into_iter().map(|r| r.id).collect();
     ids.extend(g.app.ticket_choice(&mr.id).and_then(|c| c.ticket.clone()));
-    g.ticket_editor = Some(TicketEditor::open(&g.app, mr, &references));
+    g.ticket_editor = Some(TicketEditor::open(&g.app, mr));
     Action::LookUpTickets(ids)
 }
 
@@ -267,7 +244,7 @@ fn editor(
     let theme = g.theme;
     let top = ui.cursor().min.y;
     let tracker = g.app.tracker.as_ref().map_or("", |t| t.name()).to_string();
-    let refs = &references[..references.len().min(MAX_REFERENCES)];
+    let refs = references;
     let mut editor = g.ticket_editor.take()?;
     let row = tile_title(ui, &theme, tl("Ticket · change"));
     ui.new_child(
@@ -390,22 +367,20 @@ fn editor(
     );
 
     // What "Use" saves: only a ticket the tracker has, or no ticket.
-    let picked = if editor.selected < refs.len() {
-        let id = &refs[editor.selected].id;
-        let found = matches!(g.app.ticket_lookup(id), Some(TicketLookup::Found(_)));
-        // The detected one is the detection again, not a choice.
-        found.then(|| match editor.selected {
-            0 => (TicketPick::Detected, format!("#{id}")),
-            _ => (TicketPick::Ticket(id.clone()), format!("#{id}")),
-        })
-    } else if editor.selected == refs.len() {
-        Some((TicketPick::NoTicket, tl("no ticket").to_string()))
-    } else {
-        typed_state.and_then(|(id, lookup)| {
-            matches!(lookup, Some(TicketLookup::Found(_)))
-                .then(|| (TicketPick::Ticket(id.to_string()), format!("#{id}")))
-        })
-    };
+    let picked = g
+        .app
+        .usable_pick(mr, refs, editor.selected, &editor.other)
+        .map(|pick| {
+            let what = match editor.selected {
+                i if i < refs.len() => format!("#{}", refs[i].id),
+                i if i == refs.len() => tl("no ticket").to_string(),
+                _ => typed
+                    .as_deref()
+                    .map(|id| format!("#{id}"))
+                    .unwrap_or_default(),
+            };
+            (pick, what)
+        });
     ui.add_space(8.0);
     let line = ui.available_rect_before_wrap();
     ui.painter()

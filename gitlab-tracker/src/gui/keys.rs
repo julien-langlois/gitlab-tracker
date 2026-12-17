@@ -233,6 +233,16 @@ pub(super) fn character(g: &mut GuiApp, c: char) {
             return;
         }
         'T' => Action::OpenSelectedTicket,
+        // The selected MR's page, its ticket picker open.
+        '#' if g.app.tracker.is_some() => {
+            let Some(mr) = g.app.selected_mr().cloned() else {
+                return;
+            };
+            if g.page() != Page::Mr {
+                g.open_page(Page::Mr);
+            }
+            super::mr_page::open_picker(g, &mr)
+        }
         _ => return,
     };
     g.pending.push(action);

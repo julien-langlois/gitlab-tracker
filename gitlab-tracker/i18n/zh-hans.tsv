@@ -3307,3 +3307,4 @@ people	Away	不在
 	no ticket	无工单
 	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} 中没有工单 #{id}，或其密钥无权读取。
 	{tracker} has no ticket #{id}.	{tracker} 中没有工单 #{id}。
+	Change the selected MR's ticket	更换所选 MR 的工单

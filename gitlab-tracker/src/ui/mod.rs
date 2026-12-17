@@ -7,6 +7,7 @@ pub mod stats;
 pub mod status_bar;
 pub mod table;
 pub mod theme;
+pub mod ticket_picker;
 pub mod tracker;
 
 use crate::app::{ActivePane, App, InputMode, InspectorView, SortColumn, SortOrder, TrackerView};
@@ -227,7 +228,20 @@ fn render_frame(f: &mut Frame, app: &mut App) {
                 let mr = app.visible_mrs().nth(i)?;
                 let tracker_is_active = app.active_pane == ActivePane::Tracker;
                 let text = match app.tracker_view {
-                    TrackerView::TicketInfo => tracker::render_ticket_info(mr, &app.tracker_colors),
+                    TrackerView::TicketInfo => {
+                        let mut text = tracker::render_ticket_info(mr, &app.tracker_colors);
+                        if app.ticket_choice(&mr.id).is_some() {
+                            let detected = app
+                                .detected_ticket(mr)
+                                .map_or_else(|| "no ticket".to_string(), |id| format!("#{id}"));
+                            text.lines.push(ratatui::text::Line::from(""));
+                            text.lines.push(ratatui::text::Line::styled(
+                                format!("📌 Chosen by hand (detection: {detected}) │ [#]: Change"),
+                                Style::default().fg(Color::DarkGray),
+                            ));
+                        }
+                        text
+                    }
                     TrackerView::TimeLog => tracker::render_time_log(
                         mr,
                         mr.linked_ticket
@@ -304,6 +318,11 @@ fn render_frame(f: &mut Frame, app: &mut App) {
         ),
         InputMode::ProjectPicker => (
             " PROJECTS │ [↑/↓]: Navigate │ [Enter]: Switch │ [Esc]: Close ".to_string(),
+            Style::default().fg(Color::Cyan),
+        ),
+        InputMode::TicketPicker => (
+            " TICKET │ [↑/↓]: Navigate │ Another ticket: type its number or link │ [Enter]: Use │ [Esc]: Cancel "
+                .to_string(),
             Style::default().fg(Color::Cyan),
         ),
         InputMode::Settings => (
@@ -391,6 +410,10 @@ fn render_frame(f: &mut Frame, app: &mut App) {
 
     if app.input_mode == InputMode::ProjectPicker {
         render_project_picker(f, app, f.area());
+    }
+
+    if app.input_mode == InputMode::TicketPicker {
+        ticket_picker::render(f, app, f.area());
     }
 
     // Render the filter picker popup on top of the UI when active.

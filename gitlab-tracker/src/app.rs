@@ -45,7 +45,7 @@ pub use session::{ChangeKind, SessionChange};
 pub use stats_view::StatsWindow;
 #[cfg(feature = "stats")]
 pub use stats_view::{StatsTab, StatsViewState};
-pub use ticket_choice::{TicketChoice, TicketLookup, TicketPick};
+pub use ticket_choice::{TicketChoice, TicketLookup, TicketPick, TicketPicker};
 use ticks::DIGEST_TICKS;
 use tracker_sync::{
     same_ticket, spawn_ticket_transition_if_needed, ticket_changes, transition_target_for_state,
@@ -120,6 +120,9 @@ pub enum InputMode {
     Stats,
     /// The project picker popup is open — arrow keys navigate, Enter switches.
     ProjectPicker,
+    /// The ticket picker popup is open — arrow keys navigate, typing fills
+    /// "Another ticket", Enter uses the row (or checks what is typed).
+    TicketPicker,
 }
 
 /// Which field is focused inside the Log Time popup.
@@ -398,6 +401,8 @@ pub struct App {
     /// `projects.toml` entries listed by the project picker (loaded when it opens).
     pub project_picker: Vec<ProjectEntry>,
     pub project_picker_cursor: usize,
+    /// The terminal's ticket picker, while open.
+    pub ticket_picker: Option<TicketPicker>,
     /// Project chosen in the picker; the main loop saves the current one and
     /// rebuilds the session for it.
     pub switch_to: Option<ProjectEntry>,
@@ -697,6 +702,7 @@ impl App {
             column_picker_cursor: 0,
             project_picker: Vec::new(),
             project_picker_cursor: 0,
+            ticket_picker: None,
             switch_to: None,
             settings_editor,
             project_settings,

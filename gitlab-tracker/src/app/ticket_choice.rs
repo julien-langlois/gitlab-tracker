@@ -4,7 +4,7 @@
 //! not changed. Every view reads the MR's `linked_ticket`, which follows it.
 
 use super::*;
-use gitlab_tracker_core::{LinkedTicket, TrackerError};
+use gitlab_tracker_core::{LinkedTicket, TicketReference, TrackerError};
 
 pub use crate::state_db::TicketChoice;
 
@@ -29,6 +29,21 @@ pub enum TicketLookup {
     Missing,
     /// The tracker could not be asked: the message says why.
     Failed(#[cfg_attr(not(feature = "gui"), allow(dead_code))] String),
+}
+
+/// References a picker offers at most: a description that names more is rare,
+/// and "Another ticket" takes the rest.
+pub const MAX_TICKET_OPTIONS: usize = 4;
+
+/// The terminal's ticket picker, while open: its rows are the MR's references
+/// ([`App::ticket_options`]), "No ticket for this MR", then "Another ticket".
+#[derive(Debug, Clone, Default)]
+pub struct TicketPicker {
+    pub mr_id: String,
+    /// The row under the cursor.
+    pub cursor: usize,
+    /// What is typed in "Another ticket".
+    pub other: String,
 }
 
 /// The key of ticket `id` in [`App::ticket_lookups`]: `042` and `42` are one.
@@ -68,6 +83,89 @@ impl App {
             .find(|r| !matches!(self.ticket_lookup(&r.id), Some(TicketLookup::Missing)))
             .or(references.first())
             .map(|r| r.id.clone())
+    }
+
+    /// The references a picker offers for `mr`, at most [`MAX_TICKET_OPTIONS`].
+    pub fn ticket_options(&self, mr: &TrackedMr) -> Vec<TicketReference> {
+        let mut references = self
+            .tracker
+            .as_ref()
+            .map(|t| t.find_ticket_references(&mr.title, &mr.description))
+            .unwrap_or_default();
+        references.truncate(MAX_TICKET_OPTIONS);
+        references
+    }
+
+    /// The picker's row of what `mr` is linked to now: its choice, else its
+    /// detected ticket (`options.len()`: no ticket, past it: another ticket).
+    pub fn ticket_option_now(&self, mr: &TrackedMr, options: &[TicketReference]) -> usize {
+        let at = |id: &str| {
+            options
+                .iter()
+                .position(|r| lookup_key(&r.id) == lookup_key(id))
+        };
+        match self.ticket_choice(&mr.id).map(|c| c.ticket.clone()) {
+            Some(None) => options.len(),
+            Some(Some(id)) => at(&id).unwrap_or(options.len() + 1),
+            None => self
+                .detected_ticket(mr)
+                .and_then(|id| at(&id))
+                .unwrap_or(options.len() + 1),
+        }
+    }
+
+    /// What a picker saves for row `selected` (`typed`: "Another ticket"'s
+    /// text): only a ticket the tracker has, or no ticket. The ticket detection
+    /// gives anyway is the detection again, not a choice.
+    pub fn usable_pick(
+        &self,
+        mr: &TrackedMr,
+        options: &[TicketReference],
+        selected: usize,
+        typed: &str,
+    ) -> Option<TicketPick> {
+        let id = match selected {
+            i if i < options.len() => options[i].id.clone(),
+            i if i == options.len() => return Some(TicketPick::NoTicket),
+            _ => self.tracker.as_ref()?.parse_ticket_ref(typed)?,
+        };
+        if !matches!(self.ticket_lookup(&id), Some(TicketLookup::Found(_))) {
+            return None;
+        }
+        let detected = self
+            .detected_ticket(mr)
+            .is_some_and(|d| lookup_key(&d) == lookup_key(&id));
+        Some(if detected {
+            TicketPick::Detected
+        } else {
+            TicketPick::Ticket(id)
+        })
+    }
+
+    /// Opens the terminal's picker on MR `mr_id` and asks the tracker about
+    /// its choices.
+    pub fn open_ticket_picker(&mut self, mr_id: &str, tx: &UnboundedSender<AppEvent>) {
+        if self.tracker.is_none() {
+            return;
+        }
+        let Some(mr) = self.mrs.iter().find(|mr| mr.id == mr_id) else {
+            return;
+        };
+        let options = self.ticket_options(mr);
+        let cursor = self.ticket_option_now(mr, &options);
+        let other = match self.ticket_choice(mr_id).and_then(|c| c.ticket.clone()) {
+            Some(id) if cursor > options.len() => id,
+            _ => String::new(),
+        };
+        let mut ids: Vec<String> = options.into_iter().map(|r| r.id).collect();
+        ids.extend(self.ticket_choice(mr_id).and_then(|c| c.ticket.clone()));
+        self.ticket_picker = Some(TicketPicker {
+            mr_id: mr_id.to_string(),
+            cursor,
+            other,
+        });
+        self.input_mode = super::InputMode::TicketPicker;
+        self.look_up_tickets(ids, tx);
     }
 
     /// The MRs, without a choice, that name ticket `id` among their references:

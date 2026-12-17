@@ -3307,3 +3307,4 @@ people	Away	Absents
 	no ticket	aucun ticket
 	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} n'a pas de ticket #{id}, ou sa clé ne peut pas le lire.
 	{tracker} has no ticket #{id}.	{tracker} n'a pas de ticket #{id}.
+	Change the selected MR's ticket	Changer le ticket de la MR sélectionnée

@@ -25,6 +25,11 @@ fn redmine_shortcuts() -> ShortcutBlock {
                 description: "Open linked Redmine ticket in browser",
                 status_hint: None,
             },
+            ShortcutEntry {
+                key: "#",
+                description: "Change the selected MR's ticket (kept on this computer)",
+                status_hint: None,
+            },
         ],
     }
 }

@@ -248,6 +248,16 @@ pub async fn handle_key_event(
         }
 
         // ------------------------------------------------------------------
+        // Ticket picker: Up/Down move; typing fills "Another ticket"; Enter
+        // uses the row (or first checks what is typed); Esc closes.
+        // ------------------------------------------------------------------
+        InputMode::TicketPicker => {
+            if let Some(action) = ticket_picker_key(key.code, app) {
+                dispatch(action, app, &mut ctx).await;
+            }
+        }
+
+        // ------------------------------------------------------------------
         // Project picker: Up/Down move; Enter switches project; Esc closes.
         // ------------------------------------------------------------------
         InputMode::ProjectPicker => match key.code {
@@ -542,6 +552,55 @@ pub async fn handle_key_event(
     false
 }
 
+/// A key in the ticket picker; returns the action it asks for. The rows are
+/// the MR's references, "No ticket for this MR", then "Another ticket", where
+/// typing goes.
+fn ticket_picker_key(code: KeyCode, app: &mut App) -> Option<Action> {
+    let close = |app: &mut App| {
+        app.ticket_picker = None;
+        app.input_mode = InputMode::Normal;
+    };
+    let picker = app.ticket_picker.clone()?;
+    let Some(mr) = app.mrs.iter().find(|mr| mr.id == picker.mr_id) else {
+        close(app);
+        return None;
+    };
+    let options = app.ticket_options(mr);
+    let other_row = options.len() + 1;
+    let typed = app
+        .tracker
+        .as_ref()
+        .and_then(|t| t.parse_ticket_ref(&picker.other));
+    let pick = app.usable_pick(mr, &options, picker.cursor, &picker.other);
+    let state = app.ticket_picker.as_mut()?;
+    match code {
+        KeyCode::Esc => close(app),
+        KeyCode::Up => state.cursor = state.cursor.saturating_sub(1),
+        KeyCode::Down => state.cursor = (state.cursor + 1).min(other_row),
+        KeyCode::Backspace if state.cursor == other_row => {
+            state.other.pop();
+        }
+        KeyCode::Char(c) if state.cursor == other_row => state.other.push(c),
+        KeyCode::Enter => {
+            // A typed ticket not asked about yet: ask, the next Enter uses it.
+            if picker.cursor == other_row {
+                if let Some(id) = typed.filter(|id| app.ticket_lookup(id).is_none()) {
+                    return Some(Action::LookUpTickets(vec![id]));
+                }
+            }
+            if let Some(pick) = pick {
+                close(app);
+                return Some(Action::SetTicket {
+                    mr_id: picker.mr_id,
+                    pick,
+                });
+            }
+        }
+        _ => {}
+    }
+    None
+}
+
 /// The action bound to `code` in Normal mode, if any.
 fn normal_mode_action(code: KeyCode, app: &App) -> Option<Action> {
     let action = match code {
@@ -565,6 +624,8 @@ fn normal_mode_action(code: KeyCode, app: &App) -> Option<Action> {
         KeyCode::Char('m') | KeyCode::Char('M') => Action::ToggleHideMerged,
         // [W] opens the project picker (switching needs the network: not in demo).
         KeyCode::Char('w') | KeyCode::Char('W') if !app.read_only => Action::OpenProjectPicker,
+        // [#] opens the ticket picker: the selected MR's ticket, chosen by hand.
+        KeyCode::Char('#') if app.tracker.is_some() => Action::OpenTicketPicker,
         // [,] opens the project settings popup.
         KeyCode::Char(',') => Action::OpenSettings,
         // Delete: remove the selected MR from the list.

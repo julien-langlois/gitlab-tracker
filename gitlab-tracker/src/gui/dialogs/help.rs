@@ -57,6 +57,7 @@ pub(super) const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("Ctrl+K", "Command palette: pages, views, MRs and commands"),
             ("L", "Log time on the linked ticket"),
+            ("#", "Change the selected MR's ticket"),
             (
                 "F5",
                 "Milestones: present the milestone shown (← / →, N: notes, Esc: leave)",

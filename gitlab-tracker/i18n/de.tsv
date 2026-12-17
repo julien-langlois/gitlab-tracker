@@ -3307,3 +3307,4 @@ people	Away	Abwesend
 	no ticket	kein Ticket
 	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} hat kein Ticket #{id}, oder der Schlüssel darf es nicht lesen.
 	{tracker} has no ticket #{id}.	{tracker} hat kein Ticket #{id}.
+	Change the selected MR's ticket	Das Ticket des ausgewählten MR ändern

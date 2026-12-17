@@ -400,6 +400,7 @@ Shortcut keys are active. The input field is passive. Letter shortcuts are case-
 | `t`                    | When focus is on Dashboard or Inspector: **jump to Tracker pane**. When already on Tracker: **open ticket URL** in browser |
 | `p`                    | **Inspector pane focused**: cycle MR Info ↔ Pipelines. **Tracker pane focused**: toggle Ticket Info ↔ Time Log             |
 | `l`                    | **Log time** on the linked tracker ticket *(only when a tracker plugin is configured)*                                     |
+| `#`                    | **Change the selected MR's ticket**: the numbers found in the MR, no ticket, or another one typed (checked first; Enter again uses it). Kept on this computer *(tracker plugin only)* |
 | `c`                    | **Open column picker** — toggle optional columns on/off                                                                    |
 | `,`                    | **Open project settings dashboard** (cockpit, auto-discovery, refresh interval, thresholds, stats…)                        |
 | `o`                    | Open selected MR in your default web browser                                                                               |

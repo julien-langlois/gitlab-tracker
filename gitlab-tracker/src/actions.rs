@@ -114,6 +114,8 @@ pub enum Action {
     SaveSettings,
     /// Loads `projects.toml` and opens the project picker on the current project.
     OpenProjectPicker,
+    /// Opens the terminal's ticket picker on the selected MR.
+    OpenTicketPicker,
     /// Switches to another project (ignored when it is the current one).
     SwitchProject(Box<ProjectEntry>),
     /// Opens the stats view and computes a fresh report.
@@ -344,6 +346,12 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
                     .as_ref()
                     .and_then(crate::storage::SignedCommitsConfig::policy);
                 app.spawn_signature_checks(ctx.api_semaphore, tx);
+            }
+        }
+
+        Action::OpenTicketPicker => {
+            if let Some(mr_id) = app.selected_mr().map(|mr| mr.id.clone()) {
+                app.open_ticket_picker(&mr_id, ctx.tx);
             }
         }
 

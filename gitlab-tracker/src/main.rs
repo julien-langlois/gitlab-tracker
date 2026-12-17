@@ -830,6 +830,7 @@ async fn main() -> anyhow::Result<()> {
                 app::InputMode::LogTime => "⏱️  Log Time",
                 app::InputMode::Help => "❓ Help",
                 app::InputMode::ProjectPicker => "📁 Projects",
+                app::InputMode::TicketPicker => "📌 Ticket",
                 app::InputMode::Normal => "Normal",
                 #[cfg(feature = "stats")]
                 app::InputMode::Stats => "📊 Stats",
