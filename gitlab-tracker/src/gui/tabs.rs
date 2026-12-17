@@ -165,6 +165,10 @@ impl GuiApp {
         }
         for action in pending {
             block_on(dispatch(action, &mut self.app, &mut ctx));
+            // After each: the stats opened and a dialog over them in one frame (`g`
+            // then `,`) still leave them behind it.
+            #[cfg(feature = "stats")]
+            super::navigation::track_stats_behind(&mut self.stats_behind, &mut self.app.input_mode);
         }
     }
 

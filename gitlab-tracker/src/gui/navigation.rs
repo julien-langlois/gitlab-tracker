@@ -61,10 +61,20 @@ impl GuiApp {
         }
     }
 
-    /// The page shown: the stats while they are open, else the one picked last.
+    /// The stats are a mode of the app (as the TUI's overlay), not a page: a dialog
+    /// opened over them (settings, help, log time…) takes over the mode while it is open.
+    /// They stay behind it, and come back when it closes; closing the stats themselves, or
+    /// opening another page, forgets them. See [`track_stats_behind`].
+    #[cfg(feature = "stats")]
+    pub(super) fn keep_stats_behind_dialogs(&mut self) {
+        track_stats_behind(&mut self.stats_behind, &mut self.app.input_mode);
+    }
+
+    /// The page shown: the stats while they are open (or behind a dialog opened over
+    /// them), else the one picked last.
     pub(super) fn page(&self) -> Page {
         #[cfg(feature = "stats")]
-        if self.on_stats() {
+        if self.on_stats() || self.stats_behind.0 {
             return Page::Stats;
         }
         match self.page {
@@ -90,6 +100,8 @@ impl GuiApp {
             if on_stats {
                 self.app.input_mode = crate::app::InputMode::Normal;
             }
+            // Another page, even from a dialog over the stats: they are not brought back.
+            self.stats_behind = (false, self.app.input_mode);
         }
         self.page = page;
     }
@@ -290,4 +302,29 @@ impl GuiApp {
             }
         }
     }
+}
+
+/// One step of [`GuiApp::keep_stats_behind_dialogs`]: `state` is whether the stats are
+/// behind and the mode seen last; `mode`, the app's mode now, is set back to the stats
+/// when a dialog over them has just closed.
+#[cfg(feature = "stats")]
+pub(super) fn track_stats_behind(
+    state: &mut (bool, crate::app::InputMode),
+    mode: &mut crate::app::InputMode,
+) {
+    use crate::app::InputMode;
+    let (behind, last) = *state;
+    let behind = match *mode {
+        InputMode::Stats => true,
+        // Back to normal: from the stats, they were closed; from a dialog over them,
+        // they come back.
+        InputMode::Normal if behind && last != InputMode::Stats => {
+            *mode = InputMode::Stats;
+            true
+        }
+        InputMode::Normal => false,
+        // A dialog: over the stats if they were open or already behind.
+        _ => behind || last == InputMode::Stats,
+    };
+    *state = (behind, *mode);
 }

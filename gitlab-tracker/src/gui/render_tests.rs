@@ -967,3 +967,56 @@ async fn a_milestone_is_presented_slide_by_slide() {
         harness.get_by_label("Present");
     });
 }
+
+/// A dialog opened over the stats (settings, help…) leaves them behind it, and closing it
+/// brings them back; closing the stats still goes back to the page under them.
+#[cfg(feature = "stats")]
+#[tokio::test(flavor = "multi_thread")]
+async fn a_dialog_over_the_stats_keeps_them_behind_it() {
+    use crate::app::InputMode;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = harness(launch);
+        harness.run_steps(4);
+        harness.state_mut().open_page(Page::Cockpit);
+        harness.state_mut().open_page(Page::Stats);
+        harness.run_steps(2);
+        assert_eq!(harness.state().page(), Page::Stats);
+        harness
+            .state_mut()
+            .pending
+            .push(crate::actions::Action::OpenSettings);
+        harness.run_steps(2);
+        assert_eq!(harness.state().app.input_mode, InputMode::Settings);
+        assert_eq!(
+            harness.state().page(),
+            Page::Stats,
+            "the stats stay behind the settings"
+        );
+        harness.state_mut().app.input_mode = InputMode::Normal;
+        harness.run_steps(2);
+        assert_eq!(
+            harness.state().app.input_mode,
+            InputMode::Stats,
+            "back on the stats"
+        );
+        harness.state_mut().app.input_mode = InputMode::Normal;
+        harness.run_steps(2);
+        assert_eq!(
+            harness.state().page(),
+            Page::Cockpit,
+            "closing the stats goes back"
+        );
+        // Both in one frame (`g` then `,`).
+        harness
+            .state_mut()
+            .pending
+            .push(crate::actions::Action::OpenStats);
+        harness
+            .state_mut()
+            .pending
+            .push(crate::actions::Action::OpenSettings);
+        harness.run_steps(2);
+        assert_eq!(harness.state().page(), Page::Stats, "in one frame too");
+    });
+}

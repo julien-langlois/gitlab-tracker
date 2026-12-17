@@ -198,6 +198,10 @@ struct GuiApp {
     views_shown: bool,
     /// The page shown when the stats are not open (see [`GuiApp::page`]).
     page: Page,
+    /// The stats were open when a dialog took over the input mode, and stay behind it
+    /// (see [`GuiApp::keep_stats_behind_dialogs`]); the mode seen on the last check.
+    #[cfg(feature = "stats")]
+    stats_behind: (bool, crate::app::InputMode),
     /// The pages visited, for the back and forward buttons.
     history: history::History,
     /// Set by a shortcut: the inspector scrolls to this section on the next frame.
@@ -441,6 +445,8 @@ impl GuiApp {
             text_filter,
             focus_search: false,
             pending: Vec::new(),
+            #[cfg(feature = "stats")]
+            stats_behind: (false, crate::app::InputMode::Normal),
             state_writer,
             save_clock,
             description: markdown::Description::default(),
@@ -578,6 +584,8 @@ impl eframe::App for GuiApp {
         export::poll(self);
         // Keys move the selection and change the list: before the frame's snapshot.
         keys::handle(self, ui.ctx());
+        #[cfg(feature = "stats")]
+        self.keep_stats_behind_dialogs();
         self.follow_system_appearance();
         // Development aid (debug builds): `GITLAB_TRACKER_GUI_KEYS=g` types these
         // shortcuts once the window is up, to check a view without clicking;
@@ -961,6 +969,8 @@ impl eframe::App for GuiApp {
         bevel_window::resize::edges(ui, &self.frame);
 
         self.dispatch_pending();
+        #[cfg(feature = "stats")]
+        self.keep_stats_behind_dialogs();
         // After the actions: a view picked with an MR to select applies first.
         self.apply_picks();
         self.take_switch();
