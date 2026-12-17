@@ -80,6 +80,8 @@ pub enum Icon {
     Pencil,
     /// A bin: remove.
     Trash,
+    /// A push pin: set by hand (an MR's ticket chosen by hand).
+    Pin,
     /// Two chevrons pointing left: collapse the rail.
     ChevronsLeft,
     /// Two chevrons pointing right: expand the rail.
@@ -674,6 +676,27 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
                 stroke,
             ));
             line(p(13.0, 7.0), p(17.0, 11.0));
+        }
+        Icon::Pin => {
+            // Upright: the head, the body flaring out to its base, the needle.
+            painter.add(Shape::closed_line(
+                vec![
+                    p(8.0, 2.5),
+                    p(16.0, 2.5),
+                    p(16.0, 6.0),
+                    p(15.0, 6.0),
+                    p(15.0, 11.0),
+                    p(19.0, 14.5),
+                    p(19.0, 17.0),
+                    p(5.0, 17.0),
+                    p(5.0, 14.5),
+                    p(9.0, 11.0),
+                    p(9.0, 6.0),
+                    p(8.0, 6.0),
+                ],
+                stroke,
+            ));
+            line(p(12.0, 17.0), p(12.0, 22.0));
         }
         Icon::Trash => {
             line(p(4.0, 6.5), p(20.0, 6.5));

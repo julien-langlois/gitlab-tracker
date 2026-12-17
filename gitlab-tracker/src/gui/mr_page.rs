@@ -42,6 +42,7 @@ use commits::*;
 use discussion::*;
 pub use header::*;
 pub(in crate::gui) use side::*;
+pub(in crate::gui) use ticket::chosen_tip;
 use ticket::ticket;
 pub use ticket::{open_picker, TicketEditor};
 pub use timeline::*;

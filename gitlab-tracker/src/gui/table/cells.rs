@@ -582,15 +582,22 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
                 ui.label(muted(theme, "—"));
             }
         },
-        Col::Ticket => match &r.ticket {
-            Some((id, status)) => {
-                ui.label(mono(format!("#{id}"), theme.text_size - 1.0).color(theme.palette.accent));
-                ui.add(bevel_widgets::kit::Badge::new(status, theme.tones.blue));
+        Col::Ticket => {
+            match &r.ticket {
+                Some((id, status)) => {
+                    ui.label(
+                        mono(format!("#{id}"), theme.text_size - 1.0).color(theme.palette.accent),
+                    );
+                    ui.add(bevel_widgets::kit::Badge::new(status, theme.tones.blue));
+                }
+                None => {
+                    ui.label(muted(theme, "—"));
+                }
             }
-            None => {
-                ui.label(muted(theme, "—"));
+            if let Some(tip) = &r.chosen {
+                chosen_pin(ui, theme, tip.clone());
             }
-        },
+        }
         Col::Queue => {
             if let Some((text, tone, hint)) = &r.queue {
                 ui.add(bevel_widgets::kit::Badge::new(text, *tone))
@@ -599,6 +606,22 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
         }
     }
     clicked
+}
+
+/// The pin of a ticket chosen by hand: hovering it says when, and what
+/// detection would give.
+fn chosen_pin(ui: &mut Ui, theme: &bevel_theme::Theme, tip: Tip) {
+    let size = theme.text_size;
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(size, size), egui::Sense::hover());
+    super::super::icons::paint(
+        ui.painter(),
+        rect,
+        super::super::icons::Icon::Pin,
+        theme.palette.text_muted,
+    );
+    response
+        .widget_info(|| egui::WidgetInfo::labeled(egui::Role::Image, true, tl("Chosen by hand")));
+    response.rich(tip);
 }
 
 /// The right-click menu of a row; returns the action picked.

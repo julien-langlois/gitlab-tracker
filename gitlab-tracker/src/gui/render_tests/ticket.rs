@@ -62,3 +62,32 @@ async fn a_wrong_ticket_is_shown_as_such_and_changed_in_the_tile() {
         harness.get_by_label(tl("No ticket for this MR, chosen by hand."));
     });
 }
+
+/// In the MR table, a ticket chosen by hand carries a pin, named for screen
+/// readers; a detected one has none. (The Ticket column is Redmine's.)
+#[cfg(feature = "redmine")]
+#[tokio::test(flavor = "multi_thread")]
+async fn a_ticket_chosen_by_hand_is_pinned_in_the_mr_table() {
+    use crate::i18n::tl;
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        // Wide enough for the Ticket column, the side panels folded.
+        let mut harness = builder(egui::vec2(1920.0, 900.0))
+            .build_eframe(move |cc| GuiApp::new(cc, launch, bevel_window::Frame::Desktop));
+        harness.run_steps(10);
+        {
+            let g = harness.state_mut();
+            g.show_views = Some(false);
+            g.show_inspector = Some(false);
+            g.app.input = "API keys".into();
+            g.open_page(Page::MergeRequests);
+        }
+        harness.run_steps(6);
+        let pins: Vec<_> = harness
+            .query_all(by().role(Role::Image).label(tl("Chosen by hand")))
+            .collect();
+        assert_eq!(pins.len(), 1, "only !206's ticket was chosen by hand");
+    });
+}

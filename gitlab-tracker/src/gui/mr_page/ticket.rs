@@ -82,27 +82,7 @@ pub(super) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Acti
         open = super::super::widgets::ghost_button(&mut right, tl("Change"))
             .tip(tl("Pick the ticket of this MR"))
             .clicked();
-        if let Some(choice) = &chosen {
-            let detected = g
-                .app
-                .tracker
-                .as_ref()
-                .and_then(|t| t.detect_ticket_id(&mr.title, &mr.description));
-            let date = crate::utils::format_relative_date(&choice.chosen_at);
-            let mut tip = Tip::new()
-                .title(tl("Chosen by hand"))
-                .subtitle(date)
-                .stat(Stat::new(
-                    tl("Detection would give"),
-                    detected.map_or_else(|| tl("No ticket").to_string(), |id| format!("#{id}")),
-                ))
-                .note(tf(
-                    "Kept on this computer: GitLab and {tracker} are not changed.",
-                    &[("tracker", &choice.tracker)],
-                ));
-            if choice.ticket.is_none() {
-                tip = tip.chip(tl("No ticket"), theme.tones.gray);
-            }
+        if let Some(tip) = chosen_tip(&g.app, mr, &theme) {
             right
                 .add(bevel_widgets::kit::Badge::new(
                     tl("Chosen by hand"),
@@ -142,6 +122,35 @@ pub(super) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Acti
         return Some(open_picker(g, mr));
     }
     pick
+}
+
+/// What a ticket chosen by hand says on hover (here and in the MR table):
+/// when, and what detection would give instead. `None` without a choice.
+pub(in crate::gui) fn chosen_tip(
+    app: &App,
+    mr: &TrackedMr,
+    theme: &bevel_theme::Theme,
+) -> Option<Tip> {
+    let choice = app.ticket_choice(&mr.id)?;
+    let detected = app
+        .tracker
+        .as_ref()
+        .and_then(|t| t.detect_ticket_id(&mr.title, &mr.description));
+    let mut tip = Tip::new()
+        .title(tl("Chosen by hand"))
+        .subtitle(crate::utils::format_relative_date(&choice.chosen_at))
+        .stat(Stat::new(
+            tl("Detection would give"),
+            detected.map_or_else(|| tl("No ticket").to_string(), |id| format!("#{id}")),
+        ))
+        .note(tf(
+            "Kept on this computer: GitLab and {tracker} are not changed.",
+            &[("tracker", &choice.tracker)],
+        ));
+    if choice.ticket.is_none() {
+        tip = tip.chip(tl("No ticket"), theme.tones.gray);
+    }
+    Some(tip)
 }
 
 /// Opens the picker on `mr`'s tile; the action asks the tracker for its choices.

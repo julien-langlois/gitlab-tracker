@@ -381,7 +381,8 @@ tracker says of each, *No ticket for this MR*, and *Another ticket* (its number
 or its link), checked with the tracker before *Use* saves it. The choice is kept
 on this computer only — GitLab and the tracker are not changed — and every page
 follows it (Tracker, Releases, Delivery…). A *Chosen by hand* chip says what
-detection would give; *Back to the detected ticket* undoes it. *No ticket* also
+detection would give, and a pin marks it in the table's Ticket column; *Back to
+the detected ticket* undoes it. *No ticket* also
 stops the app from asking the tracker for that number again.
 
 ![The ticket picker: the numbers found in the MR, no ticket, or another one](assets/desktop/mr-ticket.png)
