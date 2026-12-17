@@ -5,13 +5,15 @@ use std::collections::HashMap;
 ///
 /// Each pattern must contain exactly one capture group `(\d+)` that matches the numeric ID.
 pub fn default_patterns() -> Vec<String> {
+    // Tried in this order: an explicit reference wins over a bare number met
+    // earlier ("Finding #7 of the audit. Refs #4290" → 4290).
     vec![
-        // Plain "#1234" reference (most common convention)
-        r"#(\d+)".to_string(),
         // "refs #1234" or "fixes #1234" keywords
         r"(?i)(?:refs|fixes|closes|resolves)\s+#(\d+)".to_string(),
-        // Direct Redmine URL embedded in the description
-        r"/issues/(\d+)".to_string(),
+        // A link to this Redmine's issue (`{url}`: its address), not another site's
+        r"{url}/issues/(\d+)".to_string(),
+        // Plain "#1234" reference (most common convention)
+        r"#(\d+)".to_string(),
     ]
 }
 
@@ -253,22 +255,21 @@ mod tests {
 
     #[test]
     fn default_patterns_capture_the_ticket_number() {
-        let capture = |pattern: &str, text: &str| {
-            regex::Regex::new(pattern)
-                .unwrap()
-                .captures(text)
-                .map(|c| c[1].to_string())
-        };
-        let patterns = default_patterns();
+        let patterns =
+            crate::detector::compile_patterns(&default_patterns(), "https://redmine.example/");
+        let capture =
+            |index: usize, text: &str| patterns[index].captures(text).map(|c| c[1].to_string());
+        assert_eq!(capture(0, "FIXES  #77").as_deref(), Some("77"));
         assert_eq!(
-            capture(&patterns[0], "Fix login #1234").as_deref(),
-            Some("1234")
-        );
-        assert_eq!(capture(&patterns[1], "FIXES  #77").as_deref(), Some("77"));
-        assert_eq!(
-            capture(&patterns[2], "see https://redmine.example/issues/4271").as_deref(),
+            capture(1, "see https://redmine.example/issues/4271").as_deref(),
             Some("4271")
         );
-        assert_eq!(capture(&patterns[0], "no reference"), None);
+        // Another site's issue is not this Redmine's.
+        assert_eq!(
+            capture(1, "https://www.drupal.org/project/x/issues/1545291"),
+            None
+        );
+        assert_eq!(capture(2, "Fix login #1234").as_deref(), Some("1234"));
+        assert_eq!(capture(2, "no reference"), None);
     }
 }

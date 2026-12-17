@@ -1,5 +1,5 @@
 use super::*;
-use gitlab_tracker_core::TrackerProvider;
+use gitlab_tracker_core::{TicketReference, TrackerProvider};
 
 /// Detects the first `#n` of the title; knows ticket 3987 only.
 struct Tracker(&'static str);
@@ -12,6 +12,17 @@ impl TrackerProvider for Tracker {
     fn detect_ticket_id(&self, title: &str, _: &str) -> Option<String> {
         let (_, rest) = title.split_once('#')?;
         Some(rest.chars().take_while(char::is_ascii_digit).collect())
+    }
+    fn find_ticket_references(&self, title: &str, _: &str) -> Vec<TicketReference> {
+        title
+            .split('#')
+            .skip(1)
+            .map(|rest| TicketReference {
+                id: rest.chars().take_while(char::is_ascii_digit).collect(),
+                in_title: true,
+                excerpt: String::new(),
+            })
+            .collect()
     }
     async fn fetch_ticket(&self, id: &str) -> Result<LinkedTicket, TrackerError> {
         if id != "3987" {
@@ -159,4 +170,39 @@ async fn without_a_tracker_nothing_is_picked() {
         .push(TrackedMr::placeholder("195".into(), "#1".into(), None));
     assert_eq!(app.set_ticket_pick("195", TicketPick::NoTicket, &tx), None);
     assert!(app.ticket_choices.is_empty());
+}
+
+/// The MR names `#1`, which the tracker lacks, then `#3987`: once the tracker
+/// says so, the MR is linked to `#3987`, by itself. An MR whose every number is
+/// missing settles on the first, without asking again and again.
+#[tokio::test]
+async fn a_ticket_the_tracker_lacks_gives_way_to_the_next_reference() {
+    let mut app = app("Redmine");
+    app.mrs[0].title = "Argument #1 failed, see #3987".into();
+    app.mrs
+        .push(TrackedMr::placeholder("196".into(), "Only #2".into(), None));
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    assert_eq!(app.detected_ticket(&app.mrs[0]).as_deref(), Some("1"));
+
+    app.sync_linked_ticket("195", false, false, &tx);
+    app.sync_linked_ticket("196", false, false, &tx);
+    settle(&mut app, &tx, &mut rx).await;
+
+    assert!(matches!(
+        app.ticket_lookup("1"),
+        Some(TicketLookup::Missing)
+    ));
+    assert_eq!(app.ticket_ref(&app.mrs[0]).as_deref(), Some("3987"));
+    let linked = app.mrs[0].linked_ticket.as_ref().map(|t| t.id.as_str());
+    assert_eq!(linked, Some("3987"));
+    // Nothing better: the first, still unlinked, and not asked again.
+    assert_eq!(app.ticket_ref(&app.mrs[1]).as_deref(), Some("2"));
+    assert!(app.mrs[1].linked_ticket.is_none());
+    app.sync_linked_ticket("196", true, false, &tx);
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(200), rx.recv())
+            .await
+            .is_err(),
+        "a missing ticket is not read again"
+    );
 }

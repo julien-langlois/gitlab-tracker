@@ -231,9 +231,11 @@ What keeps the request count low (details, figures and the GraphQL roadmap in
   `TrackerProvider::fetch_tickets` at once (`app::spawn_tickets_fetch`).
 * **Tickets chosen by hand.** Every reader of an MR's ticket goes through
   `App::ticket_ref` (a `ticket_choices` row of `tracker.db` for this tracker,
-  else `detect_ticket_id`), never the detector directly. The picker is generic:
-  `TrackerProvider::find_ticket_references` and `parse_ticket_ref` have
-  defaults a new tracker may refine.
+  else `App::detected_ticket`: the first of `find_ticket_references` the tracker
+  has not answered 404 for), never the detector directly. A 404 makes the MRs
+  naming that number read their next one; a ticket found missing is not asked
+  again in the session. The picker is generic: `TrackerProvider::find_ticket_references`
+  and `parse_ticket_ref` have defaults a new tracker may refine.
 * **Pacing per instance.** Every request goes through
   `gitlab_tracker_core::pacing::SendPaced`; projects on the same server share
   `pacing::permits` and the pauses a `429` sets.

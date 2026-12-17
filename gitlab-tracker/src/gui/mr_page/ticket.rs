@@ -109,7 +109,10 @@ pub(super) fn ticket(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Acti
         }
         (Some(ticket), _) => pick = linked(g, ui, ticket),
         (None, _) => match g.app.ticket_ref(mr) {
-            Some(id) => pick = missing(g, ui, mr, &id, references.first(), &mut open),
+            Some(id) => {
+                let found = references.iter().find(|r| r.id == id);
+                pick = missing(g, ui, mr, &id, found, &mut open);
+            }
             None => {
                 ui.label(muted(
                     &theme,
@@ -132,10 +135,7 @@ pub(in crate::gui) fn chosen_tip(
     theme: &bevel_theme::Theme,
 ) -> Option<Tip> {
     let choice = app.ticket_choice(&mr.id)?;
-    let detected = app
-        .tracker
-        .as_ref()
-        .and_then(|t| t.detect_ticket_id(&mr.title, &mr.description));
+    let detected = app.detected_ticket(mr);
     let mut tip = Tip::new()
         .title(tl("Chosen by hand"))
         .subtitle(crate::utils::format_relative_date(&choice.chosen_at))

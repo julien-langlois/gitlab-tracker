@@ -372,10 +372,12 @@ to its section. Delivery and CI / Pipelines have the same bar.
 ![The reviewer is away: the banner says until when, and who else knows the files](assets/desktop/mr-absence.png)
 
 <a id="wrong-ticket"></a>
-**A wrong ticket.** The ticket is the first `#1234` of the MR's title, then of
-its description, so a number that is not a ticket (`Argument #1` in a stack
-trace, another tracker's issue) can be taken for one. When the tracker has no
-such ticket, the tile says *Not found* and where the number was found.
+**A wrong ticket.** The ticket is read from the MR's title, then its
+description: an explicit reference first (`Refs #1234`, `Fixes #1234`), then a
+link to the tracker's own issue, then a bare `#1234`. Numbers in code (a fenced
+block, `inline code`) and links to another site's issues are left out, and a
+number the tracker has no ticket for gives way to the next one the MR names.
+When none is left, the tile says *Not found* and where the number was found.
 *Change* (or *Change ticket…*) lists the numbers found in the MR with what the
 tracker says of each, *No ticket for this MR*, and *Another ticket* (its number
 or its link), checked with the tracker before *Use* saves it. The choice is kept

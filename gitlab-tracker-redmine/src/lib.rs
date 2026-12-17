@@ -78,7 +78,7 @@ impl RedmineProvider {
     /// Creates a new [`RedmineProvider`] from a loaded config and a token.
     pub fn new(config: RedmineConfig, token: Zeroizing<String>) -> Self {
         Self {
-            ticket_patterns: detector::compile_patterns(&config.ticket_patterns),
+            ticket_patterns: detector::compile_patterns(&config.ticket_patterns, &config.url),
             config,
             token,
             http: gitlab_tracker_core::http::token_client(std::time::Duration::from_secs(30)),

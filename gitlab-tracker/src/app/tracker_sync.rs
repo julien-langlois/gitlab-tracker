@@ -340,6 +340,16 @@ impl App {
             None
         };
 
+        // A ticket the tracker said it lacks is not asked again this session.
+        let fetch_id = fetch_id.filter(|id| {
+            !matches!(
+                self.ticket_lookups.get(id.trim_start_matches('0')),
+                Some(super::TicketLookup::Missing)
+            )
+        });
+        let Some(mr) = self.mrs.find_mut(mr_id) else {
+            return;
+        };
         if let Some(raw_id) = fetch_id {
             spawn_ticket_fetch(provider, raw_id, mr.id.clone(), tx);
         } else if detected_id.is_none() && cached_id.is_some() {

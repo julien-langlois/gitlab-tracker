@@ -51,11 +51,43 @@ impl App {
     pub fn ticket_ref(&self, mr: &TrackedMr) -> Option<String> {
         match self.ticket_choice(&mr.id) {
             Some(choice) => choice.ticket.clone(),
-            None => self
-                .tracker
-                .as_ref()?
-                .detect_ticket_id(&mr.title, &mr.description),
+            None => self.detected_ticket(mr),
         }
+    }
+
+    /// The ticket `mr` names: the first reference the tracker has not said it
+    /// lacks (a `#7` that is no ticket gives way to the `#4290` after it), else
+    /// the first one, for the card to say it is not found.
+    pub fn detected_ticket(&self, mr: &TrackedMr) -> Option<String> {
+        let references = self
+            .tracker
+            .as_ref()?
+            .find_ticket_references(&mr.title, &mr.description);
+        references
+            .iter()
+            .find(|r| !matches!(self.ticket_lookup(&r.id), Some(TicketLookup::Missing)))
+            .or(references.first())
+            .map(|r| r.id.clone())
+    }
+
+    /// The MRs, without a choice, that name ticket `id` among their references:
+    /// their detected ticket may change once the tracker says it lacks `id`.
+    pub(super) fn mrs_naming(&self, id: &str) -> Vec<String> {
+        let Some(tracker) = self.tracker.as_ref() else {
+            return Vec::new();
+        };
+        let key = lookup_key(id);
+        self.mrs
+            .iter()
+            .filter(|mr| self.ticket_choice(&mr.id).is_none())
+            .filter(|mr| {
+                tracker
+                    .find_ticket_references(&mr.title, &mr.description)
+                    .iter()
+                    .any(|r| lookup_key(&r.id) == key)
+            })
+            .map(|mr| mr.id.clone())
+            .collect()
     }
 
     /// What the tracker answered for ticket `id`, when it was asked.

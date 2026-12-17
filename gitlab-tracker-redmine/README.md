@@ -112,13 +112,15 @@ provider = "redmine"
 url = "https://redmine.my-company.com"
 
 # Regex patterns used to detect ticket IDs in MR titles and descriptions.
-# Each pattern must expose the numeric ID in capture group 1.
-# The first match wins; patterns are tried in order.
-# Defaults shown below — omit the key to keep them.
+# Each pattern must expose the numeric ID in capture group 1; `{url}` stands
+# for this Redmine's address. The title is read before the description, and in
+# each the patterns are tried in order: the first match wins. Code (fenced
+# blocks, `inline code`) is skipped. Defaults shown below — omit the key to
+# keep them.
 ticket_patterns = [
-  "#(\\d+)",                                         # plain #1234
   "(?i)(?:refs|fixes|closes|resolves)\\s+#(\\d+)",  # refs #1234, fixes #1234, …
-  "/issues/(\\d+)",                                  # full Redmine URL in description
+  "{url}/issues/(\\d+)",                             # a link to this Redmine's issue
+  "#(\\d+)",                                         # plain #1234
 ]
 
 # Badge colours for the "Type" field (tracker.name in the Redmine API).
@@ -180,7 +182,7 @@ Each instance has its own token stored independently in the OS keyring (keyed by
 | :--- | :--- | :--- |
 | `provider` | ✅ | Must be `"redmine"` to activate this plugin |
 | `url` | ✅ | Base URL of your Redmine instance (no trailing slash) |
-| `ticket_patterns` | ❌ | Regex list to detect ticket IDs — capture group 1 must match the numeric ID. Defaults to `#1234`, `refs #1234`, and full URL patterns |
+| `ticket_patterns` | ❌ | Regex list to detect ticket IDs — capture group 1 must match the numeric ID. `{url}` stands for this Redmine's address. Defaults to `refs #1234` (and fixes, closes, resolves), a link to this Redmine's issue, then `#1234` |
 | `tracker_type_colors` | ❌ | Badge colour map for the `tracker.name` field. Keys are case-insensitive; `"*"` is a catch-all. Omit to use the default (dark_gray / white) |
 | `priority_colors` | ❌ | Badge colour map for the `priority.name` field. Same rules as above |
 | `status_transitions.gitlab_state.merged` | ❌ | Redmine `status_id` applied when a tracked MR transitions from `Opened` to `Merged` |
