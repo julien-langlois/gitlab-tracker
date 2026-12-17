@@ -126,27 +126,34 @@ pub(super) fn aging(
             );
         }
         painter.hairline_h(plot.x_range(), plot.bottom(), theme.palette.border);
-        // The lines of the merged MRs.
-        for (value, name, color) in [
+        // The lines of the merged MRs, each named above it, or below it when the
+        // name of a line just above would cover it (P85 and P95 close together).
+        let mut lines: Vec<(f32, String, Color32)> = [
             (p50, "P50", theme.tones.green.fg),
             (p85, "P85", theme.tones.amber.fg),
             (p95, "P95", theme.tones.red.fg),
-        ] {
-            let Some(value) = value else { continue };
-            let y = y_of(value);
+        ]
+        .into_iter()
+        .filter_map(|(value, name, color)| {
+            value.map(|v| (y_of(v), format!("{name} · {}", hours(Some(v))), color))
+        })
+        .collect();
+        lines.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let height = font.size + 2.0;
+        let slots = label_slots(&lines.iter().map(|l| l.0).collect::<Vec<_>>(), height);
+        for ((y, text, color), (top, above)) in lines.into_iter().zip(slots) {
             painter.extend(egui::Shape::dashed_line(
                 &[pos2(plot.left(), y), pos2(plot.right(), y)],
                 Stroke::new(1.0, color),
                 5.0,
                 4.0,
             ));
-            painter.text(
-                pos2(plot.right(), y - 3.0),
-                Align2::RIGHT_BOTTOM,
-                format!("{name} · {}", hours(Some(value))),
-                font.clone(),
-                color,
-            );
+            let (anchor, align) = if above {
+                (top + height, Align2::RIGHT_BOTTOM)
+            } else {
+                (top, Align2::RIGHT_TOP)
+            };
+            painter.text(pos2(plot.right(), anchor), align, text, font.clone(), color);
         }
         // Two columns: draft, up for review.
         let middle = plot.center().x;
@@ -524,9 +531,55 @@ pub(super) fn spread_bar(
     response
 }
 
+/// Where to name horizontal lines at `ys` (top to bottom): each name, `height` tall,
+/// above its line, or below it when a name already placed would be covered; a line
+/// crowded on both sides takes the first free place under the names above it. The top
+/// of each name, and whether it is above its line.
+fn label_slots(ys: &[f32], height: f32) -> Vec<(f32, bool)> {
+    const GAP: f32 = 3.0;
+    let mut taken: Vec<egui::Rangef> = Vec::new();
+    let mut out = Vec::with_capacity(ys.len());
+    for &y in ys {
+        let free = |r: egui::Rangef, taken: &[egui::Rangef]| taken.iter().all(|t| !t.intersects(r));
+        let above = egui::Rangef::new(y - GAP - height, y - GAP);
+        let (slot, is_above) = if free(above, &taken) {
+            (above, true)
+        } else {
+            let mut top = y + GAP;
+            while !free(egui::Rangef::new(top, top + height), &taken) {
+                top = taken.iter().map(|t| t.max).fold(top, f32::max) + 1.0;
+            }
+            (egui::Rangef::new(top, top + height), false)
+        };
+        taken.push(slot);
+        out.push((slot.min, is_above));
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn names_of_close_lines_do_not_cover_each_other() {
+        let height = 12.0;
+        let overlap = |a: (f32, bool), b: (f32, bool)| a.0 < b.0 + height && b.0 < a.0 + height;
+        // Far apart: both above their line.
+        let far = label_slots(&[100.0, 200.0], height);
+        assert!(far.iter().all(|s| s.1));
+        // P95 and P85 four points apart: the second goes below its line.
+        let close = label_slots(&[100.0, 104.0], height);
+        assert_eq!((close[0].1, close[1].1), (true, false));
+        assert!(!overlap(close[0], close[1]));
+        // Three lines crowded together: no two names meet.
+        let crowded = label_slots(&[100.0, 102.0, 104.0], height);
+        for i in 0..3 {
+            for j in i + 1..3 {
+                assert!(!overlap(crowded[i], crowded[j]), "{crowded:?}");
+            }
+        }
+    }
 
     #[test]
     fn an_open_mr_is_late_past_p85_and_very_late_past_p95() {
