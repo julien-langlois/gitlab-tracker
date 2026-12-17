@@ -1,9 +1,8 @@
 //! Which theme tone and label each MR state, branch cell and effort gets.
 
-use bevel_theme::{Mode, Theme, Tone, Tones};
+use bevel_theme::{Theme, Tone, Tones};
 use egui::Color32;
 
-use super::colors::{contrast, lerp};
 use crate::branch_flow::Place;
 use crate::i18n::tl;
 use crate::models::{BranchPresence, Effort, GitlabMrState, MergeabilityStatus, PipelineState};
@@ -21,65 +20,20 @@ pub fn status(
 }
 
 /// The color of a status's swatch (its segment of the status bar, its dot):
-/// its own hue, a little deeper on a light theme.
+/// its own hue, seen at 3:1 on the theme's surfaces ([`Theme::mark`]).
 pub fn status_swatch(kind: StatusKind, theme: &Theme) -> Color32 {
-    let (r, g, b) = kind.rgb();
-    let deeper = |c: u8| match theme.mode {
-        Mode::Light => (c as f32 * 0.8) as u8,
-        Mode::Dark => c,
-    };
-    Color32::from_rgb(deeper(r), deeper(g), deeper(b))
+    theme.mark(status_hue(kind))
 }
 
-/// The tone of a status: its own hue (see [`StatusKind::rgb`]), as the theme's
-/// tones are made: a tint of it under it on a dark theme; on a light one,
-/// darkened over a pale tint. The text is then moved toward the theme's text
-/// color as far as needed to read (WCAG AA, 4.5:1) on its tint and on the bare
-/// surfaces it is also drawn on.
+/// The tone of a status: a badge in its own hue (see [`StatusKind::rgb`]), made as
+/// the theme's tones and reading at WCAG AA on it, on any theme ([`Theme::tone`]).
 pub fn status_tone(kind: StatusKind, theme: &Theme) -> Tone {
-    let p = &theme.palette;
+    theme.tone(status_hue(kind))
+}
+
+fn status_hue(kind: StatusKind) -> Color32 {
     let (r, g, b) = kind.rgb();
-    match theme.mode {
-        Mode::Light => {
-            let (fr, fg, fb) = kind.rgb_on_light();
-            let pale = |c: u8| (255.0 - (255.0 - c as f32) * 0.2) as u8;
-            let bg = Color32::from_rgb(pale(r), pale(g), pale(b));
-            Tone {
-                bg,
-                fg: readable(Color32::from_rgb(fr, fg, fb), &[bg, p.content], p.text),
-            }
-        }
-        Mode::Dark => {
-            let bg = Color32::from_rgba_unmultiplied(r, g, b, 41);
-            // The tint over the lightest surface it lies on: the least contrast.
-            let on_raised = blend(bg, p.raised);
-            Tone {
-                bg,
-                fg: readable(Color32::from_rgb(r, g, b), &[on_raised, p.raised], p.text),
-            }
-        }
-    }
-}
-
-/// WCAG AA for normal-size text.
-const AA: f32 = 4.5;
-
-/// `fg`, moved toward `text` in small steps until it reads on every one of
-/// `backgrounds`: as close to its own hue as legibility allows.
-fn readable(fg: Color32, backgrounds: &[Color32], text: Color32) -> Color32 {
-    let reads = |c: Color32| backgrounds.iter().all(|&bg| contrast(c, bg) >= AA);
-    (0..=20)
-        .map(|step| lerp(fg, text, step as f32 * 0.05))
-        .find(|&c| reads(c))
-        .unwrap_or(text)
-}
-
-/// `over` (a translucent tint) composited on the opaque `under`.
-fn blend(over: Color32, under: Color32) -> Color32 {
-    let [r, g, b, a] = over.to_srgba_unmultiplied();
-    let a = f32::from(a) / 255.0;
-    let mix = |o: u8, u: u8| (f32::from(o) * a + f32::from(u) * (1.0 - a)).round() as u8;
-    Color32::from_rgb(mix(r, under.r()), mix(g, under.g()), mix(b, under.b()))
+    Color32::from_rgb(r, g, b)
 }
 
 /// Glyph, label and tone of a branch cell (`None`: loading, or `failed`).
@@ -250,31 +204,16 @@ mod tests {
         assert_eq!(presence(None, true, t).2.fg, t.red.fg);
     }
 
-    /// Every text color and tone the window draws reads at WCAG AA (4.5:1) on
-    /// every surface, in both themes.
+    /// Every text color, tone and status the window draws reads at WCAG AA (4.5:1)
+    /// on every surface, and every status swatch is seen at 3:1, in every theme: the
+    /// tracker's own and each colour scheme.
     #[test]
-    fn text_and_tones_read_at_aa_in_both_themes() {
+    fn text_and_tones_read_at_aa_in_every_theme() {
+        use bevel_theme::contrast::{over, ratio, AA, NON_TEXT};
         let mut failures = Vec::new();
-        // The tracker's own themes. The schemes (Nord, Dracula…) join once bevel
-        // 0.1.8 makes their status tones read at AA too.
-        for theme in
-            super::super::themes::ThemeId::TRACKER.map(super::super::themes::ThemeId::theme)
-        {
+        for id in super::super::themes::ThemeId::all() {
+            let theme = id.theme();
             let p = theme.palette;
-            let surfaces = [
-                ("chrome", p.chrome),
-                ("rail", p.rail),
-                ("panel", p.panel),
-                ("content", p.content),
-                ("raised", p.raised),
-                ("input", p.input),
-            ];
-            let texts = [
-                ("text", p.text),
-                ("text_secondary", p.text_secondary),
-                ("text_muted", p.text_muted),
-                ("accent", p.accent),
-            ];
             let t = theme.tones;
             let mut tones: Vec<(String, Tone)> = [
                 ("green", t.green),
@@ -294,15 +233,21 @@ mod tests {
                     .iter()
                     .map(|&k| (format!("status {}", k.name()), status_tone(k, &theme))),
             );
-            let mut check = |what: String, fg: Color32, bg: Color32| {
-                let c = contrast(fg, bg);
-                if c < AA {
-                    failures.push(format!("{:?} {what}: {c:.2}", theme.mode));
+            let mut check = |what: String, fg: Color32, bg: Color32, min: f32| {
+                let c = ratio(fg, bg);
+                if c < min {
+                    failures.push(format!("{} {what}: {c:.2}", id.key()));
                 }
             };
-            for (s, bg) in surfaces {
+            let texts = [
+                ("text", p.text),
+                ("text_secondary", p.text_secondary),
+                ("text_muted", p.text_muted),
+                ("accent", p.accent),
+            ];
+            for (i, bg) in theme.text_grounds().into_iter().enumerate() {
                 for (n, fg) in texts {
-                    check(format!("{n} on {s}"), fg, bg);
+                    check(format!("{n} on ground {i}"), fg, bg, AA);
                 }
             }
             for (s, bg) in [
@@ -311,13 +256,17 @@ mod tests {
                 ("raised", p.raised),
             ] {
                 for (n, tone) in &tones {
-                    check(format!("{n} chip on {s}"), tone.fg, blend(tone.bg, bg));
+                    check(format!("{n} chip on {s}"), tone.fg, over(tone.bg, bg), AA);
+                }
+                for k in StatusKind::ALL {
+                    let swatch = status_swatch(k, &theme);
+                    check(format!("{} swatch on {s}", k.name()), swatch, bg, NON_TEXT);
                 }
             }
         }
         assert!(
             failures.is_empty(),
-            "contrast (AA = 4.5:1):\n{}",
+            "contrast (AA = 4.5:1, marks 3:1):\n{}",
             failures.join("\n")
         );
     }

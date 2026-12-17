@@ -158,7 +158,12 @@ no state of its own beyond what the views need (page, panels, text being edited)
   until its Retry button. The demo serves canned answers
   (`demo::demo_*`).
 * **Theme.** Colours come from `bevel-theme`; `gui/tones.rs` and `gui/colors.rs`
-  map the app's states and the TUI palette onto it. `gui/themes.rs` lists the
+  map the app's states and the TUI palette onto it. The window never checks a
+  contrast itself: a colour of its own (a status's hue, a configured or GitLab
+  label colour) goes through `theme.tone` (a badge), `theme.mark` (a swatch, a
+  bar), `theme.readable` (text) or `theme.text_on` (text on a fill), which keep
+  its hue and make it read at WCAG AA on the active theme;
+  `tones::text_and_tones_read_at_aa_in_every_theme` holds every theme to it. `gui/themes.rs` lists the
   window's themes (`ThemeId`: an identity, saved by its key in the window's
   preferences, and an appearance, dark or light): the tracker's two, then the
   `bevel-schemes` catalogue (`ThemeId::Scheme(slug)`, the slug as key, made by

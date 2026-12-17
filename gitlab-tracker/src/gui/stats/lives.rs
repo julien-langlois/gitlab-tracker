@@ -6,30 +6,10 @@ use crate::gui::board::Spark;
 use gitlab_tracker_stats::series::review_share;
 use gitlab_tracker_stats::{SeriesStep, StatSeries};
 
-/// The text that reads on `fill`: the theme's text or its ground, whichever
-/// stands out more.
+/// The text that reads on `fill`: the theme's text, else white or black
+/// ([`Theme::text_on`]).
 pub(super) fn ink_on(theme: &Theme, fill: Color32) -> Color32 {
-    let lum = |c: Color32| {
-        let f = |v: u8| {
-            let v = f32::from(v) / 255.0;
-            if v <= 0.04045 {
-                v / 12.92
-            } else {
-                ((v + 0.055) / 1.055).powf(2.4)
-            }
-        };
-        0.2126 * f(c.r()) + 0.7152 * f(c.g()) + 0.0722 * f(c.b())
-    };
-    let contrast = |a: Color32, b: Color32| {
-        let (x, y) = (lum(a), lum(b));
-        (x.max(y) + 0.05) / (x.min(y) + 0.05)
-    };
-    let (text, ground) = (theme.palette.text, theme.palette.content);
-    if contrast(text, fill) >= contrast(ground, fill) {
-        text
-    } else {
-        ground
-    }
+    theme.text_on(fill)
 }
 
 /// A caption under a card's title: small, muted, wrapped.

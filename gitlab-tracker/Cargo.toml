@@ -127,11 +127,11 @@ pulldown-cmark = { version = "0.13", optional = true, default-features = false }
 # from rules on this machine, no network call.
 spatie-holidays = { version = "1.0.4", optional = true }
 # `territories`: the countries' names (Availability's public holidays).
-bevel-i18n = { version = "0.1.7", optional = true, features = ["territories"] }
-bevel-theme = { version = "0.1.7", optional = true, features = ["fonts", "schemes"] }
-bevel-schemes = { version = "0.1.7", optional = true }
-bevel-widgets = { version = "0.1.7", optional = true }
-bevel-window = { version = "0.1.7", optional = true, features = ["egui"] }
+bevel-i18n = { version = "0.1.8", optional = true, features = ["territories"] }
+bevel-theme = { version = "0.1.8", optional = true, features = ["fonts", "schemes"] }
+bevel-schemes = { version = "0.1.8", optional = true }
+bevel-widgets = { version = "0.1.8", optional = true }
+bevel-window = { version = "0.1.8", optional = true, features = ["egui"] }
 
 # Releasing the console a Start-menu launch of the window opens (cli.rs).
 [target.'cfg(windows)'.dependencies]

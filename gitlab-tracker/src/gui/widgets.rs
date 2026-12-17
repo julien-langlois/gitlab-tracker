@@ -591,16 +591,24 @@ pub fn label_tone(app: &App, label: &str, theme: &Theme) -> Tone {
         if let (ratatui::style::Color::Rgb(br, bgc, bb), ratatui::style::Color::Rgb(fr, fgc, fb)) =
             (bg, fg)
         {
-            return Tone {
-                bg: Color32::from_rgb(br, bgc, bb),
-                fg: Color32::from_rgb(fr, fgc, fb),
+            // The colours asked for; the text the theme's, or white or black,
+            // when they would not read at AA.
+            let (bg, fg) = (
+                Color32::from_rgb(br, bgc, bb),
+                Color32::from_rgb(fr, fgc, fb),
+            );
+            let fg = if bevel_theme::contrast::ratio(fg, bg) >= bevel_theme::contrast::AA {
+                fg
+            } else {
+                theme.text_on(bg)
             };
+            return Tone { bg, fg };
+        }
+        if let ratatui::style::Color::Rgb(r, g, b) = bg {
+            return theme.tone(Color32::from_rgb(r, g, b));
         }
         if let Some(fg) = super::colors::foreground(bg, theme) {
-            return Tone {
-                bg: fg.gamma_multiply(0.2),
-                fg,
-            };
+            return theme.tone(fg);
         }
     }
     super::tones::label(label, &theme.tones)

@@ -144,14 +144,6 @@ impl StatusKind {
         };
         ((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
     }
-
-    /// Its text color on a light background: the same hue, darkened to read.
-    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
-    pub fn rgb_on_light(self) -> (u8, u8, u8) {
-        let (r, g, b) = self.rgb();
-        let dark = |c: u8| (c as f32 * 0.6) as u8;
-        (dark(r), dark(g), dark(b))
-    }
 }
 
 #[cfg(test)]

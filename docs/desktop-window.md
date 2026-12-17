@@ -1048,7 +1048,9 @@ Night*, *Catppuccin Mocha*, *Nord*, *Dracula*, *Gruvbox Dark*, *Rosé Pine* and
 *One Dark* in dark; *Catppuccin Latte*, *Gruvbox Light* and *Solarized Light*
 in light. Their palettes come from their authors (through
 [bevel-schemes](https://crates.io/crates/bevel-schemes), MIT), adjusted where
-needed so every text reads at WCAG AA. The sun/moon button in the title bar
+needed so every text reads at WCAG AA. Status badges, label chips and chart
+colours keep their own hues in every theme, made lighter or darker as needed
+to read on it. The sun/moon button in the title bar
 switches to the other appearance of the same family (Catppuccin Mocha ↔ Latte,
 Gruvbox Dark ↔ Light), or to GitLab Tracker Dark or Light for a scheme that has
 only one, and stops following the system.

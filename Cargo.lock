@@ -545,15 +545,15 @@ checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
 name = "bevel-fonts-build"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a8683bdc91feaa373a166a71340019ea3707e29b1ca0c8feca8eac83e43e4426"
+checksum = "15e5f5c2f3005c771c6b39b4c676d972b65e409fd07ea5e3d9d66c144860cd77"
 
 [[package]]
 name = "bevel-i18n"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "db85a64cd401c2b2e9989fcebcc099b3530023b8b9a20ae265dda84d6dd0ba3a"
+checksum = "9761dfe9054ab9b7e45f1c2cc8279750e5f982b3abae8d1ccd1301d9ce3d9179"
 dependencies = [
  "fixed_decimal",
  "icu_decimal",
@@ -575,15 +575,15 @@ dependencies = [
 
 [[package]]
 name = "bevel-schemes"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ee55b177663bfe7b59e2a9cb15f24b933d901f4bd03b2752fc384fdcd3ecfc7d"
+checksum = "eb421b2792614addc7099fd66f4d5e8428c4d41f2ff5630404b90ca44adafc02"
 
 [[package]]
 name = "bevel-theme"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0e8d0e57b6a7f43f2f5991f0d07316a302b4d0fbdcdeb94aaee991c3dc905b8d"
+checksum = "f85ba1bba570ce429ddcbc4e532f13034acbe8da28cc6c5bd1e229d8305efc26"
 dependencies = [
  "bevel-schemes",
  "bevel-widgets",
@@ -592,9 +592,9 @@ dependencies = [
 
 [[package]]
 name = "bevel-widgets"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0271f8819d5823c1ae0e148ded6d82a2927d8b9b89752c6509082bead6043f5b"
+checksum = "392ca434378d04124954e8dc09c053df958c3488a856ab897bd5dd5cdab324fc"
 dependencies = [
  "bevel-fonts-build",
  "bevel-i18n",
@@ -613,9 +613,9 @@ dependencies = [
 
 [[package]]
 name = "bevel-window"
-version = "0.1.7"
+version = "0.1.8"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d502d1799bb1d1fc48cb0c3f57907acf0f34529ec76e354c990ba4e7f30bc6a6"
+checksum = "54eb7d5e051a8cc7613bfbb90f23992fe2ad89dcee341f91a11d0f12af93bd95"
 dependencies = [
  "egui",
  "objc2 0.6.4",
