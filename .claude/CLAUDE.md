@@ -45,6 +45,9 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
   without a GitLab instance.
 - Never test against the maintainer's real config or tokens: use a scratch
   `XDG_CONFIG_HOME`. Never record contract fixtures with a personal token without asking.
+- A scratch `XDG_CONFIG_HOME` / `XDG_DATA_HOME` is an **absolute path**
+  (`mktemp -d -p "$PWD/target/repro"`): the XDG spec ignores a relative one, so the app
+  falls back to the real `~/.config/gitlab-tracker`. Check the files land in the scratch dir.
 
 ## Code rules
 
