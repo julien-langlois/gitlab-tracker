@@ -1,4 +1,7 @@
-use sqlx::{AssertSqlSafe, Connection as _, SqliteConnection, SqlitePool};
+use std::time::Duration;
+
+use sqlx::{AssertSqlSafe, Connection as _, Sqlite, SqliteConnection, SqlitePool, Transaction};
+use tokio::sync::{Mutex, MutexGuard};
 
 use crate::promotion::{ArrivalKind, BranchArrival};
 use crate::snapshot::MrStatsSnapshot;
@@ -35,6 +38,16 @@ pub const SCHEMA_VERSION: usize = MIGRATIONS.len();
 /// The statistics' file, in the config directory.
 pub const DB_FILE: &str = "stats.db";
 
+/// How long a write waits for another process holding `stats.db` (another
+/// window, the terminal app, a CLI command) before failing with "database is
+/// locked". Every write runs in the background, so waiting costs no frame.
+const BUSY_TIMEOUT: Duration = Duration::from_secs(30);
+
+/// A statement slower than this is logged at `INFO` (`RUST_LOG=sqlx=info`). Not
+/// at `WARN`: the time includes the wait for another writer, so a slow line is
+/// almost always a wait, and a write that gives up is warned about on its own.
+const SLOW_STATEMENT: Duration = Duration::from_secs(1);
+
 mod deployments;
 mod forget;
 pub use deployments::Deployment;
@@ -70,6 +83,11 @@ pub struct SnapshotQuery {
 /// SQLite-backed store of MR snapshots — the persistence layer of the stats engine.
 pub struct SqliteStatsDb {
     pool: SqlitePool,
+    /// Taken by every write, before its connection: one writer at a time in this
+    /// process, the others waiting here rather than in SQLite's busy loop with a
+    /// pooled connection each (a refresh records up to one snapshot per MR at
+    /// once, which used to exhaust the pool and time out).
+    writes: Mutex<()>,
 }
 
 impl SqliteStatsDb {
@@ -79,6 +97,7 @@ impl SqliteStatsDb {
     /// The file is created automatically when absent (`create_if_missing(true)`).
     pub async fn open(db_path: &str) -> Result<Self, StatsError> {
         use sqlx::sqlite::SqliteConnectOptions;
+        use sqlx::ConnectOptions as _;
         use std::str::FromStr as _;
 
         // Connection settings, applied to every pooled connection (they used to be
@@ -88,7 +107,9 @@ impl SqliteStatsDb {
             .map_err(StatsError::Sqlx)?
             .create_if_missing(true)
             .journal_mode(sqlx::sqlite::SqliteJournalMode::Wal)
-            .foreign_keys(true);
+            .foreign_keys(true)
+            .busy_timeout(BUSY_TIMEOUT)
+            .log_slow_statements(log::LevelFilter::Info, SLOW_STATEMENT);
 
         // Migrations run on a connection of their own, before the pool opens: a
         // pooled connection that read the schema before an `ALTER TABLE … ADD
@@ -99,7 +120,32 @@ impl SqliteStatsDb {
         Self::run_migrations(&mut migrating).await?;
         let pool = SqlitePool::connect_with(options).await?;
         migrating.close().await?;
-        Ok(Self { pool })
+        Ok(Self {
+            pool,
+            writes: Mutex::new(()),
+        })
+    }
+
+    /// Waits for this process's write turn (see `writes`): hold the guard until
+    /// the write is done.
+    pub(crate) async fn write_turn(&self) -> MutexGuard<'_, ()> {
+        self.writes.lock().await
+    }
+
+    /// Starts a write transaction in this process's write turn. `BEGIN IMMEDIATE`
+    /// takes SQLite's write lock up front: a transaction that reads first can no
+    /// longer fail when it then writes after another process did.
+    pub(crate) async fn begin_write(
+        &self,
+    ) -> Result<(MutexGuard<'_, ()>, Transaction<'static, Sqlite>), StatsError> {
+        let turn = self.write_turn().await;
+        let tx = self.begin_immediate().await?;
+        Ok((turn, tx))
+    }
+
+    /// `BEGIN IMMEDIATE`, for a caller already in its write turn.
+    async fn begin_immediate(&self) -> Result<Transaction<'static, Sqlite>, StatsError> {
+        Ok(self.pool.begin_with("BEGIN IMMEDIATE").await?)
     }
 
     /// Applies the pending schema migrations in order, each in its own transaction.
@@ -156,7 +202,7 @@ impl SqliteStatsDb {
         recorded_at: &str,
     ) -> Result<bool, StatsError> {
         // One transaction: the snapshot and its labels/reviewers land atomically.
-        let mut tx = self.pool.begin().await?;
+        let (_turn, mut tx) = self.begin_write().await?;
         let written = insert_snapshot(&mut tx, snap, recorded_at).await?;
         tx.commit().await?;
         Ok(written)
@@ -168,7 +214,7 @@ impl SqliteStatsDb {
     /// inserted before the field was tracked — INSERT OR IGNORE never updates them). Everything runs
     /// in a single transaction: one fsync instead of one per row. Idempotent.
     pub async fn backfill_snapshots(&self, items: &[MrStatsSnapshot]) -> Result<(), StatsError> {
-        let mut tx = self.pool.begin().await?;
+        let (_turn, mut tx) = self.begin_write().await?;
         for snap in items {
             insert_snapshot(&mut tx, snap, &snap.event_recorded_at()).await?;
             if let Some(created_at) = &snap.created_at {
@@ -351,6 +397,7 @@ impl SqliteStatsDb {
     /// (an MR copied before its merge) fills the missing one. Returns whether a
     /// row was written, so callers refresh the report only when something changed.
     pub async fn record_branch_arrival(&self, arrival: &BranchArrival) -> Result<bool, StatsError> {
+        let _turn = self.write_turn().await;
         let result = sqlx::query(
             "INSERT INTO mr_branch_arrivals (project_id, mr_id, branch, arrived_at, how, merged_at)
              VALUES (?, ?, ?, ?, ?, ?)
@@ -422,23 +469,25 @@ impl SqliteStatsDb {
             .map(crate::snapshot::format_timestamp)
             .unwrap_or_default();
 
+        let (_turn, mut tx) = self.begin_write().await?;
         let result =
             sqlx::query("DELETE FROM mr_snapshots WHERE project_id = ? AND recorded_at < ?")
                 .bind(project_id)
                 .bind(&cutoff)
-                .execute(&self.pool)
+                .execute(&mut *tx)
                 .await?;
         // Branch arrivals and deployments follow the same retention.
         sqlx::query("DELETE FROM mr_branch_arrivals WHERE project_id = ? AND arrived_at < ?")
             .bind(project_id)
             .bind(&cutoff)
-            .execute(&self.pool)
+            .execute(&mut *tx)
             .await?;
         sqlx::query("DELETE FROM deployments WHERE project_id = ? AND created_at < ?")
             .bind(project_id)
             .bind(&cutoff)
-            .execute(&self.pool)
+            .execute(&mut *tx)
             .await?;
+        tx.commit().await?;
 
         Ok(result.rows_affected())
     }
@@ -470,6 +519,8 @@ impl SqliteStatsDb {
         }
 
         let mut summary = RepairSummary::default();
+        // One turn from the backup to the repair: nothing lands in between.
+        let _turn = self.write_turn().await;
         if let Some(path) = backup_path {
             // VACUUM INTO refuses to overwrite: drop a previous backup first.
             let _ = std::fs::remove_file(path);
@@ -480,7 +531,7 @@ impl SqliteStatsDb {
             summary.backup_path = Some(path.to_string());
         }
 
-        let mut tx = self.pool.begin().await?;
+        let mut tx = self.begin_immediate().await?;
         summary.deleted = sqlx::query(AssertSqlSafe(repair_dedup_sql()))
             .bind(project_id)
             .execute(&mut *tx)

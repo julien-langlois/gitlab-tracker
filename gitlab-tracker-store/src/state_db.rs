@@ -211,12 +211,15 @@ pub async fn open_in(dir: &Path) -> StoreResult<Arc<StateDb>> {
 impl StateDb {
     pub async fn open(path: &Path) -> StoreResult<Self> {
         use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode};
-        use sqlx::Connection as _;
+        use sqlx::{ConnectOptions as _, Connection as _};
         let options = SqliteConnectOptions::new()
             .filename(path)
             .create_if_missing(true)
             .journal_mode(SqliteJournalMode::Wal)
-            .foreign_keys(true);
+            .foreign_keys(true)
+            // At INFO, not WARN: the time includes the wait for another writer
+            // (a second window), so a slow line is almost always a wait.
+            .log_slow_statements(log::LevelFilter::Info, std::time::Duration::from_secs(1));
         // Migrations on a connection of their own, before the pool: see
         // `SqliteStatsDb::open` (a pooled connection with the schema of before an
         // `ALTER TABLE … ADD COLUMN` makes sqlx panic on its rows).

@@ -37,7 +37,7 @@ impl SqliteStatsDb {
         deployments: &[Deployment],
     ) -> Result<u64, StatsError> {
         let mut written = 0;
-        let mut tx = self.pool.begin().await?;
+        let (_turn, mut tx) = self.begin_write().await?;
         for d in deployments {
             let result = sqlx::query(
                 "INSERT INTO deployments (project_id, environment, reference, sha, created_at, status)

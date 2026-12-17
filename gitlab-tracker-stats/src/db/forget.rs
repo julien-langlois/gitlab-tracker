@@ -8,7 +8,7 @@ impl SqliteStatsDb {
     /// and reviewers, branch arrivals, deployments), then compacts the file.
     /// The number of rows deleted.
     pub async fn forget_project(&self, project_id: &str) -> Result<u64, StatsError> {
-        let mut tx = self.pool.begin().await?;
+        let (_turn, mut tx) = self.begin_write().await?;
         let mut deleted = 0;
         for table in ["mr_snapshots", "mr_branch_arrivals", "deployments"] {
             deleted += sqlx::query(sqlx::AssertSqlSafe(format!(

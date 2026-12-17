@@ -269,3 +269,44 @@ async fn ready_at_is_stored_then_filled_on_older_rows_only() {
     // Merged on 2024-01-02 at midnight: 39 hours after it was ready.
     assert_eq!(metrics.ready_to_merge_hours, Some(39.0));
 }
+
+#[tokio::test]
+async fn writes_wait_for_another_process_and_leave_connections_to_reads() {
+    let dir = std::env::temp_dir().join(format!("gt-busy-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("stats.db");
+    let path = path.to_str().unwrap().to_string();
+    let db = std::sync::Arc::new(SqliteStatsDb::open(&path).await.unwrap());
+
+    // Another process (a second window, the terminal app) holds the write lock
+    // longer than sqlx's default busy timeout (5 s).
+    let mut other = SqliteConnection::connect(&path).await.unwrap();
+    sqlx::query("BEGIN IMMEDIATE")
+        .execute(&mut other)
+        .await
+        .unwrap();
+    let held = std::time::Duration::from_secs(6);
+    let release = tokio::spawn(async move {
+        tokio::time::sleep(held).await;
+        sqlx::query("COMMIT").execute(&mut other).await.unwrap();
+    });
+
+    // A refresh records one snapshot per MR at once.
+    let started = std::time::Instant::now();
+    let writes: Vec<_> = (0..50)
+        .map(|i| {
+            let db = db.clone();
+            tokio::spawn(async move { db.upsert_snapshot(&snap(&i.to_string(), None)).await })
+        })
+        .collect();
+    // Waiting writers hold no connection: a read still gets one meanwhile.
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    db.query(&SnapshotQuery::default()).await.unwrap();
+    assert!(started.elapsed() < held, "the read waited for the writers");
+
+    for write in writes {
+        assert!(write.await.unwrap().unwrap(), "every snapshot is written");
+    }
+    release.await.unwrap();
+    std::fs::remove_dir_all(&dir).ok();
+}

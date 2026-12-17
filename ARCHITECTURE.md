@@ -412,6 +412,13 @@ The stats schema is versioned with `PRAGMA user_version`; migrations live in
 `gitlab-tracker-stats/migrations/` and are embedded with `include_str!`. Add a new
 numbered file and append it to `MIGRATIONS` in `db.rs` (the version is its index) — never edit a shipped migration.
 
+Every write to `stats.db` goes through `SqliteStatsDb::begin_write` (or holds
+`write_turn` for a single statement): one writer at a time in the process, waiting
+for its turn without a pooled connection, then `BEGIN IMMEDIATE`. A refresh records
+up to one snapshot per MR at once; without the turn, the waiting writers held every
+connection in SQLite's busy loop and reads timed out. Another process holding the
+file (a second window, the terminal app) is waited for up to 30 s (`BUSY_TIMEOUT`).
+
 **Rule:** `gitlab-tracker-core`, `-gitlab` and `-store` never depend on `ratatui`,
 `crossterm`, `egui` or the app: they are the boundary that keeps the domain
 testable in isolation. The GitLab tasks (`spawn_*`) report a `GitlabEvent`, sent to
