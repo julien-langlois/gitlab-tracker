@@ -556,3 +556,110 @@ async fn a_manual_refresh_reads_again_what_an_unchanged_mr_keeps() {
     assert_eq!(title, "new");
     assert!(pipelines_read(&seen), "{seen:?}");
 }
+
+/// Lists the iids asked for in a list request's `path`.
+fn asked_iids(path: &str) -> Vec<u64> {
+    path.split('&')
+        .filter_map(|p| p.split_once('=').filter(|(k, _)| k.starts_with("iids")))
+        .filter_map(|(_, v)| v.parse().ok())
+        .collect()
+}
+fn list_answer(path: &str) -> String {
+    let mrs: Vec<String> = asked_iids(path)
+        .iter()
+        .map(|iid| format!(r#"{{"iid": {iid}, "title": "t", "state": "merged"}}"#))
+        .collect();
+    format!("[{}]", mrs.join(","))
+}
+fn hundred_ids() -> Vec<String> {
+    (1..=100).map(|i| i.to_string()).collect()
+}
+fn list_requests(seen: &std::sync::Mutex<Vec<String>>) -> Vec<String> {
+    seen.lock()
+        .unwrap()
+        .iter()
+        .filter(|p| p.contains("/merge_requests?"))
+        .cloned()
+        .collect()
+}
+#[tokio::test]
+async fn a_full_list_of_mrs_is_read_in_one_request() {
+    fn route(path: &str, _body: &str) -> String {
+        if path.contains("page=1") {
+            list_answer(path)
+        } else {
+            SERVER_ERROR.into() // no second page to ask for
+        }
+    }
+    let (url, seen) = fake_gitlab(route).await;
+    let ids = hundred_ids();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let listed = list_mrs(&ctx(&url), &ids, &Semaphore::new(3)).await;
+    assert_eq!(listed.len(), 100);
+    assert_eq!(list_requests(&seen).len(), 1, "{:#?}", seen.lock().unwrap());
+}
+#[tokio::test]
+async fn a_refused_list_is_asked_again_in_halves() {
+    fn route(path: &str, _body: &str) -> String {
+        if asked_iids(path).len() > 50 {
+            SERVER_ERROR.into()
+        } else {
+            list_answer(path)
+        }
+    }
+    let (url, seen) = fake_gitlab(route).await;
+    let ids = hundred_ids();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let listed = list_mrs(&ctx(&url), &ids, &Semaphore::new(3)).await;
+    assert_eq!(
+        listed.len(),
+        100,
+        "every MR is listed, none read on its own"
+    );
+    let sizes: Vec<usize> = list_requests(&seen)
+        .iter()
+        .map(|p| asked_iids(p).len())
+        .collect();
+    assert_eq!(sizes, [100, 50, 50]);
+}
+#[tokio::test]
+async fn a_list_that_keeps_failing_stops_splitting_at_the_floor() {
+    fn route(_path: &str, _body: &str) -> String {
+        SERVER_ERROR.into()
+    }
+    let (url, seen) = fake_gitlab(route).await;
+    let ids = hundred_ids();
+    let ids: Vec<&str> = ids.iter().map(String::as_str).collect();
+    let listed = list_mrs(&ctx(&url), &ids, &Semaphore::new(3)).await;
+    assert!(listed.is_empty());
+    let sizes: Vec<usize> = list_requests(&seen)
+        .iter()
+        .map(|p| asked_iids(p).len())
+        .collect();
+    assert_eq!(sizes, [100, 50, 25, 25, 50, 25, 25]);
+}
+#[tokio::test]
+async fn a_failed_page_says_why() {
+    fn route(path: &str, _body: &str) -> String {
+        if path.contains("/broken") {
+            r#"[{"iid": 7, "title": "t", "state": "merged"}, {"iid": 8, "title": 3}]"#.into()
+        } else {
+            FORBIDDEN.into()
+        }
+    }
+    let (url, _) = fake_gitlab(route).await;
+    let read = |path: &'static str| {
+        let ctx = ctx(&url);
+        async move { get_page::<GitLabMr>(&ctx, &format!("{}{path}?x=1", ctx.base_url), 1).await }
+    };
+    let decode = read("/broken").await.unwrap_err();
+    assert!(matches!(decode, PageError::Decode { .. }), "{decode}");
+    assert!(
+        decode
+            .to_string()
+            .starts_with("unexpected JSON in #1, iid 8: invalid type"),
+        "{decode}"
+    );
+    let refused = read("/refused").await.unwrap_err();
+    assert_eq!(refused.to_string(), "HTTP 403 Forbidden");
+}

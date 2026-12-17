@@ -65,25 +65,47 @@ pub(super) fn mr_list_url(ctx: &FetchContext, ids: &[&str]) -> String {
     )
 }
 
-/// Reads the MRs `ids` with one request per [`MRS_PER_LIST`] MRs. An MR missing
-/// from the result (failed request, deleted MR) is read on its own afterwards.
+// A list asks for at most one page of MRs, so a single request reads it whole.
+const _: () = assert!(MRS_PER_LIST <= PAGE_SIZE);
+
+/// Smallest list a failed list read is split into; below it, its MRs are read
+/// one by one. Bounds a list that keeps failing to 7 requests for 100 MRs.
+const MIN_LIST_SPLIT: usize = 25;
+
+/// Reads the MRs `ids` with one request per [`MRS_PER_LIST`] MRs. A list that
+/// fails is split in two and each half asked again (down to [`MIN_LIST_SPLIT`]),
+/// so a list GitLab refuses or one MR it cannot list does not cost a request per
+/// MR. An MR still missing from the result (failed request, deleted MR) is read
+/// on its own afterwards.
 pub(super) async fn list_mrs(
     ctx: &FetchContext,
     ids: &[&str],
     semaphore: &Semaphore,
 ) -> HashMap<String, GitLabMr> {
     let mut listed = HashMap::new();
-    for chunk in ids.chunks(MRS_PER_LIST) {
+    let mut pending: Vec<&[&str]> = ids.chunks(MRS_PER_LIST).rev().collect();
+    while let Some(chunk) = pending.pop() {
         let Ok(_permit) = semaphore.acquire().await else {
             break;
         };
-        match get_all_pages::<GitLabMr>(ctx, &mr_list_url(ctx, chunk)).await {
-            Some(mrs) => listed.extend(
+        match get_page::<GitLabMr>(ctx, &mr_list_url(ctx, chunk), 1).await {
+            Ok(mrs) => listed.extend(
                 mrs.into_iter()
                     .filter_map(|mr| Some((mr.iid?.to_string(), mr))),
             ),
-            None => tracing::warn!(
+            Err(error) if chunk.len() > MIN_LIST_SPLIT => {
+                tracing::warn!(
+                    mrs = chunk.len(),
+                    %error,
+                    "MR list read failed — asking again in two halves"
+                );
+                let (first, second) = chunk.split_at(chunk.len() / 2);
+                pending.push(second);
+                pending.push(first);
+            }
+            Err(error) => tracing::warn!(
                 mrs = chunk.len(),
+                %error,
                 "MR list read failed — reading them one by one"
             ),
         }

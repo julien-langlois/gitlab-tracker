@@ -207,7 +207,9 @@ What keeps the request count low (details, figures and the GraphQL roadmap in
 [`GRAPHQL.md`](GRAPHQL.md)):
 
 * **Batched refresh.** `gitlab::spawn_mr_fetches` reads the MRs of a cycle through
-  `merge_requests?iids[]=` lists, then the pipelines due through one GraphQL query
+  `merge_requests?iids[]=` lists (one request per 100 MRs; a list that fails is
+  asked again in halves down to 25 before its MRs are read one by one, and the log
+  says why it failed), then the pipelines due through one GraphQL query
   per batch (`gitlab_graphql`), then lets each MR read only what its cache cannot
   vouch for (`fetch_gitlab_data`, fed a `Prefetched`). A single added MR still goes
   through `spawn_mr_fetch`.
