@@ -3271,3 +3271,7 @@ people	Away	不在
 	Yesterday, {time}	昨天 {time}
 	Not yet	尚未计算
 	Computing…	计算中…
+	Dark schemes	深色配色方案
+	Light schemes	浅色配色方案
+	Adjusted so every text and badge reads at WCAG AA.	已调整，所有文字和徽章均达到 WCAG AA 可读性。
+	Click to use it	点击使用

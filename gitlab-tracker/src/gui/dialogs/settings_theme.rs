@@ -1,5 +1,6 @@
 //! Settings › Interface › Theme: a card per theme with a small window drawn in
-//! its colors, and one to follow the desktop's appearance.
+//! its colors, and one to follow the desktop's appearance; then the well-known
+//! schemes (`bevel-schemes`), grouped by appearance, on smaller cards.
 
 use super::*;
 use crate::gui::themes::{ThemeChoice, ThemeId};
@@ -11,6 +12,12 @@ use egui::{Pos2, StrokeKind};
 const PREVIEW_HEIGHT: f32 = 84.0;
 /// Room between two cards.
 const GAP: f32 = 12.0;
+/// Height of the small window on a scheme's card.
+const MINI_HEIGHT: f32 = 46.0;
+/// Scheme cards on a line.
+const PER_LINE: usize = 4;
+/// Room between two scheme cards.
+const MINI_GAP: f32 = 10.0;
 
 /// The theme cards, the whole row's width; a click applies at once.
 pub(super) fn cards(g: &mut GuiApp, ui: &mut Ui) {
@@ -32,15 +39,138 @@ pub(super) fn cards(g: &mut GuiApp, ui: &mut Ui) {
             }
         }
     });
+    for (heading, mode) in [
+        (tl("Dark schemes"), bevel_theme::Mode::Dark),
+        (tl("Light schemes"), bevel_theme::Mode::Light),
+    ] {
+        ui.add_space(14.0);
+        ui.label(
+            RichText::new(heading)
+                .size(theme.text_size - 1.0)
+                .strong()
+                .color(theme.palette.text_secondary),
+        );
+        ui.add_space(6.0);
+        let ids: Vec<ThemeId> = ThemeId::schemes().filter(|id| id.mode() == mode).collect();
+        let width =
+            ((ui.available_width() - MINI_GAP * (PER_LINE - 1) as f32) / PER_LINE as f32).floor();
+        let size = Vec2::new(width, 8.0 + MINI_HEIGHT + 8.0 + 18.0 + 8.0);
+        for line in ids.chunks(PER_LINE) {
+            ui.horizontal_top(|ui| {
+                ui.spacing_mut().item_spacing.x = MINI_GAP;
+                for &id in line {
+                    let choice = ThemeChoice::Fixed(id);
+                    let on = g.theme_choice == choice;
+                    if scheme_card(ui, &theme, id, on, size).clicked() && !on {
+                        g.set_theme_choice(choice);
+                    }
+                }
+            });
+            ui.add_space(MINI_GAP);
+        }
+    }
 }
 
 /// A theme's name, as offered.
 fn name(choice: ThemeChoice) -> &'static str {
     match choice {
-        ThemeChoice::Fixed(ThemeId::TrackerDark) => tl("GitLab Tracker Dark"),
-        ThemeChoice::Fixed(ThemeId::TrackerLight) => tl("GitLab Tracker Light"),
+        ThemeChoice::Fixed(id) => id.name(),
         ThemeChoice::System => tl("Same as the system"),
     }
+}
+
+/// A scheme's card: its small window, the radio and its name.
+fn scheme_card(ui: &mut Ui, theme: &Theme, id: ThemeId, on: bool, size: Vec2) -> egui::Response {
+    let (rect, response) = ui.allocate_exact_size(size, Sense::click());
+    response
+        .widget_info(|| egui::WidgetInfo::selected(egui::Role::RadioButton, true, on, id.name()));
+    if ui.is_rect_visible(rect) {
+        let p = &theme.palette;
+        let painter = ui.painter();
+        let radius = CornerRadius::same(theme.radii.large);
+        if on {
+            painter.rect(
+                rect,
+                radius,
+                p.selection,
+                Stroke::new(1.5, p.accent),
+                StrokeKind::Inside,
+            );
+        } else if response.hovered() {
+            painter.crisp_frame(rect, radius, p.raised, p.text_muted);
+        } else {
+            painter.crisp_frame(rect, radius, p.panel, p.border);
+        }
+        let inner = rect.shrink(8.0);
+        let preview = Rect::from_min_size(inner.min, Vec2::new(inner.width(), MINI_HEIGHT));
+        paint_mini(painter, preview, &id.theme());
+        let line_y = preview.bottom() + 8.0 + 9.0;
+        let dot = Pos2::new(inner.left() + 7.0, line_y);
+        painter.circle_stroke(
+            dot,
+            6.0,
+            Stroke::new(1.5, if on { p.accent } else { p.text_muted }),
+        );
+        if on {
+            painter.circle_filled(dot, 3.5, p.accent);
+        }
+        let left = dot.x + 12.0;
+        let mut job = egui::text::LayoutJob::simple_singleline(
+            id.name().to_string(),
+            bevel_theme::fonts::semibold(theme.text_size - 1.0),
+            p.text,
+        );
+        job.wrap = egui::text::TextWrapping::truncate_at_width((inner.right() - left).max(20.0));
+        let galley = painter.layout_job(job);
+        painter.galley(
+            Pos2::new(left, line_y - galley.size().y / 2.0),
+            galley,
+            p.text,
+        );
+        super::super::widgets::focus_ring(ui, theme, &response, theme.radii.large);
+    }
+    response
+        .on_hover_cursor(egui::CursorIcon::PointingHand)
+        .rich(
+            Tip::new()
+                .title(id.name())
+                .note(tl("Adjusted so every text and badge reads at WCAG AA."))
+                .hint(tl("Click to use it")),
+        )
+}
+
+/// A smaller window in `theme`'s colors: title bar, a row with three badges,
+/// a muted row with the accent.
+fn paint_mini(painter: &egui::Painter, rect: Rect, theme: &Theme) {
+    let p = &theme.palette;
+    let t = &theme.tones;
+    let radius = CornerRadius::same(theme.radii.medium);
+    painter.crisp_frame(rect, radius, p.content, p.border);
+    let body = rect.shrink(1.0);
+    let bar = Rect::from_min_size(body.min, Vec2::new(body.width(), 9.0));
+    let top = CornerRadius {
+        nw: theme.radii.medium,
+        ne: theme.radii.medium,
+        sw: 0,
+        se: 0,
+    };
+    painter.rect_filled(bar, top, p.chrome);
+    let pill = |x: f32, y: f32, w: f32, h: f32, color: Color32| {
+        painter.rect_filled(
+            Rect::from_min_size(Pos2::new(x, y), Vec2::new(w, h)),
+            CornerRadius::same(2),
+            color,
+        );
+    };
+    let (left, right) = (body.left() + 7.0, body.right() - 7.0);
+    let y = bar.bottom() + 9.0;
+    pill(left, y, (right - left) * 0.45, 4.0, p.text);
+    for (i, badge) in [t.green.fg, t.amber.fg, t.red.fg].into_iter().enumerate() {
+        pill(right - 10.0 - i as f32 * 13.0, y - 1.0, 10.0, 6.0, badge);
+    }
+    let y = y + 13.0;
+    pill(left, y, (right - left) * 0.35, 4.0, p.text_muted);
+    pill(right - 22.0, y - 0.5, 22.0, 5.0, p.accent);
 }
 
 /// The muted line under the name: the default, or what the desktop is now.

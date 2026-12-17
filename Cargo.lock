@@ -574,11 +574,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "bevel-schemes"
+version = "0.1.7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ee55b177663bfe7b59e2a9cb15f24b933d901f4bd03b2752fc384fdcd3ecfc7d"
+
+[[package]]
 name = "bevel-theme"
 version = "0.1.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0e8d0e57b6a7f43f2f5991f0d07316a302b4d0fbdcdeb94aaee991c3dc905b8d"
 dependencies = [
+ "bevel-schemes",
  "bevel-widgets",
  "egui",
 ]
@@ -2397,6 +2404,7 @@ dependencies = [
  "arboard",
  "async-trait",
  "bevel-i18n",
+ "bevel-schemes",
  "bevel-theme",
  "bevel-widgets",
  "bevel-window",

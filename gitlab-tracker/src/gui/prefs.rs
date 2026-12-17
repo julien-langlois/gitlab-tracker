@@ -477,6 +477,11 @@ mod tests {
         assert_eq!(theme(&saved(None, true)), light);
         assert_eq!(theme(&saved(None, false)), fixed(ThemeId::TrackerDark));
         // Saved by a newer version, with a theme this one doesn't know.
-        assert_eq!(theme(&saved(Some("nord"), true)), light);
+        assert_eq!(theme(&saved(Some("a-newer-theme"), true)), light);
+        // A scheme, by its slug.
+        assert_eq!(
+            theme(&saved(Some("nord"), false)),
+            fixed(ThemeId::Scheme("nord"))
+        );
     }
 }

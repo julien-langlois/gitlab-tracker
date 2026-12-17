@@ -861,7 +861,7 @@ impl eframe::App for GuiApp {
                     None => self.settings_tab = tab,
                 }
             }
-            // `GITLAB_TRACKER_GUI_THEME=light`, a theme's key (`tracker-light`)
+            // `GITLAB_TRACKER_GUI_THEME=light`, a theme's key (`tracker-light`, `nord`…)
             // or `system`.
             match std::env::var("GITLAB_TRACKER_GUI_THEME").as_deref() {
                 Ok("light") => self.set_theme(themes::ThemeId::for_mode(bevel_theme::Mode::Light)),

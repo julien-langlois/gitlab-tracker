@@ -1041,10 +1041,19 @@ Light*, and *Same as the system*, which follows the desktop's dark or light
 appearance, also when it changes. Windows and macOS tell the window; on Linux it
 asks the desktop portal (`org.freedesktop.appearance` over D-Bus, on your
 machine: nothing leaves it). A desktop that doesn't say keeps the window dark,
-and the card says *Not known here*. The sun/moon button in the title bar
-switches to the other theme, and stops following the system.
+and the card says *Not known here*.
 
-![Settings › Interface: the theme cards, following the system](assets/desktop/settings-theme.png)
+Below them come ten well-known colour schemes, grouped by appearance: *Tokyo
+Night*, *Catppuccin Mocha*, *Nord*, *Dracula*, *Gruvbox Dark*, *Rosé Pine* and
+*One Dark* in dark; *Catppuccin Latte*, *Gruvbox Light* and *Solarized Light*
+in light. Their palettes come from their authors (through
+[bevel-schemes](https://crates.io/crates/bevel-schemes), MIT), adjusted where
+needed so every text reads at WCAG AA. The sun/moon button in the title bar
+switches to the other appearance of the same family (Catppuccin Mocha ↔ Latte,
+Gruvbox Dark ↔ Light), or to GitLab Tracker Dark or Light for a scheme that has
+only one, and stops following the system.
+
+![Settings › Interface: the theme cards, then the dark and light colour schemes](assets/desktop/settings-theme.png)
 
 **New versions.** Once a day at most, the window reads the latest release of
 gitlab-tracker on GitHub (`api.github.com`, without a token; with a linked

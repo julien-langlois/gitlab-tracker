@@ -37,6 +37,7 @@ gui = [
   "dep:pulldown-cmark",
   "dep:bevel-i18n",
   "dep:bevel-theme",
+  "dep:bevel-schemes",
   "dep:bevel-widgets",
   "dep:bevel-window",
   "dep:rfd",
@@ -127,7 +128,8 @@ pulldown-cmark = { version = "0.13", optional = true, default-features = false }
 spatie-holidays = { version = "1.0.4", optional = true }
 # `territories`: the countries' names (Availability's public holidays).
 bevel-i18n = { version = "0.1.7", optional = true, features = ["territories"] }
-bevel-theme = { version = "0.1.7", optional = true, features = ["fonts"] }
+bevel-theme = { version = "0.1.7", optional = true, features = ["fonts", "schemes"] }
+bevel-schemes = { version = "0.1.7", optional = true }
 bevel-widgets = { version = "0.1.7", optional = true }
 bevel-window = { version = "0.1.7", optional = true, features = ["egui"] }
 
