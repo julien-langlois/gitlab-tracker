@@ -75,10 +75,11 @@ pub fn find_ticket_references(
 }
 
 /// `text` with its code blanked out, every offset kept: the lines of fenced
-/// blocks (```` ``` ```` or `~~~`, fences included) and inline code spans
-/// (`` `…` ``, backticks included) become spaces, line breaks stay.
+/// blocks (```` ``` ```` or `~~~`, fences included), inline code spans
+/// (`` `…` ``, backticks included) and escaped hashes (`\#2`, a number the
+/// author kept from being a reference) become spaces, line breaks stay.
 fn without_code(text: &str) -> std::borrow::Cow<'_, str> {
-    if !text.contains('`') && !text.contains("~~~") {
+    if !text.contains('`') && !text.contains("~~~") && !text.contains("\\#") {
         return std::borrow::Cow::Borrowed(text);
     }
     let mut bytes = text.as_bytes().to_vec();
@@ -110,6 +111,10 @@ fn without_code(text: &str) -> std::borrow::Cow<'_, str> {
             (None, None) => {
                 for span in inline_code(line) {
                     blank(&mut bytes, start + span.start..start + span.end);
+                }
+                // `\#2`: Markdown's escaped hash, written so as not to be a reference.
+                for (at, _) in line.match_indices("\\#") {
+                    blank(&mut bytes, start + at..start + at + 2);
                 }
             }
         }
@@ -385,5 +390,17 @@ mod tests {
         assert!(!blanked.contains("#1") && !blanked.contains("#3"));
         assert!(blanked.contains("#2") && blanked.contains("#4"));
         assert_eq!(blanked.matches('\n').count(), text.matches('\n').count());
+    }
+
+    #[test]
+    fn an_escaped_hash_is_no_reference() {
+        let description = "**Findings addressed:** \\#2, \\#41, \\#31/\\#32\n\nRefs #4105";
+        let found = find_ticket_references("fix(security): rate limits", description, &defaults());
+        let ids: Vec<&str> = found.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, ["4105"]);
+        assert_eq!(
+            detect_ticket_id("", "finding \\#2 closed", &defaults()),
+            None
+        );
     }
 }
