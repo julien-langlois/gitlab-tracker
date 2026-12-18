@@ -4,7 +4,7 @@ use super::*;
 
 /// How many MRs the view at `index` shows; the views' counts are kept between
 /// frames (see `memo.rs`).
-fn view_count(g: &GuiApp, index: usize) -> usize {
+pub(super) fn view_count(g: &GuiApp, index: usize) -> usize {
     let app = &g.app;
     let counts = g
         .memo
@@ -46,13 +46,23 @@ pub(super) fn view_item(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &FilterD
         egui::FontId::proportional(theme.text_size - 1.0),
         glyph_color,
     );
-    let count = view_count(g, index).to_string();
+    let n = view_count(g, index);
+    // Something to fix by hand: the count stands out, as "Waiting on me" does.
+    let warn = def.id == crate::app::TICKETS_TO_CHECK && n > 0;
     let count_rect = ui.painter().text(
         egui::pos2(rect.right() - 8.0, y),
         egui::Align2::RIGHT_CENTER,
-        &count,
-        egui::FontId::proportional(theme.text_size - 1.5),
-        p.text_muted,
+        n.to_string(),
+        if warn {
+            bevel_theme::fonts::semibold(theme.text_size - 1.5)
+        } else {
+            egui::FontId::proportional(theme.text_size - 1.5)
+        },
+        if warn {
+            theme.tones.orange.fg
+        } else {
+            p.text_muted
+        },
     );
     let label_color = if selected { p.text } else { p.text_secondary };
     let font = if selected {

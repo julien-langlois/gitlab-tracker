@@ -22,6 +22,7 @@ No code outside of `app::apply_event` is allowed to mutate `app.mrs` directly.
 | `app/mr_changes.rs` | Change detection on MR loads (branches, `updated_at`, mergeability, milestone, complexity) → log + notifications |
 | `app/tracker_sync.rs` | Linked-ticket fetches, automatic status transitions, TimeLog cache |
 | `app/ticket_choice.rs` | Tickets chosen by hand (`ticket_ref`: the choice, else detection), the picker's lookups |
+| `app/ticket_misses.rs` | The tracker's 404/403 answers (saved with the state, asked again after a day) and the MRs they leave to check |
 | `app/stats_recorder.rs` | Stats snapshots on MR loads (`stats` feature) |
 | `app/stats_view.rs` | Stats overlay state: tab, window, last report, generation guard against late responses |
 
@@ -233,8 +234,13 @@ What keeps the request count low (details, figures and the GraphQL roadmap in
   `App::ticket_ref` (a `ticket_choices` row of `tracker.db` for this tracker,
   else `App::detected_ticket`: the first of `find_ticket_references` the tracker
   has not answered 404 for), never the detector directly. A 404 makes the MRs
-  naming that number read their next one; a ticket found missing is not asked
-  again in the session. Both pickers (window, `[#]` in the terminal) share
+  naming that number read their next one; a ticket found missing (or out of
+  reach, 403) is not asked again for a day: the answers are a `ticket_misses`
+  row of `tracker.db`, written with the state and read at startup, and the
+  refresh cycle drops those a day old. `App::ticket_troubles` (rebuilt in
+  `flush_pending_sort` when an event touched MRs or tickets) feeds the
+  *Tickets to check* filter (`MrSnapshot::ticket_to_check`), the Tracker
+  page's card and both Ticket columns. Both pickers (window, `[#]` in the terminal) share
   `ticket_options` / `usable_pick`. The trait methods have defaults a new
   tracker may refine.
 * **Pacing per instance.** Every request goes through
@@ -286,6 +292,7 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │   ├── mr_changes.rs     # Change detection on MR loads → log + desktop notifications
     │   ├── tracker_sync.rs   # Linked-ticket fetches, status transitions, TimeLog cache
     │   ├── ticket_choice.rs  # Tickets chosen by hand, the picker's lookups (+ tests.rs)
+    │   ├── ticket_misses.rs  # 404/403 answers kept in tracker.db, the tickets to check (+ tests.rs)
     │   ├── stats_recorder.rs # Stats snapshots on MR loads (feature `stats`)
     │   └── stats_view.rs     # Stats overlay state: tab, window, report, generation guard
     ├── models.rs        # MrData (single MR model), TrackedMr / SavedMr, AppEvent, MrStatus, Effort

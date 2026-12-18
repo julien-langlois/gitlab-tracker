@@ -527,7 +527,7 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
             .branch("feat/4066-label-templates", "main")
             .milestone("v2.3.0")
             .labels(&["feature"])
-            .about("Each carrier and country gets its own label layout; the customs block is added outside the EU.")
+            .about("Each carrier and country gets its own label layout; the customs block is added outside the EU.\n\nRefs #4066")
             .file(patch("src/labels/templates.rs", &[(30, r#"
  pub fn template_for(carrier: Carrier, country: CountryCode) -> Template {
 -    Template::default_for(carrier)
@@ -568,7 +568,7 @@ SELECT partman.create_parent('public.scan_events', 'scanned_at', 'native', 'mont
             .ticket(4102)
             .milestone("Security audit")
             .labels(&["security", "api"])
-            .about("Finding #5 of the audit: a 500 returned the panic message and its backtrace.")
+            .about("Finding #5 of the audit: a 500 returned the panic message and its backtrace.\n\nRefs #4102")
             .file(patch("src/api/error.rs", &[(48, r#"
              ApiError::Internal(e) => {
 -                (StatusCode::INTERNAL_SERVER_ERROR, Json(json!({ "error": format!("{e:?}") })))

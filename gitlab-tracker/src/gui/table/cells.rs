@@ -590,9 +590,19 @@ pub(super) fn cell_content(ui: &mut Ui, theme: &Theme, r: &RowView, col: Col) ->
                     );
                     ui.add(bevel_widgets::kit::Badge::new(status, theme.tones.blue));
                 }
-                None => {
-                    ui.label(muted(theme, "—"));
-                }
+                None => match &r.unreadable {
+                    Some((id, (label, tone), tip)) => {
+                        ui.label(
+                            mono(format!("#{id}"), theme.text_size - 1.0)
+                                .color(theme.palette.accent),
+                        );
+                        ui.add(bevel_widgets::kit::Badge::new(label, *tone))
+                            .rich(tip.clone());
+                    }
+                    None => {
+                        ui.label(muted(theme, "—"));
+                    }
+                },
             }
             if let Some(tip) = &r.chosen {
                 chosen_pin(ui, theme, tip.clone());

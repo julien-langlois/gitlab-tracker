@@ -448,7 +448,18 @@ pub fn render_table(app: &App) -> Table<'_> {
                             Cell::from(text).fg(Color::LightMagenta)
                         }
                     }
-                    None => Cell::from("—").fg(Color::DarkGray),
+                    // No number of the MR is a ticket the tracker gives.
+                    None => match app.ticket_troubles.get(&mr.id) {
+                        Some(t) if t.stand_in.is_none() => {
+                            let why = if t.no_access {
+                                "no access"
+                            } else {
+                                "not found"
+                            };
+                            Cell::from(format!("#{} · {why}", t.ticket)).fg(Color::Yellow)
+                        }
+                        _ => Cell::from("—").fg(Color::DarkGray),
+                    },
                 };
                 cells.push(maybe_highlight(ticket_cell, highlight));
             }

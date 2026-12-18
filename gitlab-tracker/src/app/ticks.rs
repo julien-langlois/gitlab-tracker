@@ -111,6 +111,8 @@ impl App {
             return false;
         }
         self.time_entries.clear();
+        // The tickets the tracker could not give a day ago are asked again.
+        self.expire_ticket_misses(chrono::Utc::now(), tx);
         let ctx = self.fetch_context();
 
         // Discovery poller: find new MRs created by any team member since the

@@ -256,6 +256,7 @@ pub async fn save_state_async(
     dismissed_mr_ids: &HashSet<String>,
     gitlab_url: &str,
     project_id: &str,
+    ticket_misses: Option<TrackerMisses>,
 ) {
     if let Some(file) = StateFile::new(
         mrs,
@@ -265,8 +266,16 @@ pub async fn save_state_async(
         gitlab_url,
         project_id,
     ) {
-        file.write().await;
+        file.with_ticket_misses(ticket_misses).write().await;
     }
+}
+
+/// The tickets the tracker said it cannot give, with its name: saved with the
+/// state, they replace the ones saved before for that tracker.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TrackerMisses {
+    pub tracker: String,
+    pub misses: Vec<crate::state_db::TicketMiss>,
 }
 
 /// The tracker state of a project, copied out of the app and ready to write:
@@ -277,6 +286,7 @@ pub struct StateFile {
     project_id: String,
     mrs: Vec<crate::state_db::MrRow>,
     project: crate::state_db::ProjectState,
+    ticket_misses: Option<TrackerMisses>,
 }
 
 impl StateFile {
@@ -316,21 +326,42 @@ impl StateFile {
                 discovery_started_at: discovery_started_at.map(str::to_string),
                 dismissed_mr_ids: dismissed_mr_ids.clone(),
             },
+            ticket_misses: None,
         })
+    }
+
+    /// Saves the tracker's misses too (`None`: no tracker, they stay as saved).
+    pub fn with_ticket_misses(mut self, misses: Option<TrackerMisses>) -> Self {
+        self.ticket_misses = misses;
+        self
     }
 
     pub async fn write(self) {
         let now = chrono::Utc::now().to_rfc3339();
         let saved = match crate::state_db::open_in(&self.dir).await {
             Ok(db) => {
-                db.save(
-                    &self.gitlab_url,
-                    &self.project_id,
-                    &self.mrs,
-                    &self.project,
-                    &now,
-                )
-                .await
+                let saved = db
+                    .save(
+                        &self.gitlab_url,
+                        &self.project_id,
+                        &self.mrs,
+                        &self.project,
+                        &now,
+                    )
+                    .await
+                    .map(|_| ());
+                match (saved, &self.ticket_misses) {
+                    (Ok(()), Some(m)) => {
+                        db.save_ticket_misses(
+                            &self.gitlab_url,
+                            &self.project_id,
+                            &m.tracker,
+                            &m.misses,
+                        )
+                        .await
+                    }
+                    (saved, _) => saved,
+                }
             }
             Err(e) => Err(e),
         };
@@ -399,6 +430,26 @@ pub async fn load_ticket_choices_async(
     loaded.unwrap_or_else(|e| {
         tracing::warn!(error = %e, "Cannot read the tickets chosen by hand");
         HashMap::new()
+    })
+}
+
+/// The tickets `tracker` said it cannot give for the project's MRs (none when
+/// the database cannot be read: they are asked again).
+pub async fn load_ticket_misses_async(
+    gitlab_url: &str,
+    project_id: &str,
+    tracker: &str,
+) -> Vec<crate::state_db::TicketMiss> {
+    let Some(dir) = get_save_dir() else {
+        return Vec::new();
+    };
+    let loaded = match crate::state_db::open_in(&dir).await {
+        Ok(db) => db.load_ticket_misses(gitlab_url, project_id, tracker).await,
+        Err(e) => Err(e),
+    };
+    loaded.unwrap_or_else(|e| {
+        tracing::warn!(error = %e, "Cannot read the tickets the tracker cannot give");
+        Vec::new()
     })
 }
 

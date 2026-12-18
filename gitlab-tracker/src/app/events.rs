@@ -17,6 +17,10 @@ impl App {
         last_known_branches: &mut HashMap<String, HashSet<String>>,
     ) -> bool {
         let needs_persist = event.persists_state();
+        // The MRs whose ticket the tracker cannot give follow the MRs and tickets.
+        if needs_persist {
+            self.ticket_troubles_stale = true;
+        }
 
         match event {
             // ── Tracker ticket resolved ───────────────────────────────────────
@@ -25,6 +29,9 @@ impl App {
                 false
             }
             AppEvent::TicketLookedUp { id, result } => {
+                let was_missed = self
+                    .ticket_lookup(&id)
+                    .is_some_and(TicketLookup::unreadable);
                 self.on_ticket_looked_up(&id, result);
                 // A ticket the tracker lacks: the MRs naming it fall back on
                 // their next reference, read now.
@@ -35,8 +42,10 @@ impl App {
                     for mr_id in self.mrs_naming(&id) {
                         self.sync_linked_ticket(&mr_id, false, false, tx);
                     }
+                    // Saved: the MRs naming it are known at the next start.
+                    return true;
                 }
-                false
+                was_missed
             }
             AppEvent::TrackerTicketLoaded { mr_id, ticket } => {
                 // The tracker took the key again.

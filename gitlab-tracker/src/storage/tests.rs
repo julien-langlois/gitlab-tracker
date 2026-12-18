@@ -394,6 +394,7 @@ async fn tracker_state_round_trips() {
         &dismissed,
         URL,
         "1",
+        None,
     )
     .await;
     assert!(dir.path(crate::state_db::DB_FILE).exists());

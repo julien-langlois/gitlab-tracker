@@ -35,6 +35,9 @@ pub(super) struct RowView {
     pub(super) has_ticket: bool,
     /// The ticket was chosen by hand (or "no ticket"): what its pin says.
     pub(super) chosen: Option<Tip>,
+    /// No ticket the MR names is one the tracker gives: the first one, its badge
+    /// and what it says on hover.
+    pub(super) unreadable: Option<(String, (&'static str, Tone), Tip)>,
     /// Who it waits on, for the Next step column.
     pub(super) next: Option<NextView>,
     /// The latest pipeline: its state, `None` without one.
@@ -286,6 +289,18 @@ pub(super) fn row_views(g: &GuiApp, indexes: &[usize]) -> Vec<RowView> {
                     .map(|t| (t.id.clone(), t.status.clone())),
                 has_ticket: mr.linked_ticket.is_some() && app.tracker.is_some(),
                 chosen: super::super::mr_page::chosen_tip(app, mr, theme),
+                unreadable: app
+                    .ticket_troubles
+                    .get(&mr.id)
+                    .filter(|t| t.stand_in.is_none())
+                    .zip(app.tracker.as_ref())
+                    .map(|(t, tracker)| {
+                        (
+                            t.ticket.clone(),
+                            super::super::mr_page::unreadable_badge(t.no_access, theme),
+                            super::super::mr_page::trouble_tip(tracker.name(), t, theme),
+                        )
+                    }),
                 next: NextView::of(&crate::next_step::of(app, mr, me), theme),
                 pipeline: mr.pipelines.first().map(|p| p.status),
                 signatures: app

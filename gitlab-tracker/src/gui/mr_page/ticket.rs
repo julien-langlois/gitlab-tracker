@@ -140,6 +140,57 @@ pub(in crate::gui) fn chosen_tip(
     Some(tip)
 }
 
+/// Why the tracker cannot give ticket `id`, and the way out.
+pub(in crate::gui) fn why_unreadable(tracker: &str, id: &str, no_access: bool) -> String {
+    if no_access {
+        tf(
+            "#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.",
+            &[("tracker", tracker), ("id", id)],
+        )
+    } else {
+        tf(
+            "{tracker} has no ticket #{id}.",
+            &[("tracker", tracker), ("id", id)],
+        )
+    }
+}
+
+/// The badge of a ticket the tracker cannot give: its words and tone.
+pub(in crate::gui) fn unreadable_badge(
+    no_access: bool,
+    theme: &bevel_theme::Theme,
+) -> (&'static str, bevel_theme::Tone) {
+    if no_access {
+        (tl("No access"), theme.tones.amber)
+    } else {
+        (tl("Not found"), theme.tones.red)
+    }
+}
+
+/// What that badge says on hover (MR table): the cause, where the MR names the
+/// ticket, and how to change it.
+pub(in crate::gui) fn trouble_tip(
+    tracker: &str,
+    trouble: &crate::app::TicketTrouble,
+    theme: &bevel_theme::Theme,
+) -> Tip {
+    let (label, tone) = unreadable_badge(trouble.no_access, theme);
+    let mut tip = Tip::new()
+        .title(format!("#{}", trouble.ticket))
+        .chip(label, tone)
+        .text(why_unreadable(tracker, &trouble.ticket, trouble.no_access));
+    if !trouble.reference.excerpt.is_empty() {
+        tip = tip
+            .note(if trouble.reference.in_title {
+                tl("Found in the title")
+            } else {
+                tl("Found in the description")
+            })
+            .mono(&trouble.reference.excerpt);
+    }
+    tip.hint(tl("#: change the ticket of this MR"))
+}
+
 /// Opens the picker on `mr`'s tile; the action asks the tracker for its choices.
 pub fn open_picker(g: &mut GuiApp, mr: &TrackedMr) -> Action {
     let mut ids: Vec<String> = g.app.ticket_options(mr).into_iter().map(|r| r.id).collect();
@@ -201,18 +252,8 @@ fn missing(
         return pick;
     }
     ui.add_space(4.0);
-    let why = if matches!(lookup, Some(TicketLookup::NoAccess)) {
-        tf(
-            "#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.",
-            &[("tracker", tracker), ("id", id)],
-        )
-    } else {
-        tf(
-            "{tracker} has no ticket #{id}.",
-            &[("tracker", tracker), ("id", id)],
-        )
-    };
-    ui.label(muted(&theme, why));
+    let no_access = matches!(lookup, Some(TicketLookup::NoAccess));
+    ui.label(muted(&theme, why_unreadable(tracker, id, no_access)));
     if let Some(found) = found.filter(|f| f.id == id && !f.excerpt.is_empty()) {
         ui.add_space(4.0);
         let place = if found.in_title {
@@ -242,6 +283,13 @@ fn missing(
         }
     });
     pick
+}
+
+/// The picker open on `mr`, wherever it is drawn (the MR page's tile, the
+/// Tracker page's "Tickets to check").
+pub(in crate::gui) fn picker(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<Action> {
+    let references = g.app.ticket_options(mr);
+    editor(g, ui, mr, &references)
 }
 
 /// The picker: the references found in the MR, no ticket, or another one typed;

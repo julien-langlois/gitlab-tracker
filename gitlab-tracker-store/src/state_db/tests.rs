@@ -411,3 +411,53 @@ async fn a_ticket_choice_is_kept_replaced_forgotten_and_goes_with_the_project() 
     assert!(db.load_ticket_choices(URL, "1").await.unwrap().is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn ticket_misses_are_replaced_by_tracker_and_go_with_the_project() {
+    let (db, dir) = db().await;
+    assert!(db
+        .load_ticket_misses(URL, "1", "Redmine")
+        .await
+        .unwrap()
+        .is_empty());
+    let miss = |ticket: &str, no_access: bool| TicketMiss {
+        ticket: ticket.into(),
+        no_access,
+        checked_at: "2026-12-18T09:00:00Z".into(),
+    };
+    db.save_ticket_misses(URL, "1", "Redmine", &[miss("3", false), miss("49", true)])
+        .await
+        .unwrap();
+    db.save_ticket_misses(URL, "1", "Jira", &[miss("7", false)])
+        .await
+        .unwrap();
+    assert_eq!(
+        db.load_ticket_misses(URL, "1", "Redmine").await.unwrap(),
+        [miss("3", false), miss("49", true)]
+    );
+    // A save replaces the tracker's misses, not another tracker's.
+    db.save_ticket_misses(URL, "1", "Redmine", &[miss("49", true)])
+        .await
+        .unwrap();
+    assert_eq!(
+        db.load_ticket_misses(URL, "1", "Redmine").await.unwrap(),
+        [miss("49", true)]
+    );
+    assert_eq!(
+        db.load_ticket_misses(URL, "1", "Jira").await.unwrap().len(),
+        1
+    );
+    assert!(db
+        .load_ticket_misses(URL, "2", "Redmine")
+        .await
+        .unwrap()
+        .is_empty());
+
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db
+        .load_ticket_misses(URL, "1", "Jira")
+        .await
+        .unwrap()
+        .is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}

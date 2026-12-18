@@ -391,6 +391,19 @@ stops the app from asking the tracker for that number again.
 
 ![The ticket picker: the numbers found in the MR, no ticket, or another one](assets/desktop/mr-ticket.png)
 
+**Tickets to check.** The MRs none of whose numbers is a ticket the tracker
+gives are listed in two places. In the list, the *Tickets to check* view (with
+an orange count, shown only while there is one) keeps them, and the Ticket
+column says *Not found* or *No access*; its tooltip says where the number was
+found. On the [Tracker](#tracker) page, a card shows each MR with the cause and
+the excerpt, and fixes it in place: *Change ticket…* opens the same picker,
+*Not a ticket* says the MR has none. Folded under it, *Set right by
+themselves* lists the MRs where a later number stood in (`#7` not found →
+`#4290`): worth a look only when the stand-in is wrong. The tracker's 404 and
+403 answers are kept in `tracker.db`, so the list is there at startup without
+asking the tracker again, and each is asked again once a day old. Nothing pops
+up for this: the count and the card are the only signs.
+
 **Merge queue.** An MR on a merge train (GitLab Premium) shows the train on its
 page: the target branch, then each car from the first, the MR picked out; where
 each car's pipeline stands, and when it should be on the target. On GitLab Free,
@@ -977,7 +990,11 @@ tickets whose every MR reached the last tracked branch. Links list the MRs
 without a ticket and the tickets over their estimate. **Where the time went**,
 beside it, adds up the time spent and estimated by ticket type (Feature, Bug…).
 *Delivery note*, at the top, is the one of
-[Environments](#environments): what reached a branch, by ticket.
+[Environments](#environments): what reached a branch, by ticket. While an MR
+names no ticket the tracker gives, [*Tickets to check*](#wrong-ticket) comes
+first.
+
+![Tickets to check on the Tracker page: the cause, where the number was found, and the way out](assets/desktop/tickets-to-check.png)
 
 **A milestone** narrows the page to the tickets with an MR in it, or to those
 with none. The milestones are GitLab's, read from the MRs, and so is the due

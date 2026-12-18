@@ -466,6 +466,13 @@ async fn build_session(
         app.ticket_transitioner = Some(transitioner);
     }
 
+    // The tickets the tracker could not give, under a day ago: the MRs naming
+    // them fall back at once, without asking it again.
+    if let Some(tracker) = app.tracker.as_ref().map(|t| t.name().to_string()) {
+        let misses = storage::load_ticket_misses_async(&base_url, &project_id, &tracker).await;
+        app.restore_ticket_misses(misses, chrono::Utc::now());
+    }
+
     #[cfg(feature = "stats")]
     {
         app.stats_db = shared.stats_db.clone();
@@ -813,6 +820,7 @@ async fn main() -> anyhow::Result<()> {
                 &app.dismissed_mr_ids,
                 &app.base_url,
                 &app.project_id,
+                app.ticket_misses(),
             )
             .await;
         }
@@ -886,6 +894,7 @@ async fn main() -> anyhow::Result<()> {
                                 &app.dismissed_mr_ids,
                                 &app.base_url,
                                 &app.project_id,
+                                app.ticket_misses(),
                             )
                             .await;
                             // Leave raw mode while loading: the token lookup may prompt.

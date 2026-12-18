@@ -249,7 +249,7 @@ pub(super) fn save_state(
         &app.base_url,
         &app.project_id,
     ) {
-        writer.save(file);
+        writer.save(file.with_ticket_misses(app.ticket_misses()));
     }
 }
 

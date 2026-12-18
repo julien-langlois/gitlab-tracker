@@ -24,6 +24,7 @@ mod board;
 mod drift;
 mod journey;
 mod summary;
+mod to_check;
 
 /// A linked ticket with the listed MRs that reference it, in list order.
 struct Row {
@@ -235,6 +236,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 });
             });
             ui.add_space(16.0);
+            to_check::card(g, ui);
             if rows.is_empty() {
                 ui.add_space(32.0);
                 ui.vertical_centered(|ui| {

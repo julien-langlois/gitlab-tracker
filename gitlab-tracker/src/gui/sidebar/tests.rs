@@ -71,6 +71,7 @@ fn the_tui_filters_are_all_registered() {
         "mergeability_discussions",
         "has_notes",
         "ci_failing",
+        "tickets_to_check",
         "assigned_to_me",
         "reviewer_me",
         "merged_by_me",

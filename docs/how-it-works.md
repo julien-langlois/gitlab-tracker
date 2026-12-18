@@ -32,7 +32,7 @@ Tracked branches (the columns shown in the MR table) are resolved in this priori
 
 ## Local state
 
-The tracked MRs live in a SQLite database, `tracker.db`, in the config directory (`~/.config/gitlab-tracker/` on Linux), one set of tables for every project. It holds what the app needs to start with your MRs already there (their GitLab data, flags, snoozes, tickets and those [chosen by hand](desktop-window.md#wrong-ticket), the branches they reached), and their history:
+The tracked MRs live in a SQLite database, `tracker.db`, in the config directory (`~/.config/gitlab-tracker/` on Linux), one set of tables for every project. It holds what the app needs to start with your MRs already there (their GitLab data, flags, snoozes, tickets and those [chosen by hand](desktop-window.md#wrong-ticket), the ticket numbers the tracker answered it cannot give, the branches they reached), and their history:
 
 * **`mrs`**: one row per MR ever tracked, its main fields in columns and its full data as JSON. An MR removed from the dashboard keeps its row, out of the list, and comes back with its history when added again.
 * **`mr_events`**: every change the app sees, appended, never rewritten: `approved`, `unapproved`, `merged`, `pipeline`, `label_added`, `reviewer_added`, `thread_opened`, `thread_resolved`, `branch_reached`, `mergeability`, `ticket_status`, `flagged`… Each one has the date the app saw it (`seen_at`) and, when GitLab gives it, the date it happened (`at`) and by whom. An MR seen for the first time gets the history its data already tells: opened, review requests, approvals, pipelines, threads, milestone moves, merge.

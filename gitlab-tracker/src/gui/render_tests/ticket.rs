@@ -91,3 +91,57 @@ async fn a_ticket_chosen_by_hand_is_pinned_in_the_mr_table() {
         assert_eq!(pins.len(), 1, "only !206's ticket was chosen by hand");
     });
 }
+
+/// The demo's Redmine cannot give the tickets of !185 (an audit finding's
+/// number) and of the label templates MR (out of the key's reach): the Tracker
+/// page lists them, "Not a ticket" takes one off, and the list's view follows.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_tickets_to_check_are_listed_and_fixed_on_the_tracker_page() {
+    use crate::i18n::{tf, tl};
+    use egui::accesskit::Role;
+    use egui_kittest::kittest::by;
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut harness = builder(egui::vec2(1440.0, 1200.0))
+            .build_eframe(move |cc| GuiApp::new(cc, launch, bevel_window::Frame::Desktop));
+        harness.run_steps(10);
+        let to_check = |g: &GuiApp| {
+            g.app
+                .ticket_troubles_of(false)
+                .iter()
+                .map(|(mr, _)| mr.id.clone())
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(to_check(harness.state()).len(), 2);
+        let set_right = harness.state().app.ticket_troubles_of(true).len();
+        assert_eq!(set_right, 1, "#5 gave way to the MR's real ticket");
+
+        harness.state_mut().open_page(Page::Tracker);
+        harness.run_steps(6);
+        harness.get_by_label(&tf("Tickets to check · {n}", &[("n", "2")]));
+        harness.get_by_label(tl("No access"));
+        let first = to_check(harness.state())[0].clone();
+        harness
+            .query_all(by().role(Role::Button).label(tl("Not a ticket")))
+            .next()
+            .expect("a way out per MR")
+            .click();
+        harness.run_steps(6);
+        let g = harness.state();
+        assert_eq!(
+            g.app.ticket_choice(&first).map(|c| c.ticket.clone()),
+            Some(None)
+        );
+        assert_eq!(to_check(g).len(), 1);
+
+        // The view of the list shows the one left.
+        harness
+            .get(by().role(Role::Button).label(tl("Show in the list")))
+            .click();
+        harness.run_steps(6);
+        let g = harness.state();
+        assert_eq!(g.page(), Page::MergeRequests);
+        let ids: Vec<String> = g.app.visible_mrs().map(|mr| mr.id.clone()).collect();
+        assert_eq!(ids, to_check(g));
+    });
+}

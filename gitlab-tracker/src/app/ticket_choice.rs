@@ -57,7 +57,7 @@ impl TicketLookup {
 }
 
 /// The key of ticket `id` in [`App::ticket_lookups`]: `042` and `42` are one.
-fn lookup_key(id: &str) -> String {
+pub(super) fn lookup_key(id: &str) -> String {
     id.trim_start_matches('0').to_string()
 }
 
@@ -246,7 +246,9 @@ impl App {
             Err(TrackerError::NoAccess(_)) => TicketLookup::NoAccess,
             Err(error) => TicketLookup::Failed(error.to_string()),
         };
-        self.ticket_lookups.insert(lookup_key(id), lookup);
+        let key = lookup_key(id);
+        self.ticket_lookups.insert(key.clone(), lookup);
+        self.time_ticket_miss(&key);
     }
 
     /// Links `mr_id` to the ticket picked and reads it from the tracker. Returns
@@ -270,6 +272,7 @@ impl App {
             ticket,
             chosen_at: chrono::Utc::now().to_rfc3339(),
         });
+        self.ticket_troubles_stale = true;
         match &choice {
             Some(choice) => {
                 self.ticket_choices
@@ -293,6 +296,8 @@ impl App {
             }
         }
         self.sync_linked_ticket(mr_id, false, false, tx);
+        // The MR leaves (or joins) the tickets to check at once.
+        self.refresh_ticket_troubles();
         Some(choice)
     }
 }

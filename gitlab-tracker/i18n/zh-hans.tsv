@@ -3311,3 +3311,16 @@ people	Away	不在
 	#{id} · no access	#{id} · 无权访问
 	#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.	#{id} 存在，但你的 {tracker} 密钥无权读取：请申请其项目的访问权限，或选择其他工单。
 	Your {tracker} key may not read #{id}.	你的 {tracker} 密钥无权读取 #{id}。
+	Tickets to check ⚠	待核对的工单 ⚠
+	Tickets to check	待核对的工单
+	Tickets to check · {n}	待核对的工单 · {n}
+	Show in the list	在列表中显示
+	List these MRs on the merge requests page	在合并请求页面列出这些 MR
+	{tracker} cannot give any ticket these MRs name. Pick the right one, or say they have none: the choice stays on this computer.	{tracker} 无法提供这些 MR 提到的任何工单。请选择正确的工单，或标明它们没有工单：选择只保存在这台电脑上。
+	Set right by themselves · {n}	已自动纠正 · {n}
+	A later number of the MR is a ticket, linked instead: worth a look only if it is the wrong one.	MR 中后面的某个编号是工单，已改为关联它：只有在关联错误时才需要查看。
+	In the MR	在 MR 中
+	Open the MR's page	打开该 MR 的页面
+	#: change the ticket of this MR	#：更改此 MR 的工单
+@plural	{n} not found|{n} not found	{n} 个未找到
+@plural	{n} no access|{n} no access	{n} 个无权访问

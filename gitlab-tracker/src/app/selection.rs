@@ -169,10 +169,13 @@ impl App {
     }
 
     /// Applies a sort requested by `MrLoaded` during the last event drain.
+    /// Also rebuilds the MRs whose ticket the tracker cannot give, once per
+    /// drain as well.
     pub fn flush_pending_sort(&mut self) {
         if std::mem::take(&mut self.needs_sort) {
             self.sort_mrs();
         }
+        self.refresh_ticket_troubles();
     }
 
     pub fn sort_mrs(&mut self) {

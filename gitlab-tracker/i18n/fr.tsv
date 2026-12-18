@@ -3311,3 +3311,16 @@ people	Away	Absents
 	#{id} · no access	#{id} · accès refusé
 	#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.	#{id} existe, mais votre clé {tracker} ne peut pas le lire : demandez l'accès à son projet, ou choisissez un autre ticket.
 	Your {tracker} key may not read #{id}.	Votre clé {tracker} ne peut pas lire #{id}.
+	Tickets to check ⚠	Tickets à vérifier ⚠
+	Tickets to check	Tickets à vérifier
+	Tickets to check · {n}	Tickets à vérifier · {n}
+	Show in the list	Voir dans la liste
+	List these MRs on the merge requests page	Lister ces MR sur la page des merge requests
+	{tracker} cannot give any ticket these MRs name. Pick the right one, or say they have none: the choice stays on this computer.	{tracker} ne peut fournir aucun des tickets que citent ces MR. Choisissez le bon, ou indiquez qu'elles n'en ont pas : le choix reste sur cet ordinateur.
+	Set right by themselves · {n}	Corrigées d'elles-mêmes · {n}
+	A later number of the MR is a ticket, linked instead: worth a look only if it is the wrong one.	Un numéro plus loin dans la MR est un ticket, lié à la place : à regarder seulement s'il n'est pas le bon.
+	In the MR	Dans la MR
+	Open the MR's page	Ouvrir la page de la MR
+	#: change the ticket of this MR	# : changer le ticket de cette MR
+@plural	{n} not found|{n} not found	{n} introuvable|{n} introuvables
+@plural	{n} no access|{n} no access	{n} sans accès|{n} sans accès

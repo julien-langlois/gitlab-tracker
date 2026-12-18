@@ -150,7 +150,10 @@ async fn save_state(app: &App, ctx: &ActionContext<'_>) {
         &app.base_url,
         &app.project_id,
     );
-    match (file, ctx.state_writer) {
+    match (
+        file.map(|f| f.with_ticket_misses(app.ticket_misses())),
+        ctx.state_writer,
+    ) {
         (Some(file), Some(writer)) => writer.save(file),
         (Some(file), None) => file.write().await,
         (None, _) => {}

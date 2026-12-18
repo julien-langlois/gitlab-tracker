@@ -214,6 +214,20 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
             },
         );
     }
+    // What the demo's Redmine cannot give: the audit's finding numbers (#5 gives
+    // way to the MR's real ticket), and a ticket of a partner's project the key
+    // may not read.
+    let now = clock::clock().now;
+    let miss = |ticket: &str, no_access: bool| crate::state_db::TicketMiss {
+        ticket: ticket.into(),
+        no_access,
+        checked_at: now.to_rfc3339(),
+    };
+    app.restore_ticket_misses(
+        vec![miss("3", false), miss("5", false), miss("4066", true)],
+        now,
+    );
+    app.refresh_ticket_troubles();
     app.sort_mrs();
     app.table_state.select(Some(0));
     // The demo runs the real key handler; this flag turns off its disk writes
@@ -254,7 +268,10 @@ pub fn apply_demo_event(app: &mut App, event: AppEvent) {
             }
         }
         // The ticket picker's lookups (the demo tracker has no other ticket).
-        AppEvent::TicketLookedUp { id, result } => app.on_ticket_looked_up(&id, result),
+        AppEvent::TicketLookedUp { id, result } => {
+            app.on_ticket_looked_up(&id, result);
+            app.refresh_ticket_troubles();
+        }
         // Route stats results into app state so the overlay re-renders.
         #[cfg(feature = "stats")]
         AppEvent::StatsReportLoaded { generation, result } => {

@@ -40,6 +40,8 @@ const MAIN_VIEWS: &[(&str, &str)] = &[
     ("merged_by_me", "✓"),
     ("has_notes", "✎"),
     ("ci_failing", "✕"),
+    // Listed while not empty (with a ticket tracker).
+    (crate::app::TICKETS_TO_CHECK, "#"),
 ];
 
 /// Filters with a value shown directly; the others are under "More filters".
@@ -196,6 +198,12 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
                 })
                 .show(ui, |ui| section_title(ui, &theme, tl("Views")));
             for (i, &((index, def), glyph)) in groups.views.iter().enumerate() {
+                if def.id == crate::app::TICKETS_TO_CHECK
+                    && index != g.app.active_filter.index
+                    && view_count(g, index) == 0
+                {
+                    continue;
+                }
                 view_item(g, ui, index, def, glyph);
                 // Who the MRs wait on, under "All".
                 if i == 0 {

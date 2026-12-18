@@ -108,6 +108,9 @@ pub struct MrSnapshot<'a> {
     /// GitLab labels on the MR, as returned by the API (free-form like
     /// `"Redesign - Sprint 4"` or scoped like `"review::ongoing"`).
     pub labels: &'a [String],
+    /// The tracker cannot give any ticket the MR names (none by that number, or
+    /// out of the key's reach), and none was chosen by hand.
+    pub ticket_to_check: bool,
 }
 
 impl<'a> MrSnapshot<'a> {
@@ -136,6 +139,7 @@ impl<'a> MrSnapshot<'a> {
             merged_by: None,
             merged_at: None,
             labels: &[],
+            ticket_to_check: false,
         }
     }
 }

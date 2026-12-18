@@ -383,6 +383,7 @@ impl App {
         snapshot.merged_by = mr.merged_by.as_deref();
         snapshot.merged_at = mr.merged_at.as_deref();
         snapshot.labels = &mr.labels;
+        snapshot.ticket_to_check = self.ticket_to_check(&mr.id);
         (def.apply)(snapshot, query)
     }
 

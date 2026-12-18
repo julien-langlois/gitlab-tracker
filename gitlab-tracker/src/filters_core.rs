@@ -146,6 +146,17 @@ inventory::submit!(FilterDef {
     apply: |mr: MrSnapshot<'_>, _| mr.pipeline_status == Some(PipelineState::Failed),
 });
 
+// With a ticket tracker: the MRs whose ticket it cannot give, to fix by hand.
+inventory::submit!(FilterDef {
+    id: crate::app::TICKETS_TO_CHECK,
+    label: "Tickets to check ⚠",
+    active_label: Some("Tickets to check"),
+    priority: 20,
+    needs_text_input: false,
+    requires: Some(Requirement::Tracker),
+    apply: |mr: MrSnapshot<'_>, _| mr.ticket_to_check,
+});
+
 // ── "Me" filters — only shown when gitlab_username is configured (priority 14–15) ──
 //
 // These filters match the currently configured GitLab username against the MR's

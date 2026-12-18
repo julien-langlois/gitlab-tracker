@@ -106,6 +106,9 @@ state](how-it-works.md#local-state)).
 ![Filter picker](assets/terminal/filter-picker.png)
 
 - **Flagged ★** — your flagged MRs
+- **Tickets to check ⚠** — with a tracker plugin, the MRs none of whose
+  numbers is a ticket the tracker gives; their Tracker column says
+  `#3 · not found` or `#49 · no access`, and `#` changes the ticket
 - **GitLab state** — `Opened`, `Merged` or `Closed`
 - **Mergeability** — `Mergeable`, `Conflict`, `Needs Rebase`, `Not Approved`,
   `Requested Changes`, `Draft`, `Discussions`, plus the transient `Retrying` and

@@ -30,6 +30,7 @@ mod stats_recorder;
 #[cfg(feature = "stats")]
 mod stats_view;
 mod ticket_choice;
+mod ticket_misses;
 mod ticks;
 mod tracker_sync;
 
@@ -46,6 +47,7 @@ pub use stats_view::StatsWindow;
 #[cfg(feature = "stats")]
 pub use stats_view::{StatsTab, StatsViewState};
 pub use ticket_choice::{TicketChoice, TicketLookup, TicketPick, TicketPicker};
+pub use ticket_misses::{TicketTrouble, TICKETS_TO_CHECK};
 use ticks::DIGEST_TICKS;
 use tracker_sync::{
     same_ticket, spawn_ticket_transition_if_needed, ticket_changes, transition_target_for_state,
@@ -510,6 +512,14 @@ pub struct App {
     /// The tickets asked of the tracker for the ticket picker, by id without its
     /// leading zeros; a detected ticket the tracker does not have lands here too.
     pub ticket_lookups: HashMap<String, TicketLookup>,
+    /// When the tracker said it cannot give each unreadable ticket of
+    /// `ticket_lookups` (same keys): it is asked again a day later.
+    pub ticket_missed_at: HashMap<String, chrono::DateTime<chrono::Utc>>,
+    /// The MRs whose ticket the tracker cannot give, by MR id
+    /// (`ticket_misses.rs`); rebuilt after the events that change them.
+    pub ticket_troubles: HashMap<String, TicketTrouble>,
+    /// `ticket_troubles` needs rebuilding.
+    pub ticket_troubles_stale: bool,
     /// Error of the last activity-list fetch, shown in the Log Time popup.
     pub activities_error: Option<String>,
     /// System clipboard, created on first yank and kept alive: on Linux without a
@@ -741,6 +751,9 @@ impl App {
             time_entries: HashMap::new(),
             ticket_choices: HashMap::new(),
             ticket_lookups: HashMap::new(),
+            ticket_missed_at: HashMap::new(),
+            ticket_troubles: HashMap::new(),
+            ticket_troubles_stale: false,
             activities_error: None,
             clipboard: None,
             log_time_form: LogTimeForm::default(),
