@@ -28,7 +28,10 @@ impl App {
                 self.on_ticket_looked_up(&id, result);
                 // A ticket the tracker lacks: the MRs naming it fall back on
                 // their next reference, read now.
-                if matches!(self.ticket_lookup(&id), Some(TicketLookup::Missing)) {
+                if self
+                    .ticket_lookup(&id)
+                    .is_some_and(TicketLookup::unreadable)
+                {
                     for mr_id in self.mrs_naming(&id) {
                         self.sync_linked_ticket(&mr_id, false, false, tx);
                     }

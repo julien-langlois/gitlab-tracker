@@ -25,8 +25,11 @@ impl TrackerProvider for Tracker {
             .collect()
     }
     async fn fetch_ticket(&self, id: &str) -> Result<LinkedTicket, TrackerError> {
-        if id != "3987" {
-            return Err(TrackerError::NotFound(id.into()));
+        match id {
+            "3987" => {}
+            // A ticket in a project the key may not see.
+            "403" => return Err(TrackerError::NoAccess(id.into())),
+            _ => return Err(TrackerError::NotFound(id.into())),
         }
         Ok(serde_json::from_value(serde_json::json!({
             "schema_version": gitlab_tracker_core::LINKED_TICKET_SCHEMA_VERSION,
@@ -205,4 +208,22 @@ async fn a_ticket_the_tracker_lacks_gives_way_to_the_next_reference() {
             .is_err(),
         "a missing ticket is not read again"
     );
+}
+
+/// A 403 on one ticket is that ticket out of the key's reach, not the key
+/// refused: no "replace the key" banner, and the MR moves on to its next one.
+#[tokio::test]
+async fn a_ticket_out_of_reach_gives_way_and_does_not_blame_the_key() {
+    let mut app = app("Redmine");
+    app.mrs[0].title = "Private #403, then #3987".into();
+    let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
+    app.sync_linked_ticket("195", false, false, &tx);
+    settle(&mut app, &tx, &mut rx).await;
+    assert!(matches!(
+        app.ticket_lookup("403"),
+        Some(TicketLookup::NoAccess)
+    ));
+    assert!(!app.tracker_key_refused, "the key is fine");
+    let linked = app.mrs[0].linked_ticket.as_ref().map(|t| t.id.as_str());
+    assert_eq!(linked, Some("3987"));
 }

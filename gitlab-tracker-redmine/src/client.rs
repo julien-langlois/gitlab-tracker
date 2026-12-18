@@ -185,11 +185,30 @@ fn status_error(status: reqwest::StatusCode) -> TrackerError {
     }
 }
 
+/// Maps an HTTP status from a read of one issue: a 403 there is that issue
+/// being out of the key's reach, not the key refused.
+fn issue_status_error(status: reqwest::StatusCode) -> TrackerError {
+    match status.as_u16() {
+        403 => TrackerError::NoAccess(format!("Redmine API returned HTTP {status}")),
+        _ => status_error(status),
+    }
+}
+
 /// `GET url` with the API key, then deserializes the JSON body.
 async fn get_json<T: serde::de::DeserializeOwned>(
     http: &reqwest::Client,
     url: &str,
     token: &str,
+) -> Result<T, TrackerError> {
+    get_json_mapped(http, url, token, status_error).await
+}
+
+/// [`get_json`], a failed status mapped by `error`.
+async fn get_json_mapped<T: serde::de::DeserializeOwned>(
+    http: &reqwest::Client,
+    url: &str,
+    token: &str,
+    error: fn(reqwest::StatusCode) -> TrackerError,
 ) -> Result<T, TrackerError> {
     tracing::debug!(url = %url, "Redmine GET");
     let resp = http
@@ -199,7 +218,7 @@ async fn get_json<T: serde::de::DeserializeOwned>(
         .await
         .map_err(|e| TrackerError::Network(e.to_string()))?;
     if !resp.status().is_success() {
-        return Err(status_error(resp.status()));
+        return Err(error(resp.status()));
     }
     resp.json::<T>()
         .await
@@ -281,7 +300,7 @@ pub async fn fetch_issue(
         base_url.trim_end_matches('/'),
         ticket_id
     );
-    get_json::<IssueEnvelope>(http, &url, token)
+    get_json_mapped::<IssueEnvelope>(http, &url, token, issue_status_error)
         .await
         .map(|env| env.issue)
 }
@@ -551,6 +570,19 @@ mod tests {
         assert!(matches!(
             status_error(StatusCode::INTERNAL_SERVER_ERROR),
             TrackerError::Other(_)
+        ));
+        // On one issue, a 403 is that issue out of reach; a 401 the key.
+        assert!(matches!(
+            issue_status_error(StatusCode::FORBIDDEN),
+            TrackerError::NoAccess(_)
+        ));
+        assert!(matches!(
+            issue_status_error(StatusCode::UNAUTHORIZED),
+            TrackerError::Auth(_)
+        ));
+        assert!(matches!(
+            issue_status_error(StatusCode::NOT_FOUND),
+            TrackerError::NotFound(_)
         ));
     }
 

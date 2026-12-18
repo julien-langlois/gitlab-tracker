@@ -3305,6 +3305,9 @@ people	Away	Ausentes
 	Use	Usar
 	Use {what}	Usar {what}
 	no ticket	ningún ticket
-	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} no tiene el ticket #{id}, o su clave no puede leerlo.
 	{tracker} has no ticket #{id}.	{tracker} no tiene el ticket #{id}.
 	Change the selected MR's ticket	Cambiar el ticket de la MR seleccionada
+	No access	Sin acceso
+	#{id} · no access	#{id} · sin acceso
+	#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.	#{id} existe, pero su clave de {tracker} no puede leerlo: pida acceso a su proyecto o elija otro ticket.
+	Your {tracker} key may not read #{id}.	Su clave de {tracker} no puede leer #{id}.

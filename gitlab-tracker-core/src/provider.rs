@@ -18,6 +18,10 @@ pub enum TrackerError {
     /// The requested ticket does not exist on the tracker.
     #[error("Ticket not found: {0}")]
     NotFound(String),
+    /// The ticket exists, but the token may not read it (a private project):
+    /// about this ticket only, the token itself is fine.
+    #[error("No access to this ticket: {0}")]
+    NoAccess(String),
     /// The operation is not supported by this provider implementation.
     #[error("Not supported by this tracker: {0}")]
     Unsupported(String),

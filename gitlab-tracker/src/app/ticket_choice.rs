@@ -25,8 +25,10 @@ pub enum TicketPick {
 pub enum TicketLookup {
     Loading,
     Found(Box<LinkedTicket>),
-    /// The tracker has no such ticket (or the key cannot read it).
+    /// The tracker has no such ticket.
     Missing,
+    /// The ticket exists, out of the key's reach (a private project).
+    NoAccess,
     /// The tracker could not be asked: the message says why.
     Failed(#[cfg_attr(not(feature = "gui"), allow(dead_code))] String),
 }
@@ -44,6 +46,14 @@ pub struct TicketPicker {
     pub cursor: usize,
     /// What is typed in "Another ticket".
     pub other: String,
+}
+
+impl TicketLookup {
+    /// The tracker answered that this ticket cannot be read: it has none, or the
+    /// key may not see it. Detection moves on to the MR's next number.
+    pub fn unreadable(&self) -> bool {
+        matches!(self, TicketLookup::Missing | TicketLookup::NoAccess)
+    }
 }
 
 /// The key of ticket `id` in [`App::ticket_lookups`]: `042` and `42` are one.
@@ -80,7 +90,11 @@ impl App {
             .find_ticket_references(&mr.title, &mr.description);
         references
             .iter()
-            .find(|r| !matches!(self.ticket_lookup(&r.id), Some(TicketLookup::Missing)))
+            .find(|r| {
+                !self
+                    .ticket_lookup(&r.id)
+                    .is_some_and(TicketLookup::unreadable)
+            })
             .or(references.first())
             .map(|r| r.id.clone())
     }
@@ -228,7 +242,8 @@ impl App {
     ) {
         let lookup = match result {
             Ok(ticket) => TicketLookup::Found(ticket),
-            Err(TrackerError::NotFound(_) | TrackerError::Auth(_)) => TicketLookup::Missing,
+            Err(TrackerError::NotFound(_)) => TicketLookup::Missing,
+            Err(TrackerError::NoAccess(_)) => TicketLookup::NoAccess,
             Err(error) => TicketLookup::Failed(error.to_string()),
         };
         self.ticket_lookups.insert(lookup_key(id), lookup);

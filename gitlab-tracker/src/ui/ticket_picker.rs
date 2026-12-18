@@ -74,6 +74,9 @@ fn lines(app: &App) -> Option<Vec<Line<'static>>> {
             Some(TicketLookup::Missing) => {
                 (format!("#{} · not found", reference.id), String::new())
             }
+            Some(TicketLookup::NoAccess) => {
+                (format!("#{} · no access", reference.id), String::new())
+            }
             Some(TicketLookup::Loading) => (format!("#{} …", reference.id), String::new()),
             _ => (format!("#{}", reference.id), String::new()),
         };
@@ -112,6 +115,9 @@ fn lines(app: &App) -> Option<Vec<Line<'static>>> {
         Some(id) => match app.ticket_lookup(&id) {
             Some(TicketLookup::Found(t)) => format!("#{id} {} · {}", t.subject, t.status),
             Some(TicketLookup::Missing) => format!("{} has no ticket #{id}.", tracker.name()),
+            Some(TicketLookup::NoAccess) => {
+                format!("Your {} key may not read #{id}.", tracker.name())
+            }
             Some(TicketLookup::Failed(error)) => error.clone(),
             Some(TicketLookup::Loading) => format!("Reading #{id}…"),
             None => "[Enter]: check it".to_string(),

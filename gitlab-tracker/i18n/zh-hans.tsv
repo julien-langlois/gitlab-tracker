@@ -3305,6 +3305,9 @@ people	Away	不在
 	Use	使用
 	Use {what}	使用 {what}
 	no ticket	无工单
-	{tracker} has no ticket #{id}, or its key cannot read it.	{tracker} 中没有工单 #{id}，或其密钥无权读取。
 	{tracker} has no ticket #{id}.	{tracker} 中没有工单 #{id}。
 	Change the selected MR's ticket	更换所选 MR 的工单
+	No access	无权访问
+	#{id} · no access	#{id} · 无权访问
+	#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.	#{id} 存在，但你的 {tracker} 密钥无权读取：请申请其项目的访问权限，或选择其他工单。
+	Your {tracker} key may not read #{id}.	你的 {tracker} 密钥无权读取 #{id}。

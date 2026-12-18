@@ -38,10 +38,15 @@ pub(super) fn spawn_ticket_fetch(
                 });
             }
             Err(error) => {
-                tracing::warn!(ticket_id = %ticket_id, error = %error, "Tracker ticket fetch failed; keeping cached copy");
+                tracing::warn!(ticket_id = %ticket_id, mr_id = %mr_id, error = %error, "Tracker ticket fetch failed; keeping cached copy");
                 refused(&error, &tx);
-                // The ticket card says the MR names a ticket the tracker lacks.
-                if matches!(error, gitlab_tracker_core::TrackerError::NotFound(_)) {
+                // The ticket card says the MR names a ticket the tracker lacks
+                // (or keeps out of reach); detection moves on to its next one.
+                if matches!(
+                    error,
+                    gitlab_tracker_core::TrackerError::NotFound(_)
+                        | gitlab_tracker_core::TrackerError::NoAccess(_)
+                ) {
                     let _ = tx.send(AppEvent::TicketLookedUp {
                         id: ticket_id,
                         result: Err(error),
@@ -342,10 +347,10 @@ impl App {
 
         // A ticket the tracker said it lacks is not asked again this session.
         let fetch_id = fetch_id.filter(|id| {
-            !matches!(
-                self.ticket_lookups.get(id.trim_start_matches('0')),
-                Some(super::TicketLookup::Missing)
-            )
+            !self
+                .ticket_lookups
+                .get(id.trim_start_matches('0'))
+                .is_some_and(super::TicketLookup::unreadable)
         });
         let Some(mr) = self.mrs.find_mut(mr_id) else {
             return;
@@ -368,6 +373,9 @@ mod tests {
     fn only_a_refused_key_is_reported() {
         let (tx, mut rx) = tokio::sync::mpsc::unbounded_channel();
         refused(&TrackerError::NotFound("1".into()), &tx);
+        assert!(rx.try_recv().is_err());
+        // A ticket out of reach (403 on it) is not the key refused.
+        refused(&TrackerError::NoAccess("49".into()), &tx);
         assert!(rx.try_recv().is_err());
         refused(&TrackerError::Auth("HTTP 401".into()), &tx);
         assert!(matches!(rx.try_recv(), Ok(AppEvent::TrackerKeyRefused)));

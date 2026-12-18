@@ -203,8 +203,9 @@ async fn failures_are_typed_for_the_orchestrator() {
         "{:?}",
         errors[0]
     );
+    // A 403 on one ticket is that ticket out of the key's reach, not the key.
     assert!(
-        matches!(errors[1], TrackerError::Auth(_)),
+        matches!(errors[1], TrackerError::NoAccess(_)),
         "{:?}",
         errors[1]
     );

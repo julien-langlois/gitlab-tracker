@@ -175,6 +175,12 @@ fn missing(
                     theme.tones.red,
                 ));
             }
+            Some(TicketLookup::NoAccess) => {
+                ui.add(bevel_widgets::kit::Badge::new(
+                    tl("No access"),
+                    theme.tones.amber,
+                ));
+            }
             Some(TicketLookup::Failed(error)) => {
                 ui.add(bevel_widgets::kit::Badge::new(
                     tl("Not read"),
@@ -188,20 +194,25 @@ fn missing(
         }
     });
     let mut pick = None;
-    if !matches!(lookup, Some(TicketLookup::Missing)) {
+    if !lookup.is_some_and(TicketLookup::unreadable) {
         if lookup.is_none() {
             pick = Some(Action::LookUpTickets(vec![id.to_string()]));
         }
         return pick;
     }
     ui.add_space(4.0);
-    ui.label(muted(
-        &theme,
+    let why = if matches!(lookup, Some(TicketLookup::NoAccess)) {
         tf(
-            "{tracker} has no ticket #{id}, or its key cannot read it.",
+            "#{id} exists, but your {tracker} key may not read it: ask for access to its project, or pick another ticket.",
             &[("tracker", tracker), ("id", id)],
-        ),
-    ));
+        )
+    } else {
+        tf(
+            "{tracker} has no ticket #{id}.",
+            &[("tracker", tracker), ("id", id)],
+        )
+    };
+    ui.label(muted(&theme, why));
     if let Some(found) = found.filter(|f| f.id == id && !f.excerpt.is_empty()) {
         ui.add_space(4.0);
         let place = if found.in_title {
@@ -262,6 +273,7 @@ fn editor(
         .map(|r| match g.app.ticket_lookup(&r.id) {
             Some(TicketLookup::Found(t)) => format!("#{} {}", r.id, t.subject),
             Some(TicketLookup::Missing) => tf("#{id} · not found", &[("id", &r.id)]),
+            Some(TicketLookup::NoAccess) => tf("#{id} · no access", &[("id", &r.id)]),
             _ => format!("#{}", r.id),
         })
         .chain([
@@ -354,6 +366,10 @@ fn editor(
         }
         (Some((id, Some(TicketLookup::Missing))), _) => tf(
             "{tracker} has no ticket #{id}.",
+            &[("tracker", &tracker), ("id", id)],
+        ),
+        (Some((id, Some(TicketLookup::NoAccess))), _) => tf(
+            "Your {tracker} key may not read #{id}.",
             &[("tracker", &tracker), ("id", id)],
         ),
         (Some((_, Some(TicketLookup::Failed(error)))), _) => error.clone(),
