@@ -48,11 +48,25 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, default_branch: Option<&str
     let forced = std::env::var("GITLAB_TRACKER_GUI_PAGE").as_deref() == Ok("delivery_note");
     #[cfg(not(debug_assertions))]
     let forced = false;
-    let open =
-        forced || egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&response));
-    if !open && !response.clicked() {
+    // The panel keeps its own open flag instead of egui's popup memory: that
+    // memory holds one popup at a time, so opening the branch list inside the
+    // panel would close the panel.
+    let open_id = egui::Popup::default_response_id(&response).with("open");
+    let mut open = ui
+        .ctx()
+        .data(|d| d.get_temp::<bool>(open_id))
+        .unwrap_or(false);
+    if response.clicked() {
+        open = !open;
+    }
+    open |= forced;
+    ui.ctx().data_mut(|d| d.insert_temp(open_id, open));
+    if !open {
         return;
     }
+    // A popup of the panel's own (the branch list) open when the frame starts:
+    // a click or Escape then goes to it, not to the panel.
+    let inner_open = egui::Popup::is_any_open(ui.ctx());
     // The branch: the one picked in the panel, else the page's, else the one
     // before production (where the client tries what comes).
     let branch = g
@@ -108,12 +122,8 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, default_branch: Option<&str
     let mut asked = Asked::default();
     let demo = g.demo;
     let saving = g.export.is_saving();
-    egui::Popup::menu(&response)
-        .open_memory(if forced {
-            Some(egui::SetOpenCommand::Bool(true))
-        } else {
-            response.clicked().then_some(egui::SetOpenCommand::Toggle)
-        })
+    let shown = egui::Popup::menu(&response)
+        .open(true)
         .align(egui::RectAlign::BOTTOM_END)
         .gap(6.0)
         .frame(frame)
@@ -142,6 +152,10 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, default_branch: Option<&str
                 ui.close();
             }
         });
+    let close = shown.is_some_and(|r| r.response.should_close());
+    if close && (!inner_open || asked.copy || asked.save) && !forced {
+        ui.ctx().data_mut(|d| d.insert_temp(open_id, false));
+    }
     g.delivery_note.settings = settings;
     if let Some(b) = picked_branch {
         g.delivery_note.branch = Some(b);

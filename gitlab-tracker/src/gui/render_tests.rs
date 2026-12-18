@@ -792,7 +792,7 @@ async fn the_tracker_page_draws_each_milestone_and_the_board() {
 #[tokio::test(flavor = "multi_thread")]
 async fn the_delivery_note_opens_from_environments_and_copies() {
     use egui::accesskit::Role;
-    use egui_kittest::kittest::by;
+    use egui_kittest::kittest::{by, NodeT};
     let launch = demo_launch().await;
     tokio::task::block_in_place(|| {
         let mut harness = harness(launch);
@@ -805,6 +805,24 @@ async fn the_delivery_note_opens_from_environments_and_copies() {
             )
             .click();
         harness.run_steps(6);
+        // Another branch is picked from the list inside the panel, which stays
+        // open (the list's popup used to take the panel's place and close it).
+        harness
+            .get(by().role(Role::ComboBox).label(crate::i18n::tl("Branch")))
+            .click();
+        harness.run_steps(4);
+        let option = harness
+            .get_all(by().role(Role::ListBoxOption))
+            .find(|o| !o.accesskit_node().is_selected().unwrap_or(false))
+            .expect("another branch to pick");
+        let picked = option.accesskit_node().label().unwrap_or_default();
+        option.click();
+        harness.run_steps(4);
+        assert_eq!(
+            harness.state().delivery_note.branch.as_deref(),
+            Some(picked.as_str())
+        );
+        harness.get(by().role(Role::Button).label(crate::i18n::tl("Copy")));
         for period in delivery_note::Period::ALL {
             harness.state_mut().delivery_note.settings.period = period;
             harness.run_steps(2);
