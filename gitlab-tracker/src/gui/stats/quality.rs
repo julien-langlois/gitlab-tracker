@@ -593,7 +593,7 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
                 let tip = Tip::new().title(*signal);
                 let tip = match covered {
                     Some((n, total)) => {
-                        let share = (*total > 0).then(|| *n as f64 / *total as f64);
+                        let share = (*total > 0).then_some(*n as f64 / *total as f64);
                         tip.stat(Stat::new(tl("Covered"), format!("{n} / {total}")))
                             .stat(
                                 Stat::new(
@@ -616,7 +616,7 @@ fn confidence(ui: &mut Ui, theme: &Theme, report: &StatReport, place: Option<&st
             .into_iter()
             .map(|(signal, covered, info, affects)| match covered {
                 Some((n, total)) => {
-                    let share = (total > 0).then(|| n as f64 / total as f64);
+                    let share = (total > 0).then_some(n as f64 / total as f64);
                     let (level, tone) = match share {
                         Some(s) if s >= 0.9 => (tl("OK"), theme.tones.green),
                         Some(s) if s >= 0.6 => (tl("WARNING"), theme.tones.amber),

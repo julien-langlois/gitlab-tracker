@@ -433,7 +433,7 @@ pub(crate) fn compute_stats(
         .iter()
         .filter(|m| m.diff_size > crate::quality::LARGE_DIFF_LINES)
         .count();
-    let large_share = (!merged.is_empty()).then(|| large_count as f64 / merged.len() as f64);
+    let large_share = (!merged.is_empty()).then_some(large_count as f64 / merged.len() as f64);
 
     let failure_rates: Vec<f64> = latest_metrics
         .iter()

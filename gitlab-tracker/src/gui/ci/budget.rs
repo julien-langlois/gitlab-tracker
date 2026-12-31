@@ -17,7 +17,7 @@ pub(super) fn budget_card(ui: &mut Ui, theme: &Theme, ci: &Ci) {
         }
         let t = &theme.tones;
         // Four figures on a line, painted in exact rects.
-        let delta = (b.runner_before > 0.0).then(|| b.runner_secs / b.runner_before - 1.0);
+        let delta = (b.runner_before > 0.0).then_some(b.runner_secs / b.runner_before - 1.0);
         let failed_share = b.failed_secs / b.runner_secs;
         let items: [(String, String, String, Option<Color32>); 4] = [
             (

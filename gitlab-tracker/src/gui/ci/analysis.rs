@@ -107,7 +107,7 @@ pub(super) fn seconds_between(from: &str, to: &str) -> Option<f64> {
 
 pub(super) fn rate(failed: usize, passed: usize) -> Option<f64> {
     let total = failed + passed;
-    (total > 0).then(|| failed as f64 / total as f64)
+    (total > 0).then_some(failed as f64 / total as f64)
 }
 
 pub(super) fn percentile(mut values: Vec<f64>, p: f64) -> Option<f64> {
@@ -228,7 +228,7 @@ pub fn analyze(app: &App, now: DateTime<Utc>, days: i64) -> Ci {
     ci.budget.queued = crate::next_step::median(queued.clone());
     ci.budget.queued_p90 = percentile(queued, 0.9);
     ci.budget.per_pipeline =
-        (ci.pipelines > 0).then(|| ci.budget.runner_secs / ci.pipelines as f64);
+        (ci.pipelines > 0).then_some(ci.budget.runner_secs / ci.pipelines as f64);
     ci.budget.by_job = by_job_secs.into_iter().collect();
     ci.budget
         .by_job

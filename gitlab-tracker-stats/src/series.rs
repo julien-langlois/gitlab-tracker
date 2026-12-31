@@ -94,7 +94,7 @@ impl StatPeriod {
     /// `None` when none finished.
     pub fn abandon_rate(&self) -> Option<f64> {
         let finished = self.merged + self.closed;
-        (finished > 0).then(|| self.closed as f64 / finished as f64)
+        (finished > 0).then_some(self.closed as f64 / finished as f64)
     }
 
     /// MRs opened minus MRs merged or closed in it: what it added to the
@@ -116,7 +116,7 @@ impl StatPeriod {
 pub fn review_share(draft: Option<f64>, ready: Option<f64>) -> Option<f64> {
     let (draft, ready) = (draft?, ready?);
     let total = draft + ready;
-    (total > 0.0).then(|| ready / total)
+    (total > 0.0).then_some(ready / total)
 }
 
 /// The promotions to one branch period by period, by their arrival.
