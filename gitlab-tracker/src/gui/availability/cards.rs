@@ -263,22 +263,38 @@ fn dues(ui: &mut Ui, theme: &Theme, model: &Model) {
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing.y = 4.0;
-                ui.horizontal(|ui| {
-                    ui.label(semibold(&d.name, theme.text_size - 0.5));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        let when = if d.freeze {
-                            tf("starts {day}", &[("day", &day_text(d.day))])
-                        } else {
-                            tf("due {day}", &[("day", &day_text(d.day))])
-                        };
-                        let days = tn(
-                            d.working_days as u64,
-                            "{n} working day",
-                            "{n} working days",
-                        );
-                        ui.label(muted(theme, format!("{when} · {days}")).size(theme.text_size - 1.5));
+                let when = if d.freeze {
+                    tf("starts {day}", &[("day", &day_text(d.day))])
+                } else {
+                    tf("due {day}", &[("day", &day_text(d.day))])
+                };
+                let days = tn(
+                    d.working_days as u64,
+                    "{n} working day",
+                    "{n} working days",
+                );
+                let when = format!("{when} · {days}");
+                let name = semibold(&d.name, theme.text_size - 0.5);
+                let small = theme.text_size - 1.5;
+                let width = |text: &str, font: egui::FontId| {
+                    ui.painter()
+                        .layout_no_wrap(text.to_string(), font, egui::Color32::PLACEHOLDER)
+                        .size()
+                        .x
+                };
+                let both = width(&d.name, bevel_theme::fonts::semibold(theme.text_size - 0.5))
+                    + width(&when, egui::FontId::proportional(small));
+                let when = muted(theme, when).size(small);
+                if both + 12.0 <= ui.available_width() {
+                    ui.horizontal(|ui| {
+                        ui.label(name);
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| ui.label(when));
                     });
-                });
+                } else {
+                    // Too long for one line: the date goes under the name.
+                    ui.label(name);
+                    ui.label(when);
+                }
                 // The days left, and the days away.
                 let (bar, _) =
                     ui.allocate_exact_size(Vec2::new(ui.available_width(), 8.0), Sense::hover());

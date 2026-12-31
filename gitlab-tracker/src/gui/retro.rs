@@ -104,7 +104,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
             ui.with_layout(Layout::right_to_left(Align::Max), |ui| {
                 copy =
                     button(ui, &theme, Some(Icon::Copy), tl("Copy as Markdown"), false).clicked();
-                if button(ui, &theme, None, tl("Present"), false)
+                if button(ui, &theme, None, crate::i18n::tc("action", "Present"), false)
                     .tip(tl("Full screen, for the team’s retrospective: the figures, how it went, what to discuss, the team notes (F5)"))
                     .clicked()
                 {

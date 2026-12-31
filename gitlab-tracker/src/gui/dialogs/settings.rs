@@ -624,7 +624,8 @@ pub(super) fn language_control(ui: &mut Ui, language: &mut Option<String>) {
     };
     let response = bevel_widgets::kit::Select::new(&mut index, &names)
         .name(tl("Language"))
-        .width(CONTROL_WIDTH)
+        // Room for "System (Português (Brasil))", "Системна (Українська)".
+        .width(CONTROL_WIDTH.max(230.0))
         .id_salt("language")
         .show(ui);
     if response.changed() {

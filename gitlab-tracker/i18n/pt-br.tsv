@@ -2486,6 +2486,19 @@ date	Sep	set.
 date	Oct	out.
 date	Nov	nov.
 date	Dec	dez.
+month short	May	maio
+month	January	janeiro
+month	February	fevereiro
+month	March	março
+month	April	abril
+month	May	maio
+month	June	junho
+month	July	julho
+month	August	agosto
+month	September	setembro
+month	October	outubro
+month	November	novembro
+month	December	dezembro
 	6 months	6 meses
 	12 months	12 meses
 	not kept yet	ainda não guardado
@@ -2639,6 +2652,7 @@ file size unit	TB	TB
 	Sections	Seções
 	Remove {filter}	Remover {filter}
 action	Open	Abrir
+action	Present	Apresentar
 	Dismiss	Dispensar
 
 # Tracker page: journey, milestones, where the time went

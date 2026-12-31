@@ -14,9 +14,14 @@ pub(super) fn sync_state(g: &GuiApp, ui: &mut Ui) {
         !g.app.pending_initial_fetches.is_empty() || !g.app.pending_refresh_fetches.is_empty();
     if let (false, Some(at)) = (syncing, g.last_sync) {
         let ago = updated_ago((chrono::Local::now() - at).num_minutes());
-        ui.add_space(6.0);
-        ui.label(muted(&g.theme, format!("{ago} ·")))
-            .tip(at.format("%H:%M:%S").to_string());
+        let text = format!("{ago} ·");
+        // Left out of a narrow window rather than drawn over the project tabs.
+        let font = egui::FontId::proportional(g.theme.text_size - 1.0);
+        if text_width(ui, &text, font) + 24.0 <= ui.available_width() {
+            ui.add_space(6.0);
+            ui.label(muted(&g.theme, text))
+                .tip(at.format("%H:%M:%S").to_string());
+        }
     }
 }
 

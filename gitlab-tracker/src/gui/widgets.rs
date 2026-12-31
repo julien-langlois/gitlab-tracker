@@ -405,16 +405,50 @@ pub fn rule(ui: &mut Ui, _theme: &Theme) {
 
 /// Caption / value rows, captions in a fixed column, as in the inspector's Review
 /// section. Long values wrap in their own column. The kit's [`kit::KeyValues`].
-pub fn key_values(ui: &mut Ui, _theme: &Theme, rows: impl FnOnce(&mut KeyValues<'_>)) {
-    kit::KeyValues::new()
-        .caption_width(CAPTION_WIDTH)
-        .show(ui, rows);
+pub fn key_values(ui: &mut Ui, theme: &Theme, rows: impl FnOnce(&mut KeyValues<'_>)) {
+    key_values_with(ui, theme, &[], rows);
+}
+
+/// [`key_values`] with captions of its own (`extra`, in English) that may be
+/// longer than the usual ones: the column makes room for them.
+pub fn key_values_with(
+    ui: &mut Ui,
+    _theme: &Theme,
+    extra: &[&'static str],
+    rows: impl FnOnce(&mut KeyValues<'_>),
+) {
+    let width = caption_width(ui, extra);
+    kit::KeyValues::new().caption_width(width).show(ui, rows);
 }
 
 pub type KeyValues<'a> = kit::KeyValueRows<'a>;
 
-/// Width of the caption column of [`key_values`].
-const CAPTION_WIDTH: f32 = 84.0;
+/// Width of the caption column of [`key_values`]: the widest of the inspector's
+/// usual captions, and of `extra`, in the window's language, so that the sections
+/// line up and no caption runs into its value.
+fn caption_width(ui: &Ui, extra: &[&'static str]) -> f32 {
+    const CAPTIONS: [&str; 6] = [
+        "Assignee",
+        "Reviewers",
+        "Milestone",
+        "Pipeline",
+        "Behind",
+        "Threads",
+    ];
+    let font = kit::Kit::for_ui(ui).font(0.0);
+    let widest = CAPTIONS
+        .iter()
+        .chain(extra)
+        .map(|caption| {
+            let text = crate::i18n::tl(caption).to_string();
+            ui.painter()
+                .layout_no_wrap(text, font.clone(), Color32::PLACEHOLDER)
+                .size()
+                .x
+        })
+        .fold(0.0, f32::max);
+    (widest + 10.0).ceil().clamp(84.0, 130.0)
+}
 
 /// How a [`field`] looks.
 pub struct FieldLook<'a> {
@@ -667,30 +701,35 @@ pub fn spinner(ui: &mut Ui, size: f32, color: Color32) -> egui::Response {
     ui.add(kit::Spinner::new().size(size).color(color))
 }
 
-/// The name of the month `month0` (0: January), in the window's language.
+const MONTHS: [&str; 12] = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+];
+
+/// The name of the month `month0` (0: January) on its own, in the window's
+/// language ("listopad 2026" over a calendar). In a date, some languages
+/// decline it ("18 listopada"): see [`long_date`].
 pub fn month_name(month0: usize) -> &'static str {
-    crate::i18n::tc(
-        "date",
-        [
-            "January",
-            "February",
-            "March",
-            "April",
-            "May",
-            "June",
-            "July",
-            "August",
-            "September",
-            "October",
-            "November",
-            "December",
-        ][month0 % 12],
-    )
+    crate::i18n::tc("month", MONTHS[month0 % 12])
 }
 
 /// The short name of the month `month0` (0: Jan), in the window's language.
 #[cfg_attr(not(feature = "stats"), allow(dead_code))]
 pub fn month_short(month0: usize) -> &'static str {
+    // "May" is also the long name, declined in a date in some languages.
+    if month0 % 12 == 4 {
+        return crate::i18n::tc("month short", "May");
+    }
     crate::i18n::tc(
         "date",
         [
@@ -715,7 +754,7 @@ pub fn long_date(day: chrono::NaiveDate, year: bool) -> String {
             chrono::Weekday::Sun => "Sunday",
         },
     );
-    let month = month_name(day.month0() as usize);
+    let month = crate::i18n::tc("date", MONTHS[day.month0() as usize]);
     let vars = [
         ("weekday", weekday),
         ("day", &day.day().to_string()),

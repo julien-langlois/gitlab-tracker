@@ -323,11 +323,17 @@ fn main(g: &mut GuiApp, ui: &mut Ui, m: Option<&Milestone>, pace: &Pace, now: Da
     let cliff = super::changelog::config(g, ui.ctx());
     board::heading(ui, &theme, &m.name(), &subtitle.join(" · "), |ui| {
         show = primary_button(ui, &theme, tl("Show in the table")).clicked();
-        present |= button(ui, &theme, None, tl("Present"), false)
-            .tip(tl(
-                "Full screen, one slide per ticket delivered, for a sprint demo (F5)",
-            ))
-            .clicked();
+        present |= button(
+            ui,
+            &theme,
+            None,
+            crate::i18n::tc("action", "Present"),
+            false,
+        )
+        .tip(tl(
+            "Full screen, one slide per ticket delivered, for a sprint demo (F5)",
+        ))
+        .clicked();
         if release.is_some() {
             to_releases = button(ui, &theme, None, tl("See in Releases"), false).clicked();
         }

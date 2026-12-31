@@ -447,13 +447,15 @@ impl Tip {
 /// "Flag (Space)", "取消标记（空格）". Only one character or a named key counts,
 /// so "To review (me)" stays whole.
 pub(super) fn split_key(text: &str) -> Option<(&str, &str)> {
-    const NAMED: [&str; 16] = [
+    const NAMED: [&str; 18] = [
         "Space",
         "Espace",
         "Espacio",
         "Espaço",
         "Leertaste",
         "空格",
+        "Spacja",
+        "Пробіл",
         "Del",
         "Suppr",
         "Supr",
@@ -933,6 +935,11 @@ mod tests {
             Some(("Démarquer", "Espace"))
         );
         assert_eq!(split_key("取消标记（空格）"), Some(("取消标记", "空格")));
+        assert_eq!(split_key("Oznacz (Spacja)"), Some(("Oznacz", "Spacja")));
+        assert_eq!(
+            split_key("Позначити (Пробіл)"),
+            Some(("Позначити", "Пробіл"))
+        );
         assert_eq!(split_key("To review (me)"), None);
         assert_eq!(split_key("Remove"), None);
         assert_eq!(split_key("(R)"), None);

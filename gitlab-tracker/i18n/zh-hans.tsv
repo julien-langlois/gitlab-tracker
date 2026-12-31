@@ -2486,6 +2486,19 @@ date	Sep	9月
 date	Oct	10月
 date	Nov	11月
 date	Dec	12月
+month short	May	5月
+month	January	1月
+month	February	2月
+month	March	3月
+month	April	4月
+month	May	5月
+month	June	6月
+month	July	7月
+month	August	8月
+month	September	9月
+month	October	10月
+month	November	11月
+month	December	12月
 	6 months	6 个月
 	12 months	12 个月
 	not kept yet	尚未保存
@@ -2639,6 +2652,7 @@ file size unit	TB	TB
 	Sections	分区
 	Remove {filter}	移除 {filter}
 action	Open	打开
+action	Present	演示
 	Dismiss	关闭
 
 # Tracker page: journey, milestones, where the time went

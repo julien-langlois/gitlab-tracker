@@ -9,8 +9,8 @@ use super::icons::{self, Icon};
 use super::mr_page::display_of;
 use super::tip::{Tip, TipExt};
 use super::widgets::{
-    activity, avatar, badge, bar, button, dot, icon_button, key_values, label_chip, mono, muted,
-    section, semibold, spinner, split_person,
+    activity, avatar, badge, bar, button, dot, icon_button, key_values, key_values_with,
+    label_chip, mono, muted, section, semibold, spinner, split_person,
 };
 use super::{tones, GuiApp, InspectorSection, Page};
 use crate::actions::Action;

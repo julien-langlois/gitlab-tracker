@@ -79,7 +79,7 @@ Read the relevant section of `ARCHITECTURE.md` before touching an area.
 ## GUI rules
 
 - **i18n:** every user-visible string goes through `tl`/`tf`/`tn`/`tc` and gets a row in
-  **all five** catalogs `gitlab-tracker/i18n/{de,es,fr,pt-br,zh-hans}.tsv` with identical
+  **all seven** catalogs `gitlab-tracker/i18n/{de,es,fr,pl,pt-br,uk,zh-hans}.tsv` with identical
   keys (plurals: `@plural\tone|other\tforms`). The catalogs are compiled in: rebuild the
   binary to see them.
 - **Tooltips** only through `gui/tip.rs` (`response.tip(..)`, `response.rich(Tip::new()..)`,

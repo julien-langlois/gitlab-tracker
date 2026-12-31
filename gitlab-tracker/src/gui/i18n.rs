@@ -15,7 +15,9 @@ static CATALOGS: &Embedded = &[
     ("de", "", include_str!("../../i18n/de.tsv")),
     ("es", "", include_str!("../../i18n/es.tsv")),
     ("fr", "", include_str!("../../i18n/fr.tsv")),
+    ("pl", "", include_str!("../../i18n/pl.tsv")),
     ("pt-br", "", include_str!("../../i18n/pt-br.tsv")),
+    ("uk", "", include_str!("../../i18n/uk.tsv")),
     ("zh-hans", "", include_str!("../../i18n/zh-hans.tsv")),
 ];
 
@@ -123,5 +125,33 @@ mod tests {
         for (code, name) in languages() {
             assert_ne!(code, name, "{code} needs an `@id language.name` row");
         }
+    }
+
+    /// Polish and Ukrainian count in three forms, and decline the month of a
+    /// date but not the one over a calendar.
+    #[test]
+    fn slavic_plurals_and_months() {
+        let text = |code: &str, n: u64| {
+            let lang = I18N.from_code(code).expect("an embedded catalog");
+            I18N.trn(lang, n, "{n} day", "{n} days")
+                .replace("{n}", &n.to_string())
+        };
+        let forms = |code| [1, 3, 5, 12, 21, 22].map(|n| text(code, n));
+        assert_eq!(
+            forms("pl"),
+            ["1 dzień", "3 dni", "5 dni", "12 dni", "21 dni", "22 dni"]
+        );
+        assert_eq!(
+            forms("uk"),
+            ["1 день", "3 дні", "5 днів", "12 днів", "21 день", "22 дні"]
+        );
+        let month = |code: &str, context: &str| {
+            let lang = I18N.from_code(code).expect("an embedded catalog");
+            I18N.tc(lang, context, "November")
+        };
+        assert_eq!(month("pl", "date"), "listopada");
+        assert_eq!(month("pl", "month"), "listopad");
+        assert_eq!(month("uk", "date"), "листопада");
+        assert_eq!(month("uk", "month"), "листопад");
     }
 }

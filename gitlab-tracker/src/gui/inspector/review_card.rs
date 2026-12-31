@@ -88,7 +88,8 @@ pub(super) fn review(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let tones = &theme.tones;
     let me = g.app.config.gitlab_username.clone();
     section(ui, &theme, tl("Review"), |ui| {
-        key_values(ui, &theme, |rows| {
+        let extra = ["Approved by", "Signatures"];
+        key_values_with(ui, &theme, &extra, |rows| {
             rows.row(tl("Status"), |ui| {
                 let waiting = me.as_deref().filter(|me| {
                     awaiting_review_by(

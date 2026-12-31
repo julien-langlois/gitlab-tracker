@@ -1078,6 +1078,10 @@ and the footer counts it; Save writes the project's to `projects.toml`, Cancel
 or Esc leaves them as they were. Options that depend on another are greyed out
 while it is off.
 
+The window speaks English, German, Spanish, French, Polish, Brazilian
+Portuguese, Ukrainian and Simplified Chinese. It follows the system's language;
+Settings › Interface picks another one. The terminal UI stays in English.
+
 ![Settings: a tab per section, the search, the signed commits' options](assets/desktop/settings.png)
 
 **Theme.** Settings › Interface shows a card per theme, each with a small
