@@ -96,13 +96,20 @@ pub(super) fn keys(ui: &mut Ui, theme: &Theme, keys: &str) {
 
 /// The shortcuts, by section, each a card of rows: the keys, what they do.
 /// Two columns once the dialog is wide enough.
-pub(super) fn help(g: &mut GuiApp, ui: &mut Ui) {
+pub(super) fn help(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
     let theme = g.theme;
-    let height = (ui.ctx().content_rect().height() - 240.0).clamp(280.0, 640.0);
-    egui::ScrollArea::vertical()
-        .max_height(height)
-        .show(ui, |ui| {
-            body(ui, |ui| {
+    let height = (ctx.content_rect().height() - 240.0).clamp(280.0, 640.0);
+    let title = tl("Keyboard shortcuts");
+    let dialog = kit::Dialog::new("help", title)
+        .icon(|painter, rect, tint| icons::paint(painter, rect, Icon::Help, tint))
+        .close_name(tl("Close"))
+        .width(width);
+    let content = |ui: &mut Ui| {
+        egui::ScrollArea::vertical()
+            .max_height(height)
+            // At once: it would grow to it over several frames.
+            .min_scrolled_height(height)
+            .show(ui, |ui| {
                 let width = ui.available_width();
                 if width < 740.0 {
                     for (i, (section, entries)) in SHORTCUTS.iter().enumerate() {
@@ -138,17 +145,19 @@ pub(super) fn help(g: &mut GuiApp, ui: &mut Ui) {
                     }
                 });
             });
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        let done = primary_button(ui, &theme, tl("Close")).clicked();
+        foot_note(ui, |ui| {
+            ui.spacing_mut().item_spacing.x = 6.0;
+            keys(ui, &theme, "?");
+            ui.label(muted(&theme, tl("This list")));
         });
-    footer(ui, &theme, |ui| {
-        ui.spacing_mut().item_spacing.x = 6.0;
-        keys(ui, &theme, "?");
-        ui.label(muted(&theme, tl("This list")));
-        buttons(ui, |ui| {
-            if primary_button(ui, &theme, tl("Close")).clicked() {
-                close(g);
-            }
-        });
+        done
     });
+    if shown.close || shown.footer {
+        close(g);
+    }
 }
 
 pub(super) fn shortcut_section(

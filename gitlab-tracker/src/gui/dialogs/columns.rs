@@ -20,9 +20,11 @@ pub(super) fn column_detail(id: &str) -> &'static str {
 
 /// The column picker: a live preview of the table's head, then the columns as
 /// cards to switch on and off, those shared with the terminal UI first.
-pub(super) fn columns(g: &mut GuiApp, ui: &mut Ui) {
+pub(super) fn columns(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
     let theme = g.theme;
-    body(ui, |ui| {
+    let what = tl("What the merge request table shows");
+    let dialog = dialog("columns", Icon::Columns, tl("Columns"), what, width);
+    let content = |ui: &mut Ui| {
         caption(ui, &theme, tl("Preview"));
         ui.add_space(2.0);
         preview(g, ui);
@@ -65,15 +67,17 @@ pub(super) fn columns(g: &mut GuiApp, ui: &mut Ui) {
             Some(_) => g.flow_cells = !g.flow_cells,
             None => {}
         }
-    });
-    footer(ui, &theme, |ui| {
-        ui.label(muted(&theme, tl("Applied at once, kept for this project.")));
-        buttons(ui, |ui| {
-            if primary_button(ui, &theme, tl("Done")).clicked() {
-                close(g);
-            }
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        let done = primary_button(ui, &theme, tl("Done")).clicked();
+        foot_note(ui, |ui| {
+            ui.label(muted(&theme, tl("Applied at once, kept for this project.")));
         });
+        done
     });
+    if shown.close || shown.footer {
+        close(g);
+    }
 }
 
 /// Shows or hides the shared column `id`. The first choice starts from the

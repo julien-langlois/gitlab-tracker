@@ -241,7 +241,7 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
             )
             .clicked()
             {
-                g.views.dialog = Some(import_dialog(g));
+                ask_to_import(g);
             }
             if super::widgets::icon_button_tip(
                 ui,
@@ -253,10 +253,7 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
             )
             .clicked()
             {
-                g.views.dialog = Some(Dialog::Save {
-                    name: String::new(),
-                    keep: Keep::default(),
-                });
+                ask_to_save(g);
             }
         });
     });
@@ -552,27 +549,28 @@ fn import_dialog(g: &GuiApp) -> Dialog {
     Dialog::Import { views }
 }
 
+/// Opens the dialog that saves the table as a view.
+pub fn ask_to_save(g: &mut GuiApp) {
+    g.views.dialog = Some(Dialog::Save {
+        name: String::new(),
+        keep: Keep::default(),
+    });
+}
+
+/// Opens the dialog that imports the other projects' views.
+pub fn ask_to_import(g: &mut GuiApp) {
+    g.views.dialog = Some(import_dialog(g));
+}
+
 pub fn dialog(g: &mut GuiApp, ctx: &egui::Context) {
     let Some(mut dialog) = g.views.dialog.take() else {
         return;
     };
-    let theme = g.theme;
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(18));
-    let mut close = false;
-    let response = egui::Modal::new(egui::Id::unique("saved_view_dialog"))
-        .frame(frame)
-        .show(ctx, |ui| {
-            ui.set_width(420.0);
-            close = match &mut dialog {
-                Dialog::Save { name, keep } => save_dialog(g, ui, &theme, name, keep),
-                Dialog::Import { views } => import_body(g, ui, &theme, views),
-            };
-        });
-    if !close && !response.should_close() {
+    let done = match &mut dialog {
+        Dialog::Save { name, keep } => save_dialog(g, ctx, name, keep),
+        Dialog::Import { views } => import_dialog_shown(g, ctx, views),
+    };
+    if !done {
         g.views.dialog = Some(dialog);
     }
 }
@@ -600,208 +598,208 @@ fn part(ui: &mut Ui, theme: &Theme, on: &mut bool, label: &str, now: &str) {
 }
 
 /// Whether the dialog is done.
-fn save_dialog(
-    g: &mut GuiApp,
-    ui: &mut Ui,
-    theme: &Theme,
-    name: &mut String,
-    keep: &mut Keep,
-) -> bool {
+fn save_dialog(g: &mut GuiApp, ctx: &egui::Context, name: &mut String, keep: &mut Keep) -> bool {
+    let theme = &g.theme.clone();
     let now = snapshot(g);
-    ui.label(RichText::new(tl("Save as a view")).font(fonts::semibold(theme.text_size + 1.0)));
-    ui.label(
-        muted(theme, tl("Kept with the project in projects.toml.")).size(theme.text_size - 1.5),
-    );
-    ui.add_space(12.0);
-    ui.label(muted(theme, tl("Name")).size(theme.text_size - 1.0));
-    let response = field(
-        ui,
-        theme,
-        name,
-        "saved_view_name",
-        FieldLook {
-            hint: tl("e.g. Payments, not in production"),
-            icon: None,
-            width: ui.available_width(),
-            active: true,
-        },
-    );
-    if !response.has_focus() && name.is_empty() {
-        response.request_focus();
-    }
-    let replaces = views(g)
-        .iter()
-        .any(|v| v.name.eq_ignore_ascii_case(name.trim()));
-    if replaces {
-        ui.label(
-            RichText::new(tl("A view of that name exists: saving replaces it."))
-                .size(theme.text_size - 1.5)
-                .color(theme.tones.amber.fg),
-        );
-    }
-    ui.add_space(12.0);
-    ui.label(muted(theme, tl("What it keeps")).size(theme.text_size - 1.0));
-    ui.add_space(4.0);
-    part(
-        ui,
-        theme,
-        &mut keep.filters,
-        tl("Filters"),
-        &filters_text(g, &now.filters),
-    );
-    let search = if now.search.is_empty() {
-        tl("empty: it clears the search").to_string()
-    } else {
-        now.search.clone()
+    // Its place in the list, once saved: its key.
+    let place = |name: &str| {
+        views(g)
+            .iter()
+            .position(|v| v.name.eq_ignore_ascii_case(name.trim()))
     };
-    part(ui, theme, &mut keep.search, tl("Search"), &search);
-    part(
-        ui,
-        theme,
-        &mut keep.order,
-        tl("Sort and grouping"),
-        &order_text(&now.order),
+    let shell = super::dialogs::dialog(
+        "saved_view_dialog",
+        Icon::List,
+        tl("Save as a view"),
+        tl("Kept with the project in projects.toml."),
+        440.0,
     );
-    part(
-        ui,
-        theme,
-        &mut keep.columns,
-        tl("Columns"),
-        &tn(
-            now.columns.len() as u64,
-            "{n} column shown",
-            "{n} columns shown",
-        ),
-    );
-    ui.add_space(12.0);
-    let index = views(g)
-        .iter()
-        .position(|v| v.name.eq_ignore_ascii_case(name.trim()))
-        .unwrap_or(views(g).len());
-    let mut done = false;
-    ui.horizontal(|ui| {
-        if index < KEYS {
+    let shared = std::cell::RefCell::new((name, keep));
+    let content = |ui: &mut Ui| {
+        let mut shared = shared.borrow_mut();
+        let (name, keep) = &mut *shared;
+        ui.label(muted(theme, tl("Name")).size(theme.text_size - 1.0));
+        let response = field(
+            ui,
+            theme,
+            name,
+            "saved_view_name",
+            FieldLook {
+                hint: tl("e.g. Payments, not in production"),
+                icon: None,
+                width: ui.available_width(),
+                active: true,
+            },
+        );
+        if !response.has_focus() && name.is_empty() {
+            response.request_focus();
+        }
+        if place(name).is_some() {
             ui.label(
-                muted(
-                    theme,
-                    tf(
-                        "Key {n}, and in the palette (Ctrl K)",
-                        &[("n", &(index + 1).to_string())],
-                    ),
-                )
-                .size(theme.text_size - 1.5),
+                RichText::new(tl("A view of that name exists: saving replaces it."))
+                    .size(theme.text_size - 1.5)
+                    .color(theme.tones.amber.fg),
             );
         }
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let ready = !name.trim().is_empty()
-                && *keep
-                    != Keep {
-                        filters: false,
-                        search: false,
-                        order: false,
-                        columns: false,
-                    };
-            let enter = ready && ui.input(|i| i.key_pressed(egui::Key::Enter));
-            if (primary_button(ui, theme, tl("Save the view")).clicked() && ready) || enter {
-                let view = SavedView::of(name, &now, *keep);
-                let mut all = views(g).to_vec();
-                match all
-                    .iter()
-                    .position(|v| v.name.eq_ignore_ascii_case(&view.name))
-                {
-                    Some(i) => all[i] = view.clone(),
-                    None => all.push(view.clone()),
-                }
-                overlay::enter(g, &view.name);
-                g.app
-                    .flash(tf("View {name} saved", &[("name", &view.name)]), false);
-                save(g, all);
-                done = true;
-            }
-            if button(ui, theme, None, tl("Cancel"), false).clicked() {
-                done = true;
-            }
-        });
+        ui.add_space(12.0);
+        ui.label(muted(theme, tl("What it keeps")).size(theme.text_size - 1.0));
+        ui.add_space(4.0);
+        part(
+            ui,
+            theme,
+            &mut keep.filters,
+            tl("Filters"),
+            &filters_text(g, &now.filters),
+        );
+        let search = if now.search.is_empty() {
+            tl("empty: it clears the search").to_string()
+        } else {
+            now.search.clone()
+        };
+        part(ui, theme, &mut keep.search, tl("Search"), &search);
+        part(
+            ui,
+            theme,
+            &mut keep.order,
+            tl("Sort and grouping"),
+            &order_text(&now.order),
+        );
+        part(
+            ui,
+            theme,
+            &mut keep.columns,
+            tl("Columns"),
+            &tn(
+                now.columns.len() as u64,
+                "{n} column shown",
+                "{n} columns shown",
+            ),
+        );
+    };
+    let shown = shell.show(ctx, content, |ui| {
+        let shared = shared.borrow();
+        let (name, keep) = &*shared;
+        let index = place(name).unwrap_or(views(g).len());
+        let ready = !name.trim().is_empty()
+            && **keep
+                != Keep {
+                    filters: false,
+                    search: false,
+                    order: false,
+                    columns: false,
+                };
+        let enter = ui.input(|i| i.key_pressed(egui::Key::Enter));
+        let pressed = primary_button(ui, theme, tl("Save the view")).clicked();
+        let cancelled = button(ui, theme, None, tl("Cancel"), false).clicked();
+        if index < KEYS {
+            super::dialogs::foot_note(ui, |ui| {
+                let text = tf(
+                    "Key {n}, and in the palette (Ctrl K)",
+                    &[("n", &(index + 1).to_string())],
+                );
+                ui.label(muted(theme, text).size(theme.text_size - 1.5));
+            });
+        }
+        (ready && (pressed || enter), cancelled)
     });
-    done
+    let (save_it, cancelled) = shown.footer;
+    if save_it {
+        let (name, keep) = shared.into_inner();
+        let view = SavedView::of(name, &now, *keep);
+        let mut all = views(g).to_vec();
+        match all
+            .iter()
+            .position(|v| v.name.eq_ignore_ascii_case(&view.name))
+        {
+            Some(i) => all[i] = view.clone(),
+            None => all.push(view.clone()),
+        }
+        overlay::enter(g, &view.name);
+        g.app
+            .flash(tf("View {name} saved", &[("name", &view.name)]), false);
+        save(g, all);
+    }
+    save_it || cancelled || shown.close
 }
 
 /// Whether the dialog is done.
-fn import_body(
+fn import_dialog_shown(
     g: &mut GuiApp,
-    ui: &mut Ui,
-    theme: &Theme,
+    ctx: &egui::Context,
     views_found: &mut [(String, SavedView, bool)],
 ) -> bool {
-    ui.label(RichText::new(tl("Import views")).font(fonts::semibold(theme.text_size + 1.0)));
-    ui.label(
-        muted(
-            theme,
-            tl("From the other projects of projects.toml: copied into this one."),
-        )
-        .size(theme.text_size - 1.5),
+    let theme = &g.theme.clone();
+    let shell = super::dialogs::dialog(
+        "saved_view_import",
+        Icon::Download,
+        tl("Import views"),
+        tl("From the other projects of projects.toml: copied into this one."),
+        440.0,
     );
-    ui.add_space(12.0);
-    if views_found.is_empty() {
-        ui.label(muted(theme, tl("No other project has saved views yet.")));
-    }
-    let mut last_project = None;
-    egui::ScrollArea::vertical()
-        .max_height(360.0)
-        .show(ui, |ui| {
-            for (project, view, on) in views_found.iter_mut() {
-                if last_project.as_deref() != Some(project.as_str()) {
-                    ui.add_space(6.0);
-                    ui.label(
-                        RichText::new(project.as_str()).font(fonts::medium(theme.text_size - 0.5)),
-                    );
-                    last_project = Some(project.clone());
+    let shared = std::cell::RefCell::new(views_found);
+    let height = (ctx.content_rect().height() - 220.0).clamp(120.0, 360.0);
+    let content = |ui: &mut Ui| {
+        let mut views_found = shared.borrow_mut();
+        if views_found.is_empty() {
+            ui.label(muted(theme, tl("No other project has saved views yet.")));
+        }
+        let mut last_project = None;
+        egui::ScrollArea::vertical()
+            .max_height(height)
+            .min_scrolled_height(height)
+            .show(ui, |ui| {
+                for (project, view, on) in views_found.iter_mut() {
+                    if last_project.as_deref() != Some(project.as_str()) {
+                        ui.add_space(6.0);
+                        ui.label(
+                            RichText::new(project.as_str())
+                                .font(fonts::medium(theme.text_size - 0.5)),
+                        );
+                        last_project = Some(project.clone());
+                    }
+                    let color = if *on {
+                        theme.palette.accent
+                    } else {
+                        theme.palette.text_muted
+                    };
+                    if super::board::nav_check(ui, theme, &view.name, "", color, *on)
+                        .tip(describe(g, view))
+                        .clicked()
+                    {
+                        *on = !*on;
+                    }
                 }
-                let color = if *on {
-                    theme.palette.accent
-                } else {
-                    theme.palette.text_muted
-                };
-                if super::board::nav_check(ui, theme, &view.name, "", color, *on)
-                    .tip(describe(g, view))
-                    .clicked()
-                {
-                    *on = !*on;
-                }
-            }
-        });
-    ui.add_space(12.0);
-    let picked: Vec<SavedView> = views_found
-        .iter()
-        .filter(|(_, _, on)| *on)
-        .map(|(_, v, _)| v.clone())
-        .collect();
-    let mut done = false;
-    ui.horizontal(|ui| {
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            let label = tn(picked.len() as u64, "Import {n} view", "Import {n} views");
-            if primary_button(ui, theme, &label).clicked() && !picked.is_empty() {
-                let mut all = views(g).to_vec();
-                let (added, missing) =
-                    crate::saved_views::import(&mut all, &picked, &g.app.branches);
-                let mut text = tn(added as u64, "{n} view imported", "{n} views imported");
-                if !missing.is_empty() {
-                    text.push_str(" · ");
-                    text.push_str(&tf(
-                        "not tracked here: {list}",
-                        &[("list", &missing.join(", "))],
-                    ));
-                }
-                g.app.flash(text, !missing.is_empty());
-                save(g, all);
-                done = true;
-            }
-            if button(ui, theme, None, tl("Cancel"), false).clicked() {
-                done = true;
-            }
-        });
+            });
+    };
+    let shown = shell.show(ctx, content, |ui| {
+        let n = shared.borrow().iter().filter(|(_, _, on)| *on).count();
+        let label = tn(n as u64, "Import {n} view", "Import {n} views");
+        let pressed = primary_button(ui, theme, &label).clicked() && n > 0;
+        let cancelled = button(ui, theme, None, tl("Cancel"), false).clicked();
+        (pressed, cancelled)
     });
-    done
+    let (import_them, cancelled) = shown.footer;
+    if import_them {
+        let picked: Vec<SavedView> = shared
+            .into_inner()
+            .iter()
+            .filter(|(_, _, on)| *on)
+            .map(|(_, v, _)| v.clone())
+            .collect();
+        let mut all = views(g).to_vec();
+        let (added, missing) = crate::saved_views::import(&mut all, &picked, &g.app.branches);
+        let mut text = tn(added as u64, "{n} view imported", "{n} views imported");
+        if !missing.is_empty() {
+            text.push_str(" · ");
+            text.push_str(&tf(
+                "not tracked here: {list}",
+                &[("list", &missing.join(", "))],
+            ));
+        }
+        g.app.flash(text, !missing.is_empty());
+        save(g, all);
+    }
+    import_them || cancelled || shown.close
 }
 
 #[cfg(test)]

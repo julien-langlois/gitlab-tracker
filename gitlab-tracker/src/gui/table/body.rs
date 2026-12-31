@@ -1,6 +1,7 @@
 //! The table itself: header, groups, rows in view, the behind popups.
 
 use super::*;
+use crate::gui::widgets::text_link;
 use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a click in the table asked for, applied once the table is drawn.
@@ -154,10 +155,10 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
                             "{n} columns hidden to fit the window — widen it, or pick fewer in Columns.",
                         ),
                     ));
-                    if link(ui, &theme, tl("Columns…")).clicked() {
+                    if text_link(ui, tl("Columns…")).clicked() {
                         footer_pick = Some(false);
                     }
-                    if inspector_shown && link(ui, &theme, tl("Hide the inspector")).clicked() {
+                    if inspector_shown && text_link(ui, tl("Hide the inspector")).clicked() {
                         footer_pick = Some(true);
                     }
                 });
@@ -400,19 +401,6 @@ pub(super) fn group_heading(
         .on_hover_cursor(egui::CursorIcon::PointingHand)
         .tip(tl(if folded { "Unfold" } else { "Fold" }))
         .clicked()
-}
-
-/// Text in the accent that reads as a link; returns its response.
-pub(super) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .size(theme.text_size - 1.0)
-                .color(theme.palette.accent),
-        )
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// A rounded bar that pulses: something is loading there.

@@ -415,9 +415,8 @@ fn detail(
     now: DateTime<Utc>,
 ) -> Option<Click> {
     let mut click = None;
-    egui::Frame::new()
-        .fill(theme.palette.input)
-        .corner_radius(CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Well::new()
+        .frame_for(ui)
         .inner_margin(egui::Margin {
             left: 14,
             right: 14,

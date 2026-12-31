@@ -105,22 +105,13 @@ impl SignatureBadge {
 }
 
 /// The signature badge: a shield and the count, its detail on hover.
-pub(super) fn signature_chip(ui: &mut Ui, theme: &Theme, badge: &SignatureBadge) {
-    let response = egui::Frame::new()
-        .fill(badge.tone.bg)
-        .corner_radius(CornerRadius::same(theme.radii.small))
-        .inner_margin(Margin::symmetric(5, 1))
-        .show(ui, |ui| {
-            ui.spacing_mut().item_spacing.x = 3.0;
-            let (rect, _) = ui.allocate_exact_size(Vec2::splat(11.0), Sense::hover());
-            icons::paint(ui.painter(), rect, Icon::Shield, badge.tone.fg);
-            ui.label(
-                RichText::new(badge.count.to_string())
-                    .font(fonts::semibold(theme.text_size - 2.5))
-                    .color(badge.tone.fg),
-            );
-        })
-        .response;
+pub(super) fn signature_chip(ui: &mut Ui, badge: &SignatureBadge) {
+    let tone = badge.tone;
+    let response = ui.add(
+        bevel_widgets::kit::Badge::new(&badge.count.to_string(), tone)
+            .strong()
+            .icon(move |painter, rect, tint| icons::paint(painter, rect, Icon::Shield, tint)),
+    );
     response.rich(Tip::new().text(&badge.tip));
 }
 

@@ -2,13 +2,14 @@
 //! panel: the branch and the period, how it is written, a preview, and Copy,
 //! Save as… and Mark as delivered.
 
+use crate::gui::widgets::text_link;
 use bevel_theme::{fonts, Theme};
 use egui::text::LayoutJob;
 use egui::{Align, FontId, Layout, Margin, RichText, TextFormat, Ui, Vec2};
 
 use super::*;
 use crate::gui::icons::Icon;
-use crate::gui::standup::{heading, link, separator};
+use crate::gui::standup::{heading, separator};
 use crate::gui::tip::{Tip, TipExt};
 use crate::gui::widgets::{button, muted, pill_toggle, switch};
 use crate::gui::{tones, GuiApp};
@@ -244,7 +245,7 @@ fn panel(
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     let defaults = Settings::default();
-                    if *settings != defaults && link(ui, theme, tl("Reset")).clicked() {
+                    if *settings != defaults && text_link(ui, tl("Reset")).clicked() {
                         *settings = defaults;
                     }
                 });

@@ -1,6 +1,7 @@
 //! The left column's tabs: the work card, the description, the discussions.
 
 use super::*;
+use crate::gui::widgets::text_link;
 
 pub(super) fn work(
     g: &mut GuiApp,
@@ -147,7 +148,7 @@ pub(super) fn description(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                         .max_rect(row)
                         .layout(Layout::right_to_left(Align::Center)),
                 );
-                toggle |= text_link(&mut right, &theme, tl("Show less")).clicked();
+                toggle |= text_link(&mut right, tl("Show less")).clicked();
             }
             let width = ui.available_width();
             let top = ui.cursor().min;
@@ -178,10 +179,10 @@ pub(super) fn description(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
             if folded && measured > FOLDED_DESCRIPTION {
                 fade(ui, rect, theme.palette.panel);
                 ui.add_space(4.0);
-                toggle |= text_link(ui, &theme, &format!("{} ▾", tl("Read more"))).clicked();
+                toggle |= text_link(ui, &format!("{} ▾", tl("Read more"))).clicked();
             } else if foldable && open {
                 ui.add_space(6.0);
-                toggle |= text_link(ui, &theme, &format!("{} ▴", tl("Show less"))).clicked();
+                toggle |= text_link(ui, &format!("{} ▴", tl("Show less"))).clicked();
             }
         });
     if toggle {
@@ -201,19 +202,6 @@ pub(super) fn fade(ui: &Ui, rect: egui::Rect, background: egui::Color32) {
     mesh.add_triangle(0, 1, 2);
     mesh.add_triangle(0, 2, 3);
     ui.painter().add(egui::Shape::mesh(mesh));
-}
-
-/// Text in the accent that reads as a link.
-pub(super) fn text_link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .size(theme.text_size - 1.0)
-                .color(theme.palette.accent),
-        )
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 pub(super) fn discussions(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr, data: Option<&PageData>) {

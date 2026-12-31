@@ -3,6 +3,7 @@
 //! coverage — and how signals are named and graded.
 
 use super::*;
+use crate::gui::widgets::{text_link, text_link_cut};
 use gitlab_tracker_stats::quality::LARGE_DIFF_LINES;
 
 /// Where a click on the Quality tab leads.
@@ -238,7 +239,7 @@ fn tiles(ui: &mut Ui, theme: &Theme, report: &StatReport, pick: &mut Option<Qual
             );
             if unreviewed > 0 {
                 let text = tn(unreviewed as u64, "List the {n} MR →", "List the {n} MRs →");
-                if link(ui, theme, &text).clicked() {
+                if text_link(ui, &text).clicked() {
                     unreviewed_pick = Some(QualityPick::List(
                         tl("Merged without review").to_string(),
                         q.unreviewed.clone(),
@@ -270,7 +271,10 @@ fn tiles(ui: &mut Ui, theme: &Theme, report: &StatReport, pick: &mut Option<Qual
             );
             for r in q.reverted.iter().take(2) {
                 let text = format!("!{} {} →", r.mr_id, r.title);
-                if link(ui, theme, &text).clicked() {
+                let whole = Tip::new()
+                    .mr(&r.mr_id, &r.title)
+                    .hint(tl("Open the MR's page"));
+                if text_link_cut(ui, &text).rich(whole).clicked() {
                     reverted_pick = Some(QualityPick::Open(r.mr_id.clone()));
                 }
             }
@@ -358,20 +362,6 @@ fn tile_head(ui: &mut Ui, theme: &Theme, name: &str, value: &str, color: Color32
             .color(theme.palette.text_muted),
     );
     ui.label(semibold(value, 24.0).color(color));
-}
-
-/// A small link in the accent colour, named for screen readers.
-fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .size(theme.text_size - 1.0)
-                .color(theme.palette.accent),
-        )
-        .truncate()
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// The share of merged MRs over the large-MR line, period by period, against

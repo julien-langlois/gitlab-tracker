@@ -165,14 +165,7 @@ fn crumbs(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis, list: &[String], who
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
-        let back = ui
-            .add(
-                egui::Label::new(
-                    egui::RichText::new(format!("← {}", tl("Team"))).color(theme.palette.accent),
-                )
-                .sense(Sense::click()),
-            )
-            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        let back = ui.add(bevel_widgets::kit::Link::new(&format!("← {}", tl("Team"))));
         if back.clicked() {
             g.open_page(Page::Team);
         }

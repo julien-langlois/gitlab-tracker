@@ -27,19 +27,6 @@ pub fn release_notes(rows: &[&Row], to: &str) -> String {
     out
 }
 
-/// Text in the accent that reads as a link.
-pub(super) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .size(theme.text_size - 1.0)
-                .color(theme.palette.accent),
-        )
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
-}
-
 /// A line of a side card: the id, the title, then on the right a chip (how
 /// it got there) and a note (when).
 pub(super) fn side_row(

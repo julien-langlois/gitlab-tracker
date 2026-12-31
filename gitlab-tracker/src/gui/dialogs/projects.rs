@@ -6,14 +6,20 @@ use crate::storage::ProjectEntry;
 /// The projects of `projects.toml`: a click shows its tab, opening it when
 /// needed; Edit and Remove show on the row under the pointer or the keyboard.
 /// "New project…" opens the project form.
-pub(super) fn projects(g: &mut GuiApp, ui: &mut Ui) {
+pub(super) fn projects(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
     let theme = g.theme;
     let mut picked = None;
     let mut edit = None;
     let mut remove = None;
-    body(ui, |ui| {
+    let what =
+        tl("Each project opens in its own tab, and keeps refreshing while another one is shown.");
+    let dialog = dialog("projects", Icon::Home, tl("Projects"), what, width);
+    // The list scrolls in a low window.
+    let height = (ctx.content_rect().height() - 220.0).clamp(120.0, 380.0);
+    let content = |ui: &mut Ui| {
         egui::ScrollArea::vertical()
-            .max_height(380.0)
+            .max_height(height)
+            .min_scrolled_height(height)
             .show(ui, |ui| {
                 ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
                     for (i, project) in g.app.project_picker.iter().enumerate() {
@@ -38,7 +44,19 @@ pub(super) fn projects(g: &mut GuiApp, ui: &mut Ui) {
         if g.app.project_picker.is_empty() {
             ui.label(muted(&theme, tl("No project in projects.toml.")));
         }
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        let new = button(ui, &theme, Some(Icon::Plus), tl("New project…"), true).clicked();
+        let done = button(ui, &theme, None, tl("Close"), false).clicked();
+        foot_note(ui, |ui| {
+            ui.label(muted(&theme, tl("Esc to cancel")));
+        });
+        (new, done)
     });
+    let (new, done) = shown.footer;
+    if shown.close || done {
+        close(g);
+    }
     if let Some(entry) = picked.and_then(|i| g.app.project_picker.get(i).cloned()) {
         g.pending.push(Action::SwitchProject(Box::new(entry)));
         g.app.input_mode = InputMode::Normal;
@@ -53,21 +71,13 @@ pub(super) fn projects(g: &mut GuiApp, ui: &mut Ui) {
             &g.app.project_picker,
         ));
     }
-    footer(ui, &theme, |ui| {
-        ui.label(muted(&theme, tl("Esc to cancel")));
-        buttons(ui, |ui| {
-            if button(ui, &theme, Some(Icon::Plus), tl("New project…"), true).clicked() {
-                g.app.input_mode = InputMode::Normal;
-                g.wizard = Some(super::super::setup::ProjectForm::new(
-                    &g.ctx,
-                    super::super::setup::Mode::New,
-                ));
-            }
-            if button(ui, &theme, None, tl("Close"), false).clicked() {
-                close(g);
-            }
-        });
-    });
+    if new {
+        g.app.input_mode = InputMode::Normal;
+        g.wizard = Some(super::super::setup::ProjectForm::new(
+            &g.ctx,
+            super::super::setup::Mode::New,
+        ));
+    }
 }
 
 /// Opens the edit form of `entry`.
@@ -273,99 +283,81 @@ pub(super) fn removal(g: &mut GuiApp, ctx: &egui::Context) {
         .name
         .clone()
         .unwrap_or_else(|| removal.entry.project_id.clone());
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(1));
-    let mut closed = false;
-    let mut confirmed = false;
     let width = (ctx.content_rect().width() - 96.0).clamp(420.0, 520.0);
-    let response = egui::Modal::new(egui::Id::unique("project_removal"))
-        .frame(frame)
-        .show(ctx, |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing.y = 0.0;
-            let subtitle = format!(
-                "{} · {}",
-                removal.entry.gitlab_url, removal.entry.project_id
-            );
-            closed = header(
-                ui,
-                &theme,
-                Icon::Trash,
-                &tf("Remove {project}?", &[("project", &name)]),
-                Some(&subtitle),
-            );
-            rule(ui, &theme);
-            body(ui, |ui| {
-                bevel_widgets::kit::Callout::new(tl(
+    let subtitle = format!(
+        "{} · {}",
+        removal.entry.gitlab_url, removal.entry.project_id
+    );
+    let title = tf("Remove {project}?", &[("project", &name)]);
+    let dialog =
+        dialog("project_removal", Icon::Trash, &title, &subtitle, width).tone(theme.tones.red);
+    let content = |ui: &mut Ui| {
+        bevel_widgets::kit::Callout::new(tl(
                     "Its tab closes and it leaves projects.toml. Everything this computer kept of it is deleted: its tracked MRs, flags and notes, their history and its statistics. Adding it again starts from nothing.",
                 ))
                 .title(tl("Its local data is deleted and cannot be recovered"))
                 .status(bevel_widgets::kit::Status::Danger)
                 .tone(theme.tones.red)
                 .show(ui);
-                ui.add_space(18.0);
-                ui.label(
-                    semibold(tl("Keys in the keyring").to_uppercase(), theme.text_size - 2.5)
-                        .color(theme.palette.text_muted),
+        ui.add_space(18.0);
+        ui.label(
+            semibold(
+                tl("Keys in the keyring").to_uppercase(),
+                theme.text_size - 2.5,
+            )
+            .color(theme.palette.text_muted),
+        );
+        ui.add_space(6.0);
+        let gitlab = removal.entry.gitlab_url.trim_end_matches('/').to_string();
+        let tracker = removal
+            .entry
+            .tracker
+            .as_ref()
+            .map(|t| t.url.trim_end_matches('/').to_string());
+        crate::gui::widgets::card_frame(ui, &theme)
+            .inner_margin(Margin::ZERO)
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.spacing_mut().item_spacing.y = 0.0;
+                key_row(
+                    ui,
+                    &theme,
+                    (tl("GitLab token"), tl("Also delete the GitLab token")),
+                    &gitlab,
+                    removal.token_shared,
+                    &mut removal.forget.gitlab,
                 );
-                ui.add_space(6.0);
-                let gitlab = removal.entry.gitlab_url.trim_end_matches('/').to_string();
-                let tracker = removal
-                    .entry
-                    .tracker
-                    .as_ref()
-                    .map(|t| t.url.trim_end_matches('/').to_string());
-                crate::gui::widgets::card_frame(ui, &theme)
-                    .inner_margin(Margin::ZERO)
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        ui.spacing_mut().item_spacing.y = 0.0;
-                        key_row(
-                            ui,
-                            &theme,
-                            (tl("GitLab token"), tl("Also delete the GitLab token")),
-                            &gitlab,
-                            removal.token_shared,
-                            &mut removal.forget.gitlab,
-                        );
-                        if let Some(url) = &tracker {
-                            rule(ui, &theme);
-                            key_row(
-                                ui,
-                                &theme,
-                                (
-                                    tl("Ticket tracker's key"),
-                                    tl("Also delete the ticket tracker's key"),
-                                ),
-                                url,
-                                removal.tracker_shared,
-                                &mut removal.forget.tracker,
-                            );
-                        }
-                    });
+                if let Some(url) = &tracker {
+                    rule(ui, &theme);
+                    key_row(
+                        ui,
+                        &theme,
+                        (
+                            tl("Ticket tracker's key"),
+                            tl("Also delete the ticket tracker's key"),
+                        ),
+                        url,
+                        removal.tracker_shared,
+                        &mut removal.forget.tracker,
+                    );
+                }
             });
-            footer(ui, &theme, |ui| {
-                ui.label(muted(&theme, tl("Esc to cancel")));
-                buttons(ui, |ui| {
-                    if crate::gui::widgets::danger_button(ui, Some(Icon::Trash), tl("Remove for good"))
-                        .clicked()
-                    {
-                        confirmed = true;
-                    }
-                    if button(ui, &theme, None, tl("Cancel"), false).clicked() {
-                        closed = true;
-                    }
-                });
-            });
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        let label = tl("Remove for good");
+        let confirmed = crate::gui::widgets::danger_button(ui, Some(Icon::Trash), label).clicked();
+        let cancelled = button(ui, &theme, None, tl("Cancel"), false).clicked();
+        foot_note(ui, |ui| {
+            ui.label(muted(&theme, tl("Esc to cancel")));
         });
+        (confirmed, cancelled)
+    });
+    let (confirmed, cancelled) = shown.footer;
     if confirmed {
         if let Some(removal) = g.removing.take() {
             g.remove_project(removal);
         }
-    } else if closed || response.should_close() {
+    } else if cancelled || shown.close {
         g.removing = None;
     }
 }
@@ -377,57 +369,37 @@ pub(super) fn wizard(g: &mut GuiApp, ctx: &egui::Context) {
     let Some(form) = g.wizard.as_mut() else {
         return;
     };
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(1));
     let mut outcome = form.poll();
-    let mut closed = false;
     let width = (ctx.content_rect().width() - 96.0).clamp(480.0, 620.0);
-    let response = egui::Modal::new(egui::Id::unique("project_form"))
-        .frame(frame)
-        .show(ctx, |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing.y = 0.0;
-            closed = header(
-                ui,
-                &theme,
-                form.icon(),
-                &form.title(),
-                Some(form.subtitle()),
-            );
-            rule(ui, &theme);
-            ui.scope(|ui| {
-                ui.spacing_mut().item_spacing.y = theme.spacing.item.y;
-                // The new project's form is long: it scrolls in a low window.
-                let height = (ctx.content_rect().height() - 220.0).clamp(220.0, 640.0);
-                egui::ScrollArea::vertical()
-                    .max_height(height)
-                    .show(ui, |ui| body(ui, |ui| form.body(ui, &theme)));
-            });
-            // The check's verdict stays in view, whatever the scroll.
-            if form.has_verdict() {
-                egui::Frame::new()
-                    .inner_margin(Margin {
-                        left: 20,
-                        right: 20,
-                        top: 0,
-                        bottom: 14,
-                    })
-                    .show(ui, |ui| {
-                        ui.set_width(ui.available_width());
-                        form.verdict(ui, &theme);
-                    });
-            }
-            footer(ui, &theme, |ui| {
-                if let super::super::setup::Outcome::Cancelled = form.footer(ui, &theme, true) {
-                    outcome = super::super::setup::Outcome::Cancelled;
-                }
-            });
-        });
+    let (title, subtitle) = (form.title(), form.subtitle().to_string());
+    let dialog = dialog("project_form", form.icon(), &title, &subtitle, width);
+    // The body and the footer both draw the form, one after the other.
+    let shared = std::cell::RefCell::new(&mut *form);
+    let content = |ui: &mut Ui| {
+        let mut form = shared.borrow_mut();
+        ui.spacing_mut().item_spacing.y = theme.spacing.item.y;
+        // The new project's form is long: it scrolls in a low window.
+        let height = (ctx.content_rect().height() - 220.0).clamp(220.0, 640.0);
+        egui::ScrollArea::vertical()
+            .max_height(height)
+            .min_scrolled_height(height)
+            .show(ui, |ui| form.body(ui, &theme));
+        // The check's verdict stays in view, whatever the scroll.
+        if form.has_verdict() {
+            form.verdict(ui, &theme);
+        }
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
+            shared.borrow_mut().footer(ui, &theme, true)
+        })
+        .inner
+    });
+    if let super::super::setup::Outcome::Cancelled = shown.footer {
+        outcome = super::super::setup::Outcome::Cancelled;
+    }
     let mode = form.mode().clone();
-    if (closed || response.should_close()) && !form.is_busy() {
+    if shown.close && !form.is_busy() {
         outcome = super::super::setup::Outcome::Cancelled;
     }
     match outcome {
@@ -461,12 +433,20 @@ pub(super) fn wizard(g: &mut GuiApp, ctx: &egui::Context) {
 
 // ── Log time ─────────────────────────────────────────────────────────────────
 
-pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
+pub(super) fn log_time(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
     let theme = g.theme;
     let activities = g.app.activities.clone();
     let error = g.app.activities_error.clone();
-    body(ui, |ui| {
-        let form = &mut g.app.log_time_form;
+    let submitting = g.app.log_time_form.submitting;
+    let ticket = g
+        .app
+        .selected_mr()
+        .and_then(|mr| mr.linked_ticket.as_ref())
+        .map(|t| format!("#{} — {}", t.id, t.subject))
+        .unwrap_or_default();
+    let dialog = dialog("log_time", Icon::Clock, tl("Log time"), &ticket, width);
+    let form = &mut g.app.log_time_form;
+    let content = |ui: &mut Ui| {
         egui::Grid::new("log_time")
             .num_columns(2)
             .spacing([14.0, 12.0])
@@ -522,22 +502,24 @@ pub(super) fn log_time(g: &mut GuiApp, ui: &mut Ui) {
             ui.add_space(6.0);
             ui.label(RichText::new(error).color(theme.tones.red.fg));
         }
-    });
-    let submitting = g.app.log_time_form.submitting;
-    footer(ui, &theme, |ui| {
-        ui.label(muted(&theme, tl("Esc to cancel")));
-        buttons(ui, |ui| {
-            let label = tl(if submitting { "Sending…" } else { "Log time" });
-            if ui
-                .add_enabled_ui(!submitting, |ui| primary_button(ui, &theme, label))
-                .inner
-                .clicked()
-            {
-                g.pending.push(Action::SubmitLogTime);
-            }
-            if button(ui, &theme, None, tl("Cancel"), false).clicked() {
-                close(g);
-            }
+    };
+    let shown = dialog.show(ctx, content, |ui| {
+        let label = tl(if submitting { "Sending…" } else { "Log time" });
+        let send = ui
+            .add_enabled_ui(!submitting, |ui| primary_button(ui, &theme, label))
+            .inner
+            .clicked();
+        let cancelled = button(ui, &theme, None, tl("Cancel"), false).clicked();
+        foot_note(ui, |ui| {
+            ui.label(muted(&theme, tl("Esc to cancel")));
         });
+        (send, cancelled)
     });
+    let (send, cancelled) = shown.footer;
+    if send {
+        g.pending.push(Action::SubmitLogTime);
+    }
+    if shown.close || cancelled {
+        close(g);
+    }
 }

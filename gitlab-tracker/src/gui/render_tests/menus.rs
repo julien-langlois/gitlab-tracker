@@ -81,3 +81,21 @@ async fn a_right_click_on_an_mr_flags_it() {
         assert!(h.query(by().role(Role::MenuItem).label("Flag")).is_none());
     });
 }
+
+/// The menu opens on its first entry, the arrows go from one to the next, and
+/// Enter picks.
+#[tokio::test(flavor = "multi_thread")]
+async fn the_arrows_walk_the_display_menu() {
+    let launch = demo_launch().await;
+    tokio::task::block_in_place(|| {
+        let mut h = harness(launch);
+        h.run_steps(10);
+        show(&mut h, Page::MergeRequests);
+        open_display(&mut h, tl("Updated"));
+        for key in [egui::Key::ArrowDown, egui::Key::Enter] {
+            h.key_press(key);
+            h.run_steps(4);
+        }
+        assert_eq!(h.state().app.sort_column, SortColumn::Id);
+    });
+}

@@ -868,6 +868,15 @@ impl eframe::App for GuiApp {
                         self.pending.push(Action::OpenLogTime);
                     }
                 }
+                // The saved views' dialogs and the changelog's.
+                Ok("save-view") => views::ask_to_save(self),
+                Ok("import-views") => views::ask_to_import(self),
+                Ok("changelog") => {
+                    let ctx = ui.ctx().clone();
+                    if let Some(config) = changelog::config(self, &ctx) {
+                        changelog::open(self, &ctx, config, "2.5.0");
+                    }
+                }
                 // The table's bulk mode, its second and third rows picked.
                 Ok("bulk") => {
                     self.bulk_mode = true;

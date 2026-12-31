@@ -2,7 +2,7 @@
 //! repository holds a git-cliff config ([`crate::changelog`]), it shows the
 //! changelog of a branch since its last release, to copy.
 
-use egui::{Align, Layout, Margin, RichText};
+use egui::{Align, Layout, RichText};
 use egui_commonmark::{CommonMarkCache, CommonMarkViewer};
 
 use super::details::Fetch;
@@ -129,146 +129,138 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
             branches.push(b.clone());
         }
     }
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
-        .corner_radius(egui::CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(20));
-    let mut close = false;
+    let what = tf(
+        "With the project's git-cliff config ({path})",
+        &[("path", &dialog.config.path)],
+    );
+    let shell = super::dialogs::dialog("changelog", Icon::Document, tl("Changelog"), &what, 676.0);
     let mut regenerate = false;
-    let response = egui::Modal::new(egui::Id::unique("changelog"))
-        .frame(frame)
-        .show(ctx, |ui| {
-            ui.set_width(640.0);
-            ui.label(RichText::new(tl("Changelog")).strong().size(theme.text_size + 3.0));
-            ui.add_space(2.0);
-            ui.label(muted(
+    let mut copy = None;
+    let source = dialog.source;
+    let ready = matches!(&dialog.result, Some(Fetch::Ready(done)) if !done.markdown.is_empty());
+    let content = |ui: &mut egui::Ui| {
+        ui.horizontal(|ui| {
+            ui.label(tl("Branch"));
+            let names: Vec<&str> = branches.iter().map(String::as_str).collect();
+            let mut index = names
+                .iter()
+                .position(|b| *b == dialog.branch)
+                .unwrap_or(usize::MAX);
+            let picked = bevel_widgets::kit::Select::new(&mut index, &names)
+                .name(tl("Branch"))
+                .placeholder(&dialog.branch)
+                .width(crate::gui::widgets::select_width(ui, &names, 140.0))
+                .id_salt("changelog-branch")
+                .show(ui)
+                .changed();
+            if let Some(b) = names.get(index).filter(|_| picked) {
+                dialog.branch = (*b).to_owned();
+                regenerate = true;
+            }
+            ui.add_space(12.0);
+            ui.label(tl("Version"));
+            let edit = crate::gui::widgets::field(
+                ui,
                 &theme,
-                tf(
-                    "With the project's git-cliff config ({path})",
-                    &[("path", &dialog.config.path)],
-                ),
-            ));
-            ui.add_space(12.0);
-            ui.horizontal(|ui| {
-                ui.label(tl("Branch"));
-                let names: Vec<&str> = branches.iter().map(String::as_str).collect();
-                let mut index = names
-                    .iter()
-                    .position(|b| *b == dialog.branch)
-                    .unwrap_or(usize::MAX);
-                let picked = bevel_widgets::kit::Select::new(&mut index, &names)
-                    .name(tl("Branch"))
-                    .placeholder(&dialog.branch)
-                    .width(crate::gui::widgets::select_width(ui, &names, 140.0))
-                    .id_salt("changelog-branch")
-                    .show(ui)
-                    .changed();
-                if let Some(b) = names.get(index).filter(|_| picked) {
-                    dialog.branch = (*b).to_owned();
-                    regenerate = true;
-                }
-                ui.add_space(12.0);
-                ui.label(tl("Version"));
-                let edit = crate::gui::widgets::field(
-                    ui,
-                    &theme,
-                    &mut dialog.version,
-                    "changelog_version",
-                    crate::gui::widgets::FieldLook {
-                        hint: tl("Unreleased"),
-                        icon: None,
-                        width: 130.0,
-                        active: false,
-                    },
-                );
-                regenerate |= edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    regenerate |= button(ui, &theme, Some(Icon::Refresh), tl("Generate"), false)
-                        .clicked();
-                });
+                &mut dialog.version,
+                "changelog_version",
+                crate::gui::widgets::FieldLook {
+                    hint: tl("Unreleased"),
+                    icon: None,
+                    width: 130.0,
+                    active: false,
+                },
+            );
+            regenerate |= edit.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                regenerate |=
+                    button(ui, &theme, Some(Icon::Refresh), tl("Generate"), false).clicked();
             });
-            ui.add_space(12.0);
-            let mut copy = None;
-            match dialog.result.as_mut() {
-                None => {}
-                Some(fetch) => {
-                    fetch.poll();
-                    match fetch {
-                        Fetch::Loading(_) => {
-                            ui.horizontal(|ui| {
-                                spinner(ui, 14.0, theme.palette.text_muted);
-                                ui.label(muted(&theme, tl("Reading the commits…")));
-                            });
-                        }
-                        Fetch::Failed(e) => {
-                            ui.label(RichText::new(e.as_str()).color(theme.tones.red.fg));
-                        }
-                        Fetch::Ready(done) => {
-                            let since = match &done.since {
-                                Some(tag) => tf("since {tag}", &[("tag", tag)]),
-                                None if done.truncated => tl("no release tag in the commits read").into(),
-                                None => tl("no release tag yet").into(),
-                            };
-                            ui.label(muted(
-                                &theme,
-                                format!(
-                                    "{} · {} · {}",
-                                    tn(done.commits as u64, "{n} commit", "{n} commits"),
-                                    since,
-                                    dialog.branch
-                                ),
-                            ));
-                            ui.add_space(8.0);
-                            if done.markdown.is_empty() {
-                                ui.label(muted(&theme, tl("Nothing to put in it: no commit since the last release, or every one is skipped by the config.")));
-                            } else {
-                                crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
-                                    ui.set_width(ui.available_width());
-                                    egui::ScrollArea::vertical()
-                                        .max_height(ctx.content_rect().height() * 0.55)
-                                        .auto_shrink([false, true])
-                                        .show(ui, |ui| {
-                                            if dialog.source {
-                                                ui.label(mono(&done.markdown, theme.text_size - 1.0));
-                                            } else {
-                                                CommonMarkViewer::new().show(
-                                                    ui,
-                                                    &mut dialog.cache,
-                                                    &done.markdown,
-                                                );
-                                            }
-                                        });
-                                });
-                                copy = Some(done.markdown.clone());
+        });
+        ui.add_space(12.0);
+        match dialog.result.as_mut() {
+            None => {}
+            Some(fetch) => {
+                fetch.poll();
+                match fetch {
+                    Fetch::Loading(_) => {
+                        ui.horizontal(|ui| {
+                            spinner(ui, 14.0, theme.palette.text_muted);
+                            ui.label(muted(&theme, tl("Reading the commits…")));
+                        });
+                    }
+                    Fetch::Failed(e) => {
+                        ui.label(RichText::new(e.as_str()).color(theme.tones.red.fg));
+                    }
+                    Fetch::Ready(done) => {
+                        let since = match &done.since {
+                            Some(tag) => tf("since {tag}", &[("tag", tag)]),
+                            None if done.truncated => {
+                                tl("no release tag in the commits read").into()
                             }
+                            None => tl("no release tag yet").into(),
+                        };
+                        ui.label(muted(
+                            &theme,
+                            format!(
+                                "{} · {} · {}",
+                                tn(done.commits as u64, "{n} commit", "{n} commits"),
+                                since,
+                                dialog.branch
+                            ),
+                        ));
+                        ui.add_space(8.0);
+                        if done.markdown.is_empty() {
+                            ui.label(muted(&theme, tl("Nothing to put in it: no commit since the last release, or every one is skipped by the config.")));
+                        } else {
+                            crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
+                                ui.set_width(ui.available_width());
+                                egui::ScrollArea::vertical()
+                                    .max_height(ctx.content_rect().height() * 0.55)
+                                    .min_scrolled_height(ctx.content_rect().height() * 0.55)
+                                    .auto_shrink([false, true])
+                                    .show(ui, |ui| {
+                                        if dialog.source {
+                                            ui.label(mono(&done.markdown, theme.text_size - 1.0));
+                                        } else {
+                                            CommonMarkViewer::new().show(
+                                                ui,
+                                                &mut dialog.cache,
+                                                &done.markdown,
+                                            );
+                                        }
+                                    });
+                            });
+                            copy = Some(done.markdown.clone());
                         }
                     }
                 }
             }
-            ui.add_space(16.0);
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if let Some(text) = &copy {
-                    if primary_button(ui, &theme, tl("Copy")).clicked() {
-                        ui.ctx().copy_text(text.clone());
-                        g.app.flash(tl("Changelog copied"), false);
-                    }
-                }
-                if button(ui, &theme, None, tl("Close"), false).clicked() {
-                    close = true;
-                }
-                if copy.is_some() {
-                    let label = if dialog.source { tl("Preview") } else { tl("Markdown") };
-                    if button(ui, &theme, None, label, false).clicked() {
-                        dialog.source = !dialog.source;
-                    }
-                }
-            });
-        });
+        }
+    };
+    let shown = shell.show(ctx, content, |ui| {
+        let copied = ready && primary_button(ui, &theme, tl("Copy")).clicked();
+        let close = button(ui, &theme, None, tl("Close"), false).clicked();
+        let label = if source {
+            tl("Preview")
+        } else {
+            tl("Markdown")
+        };
+        let switched = ready && button(ui, &theme, None, label, false).clicked();
+        (copied, close, switched)
+    });
+    let (copied, close, switched) = shown.footer;
+    if let Some(text) = copy.filter(|_| copied) {
+        ctx.copy_text(text);
+        g.app.flash(tl("Changelog copied"), false);
+    }
+    if switched {
+        dialog.source = !dialog.source;
+    }
     if regenerate {
         generate(g, ctx, &mut dialog);
     }
-    if !(close || response.should_close()) {
+    if !(close || shown.close) {
         g.changelog.dialog = Some(dialog);
     }
 }

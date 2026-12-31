@@ -5,6 +5,7 @@
 //! ticket; those ticked copy as a release checklist, show in the table, or
 //! give the `git cherry-pick` commands that bring them to the second branch.
 
+use crate::gui::widgets::text_link;
 use bevel_theme::{fonts, Theme};
 use egui::{Align, CornerRadius, Layout, RichText, Sense, Ui, Vec2};
 
@@ -150,7 +151,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                                 ui.spacing_mut().item_spacing.x = 12.0;
                                 if !picked.is_empty()
-                                    && link(ui, &theme, tl("Show in the table")).clicked()
+                                    && text_link(ui, tl("Show in the table")).clicked()
                                 {
                                     action = Some(Action::Show);
                                 }
@@ -351,7 +352,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                     }
                     ui.add_space(2.0);
                     if !open_upstream.is_empty()
-                        && link(ui, &theme, tl("Show in the table")).clicked()
+                        && text_link(ui, tl("Show in the table")).clicked()
                     {
                         *action = Some(Action::ShowOpen);
                     }
@@ -397,7 +398,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                                 "Show {n} more",
                             )
                         };
-                        if link(ui, &theme, &text).clicked() {
+                        if text_link(ui, &text).clicked() {
                             ui.data_mut(|d| d.insert_temp(all_id, !all));
                         }
                     }

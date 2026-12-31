@@ -8,6 +8,7 @@
 
 use super::*;
 use crate::build_info::{Build, Kind};
+use crate::gui::widgets::web_link_small;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{channel, Receiver};
 
@@ -632,20 +633,7 @@ pub(super) fn about_page(g: &mut GuiApp, ui: &mut Ui) {
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing.x = 0.0;
         ui.label(muted(&theme, format!("{} · ", tl("MIT licence"))));
-        if ui
-            .add(
-                egui::Label::new(
-                    RichText::new(REPOSITORY.trim_start_matches("https://"))
-                        .size(theme.text_size - 1.0)
-                        .color(theme.palette.accent),
-                )
-                .sense(Sense::click()),
-            )
-            .on_hover_cursor(egui::CursorIcon::PointingHand)
-            .clicked()
-        {
-            ui.ctx().open_url(egui::OpenUrl::new_tab(REPOSITORY));
-        }
+        web_link_small(ui, REPOSITORY.trim_start_matches("https://"), REPOSITORY);
     });
 }
 

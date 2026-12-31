@@ -1,6 +1,7 @@
 //! The inspector's top: the MR's header, byline, branch route, ticket shortcut.
 
 use super::*;
+use crate::gui::widgets::wide_button;
 use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
@@ -87,7 +88,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                         g.open_page(Page::Mr);
                     }
                     ui.with_layout(egui::Layout::left_to_right(Align::Center), |ui| {
-                        let response = full_width_button(ui, &theme, tl("Open in GitLab"));
+                        let response = wide_button(ui, Icon::ExternalLink, tl("Open in GitLab"));
                         if response.tip(tl("Open in the browser (O)")).clicked() {
                             g.pending.push(Action::OpenSelectedMr);
                         }
@@ -273,37 +274,4 @@ pub(super) fn branch_route(ui: &mut Ui, theme: &Theme, source: &str, target: &st
             );
             response.rich(Tip::new().mono(format!("{source} → {target}")));
         });
-}
-
-/// The primary button stretched to the width left.
-pub(super) fn full_width_button(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    let width = ui.available_width();
-    let height = theme.spacing.control_height + 2.0;
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, height), Sense::click());
-    let fill = if response.hovered() {
-        theme.palette.accent_fill.gamma_multiply(1.15)
-    } else {
-        theme.palette.accent_fill
-    };
-    ui.painter()
-        .rect_filled(rect, egui::CornerRadius::same(theme.radii.medium), fill);
-    let galley = ui.painter().layout_no_wrap(
-        text.to_owned(),
-        fonts::medium(theme.text_size - 0.5),
-        egui::Color32::WHITE,
-    );
-    let total = 13.0 + 6.0 + galley.size().x;
-    let left = rect.center().x - total / 2.0;
-    icons::paint(
-        ui.painter(),
-        egui::Rect::from_center_size(egui::pos2(left + 6.5, rect.center().y), Vec2::splat(13.0)),
-        Icon::ExternalLink,
-        egui::Color32::WHITE,
-    );
-    ui.painter().galley(
-        egui::pos2(left + 19.0, rect.center().y - galley.size().y / 2.0),
-        galley,
-        egui::Color32::WHITE,
-    );
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
 }

@@ -2859,7 +2859,6 @@ rail	Portfolio	Projets
 	Nobody else changed these files in 90 days	Personne d'autre n'a modifié ces fichiers en 90 jours
 	Nobody yet: the people appear once the project's MRs are read.	Personne pour l'instant : les personnes apparaissent une fois les MR du projet lues.
 	Only {name}, away {days}	Seulement {name}, absent·e {days}
-	Opens the MR	Ouvre la MR
 	Pick a day	Choisir un jour
 	Reading the absences…	Lecture des absences…
 	Remove the absence of {name}, {days}	Retirer l'absence de {name}, {days}

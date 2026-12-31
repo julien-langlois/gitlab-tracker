@@ -2,6 +2,7 @@
 //! worth discussing, then what came back and the longest waits.
 
 use super::*;
+use crate::gui::widgets::mr_link;
 use bevel_widgets::kit::paint::Crisp as _;
 
 /// A mark's tone.
@@ -335,26 +336,6 @@ fn legend(ui: &mut Ui, theme: &Theme, color: Color32, text: &str) {
     ui.label(muted(theme, text).size(theme.text_size - 1.5));
 }
 
-/// An MR's id as a link; whether it was clicked.
-fn mr_link(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> bool {
-    ui.add_sized(
-        Vec2::new(44.0, 18.0),
-        egui::Label::new(
-            egui::RichText::new(format!("!{id}"))
-                .color(theme.palette.accent)
-                .size(theme.text_size - 1.0),
-        )
-        .sense(Sense::click()),
-    )
-    .rich(
-        Tip::new()
-            .title(format!("!{id}"))
-            .text(title)
-            .text(tl("Opens the MR")),
-    )
-    .clicked()
-}
-
 /// A row of a list card: the MR's link, a text, and a value on the right.
 fn row(
     ui: &mut Ui,
@@ -367,7 +348,14 @@ fn row(
 ) -> bool {
     let mut clicked = false;
     ui.horizontal(|ui| {
-        clicked = mr_link(ui, theme, id, title);
+        // A column of ids: the texts after them start in line.
+        let (at, _) = ui.allocate_exact_size(Vec2::new(44.0, 18.0), Sense::hover());
+        let mut cell = ui.new_child(
+            egui::UiBuilder::new()
+                .max_rect(at)
+                .layout(Layout::left_to_right(Align::Center)),
+        );
+        clicked = mr_link(&mut cell, id, title);
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.label(
                 egui::RichText::new(value)

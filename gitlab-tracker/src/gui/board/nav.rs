@@ -59,70 +59,26 @@ pub fn nav_note(ui: &mut Ui, theme: &Theme, text: &str) {
 /// (or any short text) on the right; highlighted when `selected`.
 pub fn nav_item(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     label: &str,
     trailing: &str,
     dot: Option<Color32>,
     selected: bool,
 ) -> egui::Response {
-    let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
-    let fill = if selected {
-        theme.palette.selection
-    } else if response.hovered() {
-        theme.palette.raised
-    } else {
-        Color32::TRANSPARENT
-    };
-    ui.painter()
-        .rect_filled(rect, CornerRadius::same(theme.radii.medium), fill);
-    let mut x = rect.left() + 10.0;
-    if let Some(color) = dot {
-        ui.painter()
-            .circle_filled(egui::pos2(x + 3.5, rect.center().y), 3.5, color);
-        x += 15.0;
+    let mut row = bevel_widgets::kit::ListRow::new(label).selected(selected);
+    if !trailing.is_empty() {
+        row = row.trailing(trailing);
     }
-    let trailing_width = if trailing.is_empty() {
-        0.0
-    } else {
-        let galley = ui.painter().layout_no_wrap(
-            trailing.to_owned(),
-            FontId::proportional(theme.text_size - 2.0),
-            theme.palette.text_muted,
-        );
-        let width = galley.size().x;
-        ui.painter().galley(
-            egui::pos2(
-                rect.right() - 10.0 - width,
-                rect.center().y - galley.size().y / 2.0,
-            ),
-            galley,
-            theme.palette.text_muted,
-        );
-        width + 12.0
-    };
-    let (font, color) = if selected {
-        (fonts::medium(theme.text_size), theme.palette.text)
-    } else {
-        (
-            FontId::proportional(theme.text_size),
-            theme.palette.text_secondary,
-        )
-    };
-    let galley = one_line(
-        ui,
-        label,
-        font,
-        color,
-        rect.right() - 10.0 - trailing_width - x,
-    );
-    ui.painter().galley(
-        egui::pos2(x, rect.center().y - galley.size().y / 2.0),
-        galley,
-        color,
-    );
-    focus_ring(ui, theme, &response, theme.radii.medium);
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    if let Some(color) = dot {
+        row = row.leading(move |painter, rect, _| {
+            painter.circle_filled(rect.center(), 3.5, color);
+        });
+    }
+    let response = ui.add(row);
+    // The kit's row is an option of a list box; here it stands on its own.
+    ui.ctx()
+        .accesskit_node_builder(response.id, |node| node.set_role(egui::Role::Button));
+    response
 }
 
 /// A filter of the side panel that is on or off: a box in `color`, checked

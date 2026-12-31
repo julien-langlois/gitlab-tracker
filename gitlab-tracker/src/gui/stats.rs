@@ -127,46 +127,8 @@ fn nav(g: &mut GuiApp, ui: &mut Ui) {
             ui.spacing_mut().item_spacing.y = 2.0;
             for (i, tab) in TABS.into_iter().enumerate() {
                 let selected = g.app.stats_view.tab == tab;
-                let (rect, response) =
-                    ui.allocate_exact_size(Vec2::new(ui.available_width(), 32.0), Sense::click());
-                let fill = if selected {
-                    theme.palette.selection
-                } else if response.hovered() {
-                    theme.palette.raised
-                } else {
-                    Color32::TRANSPARENT
-                };
-                ui.painter()
-                    .rect_filled(rect, CornerRadius::same(theme.radii.medium), fill);
-                let (font, color) = if selected {
-                    (
-                        bevel_theme::fonts::medium(theme.text_size),
-                        theme.palette.text,
-                    )
-                } else {
-                    (
-                        egui::FontId::proportional(theme.text_size),
-                        theme.palette.text_secondary,
-                    )
-                };
-                ui.painter().text(
-                    egui::pos2(rect.left() + 10.0, rect.center().y),
-                    egui::Align2::LEFT_CENTER,
-                    tab.label(),
-                    font,
-                    color,
-                );
-                ui.painter().text(
-                    egui::pos2(rect.right() - 10.0, rect.center().y),
-                    egui::Align2::RIGHT_CENTER,
-                    (i + 1).to_string(),
-                    egui::FontId::proportional(theme.text_size - 2.0),
-                    theme.palette.text_muted,
-                );
-                if response
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
-                    .clicked()
-                {
+                let key = (i + 1).to_string();
+                if super::board::nav_item(ui, &theme, tab.label(), &key, None, selected).clicked() {
                     g.app.stats_view.tab = tab;
                 }
             }

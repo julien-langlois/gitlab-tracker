@@ -465,7 +465,7 @@ pub(super) fn title_cell(ui: &mut Ui, theme: &Theme, r: &RowView, grid: &Grid) -
             meta_line(ui, theme, r);
             if let Some(badge) = &r.signatures {
                 ui.add_space(2.0);
-                signature_chip(ui, theme, badge);
+                signature_chip(ui, badge);
             }
             if !labels_column {
                 ui.add_space(3.0);

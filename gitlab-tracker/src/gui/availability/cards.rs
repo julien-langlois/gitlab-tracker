@@ -3,6 +3,7 @@
 //! dates.
 
 use super::*;
+use crate::gui::widgets::mr_link;
 
 /// The cards side by side (one under the other on a narrow window).
 pub(super) fn cards(g: &mut GuiApp, ui: &mut Ui, theme: &Theme, model: &Model) {
@@ -61,27 +62,6 @@ fn nothing(ui: &mut Ui, theme: &Theme, text: &str) {
     ui.label(muted(theme, text).size(theme.text_size - 1.0));
 }
 
-/// An MR's id as a link; whether it was clicked.
-fn mr_link(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> bool {
-    let response = ui.add(
-        egui::Label::new(
-            egui::RichText::new(format!("!{id}"))
-                .color(theme.palette.accent)
-                .size(theme.text_size - 1.0),
-        )
-        .sense(Sense::click()),
-    );
-    response
-        .rich(
-            Tip::new()
-                .title(format!("!{id}"))
-                .text(title)
-                .text(tl("Opens the MR")),
-        )
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .clicked()
-}
-
 /// The reviews asked of someone away; the MR clicked.
 fn reviews(ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String> {
     let p = &theme.palette;
@@ -102,16 +82,13 @@ fn reviews(ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String> {
     let now = Utc::now();
     let mut clicked = None;
     for r in &model.reviews {
-        egui::Frame::new()
-            .fill(p.panel)
-            .stroke(super::super::widgets::hairline(ui.ctx(), p.border_soft))
-            .corner_radius(7)
+        bevel_widgets::kit::Well::new()
             .inner_margin(egui::Margin::symmetric(10, 8))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.spacing_mut().item_spacing.y = 3.0;
                 ui.horizontal(|ui| {
-                    if mr_link(ui, theme, &r.id, &r.title) {
+                    if mr_link(ui, &r.id, &r.title) {
                         clicked = Some(r.id.clone());
                     }
                     ui.add(
@@ -218,7 +195,7 @@ fn lonely(ui: &mut Ui, theme: &Theme, model: &Model) -> Option<String> {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     ui.label(muted(theme, tl("Changed by")).size(theme.text_size - 1.5));
                     for id in &l.mrs {
-                        if mr_link(ui, theme, id, &l.folder) {
+                        if mr_link(ui, id, &l.folder) {
                             clicked = Some(id.clone());
                         }
                     }
@@ -255,10 +232,7 @@ fn dues(ui: &mut Ui, theme: &Theme, model: &Model) {
         return;
     }
     for d in &model.dues {
-        egui::Frame::new()
-            .fill(p.panel)
-            .stroke(super::super::widgets::hairline(ui.ctx(), p.border_soft))
-            .corner_radius(7)
+        bevel_widgets::kit::Well::new()
             .inner_margin(egui::Margin::symmetric(10, 8))
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());

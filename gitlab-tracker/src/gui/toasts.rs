@@ -2,6 +2,7 @@
 //! window's corner for a few seconds, and kept for the bell. Their Open link
 //! opens the MR's page.
 
+use crate::gui::widgets::text_link;
 use std::collections::HashMap;
 
 use bevel_theme::{fonts, Theme, Tone};
@@ -381,12 +382,12 @@ pub fn panel(g: &mut GuiApp, button: &egui::Response) {
                             ui.spacing_mut().item_spacing.x = 4.0;
                             if !lines.is_empty() {
                                 ui.spacing_mut().item_spacing.x = 8.0;
-                                if link(ui, &theme, tl("Clear")).clicked() {
+                                if text_link(ui, tl("Clear")).clicked() {
                                     ask = Some(Ask::Clear);
                                 }
                                 if unread > 0 {
                                     ui.label(muted(&theme, "·"));
-                                    if link(ui, &theme, tl("Mark all read")).clicked() {
+                                    if text_link(ui, tl("Mark all read")).clicked() {
                                         ask = Some(Ask::ReadAll);
                                     }
                                 }
@@ -496,19 +497,6 @@ pub fn panel(g: &mut GuiApp, button: &egui::Response) {
     if closed {
         each(&mut |t| t.history.iter_mut().for_each(|p| p.read = true));
     }
-}
-
-/// A text button in the accent color.
-fn link(ui: &mut egui::Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .color(theme.palette.accent)
-                .size(theme.text_size - 1.0),
-        )
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 fn day_heading(

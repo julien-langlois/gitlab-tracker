@@ -1,6 +1,7 @@
 //! The Changes section: the files, each unfolding to its patch, or a tree with the selected patch beside it.
 
 use super::*;
+use crate::gui::board;
 
 /// The "Changes" section's body: a button until loaded, then the files, each
 /// unfolding to its patch; or, when `tree`, as in GitLab, the files as a tree of
@@ -195,28 +196,10 @@ pub(super) fn changes_header(
         ui.label(mono(format!("−{deleted}"), theme.text_size - 2.0).color(theme.tones.red.fg));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
-            // Right to left: the last first.
-            for (mode, label) in [(true, tl("Side by side")), (false, tl("Unified"))] {
-                let on = mode == side_by_side;
-                let text = if on {
-                    RichText::new(label)
-                        .font(fonts::medium(theme.text_size - 1.0))
-                        .color(theme.palette.text)
-                } else {
-                    RichText::new(label)
-                        .size(theme.text_size - 1.0)
-                        .color(theme.palette.text_muted)
-                };
-                let response = ui.add(egui::Label::new(text).sense(Sense::click()));
-                if !on {
-                    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if response.clicked() {
-                        chosen = Some(mode);
-                    }
-                }
-                if mode {
-                    ui.label(muted(theme, "·"));
-                }
+            let modes = [tl("Unified"), tl("Side by side")];
+            let on = usize::from(side_by_side);
+            if let Some(i) = board::segmented(ui, theme, "changes_mode", &modes, on) {
+                chosen = Some(i == 1);
             }
         });
     });

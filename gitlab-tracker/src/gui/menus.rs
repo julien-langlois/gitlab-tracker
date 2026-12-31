@@ -3,7 +3,7 @@
 //! a tick on the current one. The entries are the bevel kit's.
 
 use bevel_theme::{fonts, Theme};
-use bevel_widgets::kit::{glyph, MenuItem};
+use bevel_widgets::kit::{glyph, Menu, MenuItem};
 use egui::{Color32, CornerRadius, Margin, Popup, Response, RichText, Role, Ui};
 
 use super::icons::{self, Icon};
@@ -51,16 +51,18 @@ pub fn context<'a>(response: &'a Response, theme: &Theme, name: &str) -> Popup<'
     }
 }
 
-/// The menu a click on `response` opens, under it. `name` is for screenshots.
-pub fn dropdown<'a>(response: &'a Response, theme: &Theme, name: &str) -> Popup<'a> {
-    let popup = Popup::menu(response)
-        .gap(4.0)
-        .frame(surface(&response.ctx, theme));
+/// The menu of entries a click on `response` opens under it, `width` wide (the
+/// kit's: the arrows go from an entry to the next). `name` is for screenshots.
+pub fn dropdown<R>(
+    response: &Response,
+    width: f32,
+    name: &str,
+    add: impl FnOnce(&mut Ui) -> R,
+) -> Option<R> {
     if forced(name) {
-        popup.open_memory(Some(egui::SetOpenCommand::Bool(true)))
-    } else {
-        popup
+        Popup::open_id(&response.ctx, Popup::default_response_id(response));
     }
+    Menu::new(response).width(width).show(add)
 }
 
 /// Whether the menu of `response` is open: what it was opened on stays lit.

@@ -504,15 +504,7 @@ fn linked(g: &GuiApp, ui: &mut Ui, ticket: &LinkedTicket) -> Option<Action> {
             ));
             ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                 let id = ui
-                    .add(
-                        egui::Label::new(
-                            RichText::new(format!("#{}", ticket.id))
-                                .color(theme.palette.accent)
-                                .font(fonts::medium(theme.text_size)),
-                        )
-                        .sense(Sense::click()),
-                    )
-                    .on_hover_cursor(egui::CursorIcon::PointingHand)
+                    .add(bevel_widgets::kit::Link::new(&format!("#{}", ticket.id)))
                     .tip(tl("Open the ticket"));
                 if id.clicked() {
                     pick = Some(Action::OpenSelectedTicket);

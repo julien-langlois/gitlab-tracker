@@ -11,6 +11,7 @@ use std::collections::BTreeSet;
 use std::sync::Mutex;
 
 mod clicks;
+mod dialog_shell;
 mod menus;
 mod rail;
 mod settings_form;

@@ -2,6 +2,7 @@
 //! its jobs as a graph of stages as in GitLab, and the log of the job picked
 //! (the first failed one at first) under it, read from GitLab on demand.
 
+use crate::gui::widgets::web_link_small;
 use bevel_theme::{fonts, Theme};
 use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Ui, Vec2};
 
@@ -151,22 +152,8 @@ fn card(
             row.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 10.0;
                 if let Some(url) = project_url {
-                    let link = ui
-                        .add(
-                            egui::Label::new(
-                                RichText::new(tl("Open in GitLab"))
-                                    .size(theme.text_size - 1.5)
-                                    .color(theme.palette.accent),
-                            )
-                            .sense(Sense::click()),
-                        )
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if link.clicked() {
-                        ui.ctx().open_url(egui::OpenUrl::new_tab(format!(
-                            "{url}/-/pipelines/{}",
-                            pipeline.id
-                        )));
-                    }
+                    let page = format!("{url}/-/pipelines/{}", pipeline.id);
+                    web_link_small(ui, tl("Open in GitLab"), &page);
                 }
                 tally(ui, theme, &pipeline.jobs);
             });

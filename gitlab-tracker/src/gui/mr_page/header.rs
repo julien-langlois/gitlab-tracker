@@ -20,15 +20,10 @@ pub(super) fn crumbs(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     };
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
-        let back = ui
-            .add(
-                egui::Label::new(
-                    RichText::new(format!("← {}", tl("Merge requests")))
-                        .color(theme.palette.accent),
-                )
-                .sense(Sense::click()),
-            )
-            .on_hover_cursor(egui::CursorIcon::PointingHand);
+        let back = ui.add(bevel_widgets::kit::Link::new(&format!(
+            "← {}",
+            tl("Merge requests")
+        )));
         if back.clicked() {
             g.open_page(Page::MergeRequests);
         }

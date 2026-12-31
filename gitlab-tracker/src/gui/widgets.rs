@@ -6,7 +6,7 @@ use bevel_widgets::kit;
 use egui::{Color32, CornerRadius, FontId, Margin, Rect, RichText, Stroke, Ui, Vec2};
 
 use super::icons::{self, Icon};
-use super::tip::TipExt;
+use super::tip::{Tip, TipExt};
 use crate::app::App;
 use bevel_widgets::kit::paint::Crisp as _;
 
@@ -209,6 +209,12 @@ fn kit_button(icon: Option<Icon>, text: &str, primary: bool) -> kit::Button<'_> 
     }
 }
 
+/// The primary button, stretched to the width left.
+pub fn wide_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {
+    let button = kit_button(Some(icon), text, true).min_width(ui.available_width());
+    ui.add(button)
+}
+
 /// A quiet button of a row (the kit's ghost variant): `text` beside `icon`.
 pub fn row_button(ui: &mut Ui, icon: Icon, text: &str) -> egui::Response {
     ui.add(
@@ -227,6 +233,35 @@ pub fn danger_button(ui: &mut Ui, icon: Option<Icon>, text: &str) -> egui::Respo
         }
         None => button,
     })
+}
+
+/// Text in the accent that runs an action, in the smaller text of captions (the
+/// kit's link): underlined on hover, reached with the keyboard.
+pub fn text_link(ui: &mut Ui, text: &str) -> egui::Response {
+    ui.add(kit::Link::new(text).small())
+}
+
+/// [`text_link`] cut to the width left, with an ellipsis (the kit's link takes
+/// its text's whole width); the caller says the whole text on hover.
+#[cfg(feature = "stats")]
+pub fn text_link_cut(ui: &mut Ui, text: &str) -> egui::Response {
+    let font = kit::Kit::for_ui(ui).font(-1.5);
+    let mut job = egui::text::LayoutJob::simple_singleline(text.to_owned(), font, Color32::WHITE);
+    job.wrap = egui::text::TextWrapping::truncate_at_width(ui.available_width());
+    let galley = ui.painter().layout_job(job);
+    let cut = galley.rows.first().map(|row| row.text());
+    text_link(ui, cut.as_deref().unwrap_or(text))
+}
+
+/// An MR's id as a link to its page, its title on hover; whether it was clicked.
+pub fn mr_link(ui: &mut Ui, id: &str, title: &str) -> bool {
+    text_link(ui, &format!("!{id}"))
+        .rich(
+            Tip::new()
+                .mr(id, title)
+                .hint(crate::i18n::tl("Open the MR's page")),
+        )
+        .clicked()
 }
 
 /// A link to a page in the browser (the kit's link, with its sign for leaving the

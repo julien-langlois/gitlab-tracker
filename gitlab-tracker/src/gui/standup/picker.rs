@@ -1,6 +1,7 @@
 //! Today's "Copy my stand-up | ▾" button, its panel, and the preview as the chat will show it.
 
 use super::*;
+use crate::gui::widgets::text_link;
 use bevel_widgets::kit::paint::Crisp as _;
 
 pub(super) const PANEL_WIDTH: f32 = 780.0;
@@ -173,7 +174,7 @@ pub(super) fn panel(
                         last_copied: settings.last_copied,
                         ..Settings::default()
                     } != *settings;
-                    if changed && link(ui, theme, tl("Reset")).clicked() {
+                    if changed && text_link(ui, tl("Reset")).clicked() {
                         *settings = Settings {
                             last_copied: settings.last_copied,
                             ..Settings::default()
@@ -369,18 +370,6 @@ pub(super) fn panel(
 pub(in crate::gui) fn separator(ui: &mut Ui, theme: &Theme) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
     ui.painter().rect_filled(rect, 0.0, theme.palette.border);
-}
-
-pub(in crate::gui) fn link(ui: &mut Ui, theme: &Theme, text: &str) -> egui::Response {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .color(theme.palette.accent)
-                .size(theme.text_size - 1.0),
-        )
-        .sense(Sense::click()),
-    )
-    .on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
 /// A small caps heading, as the notifications' days.

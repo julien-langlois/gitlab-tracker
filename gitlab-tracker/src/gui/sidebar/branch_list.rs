@@ -161,42 +161,40 @@ pub(super) fn role_chip(
         .unwrap_or_default();
     let mut picked = None;
     let name = format!("branch:{}", branch.name);
-    menus::dropdown(&response, &theme, &name).show(|ui| {
-        menus::entries(ui, 250.0, |ui| {
-            menus::heading(ui, &theme, tl("Role in the flow"));
-            for role in BranchRole::ALL {
-                let on = !branch.guessed && branch.role == role;
-                if menus::choice(ui, &theme, on, tl(role.label())).clicked() {
+    menus::dropdown(&response, 240.0, &name, |ui| {
+        menus::heading(ui, &theme, tl("Role in the flow"));
+        for role in BranchRole::ALL {
+            let on = !branch.guessed && branch.role == role;
+            if menus::choice(ui, &theme, on, tl(role.label())).clicked() {
+                picked = Some(BranchSetting {
+                    role: Some(role),
+                    ..saved.clone()
+                });
+            }
+        }
+        if menus::choice(ui, &theme, branch.guessed, tl("Guess from the name")).clicked() {
+            picked = Some(BranchSetting {
+                role: None,
+                ..saved.clone()
+            });
+        }
+        if branch.role == BranchRole::Feature {
+            ui.add(MenuSeparator);
+            menus::heading(ui, &theme, tl("Fed by"));
+            for other in flow.branches.iter().filter(|b| b.name != branch.name) {
+                let on = branch.parent.as_deref() == Some(other.name.as_str());
+                if menus::choice(ui, &theme, on, &other.name).clicked() {
                     picked = Some(BranchSetting {
-                        role: Some(role),
+                        parent: Some(other.name.clone()),
                         ..saved.clone()
                     });
                 }
             }
-            if menus::choice(ui, &theme, branch.guessed, tl("Guess from the name")).clicked() {
-                picked = Some(BranchSetting {
-                    role: None,
-                    ..saved.clone()
-                });
-            }
-            if branch.role == BranchRole::Feature {
-                ui.add(MenuSeparator);
-                menus::heading(ui, &theme, tl("Fed by"));
-                for other in flow.branches.iter().filter(|b| b.name != branch.name) {
-                    let on = branch.parent.as_deref() == Some(other.name.as_str());
-                    if menus::choice(ui, &theme, on, &other.name).clicked() {
-                        picked = Some(BranchSetting {
-                            parent: Some(other.name.clone()),
-                            ..saved.clone()
-                        });
-                    }
-                }
-            }
-            if let (Some(parent), Some(project)) = (&branch.parent, project) {
-                ui.add(MenuSeparator);
-                compare_link(ui, project, &branch.name, parent);
-            }
-        });
+        }
+        if let (Some(parent), Some(project)) = (&branch.parent, project) {
+            ui.add(MenuSeparator);
+            compare_link(ui, project, &branch.name, parent);
+        }
     });
     picked.map(|setting| (branch.name.clone(), setting))
 }

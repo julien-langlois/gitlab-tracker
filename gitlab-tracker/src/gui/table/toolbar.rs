@@ -191,7 +191,7 @@ pub(super) fn display_button(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     let response = button_named(ui, &theme, Some(icon), &text, false, &display_text(g)).tip(tl(
         "Sort, grouping, density and columns (S: next sort column, Shift+S: reverse, C: columns)",
     ));
-    super::super::menus::dropdown(&response, &theme, "display").show(|ui| {
+    super::super::menus::dropdown(&response, 230.0, "display", |ui| {
         // A low window has not the height for them all: they scroll, the bar
         // showing it without a hover.
         let height = ui.ctx().content_rect().height() - 110.0;
@@ -199,7 +199,7 @@ pub(super) fn display_button(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
         egui::ScrollArea::vertical()
             .max_height(height)
             .show(ui, |ui| {
-                super::super::menus::entries(ui, 230.0, |ui| display_entries(g, ui));
+                display_entries(g, ui);
             });
     });
 }

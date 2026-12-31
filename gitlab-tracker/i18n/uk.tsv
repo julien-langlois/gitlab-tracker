@@ -2859,7 +2859,6 @@ rail	Portfolio	Портфель
 	Nobody else changed these files in 90 days	Більше ніхто не змінював ці файли 90 днів
 	Nobody yet: the people appear once the project's MRs are read.	Поки нікого: люди з'являться, щойно буде прочитано MR проєкту.
 	Only {name}, away {days}	Лише {name}, відсутність {days}
-	Opens the MR	Відкриває MR
 	Pick a day	Виберіть день
 	Reading the absences…	Читання відсутностей…
 	Remove the absence of {name}, {days}	Вилучити відсутність: {name}, {days}

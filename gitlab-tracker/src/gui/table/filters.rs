@@ -2,6 +2,7 @@
 
 use super::super::menus;
 use super::*;
+use crate::gui::widgets::text_link;
 
 /// What narrows the list beyond every tracked MR, as chips that each undo
 /// theirs: the cockpit focus, the view, the search, hidden merged MRs.
@@ -73,20 +74,8 @@ pub(super) fn active_filters(g: &mut GuiApp, ui: &mut Ui) {
                         undo.push(*what);
                     }
                 }
-                if chips.len() > 1 {
-                    let reset = ui
-                        .add(
-                            egui::Label::new(
-                                RichText::new(tl("Clear all"))
-                                    .size(theme.text_size - 1.0)
-                                    .color(theme.palette.accent),
-                            )
-                            .sense(Sense::click()),
-                        )
-                        .on_hover_cursor(egui::CursorIcon::PointingHand);
-                    if reset.clicked() {
-                        all = true;
-                    }
+                if chips.len() > 1 && text_link(ui, tl("Clear all")).clicked() {
+                    all = true;
                 }
             });
         });

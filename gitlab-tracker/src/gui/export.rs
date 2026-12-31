@@ -6,7 +6,7 @@
 use std::sync::mpsc::{channel, Receiver};
 
 use bevel_theme::{fonts, Theme};
-use egui::{Align, CornerRadius, Layout, Margin, RichText, Sense, Ui, Vec2};
+use egui::{Align, Layout, Margin, RichText, Sense, Ui, Vec2};
 use serde::{Deserialize, Serialize};
 
 use super::icons::{self, Icon};
@@ -600,13 +600,7 @@ fn caption(ui: &mut Ui, _theme: &Theme, text: &str) {
 /// The first lines of the export, in a box, as they will be pasted.
 fn preview_box(ui: &mut Ui, theme: &Theme, text: &str) {
     let lines: Vec<&str> = text.lines().collect();
-    egui::Frame::new()
-        .fill(theme.palette.input)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.medium))
+    bevel_widgets::kit::Well::new()
         .inner_margin(Margin::symmetric(10, 8))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());

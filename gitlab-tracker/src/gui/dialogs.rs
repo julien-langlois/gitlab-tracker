@@ -1,9 +1,10 @@
 //! Dialogs, shown for the app's popup modes like the TUI's popups: settings,
 //! columns, project picker, log time and keyboard shortcuts.
 //!
-//! They share one shell: a header (the dialog's icon on a tile, its title and
-//! a line about it, a close button), the body, then a footer holding the
-//! buttons on the panel's color.
+//! They are the bevel kit's [`kit::Dialog`]: a header (the dialog's icon on a
+//! tile, its title and a line about it, a close button), the body, then a
+//! footer holding the buttons. The settings, and the first run's cards, draw
+//! the same parts themselves ([`header`], [`body`], [`footer`]).
 
 use bevel_theme::Theme;
 use egui::{
@@ -34,7 +35,7 @@ mod settings_rows;
 mod settings_theme;
 
 use about::*;
-use bevel_widgets::kit::paint::Crisp as _;
+use bevel_widgets::kit::{self, paint::Crisp as _};
 use columns::*;
 use help::*;
 use projects::*;
@@ -59,20 +60,24 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     // Wide where the window allows: the settings and the shortcuts read in
     // columns, the column picker as a grid of cards.
     let room = ctx.content_rect().width() - 96.0;
-    let (icon, title, width): (Icon, &str, f32) = match g.app.input_mode {
-        InputMode::Settings => (Icon::Settings, tl("Settings"), room.clamp(560.0, 1040.0)),
-        InputMode::ColumnPicker => (Icon::Columns, tl("Columns"), room.clamp(480.0, 700.0)),
-        InputMode::ProjectPicker => (Icon::Home, tl("Projects"), room.clamp(440.0, 560.0)),
-        InputMode::LogTime => (Icon::Clock, tl("Log time"), room.clamp(400.0, 480.0)),
-        InputMode::Help => (
-            Icon::Help,
-            tl("Keyboard shortcuts"),
-            room.clamp(520.0, 1040.0),
-        ),
-        _ => return,
-    };
-    let subtitle = subtitle(g);
+    match g.app.input_mode {
+        InputMode::Settings => settings_dialog(g, ctx, room.clamp(560.0, 1040.0)),
+        InputMode::ColumnPicker => columns(g, ctx, room.clamp(480.0, 700.0)),
+        InputMode::ProjectPicker => projects(g, ctx, room.clamp(440.0, 560.0)),
+        InputMode::LogTime => log_time(g, ctx, room.clamp(400.0, 480.0)),
+        InputMode::Help => help(g, ctx, room.clamp(520.0, 1040.0)),
+        _ => {}
+    }
+}
+
+/// The settings, in the app's own shell: their tabs run down the dialog's whole
+/// left edge, where the kit's dialog keeps a margin around its body.
+fn settings_dialog(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
     let theme = g.theme;
+    let subtitle = tf(
+        "{project} · saved to projects.toml",
+        &[("project", &super::shell::project_name(g))],
+    );
     // A pixel of margin keeps the frame's border clear of the footer's fill.
     let frame = egui::Frame::new()
         .fill(theme.palette.raised)
@@ -85,44 +90,16 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
         .show(ctx, |ui| {
             ui.set_width(width);
             ui.spacing_mut().item_spacing.y = 0.0;
-            closed = header(ui, &theme, icon, title, subtitle.as_deref());
+            closed = header(ui, &theme, Icon::Settings, tl("Settings"), Some(&subtitle));
             rule(ui, &theme);
             ui.scope(|ui| {
                 ui.spacing_mut().item_spacing.y = theme.spacing.item.y;
-                match g.app.input_mode {
-                    InputMode::Settings => settings(g, ui),
-                    InputMode::ColumnPicker => columns(g, ui),
-                    InputMode::ProjectPicker => projects(g, ui),
-                    InputMode::LogTime => log_time(g, ui),
-                    InputMode::Help => help(g, ui),
-                    _ => {}
-                }
+                settings(g, ui);
             });
         });
     // The close button, Escape or a click outside: cancel, as Esc does in the TUI.
     if closed || response.should_close() {
         close(g);
-    }
-}
-
-/// The line under the dialog's title.
-fn subtitle(g: &GuiApp) -> Option<String> {
-    match g.app.input_mode {
-        InputMode::Settings => Some(tf(
-            "{project} · saved to projects.toml",
-            &[("project", &super::shell::project_name(g))],
-        )),
-        InputMode::ColumnPicker => Some(tl("What the merge request table shows").to_string()),
-        InputMode::ProjectPicker => Some(
-            tl("Each project opens in its own tab, and keeps refreshing while another one is shown.")
-                .to_string(),
-        ),
-        InputMode::LogTime => g
-            .app
-            .selected_mr()
-            .and_then(|mr| mr.linked_ticket.as_ref())
-            .map(|t| format!("#{} — {}", t.id, t.subject)),
-        _ => None,
     }
 }
 
@@ -141,6 +118,28 @@ fn close(g: &mut GuiApp) {
         _ => {}
     }
     g.app.input_mode = InputMode::Normal;
+}
+
+/// A dialog of the kit in the window's words: `icon` on the tile, the close
+/// button named in the language shown.
+pub(super) fn dialog<'a>(
+    id: &str,
+    icon: Icon,
+    title: &'a str,
+    subtitle: &'a str,
+    width: f32,
+) -> kit::Dialog<'a> {
+    kit::Dialog::new(id, title)
+        .subtitle(subtitle)
+        .icon(move |painter, rect, tint| icons::paint(painter, rect, icon, tint))
+        .close_name(tl("Close"))
+        .width(width)
+}
+
+/// What the left of a kit dialog's footer holds, added after its buttons (the
+/// kit lays the footer from the right).
+pub(super) fn foot_note(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
+    ui.with_layout(Layout::left_to_right(Align::Center), add);
 }
 
 /// The dialog's header: its icon on an accent tile, the title over `subtitle`,

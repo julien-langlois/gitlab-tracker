@@ -307,20 +307,7 @@ pub fn card(
         });
         if let Some(url) = schedules_url {
             ui.add_space(4.0);
-            if ui
-                .add(
-                    egui::Label::new(
-                        egui::RichText::new(tl("Open the schedules in GitLab"))
-                            .color(theme.palette.accent)
-                            .size(theme.text_size - 1.0),
-                    )
-                    .sense(Sense::click()),
-                )
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
-                .clicked()
-            {
-                open = Some(url.to_string());
-            }
+            super::widgets::web_link_small(ui, tl("Open the schedules in GitLab"), url);
         }
     });
     open
