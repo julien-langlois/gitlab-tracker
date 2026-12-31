@@ -109,16 +109,7 @@ pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
 
     let mut settings = g.standup;
     let mut copy = main.clicked();
-    let frame = egui::Frame::new()
-        .fill(p.raised)
-        .stroke(crate::gui::widgets::hairline(ui.ctx(), p.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .shadow(egui::Shadow {
-            offset: [0, 10],
-            blur: 28,
-            spread: 0,
-            color: Color32::from_black_alpha(90),
-        });
+    let frame = crate::gui::menus::surface(ui.ctx(), &theme);
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_PAGE=standup` keeps it open.
     #[cfg(debug_assertions)]
     let forced = std::env::var("GITLAB_TRACKER_GUI_PAGE").as_deref() == Ok("standup");

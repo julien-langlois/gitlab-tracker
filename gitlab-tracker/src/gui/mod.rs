@@ -31,6 +31,7 @@ mod keys;
 mod labels;
 mod markdown;
 mod memo;
+mod menus;
 mod merge_queue;
 mod merged_list;
 mod milestones;
@@ -625,6 +626,11 @@ impl eframe::App for GuiApp {
                 .chars()
             {
                 keys::character(self, c);
+            }
+            // `GITLAB_TRACKER_GUI_SEARCH=@v2` types that in the search field.
+            if let Ok(text) = std::env::var("GITLAB_TRACKER_GUI_SEARCH") {
+                self.app.input = text;
+                self.app.update_milestone_suggestions();
             }
             // `GITLAB_TRACKER_GUI_TABLE=columns,group` shows a column per branch
             // and groups the table by next step.

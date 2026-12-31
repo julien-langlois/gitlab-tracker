@@ -4,7 +4,7 @@
 
 use bevel_theme::{fonts, Theme};
 use egui::text::LayoutJob;
-use egui::{Align, Color32, CornerRadius, FontId, Layout, Margin, RichText, TextFormat, Ui, Vec2};
+use egui::{Align, FontId, Layout, Margin, RichText, TextFormat, Ui, Vec2};
 
 use super::*;
 use crate::gui::icons::Icon;
@@ -105,19 +105,7 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, default_branch: Option<&str
     .or_else(|| Some(now - chrono::Duration::days(14)));
     let note = build(&g.app, &branch, environment.clone(), since, now, &settings);
 
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .shadow(egui::Shadow {
-            offset: [0, 10],
-            blur: 28,
-            spread: 0,
-            color: Color32::from_black_alpha(90),
-        });
+    let frame = crate::gui::menus::surface(ui.ctx(), &theme);
     let mut picked_branch = None;
     let mut asked = Asked::default();
     let demo = g.demo;

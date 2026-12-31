@@ -446,7 +446,7 @@ impl Tip {
 /// `text` without its trailing shortcut, and the shortcut: "Settings (,)",
 /// "Flag (Space)", "取消标记（空格）". Only one character or a named key counts,
 /// so "To review (me)" stays whole.
-fn split_key(text: &str) -> Option<(&str, &str)> {
+pub(super) fn split_key(text: &str) -> Option<(&str, &str)> {
     const NAMED: [&str; 16] = [
         "Space",
         "Espace",

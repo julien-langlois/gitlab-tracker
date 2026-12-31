@@ -191,55 +191,65 @@ pub(super) fn display_button(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     let response = button_named(ui, &theme, Some(icon), &text, false, &display_text(g)).tip(tl(
         "Sort, grouping, density and columns (S: next sort column, Shift+S: reverse, C: columns)",
     ));
-    egui::Popup::menu(&response).show(|ui| {
-        ui.set_min_width(200.0);
-        ui.label(muted(&theme, tl("Sort by")));
-        for column in [
-            SortColumn::UpdatedAt,
-            SortColumn::Id,
-            SortColumn::Milestone,
-            SortColumn::Title,
-            SortColumn::MergedAt,
-        ] {
-            let selected = g.app.sort_column == column;
-            if ui.selectable_label(selected, sort_label(column)).clicked() && !selected {
-                g.pending.push(Action::SortBy(column));
-            }
-        }
-        ui.separator();
-        let reverse = tl(match g.app.sort_order {
-            SortOrder::Ascending => "Descending order",
-            SortOrder::Descending => "Ascending order",
-        });
-        if ui.button(reverse).clicked() {
-            g.pending.push(Action::ToggleSortOrder);
-        }
-        ui.separator();
-        ui.label(muted(&theme, tl("Group")));
-        for group in GroupBy::ALL {
-            if ui
-                .selectable_label(g.group_by == group, group.label())
-                .clicked()
-            {
-                g.group_by = group;
-                g.folded.clear();
-            }
-        }
-        ui.separator();
-        ui.label(muted(&theme, tl("Density")));
-        if ui.selectable_label(!g.compact, tl("Comfortable")).clicked() {
-            g.compact = false;
-        }
-        if ui
-            .selectable_label(g.compact, tl("Compact"))
-            .tip(tl("One line per MR: twice as many in view"))
-            .clicked()
-        {
-            g.compact = true;
-        }
-        ui.separator();
-        if ui.button(tl("Columns… (C)")).clicked() {
-            g.app.input_mode = InputMode::ColumnPicker;
-        }
+    super::super::menus::dropdown(&response, &theme, "display").show(|ui| {
+        // A low window has not the height for them all: they scroll, the bar
+        // showing it without a hover.
+        let height = ui.ctx().content_rect().height() - 110.0;
+        ui.spacing_mut().scroll.dormant_handle_opacity = 0.6;
+        egui::ScrollArea::vertical()
+            .max_height(height)
+            .show(ui, |ui| {
+                super::super::menus::entries(ui, 230.0, |ui| display_entries(g, ui));
+            });
     });
+}
+
+/// The entries of the display menu: sort, order, group, density, columns.
+fn display_entries(g: &mut GuiApp, ui: &mut Ui) {
+    use super::super::menus::{choice, heading, item, item_with_key};
+    use bevel_widgets::kit::MenuSeparator;
+    let theme = g.theme;
+    heading(ui, &theme, tl("Sort by"));
+    for column in [
+        SortColumn::UpdatedAt,
+        SortColumn::Id,
+        SortColumn::Milestone,
+        SortColumn::Title,
+        SortColumn::MergedAt,
+    ] {
+        let on = g.app.sort_column == column;
+        if choice(ui, &theme, on, sort_label(column)).clicked() && !on {
+            g.pending.push(Action::SortBy(column));
+        }
+    }
+    let (icon, reverse) = match g.app.sort_order {
+        SortOrder::Ascending => (Icon::ArrowDown, tl("Descending order")),
+        SortOrder::Descending => (Icon::ArrowUp, tl("Ascending order")),
+    };
+    if item_with_key(ui, icon, reverse, Some("Shift+S")).clicked() {
+        g.pending.push(Action::ToggleSortOrder);
+    }
+    ui.add(MenuSeparator);
+    heading(ui, &theme, tl("Group"));
+    for group in GroupBy::ALL {
+        if choice(ui, &theme, g.group_by == group, group.label()).clicked() {
+            g.group_by = group;
+            g.folded.clear();
+        }
+    }
+    ui.add(MenuSeparator);
+    heading(ui, &theme, tl("Density"));
+    if choice(ui, &theme, !g.compact, tl("Comfortable")).clicked() {
+        g.compact = false;
+    }
+    if choice(ui, &theme, g.compact, tl("Compact"))
+        .tip(tl("One line per MR: twice as many in view"))
+        .clicked()
+    {
+        g.compact = true;
+    }
+    ui.add(MenuSeparator);
+    if item(ui, Icon::Columns, tl("Columns… (C)")).clicked() {
+        g.app.input_mode = InputMode::ColumnPicker;
+    }
 }

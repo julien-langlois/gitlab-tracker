@@ -332,19 +332,7 @@ pub fn panel(g: &mut GuiApp, button: &egui::Response) {
     let unread = lines.iter().filter(|l| !l.past.read).count();
     let count = |f: Filter| lines.iter().filter(|l| f.keeps(l.past.kind)).count();
 
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            &button.ctx,
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .shadow(egui::Shadow {
-            offset: [0, 10],
-            blur: 28,
-            spread: 0,
-            color: egui::Color32::from_black_alpha(90),
-        });
+    let frame = crate::gui::menus::surface(&button.ctx, &theme);
     let mut ask = None;
     let mut filter = g.bell_filter;
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_PAGE=bell` keeps it open.

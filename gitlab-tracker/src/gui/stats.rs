@@ -442,12 +442,10 @@ fn main(g: &mut GuiApp, ui: &mut Ui, compact: bool) {
         // No side panel: tabs and window inline.
         ui.add_space(8.0);
         ui.horizontal(|ui| {
-            for tab in TABS {
-                let selected = g.app.stats_view.tab == tab;
-                if ui.selectable_label(selected, tab.label()).clicked() {
-                    g.app.stats_view.tab = tab;
-                }
-            }
+            let mut picked = TABS.iter().position(|t| *t == tab).unwrap_or_default();
+            let names = TABS.map(StatsTab::label);
+            ui.add(bevel_widgets::kit::Segmented::new(&mut picked, &names).id_salt("stats_tabs"));
+            g.app.stats_view.tab = TABS[picked];
             ui.add_space(12.0);
             ui.allocate_ui(Vec2::new(220.0, 28.0), |ui| period_selector(g, ui));
         });

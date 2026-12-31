@@ -1,5 +1,8 @@
 //! The tracked branches: their roles, compare links, what each is behind.
 
+use bevel_widgets::kit::MenuSeparator;
+
+use super::super::menus;
 use super::*;
 
 /// The tracked branches (one column each in the table): remove one, or add one.
@@ -157,48 +160,43 @@ pub(super) fn role_chip(
         .cloned()
         .unwrap_or_default();
     let mut picked = None;
-    egui::Popup::menu(&response).show(|ui| {
-        ui.set_min_width(180.0);
-        ui.label(muted(&theme, tl("Role in the flow")));
-        for role in BranchRole::ALL {
-            let on = !branch.guessed && branch.role == role;
-            if ui.selectable_label(on, tl(role.label())).clicked() {
+    let name = format!("branch:{}", branch.name);
+    menus::dropdown(&response, &theme, &name).show(|ui| {
+        menus::entries(ui, 250.0, |ui| {
+            menus::heading(ui, &theme, tl("Role in the flow"));
+            for role in BranchRole::ALL {
+                let on = !branch.guessed && branch.role == role;
+                if menus::choice(ui, &theme, on, tl(role.label())).clicked() {
+                    picked = Some(BranchSetting {
+                        role: Some(role),
+                        ..saved.clone()
+                    });
+                }
+            }
+            if menus::choice(ui, &theme, branch.guessed, tl("Guess from the name")).clicked() {
                 picked = Some(BranchSetting {
-                    role: Some(role),
+                    role: None,
                     ..saved.clone()
                 });
             }
-        }
-        if ui
-            .selectable_label(branch.guessed, tl("Guess from the name"))
-            .clicked()
-        {
-            picked = Some(BranchSetting {
-                role: None,
-                ..saved.clone()
-            });
-        }
-        if let (Some(parent), Some(project)) = (&branch.parent, project) {
-            ui.separator();
-            compare_link(ui, project, &branch.name, parent);
-        }
-        if branch.role != BranchRole::Feature {
-            return;
-        }
-        ui.separator();
-        ui.label(muted(&theme, tl("Fed by")));
-        for other in flow.branches.iter().filter(|b| b.name != branch.name) {
-            let on = branch.parent.as_deref() == Some(other.name.as_str());
-            if ui
-                .selectable_label(on, mono(&other.name, theme.text_size - 1.0))
-                .clicked()
-            {
-                picked = Some(BranchSetting {
-                    parent: Some(other.name.clone()),
-                    ..saved.clone()
-                });
+            if branch.role == BranchRole::Feature {
+                ui.add(MenuSeparator);
+                menus::heading(ui, &theme, tl("Fed by"));
+                for other in flow.branches.iter().filter(|b| b.name != branch.name) {
+                    let on = branch.parent.as_deref() == Some(other.name.as_str());
+                    if menus::choice(ui, &theme, on, &other.name).clicked() {
+                        picked = Some(BranchSetting {
+                            parent: Some(other.name.clone()),
+                            ..saved.clone()
+                        });
+                    }
+                }
             }
-        }
+            if let (Some(parent), Some(project)) = (&branch.parent, project) {
+                ui.add(MenuSeparator);
+                compare_link(ui, project, &branch.name, parent);
+            }
+        });
     });
     picked.map(|setting| (branch.name.clone(), setting))
 }
@@ -219,18 +217,13 @@ pub(super) fn compare_url(project: &str, branch: &str, source: &str) -> String {
 }
 
 pub(super) fn compare_link(ui: &mut Ui, project: &str, branch: &str, source: &str) {
-    let text = format!(
-        "{} ↗",
-        tf("Compare with {source} on GitLab", &[("source", source)])
-    );
-    if ui
-        .button(text)
-        .rich(Tip::new().mono(compare_url(project, branch, source)))
+    let url = compare_url(project, branch, source);
+    let text = tf("Compare with {source} on GitLab", &[("source", source)]);
+    if menus::item(ui, Icon::ExternalLink, &text)
+        .rich(Tip::new().mono(&url))
         .clicked()
     {
-        ui.ctx()
-            .open_url(egui::OpenUrl::new_tab(compare_url(project, branch, source)));
-        ui.close();
+        ui.ctx().open_url(egui::OpenUrl::new_tab(url));
     }
 }
 

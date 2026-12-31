@@ -1,5 +1,6 @@
 //! Active filters as chips (with undo), the empty state, search and milestone suggestions.
 
+use super::super::menus;
 use super::*;
 
 /// What narrows the list beyond every tracked MR, as chips that each undo
@@ -299,15 +300,28 @@ pub(super) fn milestone_suggestions(g: &mut GuiApp, ui: &mut Ui, bar: Rect) {
         .order(egui::Order::Foreground)
         .fixed_pos(egui::pos2(bar.left() + 220.0, bar.bottom() - 6.0))
         .show(ui.ctx(), |ui| {
-            egui::Frame::popup(ui.style()).show(ui, |ui| {
-                ui.set_min_width(320.0);
-                ui.label(muted(&theme, tl("Track every MR of a milestone:")));
-                for (i, title) in g.app.milestone_suggestions.iter().enumerate() {
-                    let selected = i == g.app.milestone_suggestion_cursor;
-                    if ui.selectable_label(selected, title).clicked() {
-                        picked = Some(title.clone());
+            menus::surface(ui.ctx(), &theme).show(ui, |ui| {
+                menus::entries(ui, 320.0, |ui| {
+                    menus::heading(ui, &theme, tl("Track every MR of a milestone:"));
+                    for (i, title) in g.app.milestone_suggestions.iter().enumerate() {
+                        // The one Enter tracks, lit under its row.
+                        let lit = ui.painter().add(egui::Shape::Noop);
+                        let row = menus::item(ui, icons::Icon::Flag, title);
+                        if i == g.app.milestone_suggestion_cursor {
+                            ui.painter().set(
+                                lit,
+                                egui::Shape::rect_filled(
+                                    row.rect,
+                                    CornerRadius::same(theme.radii.medium),
+                                    theme.palette.selection,
+                                ),
+                            );
+                        }
+                        if row.clicked() {
+                            picked = Some(title.clone());
+                        }
                     }
-                }
+                });
             });
         });
     if let Some(title) = picked {

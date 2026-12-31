@@ -21,19 +21,7 @@ pub(super) fn snooze_menu(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> 
     .rich(Tip::new().title(tl("Snooze")).text(tl(
         "Out of Today until then; back early on a push, a failed pipeline or a new comment",
     )));
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .shadow(egui::Shadow {
-            offset: [0, 10],
-            blur: 28,
-            spread: 0,
-            color: egui::Color32::from_black_alpha(90),
-        });
+    let frame = crate::gui::menus::surface(ui.ctx(), theme);
     let mut picked = None;
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_SNOOZE=214` keeps the
     // panel of !214 open, for a screenshot.

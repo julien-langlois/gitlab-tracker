@@ -363,7 +363,7 @@ fn row(
     let p = &theme.palette;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
-    let menu_open = menu::is_open(&response);
+    let menu_open = super::menus::is_open(&response);
     response
         .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, &view.name));
     let fill = if selected {

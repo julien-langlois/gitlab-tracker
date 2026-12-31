@@ -388,19 +388,7 @@ pub fn button_and_panel(g: &mut GuiApp, ui: &mut Ui, icon_only: bool) {
     let forced = std::env::var("GITLAB_TRACKER_GUI_PAGE").as_deref() == Ok("export");
     #[cfg(not(debug_assertions))]
     let forced = false;
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .shadow(egui::Shadow {
-            offset: [0, 10],
-            blur: 28,
-            spread: 0,
-            color: egui::Color32::from_black_alpha(90),
-        });
+    let frame = crate::gui::menus::surface(ui.ctx(), &theme);
     let picked_count = pick(g, Rows::Picked).len();
     let view_count = g.app.visible_mrs().count();
     let all_count = g.app.mrs.len();
