@@ -1071,7 +1071,7 @@ the arrival.
 on the left: the window's own (language, theme, [pages and start
 page](#your-rail-personas-and-the-start-page)) first, then the project's
 (general, [sync](#how-merge-requests-come-in), signed commits, delivery,
-releases, stats). The search above the tabs
+releases, availability, stats). The search above the tabs
 goes through every section's names and help at once, each tab counting what it
 found. A dot marks what changed and is not saved yet, on the row and on its tab,
 and the footer counts it; Save writes the project's to `projects.toml`, Cancel
@@ -1104,7 +1104,7 @@ switches to the other appearance of the same family (Catppuccin Mocha ↔ Latte,
 Gruvbox Dark ↔ Light), or to GitLab Tracker Dark or Light for a scheme that has
 only one, and stops following the system.
 
-![Settings › Interface: the theme cards, then the dark and light colour schemes](assets/desktop/settings-theme.png)
+![Settings › Interface: the theme cards, then the colour schemes](assets/desktop/settings-theme.png)
 
 **New versions.** Once a day at most, the window reads the latest release of
 gitlab-tracker on GitHub (`api.github.com`, without a token; with a linked
