@@ -7,7 +7,7 @@ use super::*;
 use crate::app::{TicketPick, TicketTrouble, TICKETS_TO_CHECK};
 use crate::gui::mr_page::{picker, unreadable_badge, why_unreadable};
 use crate::gui::tip::Tip;
-use crate::gui::widgets::{button, card_frame, ghost_button, mono, section_title};
+use crate::gui::widgets::{button, card_frame, click_row, ghost_button, mono, section_title};
 use crate::i18n::tn;
 
 /// MRs shown in full; the others are a line each, opening their page.
@@ -213,8 +213,8 @@ fn badge(ui: &mut Ui, theme: &Theme, trouble: &TicketTrouble) {
 /// An MR past the first ones, on one line; `true` when clicked (its page).
 fn line(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) -> bool {
     let theme = g.theme;
-    let response = ui
-        .horizontal(|ui| {
+    click_row(ui, &theme, &mr.title, |ui| {
+        ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             ui.label(
                 mono(format!("!{}", mr.id), theme.text_size - 1.0).color(theme.palette.text_muted),
@@ -229,14 +229,10 @@ fn line(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) -> boo
                 );
                 ui.add(egui::Label::new(&mr.title).truncate());
             });
-        })
-        .response
-        .interact(Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &mr.title));
-    response
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .tip(tl("Open the MR's page"))
-        .clicked()
+        });
+    })
+    .tip(tl("Open the MR's page"))
+    .clicked()
 }
 
 /// `!206 #7 not found → #4290`; `true` when clicked (its page).
@@ -251,8 +247,8 @@ fn stand_in(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) ->
     } else {
         tf("#{id} · not found", &id)
     };
-    let response = ui
-        .horizontal(|ui| {
+    click_row(ui, &theme, &mr.title, |ui| {
+        ui.horizontal(|ui| {
             ui.spacing_mut().item_spacing.x = 8.0;
             ui.label(
                 mono(format!("!{}", mr.id), theme.text_size - 1.0).color(theme.palette.text_muted),
@@ -261,12 +257,8 @@ fn stand_in(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) ->
             ui.label(muted(&theme, "→"));
             ui.label(mono(format!("#{to}"), theme.text_size - 1.0).color(theme.palette.accent));
             ui.add(egui::Label::new(muted(&theme, &mr.title)).truncate());
-        })
-        .response
-        .interact(Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, &mr.title));
-    response
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .tip(tl("Open the MR's page"))
-        .clicked()
+        });
+    })
+    .tip(tl("Open the MR's page"))
+    .clicked()
 }

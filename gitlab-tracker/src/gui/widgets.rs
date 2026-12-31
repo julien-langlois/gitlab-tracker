@@ -352,6 +352,39 @@ pub fn folded_sections() -> std::sync::MutexGuard<'static, std::collections::BTr
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
+/// A row of labels that takes a click anywhere, its texts included: they are
+/// not selectable (egui would give them the click), it lights up under the
+/// pointer, and `name` names it for a screen reader.
+pub fn click_row(
+    ui: &mut Ui,
+    theme: &Theme,
+    name: &str,
+    add: impl FnOnce(&mut Ui),
+) -> egui::Response {
+    let light = ui.painter().add(egui::Shape::Noop);
+    let width = ui.available_width();
+    let response = ui
+        .scope_builder(egui::UiBuilder::new().sense(egui::Sense::click()), |ui| {
+            ui.style_mut().interaction.selectable_labels = false;
+            ui.set_width(width);
+            add(ui);
+        })
+        .response;
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    if response.hovered() {
+        ui.painter().set(
+            light,
+            egui::Shape::rect_filled(
+                response.rect.expand2(egui::vec2(6.0, 3.0)),
+                CornerRadius::same(theme.radii.small),
+                theme.palette.border_soft.gamma_multiply(0.5),
+            ),
+        );
+    }
+    focus_ring(ui, theme, &response, theme.radii.small);
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// The accent ring around a widget that has the keyboard focus (Tab): the
 /// window's own hand-drawn widgets paint it as the kit's controls do.
 pub fn focus_ring(ui: &Ui, _theme: &Theme, response: &egui::Response, radius: u8) {

@@ -329,8 +329,9 @@ pub(super) fn related(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
     let mut pick = None;
     side_card(ui, &theme, tl("Related MRs"), |ui| {
         for (other, why) in &list {
-            let response = ui
-                .horizontal(|ui| {
+            let name = format!("!{} {}", other.id, other.title);
+            let response = click_row(ui, &theme, &name, |ui| {
+                ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 6.0;
                     ui.label(
                         mono(format!("!{}", other.id), theme.text_size - 1.0)
@@ -341,14 +342,21 @@ pub(super) fn related(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                             tones::status(other.state, &other.mergeability, &theme);
                         badge(ui, &theme, status, tone);
                         ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
-                            ui.add(egui::Label::new(&other.title).truncate());
+                            ui.add(
+                                egui::Label::new(&other.title)
+                                    .truncate()
+                                    .show_tooltip_when_elided(false),
+                            );
                         });
                     });
-                })
-                .response
-                .interact(Sense::click())
-                .on_hover_cursor(egui::CursorIcon::PointingHand);
-            ui.label(muted(&theme, why).size(theme.text_size - 1.5));
+                });
+                ui.label(muted(&theme, why).size(theme.text_size - 1.5));
+            })
+            .rich(
+                Tip::new()
+                    .mr(&other.id, &other.title)
+                    .hint(tl("Open the MR's page")),
+            );
             ui.add_space(4.0);
             if response.clicked() {
                 pick = Some(other.id.clone());

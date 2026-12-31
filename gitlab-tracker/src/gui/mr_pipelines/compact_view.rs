@@ -360,6 +360,8 @@ pub(super) fn older_row(
             .layout(Layout::left_to_right(Align::Center)),
     );
     row.spacing_mut().item_spacing.x = 8.0;
+    // A click anywhere is the row's: a selectable text would take it.
+    row.style_mut().interaction.selectable_labels = false;
     row.label(
         mono(format!("#{}", pipeline.id), theme.text_size - 1.5)
             .color(theme.palette.text_secondary),

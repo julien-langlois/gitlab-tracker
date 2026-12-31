@@ -8,6 +8,8 @@ use super::*;
 /// refresh, then the sentinel, then when the last sync ended.
 pub(super) fn sync_state(g: &GuiApp, ui: &mut Ui) {
     ui.spacing_mut().item_spacing.x = 6.0;
+    // The title bar moves the window: a selectable text would take the drag.
+    ui.style_mut().interaction.selectable_labels = false;
     refresh_block(g, ui);
     sentinel_block(g, ui);
     let syncing =

@@ -17,7 +17,7 @@ use super::icons::Icon;
 use super::inspector::{self, Step};
 use super::tip::{Tip, TipExt};
 use super::widgets::{
-    avatar, badge, button, label_chip, mono, muted, semibold, spinner, split_person,
+    avatar, badge, button, click_row, label_chip, mono, muted, semibold, spinner, split_person,
 };
 use super::{details, tones, GuiApp, Page};
 use crate::actions::Action;
