@@ -2102,7 +2102,7 @@ rail	Releases	Releases
 	yours · {eta}	deiner · {eta}
 	{ahead} · expected on {target} around {when}	{ahead} · auf {target} erwartet gegen {when}
 	~{left}	~{left}
-	Queue	Warteschlange
+	Queue	Queue
 @plural	{n} ahead|{n} ahead	{n} davor|{n} davor
 @plural	{n} car|{n} cars	{n} Wagen|{n} Wagen
 	On the merge train, car {car} of {of}: GitLab merges it	Im Merge-Train, Wagen {car} von {of}: GitLab mergt ihn

@@ -47,6 +47,19 @@ pub fn install() {
     });
 }
 
+/// `source` in English, then in every catalog, with the language's code: for the
+/// tests that check a text fits its place in all of them.
+#[cfg(test)]
+pub(in crate::gui) fn in_every_language(
+    source: &'static str,
+) -> impl Iterator<Item = (&'static str, &'static str)> {
+    let translated = CATALOGS.iter().map(move |(code, _, _)| {
+        let lang = I18N.from_code(code).expect("an embedded catalog");
+        (*code, I18N.t(lang, source))
+    });
+    std::iter::once(("en", source)).chain(translated)
+}
+
 /// Draws the window in the language of the `language` setting: a code such as
 /// `fr`, or `None` (or an unknown code) to follow the system.
 pub fn set_language(language: Option<&str>) {

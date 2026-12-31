@@ -84,3 +84,33 @@ fn the_title_takes_the_width_left_by_the_other_columns() {
     assert!(narrow.width > 500.0);
     assert!(w > MIN_TITLE_WIDTH);
 }
+
+#[test]
+fn column_titles_fit_their_column_in_every_language() {
+    let theme = Theme::dark();
+    let ctx = egui::Context::default();
+    bevel_theme::fonts::install(&ctx);
+    // The fonts are there from the frame after.
+    ctx.run_ui(egui::RawInput::default(), |_| {})
+        .textures_delta
+        .clear();
+    let mut too_wide = Vec::new();
+    let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+        let font = bevel_theme::fonts::medium(theme.text_size - 1.5);
+        // The threads' column shows an icon instead of its title.
+        for col in Col::ALL.into_iter().filter(|c| *c != Col::Notes) {
+            for (code, title) in crate::gui::i18n::in_every_language(col.source_title()) {
+                let width = ui
+                    .painter()
+                    .layout_no_wrap(title.to_owned(), font.clone(), egui::Color32::WHITE)
+                    .size()
+                    .x;
+                if width > col.width() {
+                    too_wide.push(format!("{code} {title}: {width:.0} > {}", col.width()));
+                }
+            }
+        }
+    });
+    output.textures_delta.clear();
+    assert!(too_wide.is_empty(), "{too_wide:#?}");
+}

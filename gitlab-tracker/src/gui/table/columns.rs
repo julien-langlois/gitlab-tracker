@@ -85,13 +85,18 @@ impl Col {
             Col::Labels => 200.0,
             Col::Milestone => 140.0,
             Col::Target => 120.0,
-            Col::Behind => 68.0,
+            Col::Behind => 72.0,
             Col::Ticket => 150.0,
         }
     }
 
     pub(crate) fn title(self) -> &'static str {
-        tl(match self {
+        tl(self.source_title())
+    }
+
+    /// The title in English, as the catalogs know it.
+    pub(super) fn source_title(self) -> &'static str {
+        match self {
             Col::Next => "Next step",
             Col::Ci => "CI",
             Col::Queue => "Queue",
@@ -103,7 +108,7 @@ impl Col {
             Col::Target => "Target",
             Col::Behind => "Behind",
             Col::Ticket => "Ticket",
-        })
+        }
     }
 }
 
