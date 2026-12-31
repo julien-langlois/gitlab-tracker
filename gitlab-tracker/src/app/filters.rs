@@ -305,12 +305,7 @@ impl App {
     /// Builds a [`MrSnapshot`] and delegates to the registered `FilterDef::apply`
     /// function — no match arm needed when a new filter is added.
     pub(super) fn filter_passes(&self, mr: &TrackedMr) -> bool {
-        // A filter of merged MRs, as the view or on top of it, shows them even
-        // with "hide merged" on: it was picked to see them.
-        let asks_merged = std::iter::once(&self.active_filter)
-            .chain(&self.filters)
-            .any(|f| self.lists_merged(f.index));
-        if self.config.hide_merged && mr.state == GitlabMrState::Merged && !asks_merged {
+        if mr.state == GitlabMrState::Merged && self.hides_merged() {
             return false;
         }
         self.applies(mr, self.active_filter.index, &self.active_filter.query)
@@ -329,23 +324,26 @@ impl App {
     }
 
     /// How many tracked MRs the filter at `index` (in `filter_defs`) shows without a
-    /// query, "hide merged" included: the counts next to the views in the window.
+    /// query, the merged MRs hidden or not: the counts next to the views in the window.
     #[cfg_attr(not(feature = "gui"), allow(dead_code))]
-    pub fn filter_count(&self, index: usize) -> usize {
+    pub fn filter_count(&self, index: usize, hide_merged: bool) -> usize {
         self.mrs
             .iter()
-            .filter(|mr| self.passes(mr, index, ""))
+            .filter(|mr| {
+                let hidden =
+                    hide_merged && mr.state == GitlabMrState::Merged && !self.lists_merged(index);
+                !hidden && self.applies(mr, index, "")
+            })
             .count()
     }
 
-    /// Whether `mr` passes the filter at `index` with `query`, and is not hidden
-    /// by the "hide merged" toggle.
-    pub(super) fn passes(&self, mr: &TrackedMr, index: usize, query: &str) -> bool {
-        if self.config.hide_merged && mr.state == GitlabMrState::Merged && !self.lists_merged(index)
-        {
-            return false;
-        }
-        self.applies(mr, index, query)
+    /// Whether "hide merged" takes MRs off the list: not with a filter of merged
+    /// MRs, as the view or on top of it, picked to see them.
+    pub fn hides_merged(&self) -> bool {
+        self.config.hide_merged
+            && !std::iter::once(&self.active_filter)
+                .chain(&self.filters)
+                .any(|f| self.lists_merged(f.index))
     }
 
     /// Whether `mr` passes the filter at `index` with `query`, "hide merged" aside.

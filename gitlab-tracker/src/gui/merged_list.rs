@@ -54,6 +54,7 @@ pub fn show(
             })
         })
         .collect();
+    super::views::leave(g);
     if g.app.focus.is_some() {
         g.next_focus = Some(None);
     }
@@ -70,7 +71,6 @@ pub fn show(
         g.group_by = GroupBy::MergedDay;
         g.folded.clear();
     }
-    g.views.active = None;
     g.merged_gap = None;
     g.open_page(Page::MergeRequests);
     Some((view, stacked))
@@ -79,12 +79,11 @@ pub fn show(
 /// The MRs behind a Flow count of the history, with the banner when fewer are
 /// tracked than counted.
 pub fn show_history(g: &mut GuiApp, history: History, counted: usize, label: String) {
-    let today = chrono::Local::now().date_naive();
     let (view, stacked) = match history {
         History::Merged(period) => (
             "state_merged",
             period
-                .map(|p| vec![("merged_between", p.range(today).query())])
+                .map(|p| vec![("merged_between", p.id().to_string())])
                 .unwrap_or_default(),
         ),
         History::Closed => ("state_closed", Vec::new()),

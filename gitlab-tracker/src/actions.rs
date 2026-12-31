@@ -65,6 +65,10 @@ pub enum Action {
     ToggleFlagSelected,
     /// Hides or shows merged MRs, and saves the choice for the project.
     ToggleHideMerged,
+    /// Hides the merged MRs or shows them for the time of a saved view: not
+    /// saved as the project's setting (window only).
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    SetHideMerged(bool),
     /// Shows only the MRs of the filter at this index in `App::filter_defs`
     /// (`query`: the text of the filters that take one).
     // The TUI applies its filter picker through `App::apply_filter_picker`.
@@ -272,6 +276,11 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
             if !app.read_only {
                 save_hide_merged_async(hide, &app.base_url, &app.project_id).await;
             }
+        }
+
+        Action::SetHideMerged(hide) => {
+            app.config.hide_merged = hide;
+            app.clamp_selection();
         }
 
         Action::SetFilter { index, query } => app.set_filter(index, query),

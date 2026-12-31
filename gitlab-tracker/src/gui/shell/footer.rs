@@ -40,7 +40,7 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
                         "{n} tracked · View: {view}",
                         &[("n", &g.app.mrs.len().to_string()), ("view", &filter)],
                     );
-                    let text = if g.app.config.hide_merged {
+                    let text = if g.app.hides_merged() {
                         format!("{tracked} · {}", tl("merged hidden"))
                     } else {
                         tracked

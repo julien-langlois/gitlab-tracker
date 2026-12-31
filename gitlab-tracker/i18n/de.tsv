@@ -2250,7 +2250,10 @@ rail	Releases	Releases
 @plural	{n} MR merged then|{n} MRs merged then	{n} MR damals gemergt|{n} MRs damals gemergt
 	nothing to compare before	nichts zum Vergleichen davor
 	A view of that name exists: saving replaces it.	Eine Ansicht mit diesem Namen existiert: Speichern ersetzt sie.
+	Apply the view	Ansicht anwenden
 	Back to the view as it was saved	Zurück zur gespeicherten Ansicht
+	Leave the view	Ansicht verlassen
+	Click again to leave the view	Erneut klicken, um die Ansicht zu verlassen
 	Delete	Löschen
 	From the other projects of projects.toml: copied into this one.	Aus den anderen Projekten in projects.toml: in dieses kopiert.
 	Import views	Ansichten importieren

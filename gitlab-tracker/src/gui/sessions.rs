@@ -318,6 +318,7 @@ pub(super) struct Tab {
     pub(super) marked: HashSet<String>,
     pub(super) folded: HashSet<String>,
     pub(super) details: details::Details,
+    pub(super) views: views::State,
 }
 
 impl Tab {
@@ -352,6 +353,7 @@ impl Tab {
             marked: HashSet::new(),
             folded: HashSet::new(),
             details: details::Details::default(),
+            views: views::State::default(),
         }
     }
 

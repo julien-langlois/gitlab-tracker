@@ -313,6 +313,7 @@ impl GuiApp {
     /// Exchanges the tab shown with `tab`.
     pub(super) fn swap_tab(&mut self, tab: &mut Tab) {
         use std::mem::swap;
+        views::park(self);
         swap(&mut self.app, &mut tab.app);
         swap(&mut self.tx, &mut tab.tx);
         swap(&mut self.events, &mut tab.events);
@@ -335,6 +336,8 @@ impl GuiApp {
         swap(&mut self.marked, &mut tab.marked);
         swap(&mut self.folded, &mut tab.folded);
         swap(&mut self.details, &mut tab.details);
+        swap(&mut self.views, &mut tab.views);
+        views::unpark(self);
     }
 
     /// Once another tab is shown: its colors, the picks of the last one dropped,

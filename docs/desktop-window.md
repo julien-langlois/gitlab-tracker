@@ -272,7 +272,9 @@ off.
 per period the cockpit counts (today, this week from Monday, this month, the
 last 7 or 30 days, today included), or two days picked on a calendar, either one
 left open. **Sort → Merge date** and **Group → By merge day** list them the
-latest first, each day under a heading with its count; *Merged by me* (a view)
+latest first, each day under a heading with its count. A period stays the current
+one: *This week* kept in a view is next week's once Monday comes, while days
+picked on the calendar stay those days. *Merged by me* (a view)
 keeps the ones you merged, whoever wrote them. *State: Merged*, *Merged by me*
 and *Merged between* show merged MRs even when they are hidden.
 
@@ -282,11 +284,17 @@ and grouping, the columns — can be kept under a name with **+** at the top of
 the sidebar, choosing which of those parts the view keeps (a part it does not
 keep is left as it is when it applies). The views are the project's: they are
 saved with it in `projects.toml` (`[[project.views]]`, see
-[configuration](configuration.md)), so they can be shared or written by hand.
+[configuration](configuration.md)), so they can be shared or written by hand. A
+new view keeps its filters alone unless told otherwise: the columns, the order
+and the search stay those of the table.
 The keys `1` to `9` apply the first nine, and the palette (`Ctrl+K`) lists them
-all. Once the table leaves the view applied, it reads **• modified**, with
+all. A view is laid over the table, and nothing it sets is saved for the project:
+a click on *All* or another of the sidebar's views, or on the view again (or its
+key), leaves it, and the table is back as it was, merged MRs hidden again if they
+were. A filter, the order or a column changed while in the view (when it keeps
+that part) makes it read **• modified**, with
 **Save** (keep the table as it is now in the view) and **Restore**; a right
-click on a view updates or deletes it. The ⤓ button **imports** views from the
+click on a view says what it keeps, and applies, leaves, updates or deletes it. The ⤓ button **imports** views from the
 project's other entries in `projects.toml`: they are copied in (renamed when the
 name is taken), and one filtering on a branch this project does not track is
 pointed out.

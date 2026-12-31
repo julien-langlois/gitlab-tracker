@@ -427,6 +427,22 @@ fn demo_views(back_end: bool) -> Vec<crate::saved_views::SavedView> {
             order: Some(updated("status")),
             columns: None,
         },
+        // Its filters alone: the table keeps its columns and its order.
+        SavedView {
+            name: "Merged by me this week".into(),
+            filters: Some(Filters {
+                filter: "merged_by_me".into(),
+                and: vec![Filter {
+                    filter: "merged_between".into(),
+                    value: "this_week".into(),
+                }],
+                hide_merged: false,
+                ..Filters::default()
+            }),
+            search: None,
+            order: None,
+            columns: None,
+        },
     ]
 }
 

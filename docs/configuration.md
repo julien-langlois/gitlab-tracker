@@ -167,11 +167,13 @@ filter = "absent_from_branch"
 value = "staging"
 [[project.views.filters.and]]
 filter = "absent_from_branch"
-value = "production"
+value = "production"                     # "merged_between" takes days ("2026-11-16..2026-11-22")
+                                         # or a period: "today", "this_week", "this_month",
+                                         # "last_7_days", "last_30_days"
 [project.views.order]
-sort = "updated"                         # "updated", "id", "milestone" or "title"
+sort = "updated"                         # "updated", "id", "milestone", "title" or "merged"
 descending = true
-group = "next_step"                      # "none", "status", "milestone", "author" or "next_step"
+group = "next_step"                      # "none", "status", "milestone", "author", "next_step" or "merged_day"
 # columns = ["status", "next_step"]      # optional: the columns shown, by id
 
 # Label colour overrides — exact names or wildcard patterns (e.g. "deploy::*").

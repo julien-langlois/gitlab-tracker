@@ -416,6 +416,7 @@ impl GuiApp {
             marked,
             folded,
             details,
+            views,
         } = Tab::new(session, &cc.egui_ctx);
 
         let mut gui = Self {
@@ -463,7 +464,7 @@ impl GuiApp {
             rail_badges: rail_badges::Cache::default(),
             rail_seen: HashMap::new(),
             memo: memo::Memos::default(),
-            views: views::State::default(),
+            views,
             baseline,
             hide_zeros: true,
             today_oldest_first: false,

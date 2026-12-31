@@ -1,6 +1,7 @@
 //! The merge days a list is narrowed to: the "Merged between" filter's value,
 //! written `2026-11-16..2026-11-22` (either end may be left out, a single day
-//! stands for itself), and the periods the cockpit counts merges over.
+//! stands for itself) or a period by its id (`this_week`: the current one,
+//! whatever the day it is read), and the periods the cockpit counts merges over.
 //!
 //! Days are the user's, in local time: a merge at 23:30 UTC is tomorrow in
 //! UTC+2, as the stats count it.
@@ -22,9 +23,13 @@ const FORMAT: &str = "%Y-%m-%d";
 
 impl MergedRange {
     /// Reads `2026-11-16..2026-11-22`, `2026-11-16..`, `..2026-11-22` or
-    /// `2026-11-20`; `None` when it is none of them (still being typed).
+    /// `2026-11-20`, or a [`Period`]'s id (its days as of now); `None` when it is
+    /// none of them (still being typed).
     pub fn parse(text: &str) -> Option<Self> {
         let text = text.trim();
+        if let Some(period) = Period::from_id(text) {
+            return Some(period.range(Local::now().date_naive()));
+        }
         let day = |s: &str| -> Option<Option<NaiveDate>> {
             let s = s.trim();
             if s.is_empty() {
@@ -112,6 +117,23 @@ impl Period {
         Period::Last30Days,
     ];
 
+    /// Its id, as the filter's value: the days follow the calendar.
+    pub fn id(self) -> &'static str {
+        match self {
+            Period::Today => "today",
+            Period::ThisWeek => "this_week",
+            Period::ThisMonth => "this_month",
+            Period::Last7Days => "last_7_days",
+            Period::Last30Days => "last_30_days",
+        }
+    }
+
+    pub fn from_id(id: &str) -> Option<Period> {
+        Self::ALL
+            .into_iter()
+            .find(|p| p.id().eq_ignore_ascii_case(id.trim()))
+    }
+
     /// Its days, seen from `today`.
     pub fn range(self, today: NaiveDate) -> MergedRange {
         let back = |days: i64| Some(today - Duration::days(days));
@@ -186,6 +208,16 @@ mod tests {
         let open = MergedRange::parse("..2026-11-22").unwrap();
         assert!(open.contains(d("2000-01-01")));
         assert!(!range.contains_at(None));
+    }
+
+    #[test]
+    fn a_period_by_its_id_is_the_current_one() {
+        let today = Local::now().date_naive();
+        for p in Period::ALL {
+            assert_eq!(Period::from_id(p.id()), Some(p));
+            assert_eq!(MergedRange::parse(p.id()), Some(p.range(today)));
+        }
+        assert_eq!(Period::from_id("this"), None);
     }
 
     #[test]

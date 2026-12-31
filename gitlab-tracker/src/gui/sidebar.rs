@@ -260,7 +260,8 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
                 .tip(tl("They stay tracked and refreshed (M)"))
                 .clicked()
             {
-                g.pending.push(Action::ToggleHideMerged);
+                let action = super::views::toggle_hide_merged(g);
+                g.pending.push(action);
             }
         });
     rule(ui, &theme);

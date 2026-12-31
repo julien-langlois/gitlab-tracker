@@ -6,26 +6,27 @@ use super::*;
 /// frames (see `memo.rs`).
 pub(super) fn view_count(g: &GuiApp, index: usize) -> usize {
     let app = &g.app;
-    let counts = g
-        .memo
-        .view_counts
-        .get(&app.project_id, app.config.hide_merged, || {
-            app.visible_filter_defs()
-                .into_iter()
-                .map(|(i, _)| (i, app.filter_count(i)))
-                .collect()
-        });
+    // What a click lists: out of the saved view applied.
+    let hide = super::super::views::hides_merged_outside(g);
+    let counts = g.memo.view_counts.get(&app.project_id, hide, || {
+        app.visible_filter_defs()
+            .into_iter()
+            .map(|(i, _)| (i, app.filter_count(i, hide)))
+            .collect()
+    });
     counts
         .get(&index)
         .copied()
-        .unwrap_or_else(|| app.filter_count(index))
+        .unwrap_or_else(|| app.filter_count(index, hide))
 }
 
 /// One view: glyph, name and how many MRs it shows.
 pub(super) fn view_item(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &FilterDef, glyph: &str) {
     let theme = g.theme;
     let p = &theme.palette;
-    let selected = index == g.app.active_filter.index;
+    // Under a saved view, that view alone is lit: a click here leaves it.
+    let in_saved = super::super::views::sets_filters(g);
+    let selected = !in_saved && index == g.app.active_filter.index;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
     let fill = if selected {
@@ -84,10 +85,7 @@ pub(super) fn view_item(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &FilterD
         .clicked()
         && !selected
     {
-        g.pending.push(Action::SetFilter {
-            index,
-            query: String::new(),
-        });
+        super::super::views::pick_built_in(g, index);
     }
 }
 
@@ -107,7 +105,12 @@ pub(super) fn next_views(g: &mut GuiApp, ui: &mut Ui) {
             .filter(|s| buckets.contains(&s.bucket()))
             .count()
     };
-    let current = g.app.focus.as_ref().map(|f| f.key.clone());
+    let current = g
+        .app
+        .focus
+        .as_ref()
+        .filter(|_| !super::super::views::sets_filters(g))
+        .map(|f| f.key.clone());
     let mut picked = None;
     for (key, label, glyph) in [
         (Bucket::OnMe.key(), tl("Waiting on me"), "◎"),
@@ -123,7 +126,10 @@ pub(super) fn next_views(g: &mut GuiApp, ui: &mut Ui) {
     }
     match picked {
         Some((_, _, true)) => g.next_focus = Some(None),
-        Some((key, label, false)) => g.focus_on(key, label),
+        Some((key, label, false)) => {
+            super::super::views::leave_filters(g);
+            g.focus_on(key, label);
+        }
         None => {}
     }
 }

@@ -253,7 +253,10 @@ fn entries(g: &GuiApp) -> Vec<Entry> {
             kind: tl("View"),
             icon: Icon::Columns,
             text: tl(def.active_label()).to_string(),
-            detail: g.app.filter_count(index).to_string(),
+            detail: g
+                .app
+                .filter_count(index, super::views::hides_merged_outside(g))
+                .to_string(),
             command: Command::View(index),
             hidden: None,
         });
@@ -537,11 +540,8 @@ fn execute(g: &mut GuiApp, command: Command) {
         Command::Page(page) => g.open_page(page),
         Command::SavedView(index) => super::views::apply_at(g, index),
         Command::View(index) => {
+            super::views::pick_built_in(g, index);
             g.next_focus = g.app.focus.is_some().then_some(None);
-            g.pending.push(Action::SetFilter {
-                index,
-                query: String::new(),
-            });
             g.open_page(Page::MergeRequests);
         }
         Command::Mr(id) => {
@@ -554,7 +554,10 @@ fn execute(g: &mut GuiApp, command: Command) {
         Command::Settings => g.pending.push(Action::OpenSettings),
         Command::Shortcuts => g.app.input_mode = InputMode::Help,
         Command::Columns => g.app.input_mode = InputMode::ColumnPicker,
-        Command::HideMerged => g.pending.push(Action::ToggleHideMerged),
+        Command::HideMerged => {
+            let action = super::views::toggle_hide_merged(g);
+            g.pending.push(action);
+        }
         Command::ClearFocus => g.next_focus = Some(None),
         Command::Tab(index) => g.activate(index),
         Command::NewProject => {

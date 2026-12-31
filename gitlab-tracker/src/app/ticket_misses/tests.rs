@@ -110,7 +110,7 @@ async fn the_mrs_whose_tickets_the_tracker_cannot_give_are_to_check() {
         .iter()
         .position(|d| d.id == TICKETS_TO_CHECK)
         .expect("registered");
-    assert_eq!(app.filter_count(view), 2);
+    assert_eq!(app.filter_count(view, false), 2);
 
     // A choice by hand takes the MR off the list.
     app.set_ticket_pick("1", TicketPick::NoTicket, &tx);

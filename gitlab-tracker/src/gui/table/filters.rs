@@ -53,13 +53,14 @@ pub(super) fn active_filters(g: &mut GuiApp, ui: &mut Ui) {
             Undo::Search,
         ));
     }
-    if g.app.config.hide_merged {
+    if g.app.hides_merged() {
         chips.push((tl("Merged hidden").into(), tones.gray, Undo::HideMerged));
     }
     if chips.is_empty() {
         return;
     }
     let mut undo = Vec::new();
+    let mut all = false;
     egui::Frame::new()
         .inner_margin(Margin::symmetric(16, 8))
         .show(ui, |ui| {
@@ -83,11 +84,21 @@ pub(super) fn active_filters(g: &mut GuiApp, ui: &mut Ui) {
                         )
                         .on_hover_cursor(egui::CursorIcon::PointingHand);
                     if reset.clicked() {
-                        undo = chips.iter().map(|c| c.2).collect();
+                        all = true;
                     }
                 }
             });
         });
+    if all {
+        // Out of a saved view: every MR again, merged ones hidden or not as
+        // before it, not the view changed.
+        if super::super::views::sets_filters(g) {
+            super::super::views::leave(g);
+            undo = vec![Undo::Search];
+        } else {
+            undo = chips.iter().map(|c| c.2).collect();
+        }
+    }
     // The filters taken off, in one go: each chip's index is in the list as it is.
     let gone: Vec<usize> = undo
         .iter()
@@ -138,7 +149,10 @@ pub(super) fn apply_undo(g: &mut GuiApp, what: Undo) {
             g.app.input.clear();
             g.app.milestone_suggestions.clear();
         }
-        Undo::HideMerged => g.pending.push(Action::ToggleHideMerged),
+        Undo::HideMerged => {
+            let action = super::super::views::toggle_hide_merged(g);
+            g.pending.push(action);
+        }
     }
 }
 
@@ -192,6 +206,7 @@ pub(super) fn empty_state(g: &mut GuiApp, ui: &mut Ui) {
     if clicked && nothing_tracked {
         g.focus_search = true;
     } else if clicked {
+        super::super::views::leave_filters(g);
         for what in [Undo::Focus, Undo::View, Undo::Search] {
             apply_undo(g, what);
         }

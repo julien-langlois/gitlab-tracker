@@ -31,25 +31,31 @@ pub(super) fn with_filter(
 }
 
 /// "Merged between" as the cockpit's periods (a pill each, a second click
-/// takes it off) and two days picked on a calendar: from, to.
+/// takes it off; the current one, whatever the day) and two days picked on a calendar: from, to.
 pub(super) fn merged_between(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &FilterDef) {
     use crate::merged_range::{MergedRange, Period};
     let theme = g.theme;
     let today = chrono::Local::now().date_naive();
-    let current = filter_on(g, index)
-        .and_then(|f| MergedRange::parse(&f.query))
+    let query = filter_on(g, index).map(|f| f.query.clone());
+    let current = query
+        .as_deref()
+        .and_then(MergedRange::parse)
         .unwrap_or_default();
+    // The period picked, or the one the days picked are.
+    let period_on = query
+        .as_deref()
+        .and_then(Period::from_id)
+        .or_else(|| Period::of(&current, today));
     let on = current != MergedRange::default();
-    let mut set: Option<Option<MergedRange>> = None;
+    let mut set: Option<Option<String>> = None;
     ui.add_space(4.0);
     ui.label(muted(&theme, clean_label(def)));
     ui.horizontal_wrapped(|ui| {
         ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
         for period in Period::ALL {
-            let range = period.range(today);
-            let picked = current == range;
+            let picked = period_on == Some(period);
             if pill_toggle(ui, &theme, tl(period.label()), theme.tones.purple, picked).clicked() {
-                set = Some((!picked).then_some(range));
+                set = Some((!picked).then(|| period.id().to_string()));
             }
         }
     });
@@ -66,10 +72,11 @@ pub(super) fn merged_between(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &Fi
             range,
         ) {
             let to = current.to.filter(|to| *to >= day);
-            set = Some(Some(MergedRange {
+            let range = MergedRange {
                 from: Some(day),
                 to,
-            }));
+            };
+            set = Some(Some(range.query()));
         }
         ui.label(muted(&theme, "→"));
         if let Some(day) = super::super::calendar::date_button(
@@ -81,10 +88,11 @@ pub(super) fn merged_between(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &Fi
             range,
         ) {
             let from = current.from.filter(|from| *from <= day);
-            set = Some(Some(MergedRange {
+            let range = MergedRange {
                 from,
                 to: Some(day),
-            }));
+            };
+            set = Some(Some(range.query()));
         }
         if on
             && ui
@@ -96,8 +104,8 @@ pub(super) fn merged_between(g: &mut GuiApp, ui: &mut Ui, index: usize, def: &Fi
             set = Some(None);
         }
     });
-    if let Some(range) = set {
-        let filters = with_filter(g, index, range.map(|r| r.query()), false, &[]);
+    if let Some(query) = set {
+        let filters = with_filter(g, index, query, false, &[]);
         g.pending.push(Action::SetFilters(filters));
     }
 }

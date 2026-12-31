@@ -126,7 +126,8 @@ state](how-it-works.md#local-state)).
   `merged_by`). Needs `gitlab_username`. Shown even with merged MRs hidden.
 - **Merged between** — the MRs merged on those days, local time:
   `2026-11-16..2026-11-22`, `2026-11-16..` (since), `..2026-11-22` (until) or a
-  single day `2026-11-20`. Shown even with merged MRs hidden.
+  single day `2026-11-20`; or a period that follows the calendar: `today`,
+  `this_week`, `this_month`, `last_7_days`, `last_30_days`. Shown even with merged MRs hidden.
 - **Effort: Easy 🟢 / Medium 🟡 / Complex 🔴** — see [Effort score](#effort-score)
 - **Milestone** — text search on the milestone title (case-insensitive)
 - **Assignee** — text search on the GitLab assignee and, with a linked tracker

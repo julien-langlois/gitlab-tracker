@@ -283,7 +283,7 @@ pub fn current(g: &GuiApp) -> Prefs {
         page: Some(page_name(g.page()).to_string()),
         light: g.theme_id.mode() == bevel_theme::Mode::Light,
         theme: Some(g.theme_choice.key().to_string()),
-        group_by: Some(group_name(g.group_by).to_string()),
+        group_by: Some(group_name(super::views::own_group(g)).to_string()),
         compact: g.compact,
         tracker_board: g.tracker_board,
         hide_zeros: g.hide_zeros,

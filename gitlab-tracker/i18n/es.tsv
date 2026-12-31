@@ -2250,7 +2250,10 @@ rail	Releases	Releases
 @plural	{n} MR merged then|{n} MRs merged then	{n} MR fusionada entonces|{n} MR fusionadas entonces
 	nothing to compare before	nada que comparar antes
 	A view of that name exists: saving replaces it.	Ya existe una vista con ese nombre: guardarla la reemplaza.
+	Apply the view	Aplicar la vista
 	Back to the view as it was saved	Volver a la vista tal como se guardó
+	Leave the view	Salir de la vista
+	Click again to leave the view	Clic de nuevo para salir de la vista
 	Delete	Eliminar
 	From the other projects of projects.toml: copied into this one.	De los otros proyectos de projects.toml: se copian en este.
 	Import views	Importar vistas

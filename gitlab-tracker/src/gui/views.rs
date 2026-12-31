@@ -20,6 +20,10 @@ use crate::saved_views::{Filter, Filters, Keep, Order, SavedView, Snapshot};
 use crate::status::StatusKind;
 use bevel_widgets::kit::paint::Crisp as _;
 
+mod menu;
+mod overlay;
+pub use overlay::*;
+
 /// Views reachable by a key, 1 to 9.
 const KEYS: usize = 9;
 
@@ -37,8 +41,12 @@ pub enum Dialog {
 /// What the window remembers of the views.
 #[derive(Debug, Clone, Default)]
 pub struct State {
-    /// The view last applied, by name, while the table still follows it.
+    /// The view applied, by name, until it is left.
     pub active: Option<String>,
+    /// The table before it, to come back to.
+    before: Option<Before>,
+    /// The grouping on screen when the tab was parked (see [`park`]).
+    parked_group: Option<GroupBy>,
     pub dialog: Option<Dialog>,
 }
 
@@ -157,72 +165,6 @@ fn focus_label(key: &str) -> Option<&'static str> {
     }
 }
 
-/// Sets the table as `view` keeps it, on the merge request page.
-pub fn apply(g: &mut GuiApp, view: &SavedView) {
-    if let Some(f) = &view.filters {
-        let index = g
-            .app
-            .filter_defs
-            .iter()
-            .position(|d| d.id == f.filter)
-            .unwrap_or(0);
-        g.pending.push(Action::SetFilter {
-            index,
-            query: f.value.clone(),
-        });
-        // A filter this build does not know is left out.
-        let and = f
-            .and
-            .iter()
-            .filter_map(|a| {
-                Some(ActiveFilter {
-                    index: g.app.filter_defs.iter().position(|d| d.id == a.filter)?,
-                    query: a.value.clone(),
-                })
-            })
-            .collect();
-        g.pending.push(Action::SetFilters(and));
-        match &f.focus {
-            Some(key) => {
-                let label = focus_label(key).map_or_else(|| view.name.clone(), str::to_string);
-                g.focus_on(key, label);
-            }
-            None if g.app.focus.is_some() => g.next_focus = Some(None),
-            None => {}
-        }
-        g.app
-            .set_status_pick(f.status.as_deref().and_then(status_of));
-        if f.hide_merged != g.app.config.hide_merged {
-            g.pending.push(Action::ToggleHideMerged);
-        }
-    }
-    if let Some(search) = &view.search {
-        g.app.input = search.clone();
-    }
-    if let Some(order) = &view.order {
-        if let Some(column) = sort_of(&order.sort) {
-            g.app.sort_column = column;
-        }
-        g.app.sort_order = if order.descending {
-            SortOrder::Descending
-        } else {
-            SortOrder::Ascending
-        };
-        g.app.sort_mrs();
-        g.group_by = group_of(&order.group);
-    }
-    if let Some(columns) = &view.columns {
-        for def in g.app.visible_column_defs() {
-            let shown = columns.iter().any(|c| c == def.id);
-            g.app.config.visible_columns.set_visible(def.id, shown);
-        }
-        g.app.project_settings.visible_columns = Some(g.app.config.visible_columns.clone());
-        g.pending.push(Action::SaveVisibleColumns);
-    }
-    g.views.active = Some(view.name.clone());
-    g.open_page(super::Page::MergeRequests);
-}
-
 /// The project's views.
 fn views(g: &GuiApp) -> &[SavedView] {
     &g.app.project_settings.views
@@ -242,12 +184,12 @@ fn save(g: &mut GuiApp, views: Vec<SavedView>) {
     });
 }
 
-/// Applies the view under key `n` (1 to 9); whether there is one.
+/// Applies the view under key `n` (1 to 9), or leaves it; whether there is one.
 pub fn key(g: &mut GuiApp, n: usize) -> bool {
     let Some(view) = views(g).get(n.wrapping_sub(1)).cloned() else {
         return false;
     };
-    apply(g, &view);
+    toggle(g, &view);
     true
 }
 
@@ -276,12 +218,7 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     let now = snapshot(g);
     let list = views(g).to_vec();
-    // The view applied, while the table still is one of its kind.
-    let active = g
-        .views
-        .active
-        .as_ref()
-        .and_then(|name| list.iter().position(|v| &v.name == name));
+    let active = active(g).and_then(|a| list.iter().position(|v| v.name == a.name));
     ui.horizontal(|ui| {
         egui::Frame::new()
             .inner_margin(Margin {
@@ -339,25 +276,30 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
         return;
     }
     let mut picked = None;
+    let mut restore = None;
+    let mut left = false;
     let mut delete = None;
     let mut update = None;
     for (i, view) in list.iter().enumerate() {
         let selected = active == Some(i);
-        let modified = selected && view.differs(&now);
+        let differs = view.differs(&now);
+        let modified = selected && differs;
         let response = row(g, ui, i, view, selected, modified);
         if response.clicked() {
             picked = Some(i);
         }
-        response.context_menu(|ui| {
-            if ui.button(tl("Update with the table")).clicked() {
-                update = Some(i);
-                ui.close();
-            }
-            if ui.button(tl("Delete")).clicked() {
-                delete = Some(i);
-                ui.close();
-            }
-        });
+        let standing = menu::Standing {
+            index: i,
+            selected,
+            differs,
+        };
+        match menu::show(g, &response, view, standing) {
+            Some(menu::Pick::Apply | menu::Pick::Restore) => restore = Some(i),
+            Some(menu::Pick::Leave) => left = true,
+            Some(menu::Pick::Update) => update = Some(i),
+            Some(menu::Pick::Delete) => delete = Some(i),
+            None => {}
+        }
         if modified {
             ui.horizontal(|ui| {
                 ui.add_space(30.0);
@@ -372,13 +314,19 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
                     .tip(tl("Back to the view as it was saved"))
                     .clicked()
                 {
-                    picked = Some(i);
+                    restore = Some(i);
                 }
             });
             ui.add_space(4.0);
         }
     }
     if let Some(i) = picked {
+        toggle(g, &list[i]);
+    }
+    if left {
+        leave(g);
+    }
+    if let Some(i) = restore {
         apply(g, &list[i]);
     }
     if let Some(i) = update {
@@ -387,13 +335,13 @@ pub fn section(g: &mut GuiApp, ui: &mut Ui) {
         g.app
             .flash(tf("View {name} updated", &[("name", &all[i].name)]), false);
         save(g, all);
-        g.views.active = Some(list[i].name.clone());
+        overlay::enter(g, &list[i].name);
     }
     if let Some(i) = delete {
         let mut all = list.clone();
         let gone = all.remove(i);
         if g.views.active.as_ref() == Some(&gone.name) {
-            g.views.active = None;
+            leave(g);
         }
         g.app
             .flash(tf("View {name} deleted", &[("name", &gone.name)]), false);
@@ -415,9 +363,12 @@ fn row(
     let p = &theme.palette;
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
+    let menu_open = menu::is_open(&response);
+    response
+        .widget_info(|| egui::WidgetInfo::selected(egui::Role::Button, true, selected, &view.name));
     let fill = if selected {
         p.selection
-    } else if response.hovered() {
+    } else if response.hovered() || menu_open {
         p.raised
     } else {
         Color32::TRANSPARENT
@@ -485,9 +436,16 @@ fn row(
     if index < KEYS {
         tip = tip.hint(tf("Key {n}", &[("n", &(index + 1).to_string())]));
     }
-    response
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .rich(tip)
+    if selected && !modified {
+        tip = tip.hint(tl("Click again to leave the view"));
+    }
+    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+    // The menu says it all: no tooltip over it.
+    if menu_open {
+        response
+    } else {
+        response.rich(tip)
+    }
 }
 
 // ── Words for what a view keeps ──────────────────────────────────────────────
@@ -496,14 +454,11 @@ fn filters_text(g: &GuiApp, f: &Filters) -> String {
     let mut parts = Vec::new();
     let one = |id: &str, value: &str| {
         let def = g.app.filter_defs.iter().find(|d| d.id == id)?;
-        (def.id != "all").then(|| {
-            let label = tl(def.active_label.unwrap_or(def.label));
-            if value.is_empty() {
-                label.to_string()
-            } else {
-                format!("{label} {value}")
-            }
-        })
+        let filter = ActiveFilter {
+            index: g.app.filter_defs.iter().position(|d| d.id == id)?,
+            query: value.to_string(),
+        };
+        (def.id != "all").then(|| filter.label(&g.app.filter_defs))
     };
     parts.extend(one(&f.filter, &f.value));
     parts.extend(f.and.iter().filter_map(|a| one(&a.filter, &a.value)));
@@ -528,6 +483,7 @@ fn order_text(o: &Order) -> String {
         "id" => tl("MR number"),
         "milestone" => tl("Milestone"),
         "title" => tl("Title"),
+        "merged" => tl("Merge date"),
         _ => tl("Updated"),
     };
     let arrow = if o.descending { "↓" } else { "↑" };
@@ -756,7 +712,7 @@ fn save_dialog(
                     Some(i) => all[i] = view.clone(),
                     None => all.push(view.clone()),
                 }
-                g.views.active = Some(view.name.clone());
+                overlay::enter(g, &view.name);
                 g.app
                     .flash(tf("View {name} saved", &[("name", &view.name)]), false);
                 save(g, all);
@@ -847,3 +803,6 @@ fn import_body(
     });
     done
 }
+
+#[cfg(test)]
+mod tests;

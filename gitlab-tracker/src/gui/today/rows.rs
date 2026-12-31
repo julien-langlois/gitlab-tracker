@@ -8,9 +8,7 @@ use bevel_widgets::kit::paint::Crisp as _;
 /// "Merged by me" with today's days, the latest merge first.
 pub(in crate::gui) fn merged_by_me(g: &mut GuiApp, tab: usize) {
     g.activate(tab);
-    let today = crate::merged_range::Period::Today
-        .range(chrono::Local::now().date_naive())
-        .query();
+    let today = crate::merged_range::Period::Today.id().to_string();
     super::super::merged_list::show(g, "merged_by_me", &[("merged_between", today)], true);
 }
 

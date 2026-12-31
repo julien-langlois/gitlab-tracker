@@ -205,7 +205,7 @@ pub(super) fn character(g: &mut GuiApp, c: char) {
         'g' | 'G' => Action::OpenStats,
         's' => Action::CycleSortColumn,
         'S' => Action::ToggleSortOrder,
-        'm' | 'M' => Action::ToggleHideMerged,
+        'm' | 'M' => super::views::toggle_hide_merged(g),
         'w' | 'W' => Action::OpenProjectPicker,
         ',' => Action::OpenSettings,
         '/' | 'i' | 'I' => {

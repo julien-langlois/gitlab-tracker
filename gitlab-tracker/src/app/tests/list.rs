@@ -189,7 +189,7 @@ async fn merged_by_me_shows_through_hide_merged_latest_merge_first() {
     assert_eq!(ids(&app), ["3", "2", "1", "4"]);
     let visible: Vec<&str> = app.visible_mrs().map(|mr| mr.id.as_str()).collect();
     assert_eq!(visible, ["2", "1"]);
-    assert_eq!(app.filter_count(index), 2);
+    assert_eq!(app.filter_count(index, app.config.hide_merged), 2);
 
     // On top of "All", too; "All" alone keeps them hidden.
     let all = app.filter_defs.iter().position(|d| d.id == "all").unwrap();

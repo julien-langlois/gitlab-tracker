@@ -88,6 +88,12 @@ impl GuiApp {
     /// Shows `page`, opening or closing the stats as the TUI's `G` does.
     pub(super) fn open_page(&mut self, page: Page) {
         history::visit(self, page);
+        // MRs picked on another page to be listed: all of them, not those a saved
+        // view keeps.
+        let picked = matches!(self.next_focus, Some(Some(_)));
+        if picked && page == Page::MergeRequests && self.page() != page {
+            views::leave_filters(self);
+        }
         #[cfg(feature = "stats")]
         {
             let on_stats = self.on_stats();
@@ -146,6 +152,7 @@ impl GuiApp {
         let Some(index) = self.app.filter_defs.iter().position(|def| def.id == id) else {
             return;
         };
+        views::leave_filters(self);
         if self.app.focus.is_some() {
             self.next_focus = Some(None);
         }
@@ -171,6 +178,7 @@ impl GuiApp {
     pub(super) fn open_mr(&mut self, id: &str) {
         let visible = self.app.visible_mrs().any(|mr| mr.id == id);
         if !visible {
+            views::leave_filters(self);
             if self.app.focus.is_some() {
                 self.next_focus = Some(None);
             }

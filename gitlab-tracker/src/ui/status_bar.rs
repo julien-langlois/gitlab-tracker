@@ -227,7 +227,7 @@ pub fn render_status_bar(app: &App, width: u16) -> Paragraph<'static> {
             .add_modifier(Modifier::BOLD),
     ));
 
-    if app.config.hide_merged {
+    if app.hides_merged() {
         spans.push(Span::styled(
             " · merged hidden",
             Style::default().fg(accent_yellow),

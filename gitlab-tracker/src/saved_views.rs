@@ -64,11 +64,11 @@ pub struct Filter {
 /// How the table is ordered.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Order {
-    /// `updated`, `id`, `milestone` or `title`.
+    /// `updated`, `id`, `milestone`, `title` or `merged`.
     pub sort: String,
     #[serde(default)]
     pub descending: bool,
-    /// `none`, `status`, `milestone`, `author` or `next_step`.
+    /// `none`, `status`, `milestone`, `author`, `next_step` or `merged_day`.
     #[serde(default = "no_group")]
     pub group: String,
 }
@@ -87,7 +87,7 @@ pub struct Snapshot {
     pub columns: Vec<String>,
 }
 
-/// The parts a new view keeps.
+/// The parts a new view keeps: by default its filters, the table looking the same.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Keep {
     pub filters: bool,
@@ -100,8 +100,8 @@ impl Default for Keep {
     fn default() -> Self {
         Self {
             filters: true,
-            search: true,
-            order: true,
+            search: false,
+            order: false,
             columns: false,
         }
     }
@@ -225,8 +225,9 @@ mod tests {
     fn a_view_keeps_only_what_was_asked() {
         let view = SavedView::of(" Payments ", &snapshot(), Keep::default());
         assert_eq!(view.name, "Payments");
-        assert!(view.filters.is_some() && view.order.is_some() && view.search.is_some());
-        assert!(view.columns.is_none());
+        // By default its filters: the order, the search and the columns stay the table's.
+        assert!(view.filters.is_some() && view.order.is_none());
+        assert!(view.search.is_none() && view.columns.is_none());
         // What it does not keep never makes it differ.
         let mut now = snapshot();
         now.columns.clear();

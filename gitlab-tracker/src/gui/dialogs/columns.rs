@@ -91,7 +91,8 @@ pub(super) fn toggle_column(g: &mut GuiApp, id: &str) {
 }
 
 pub(super) fn save_columns(g: &mut GuiApp) {
-    if g.app.project_settings.visible_columns.is_some() {
+    // Under a saved view with its own columns, they are the view's to save.
+    if g.app.project_settings.visible_columns.is_some() && !super::super::views::sets_columns(g) {
         g.pending.push(Action::SaveVisibleColumns);
     }
 }

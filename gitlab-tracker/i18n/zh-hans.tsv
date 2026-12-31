@@ -2250,7 +2250,10 @@ rail	Releases	发布
 @plural	{n} MR merged then|{n} MRs merged then	当时合并了 {n} 个 MR
 	nothing to compare before	之前没有可对比的数据
 	A view of that name exists: saving replaces it.	已有同名视图：保存将替换它。
+	Apply the view	应用此视图
 	Back to the view as it was saved	恢复为保存时的视图
+	Leave the view	退出此视图
+	Click again to leave the view	再次点击可退出此视图
 	Delete	删除
 	From the other projects of projects.toml: copied into this one.	来自 projects.toml 中的其他项目：复制到本项目。
 	Import views	导入视图

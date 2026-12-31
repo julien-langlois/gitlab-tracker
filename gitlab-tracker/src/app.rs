@@ -260,6 +260,9 @@ impl ActiveFilter {
         };
         let label = tl(def.active_label());
         if def.id == "merged_between" {
+            if let Some(period) = crate::merged_range::Period::from_id(&self.query) {
+                return format!("{label} {}", tl(period.label()));
+            }
             if let Some(range) = crate::merged_range::MergedRange::parse(&self.query) {
                 let today = chrono::Local::now().date_naive();
                 return format!("{label} {}", range.describe(today));
