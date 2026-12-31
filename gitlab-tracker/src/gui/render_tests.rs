@@ -12,6 +12,7 @@ use std::sync::Mutex;
 
 mod menus;
 mod rail;
+mod settings_form;
 mod ticket;
 
 /// The characters no bundled font could draw: shown as a box ("tofu") on a

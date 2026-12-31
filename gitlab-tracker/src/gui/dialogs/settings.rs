@@ -120,129 +120,149 @@ pub(super) fn settings_nav(g: &mut GuiApp, ui: &mut Ui, sections: &[Section], qu
     }
     ui.add_space(12.0);
     let mut picked = None;
-    for (index, section) in sections.iter().enumerate() {
-        // "This window" over the window's own sections, "This project" over the rest.
-        let window = WINDOW_SECTIONS.contains(&section.key);
-        let first_of_group =
-            index == 0 || WINDOW_SECTIONS.contains(&sections[index - 1].key) != window;
-        if first_of_group {
-            if index > 0 {
-                ui.add_space(12.0);
-            }
-            ui.horizontal(|ui| {
-                ui.add_space(10.0);
-                ui.add(bevel_widgets::kit::SectionHeader::new(
-                    &tl(if window {
-                        "This window"
+    // The tab just opened, from here or from elsewhere, is brought into view.
+    let shown_id = ui.scope_id().with("settings_tab_shown");
+    let opened = ui.data(|d| d.get_temp::<String>(shown_id)).as_deref() != Some(&g.settings_tab);
+    // The tabs scroll in a short window; the search and About stay put.
+    let foot = 44.0 + 9.0;
+    let tabs_height = (ui.available_height() - foot - 8.0).max(34.0);
+    egui::ScrollArea::vertical()
+        .id_salt("settings_tabs")
+        .auto_shrink(false)
+        .max_height(tabs_height)
+        .show(ui, |ui| {
+            for (index, section) in sections.iter().enumerate() {
+                // "This window" over the window's own sections, "This project" over the rest.
+                let window = WINDOW_SECTIONS.contains(&section.key);
+                let first_of_group =
+                    index == 0 || WINDOW_SECTIONS.contains(&sections[index - 1].key) != window;
+                if first_of_group {
+                    if index > 0 {
+                        ui.add_space(12.0);
+                    }
+                    ui.horizontal(|ui| {
+                        ui.add_space(10.0);
+                        ui.add(bevel_widgets::kit::SectionHeader::new(
+                            &tl(if window {
+                                "This window"
+                            } else {
+                                "This project"
+                            })
+                            .to_uppercase(),
+                        ));
+                    });
+                    ui.add_space(4.0);
+                }
+                let found = if query.is_empty() {
+                    section.rows.len()
+                } else {
+                    section
+                        .rows
+                        .iter()
+                        .filter(|row| row_matches(g, **row, query))
+                        .count()
+                };
+                let modified = section.rows.iter().any(|row| row_modified(g, *row));
+                let selected = query.is_empty() && section.key == g.settings_tab;
+                let title = section_title(section.key);
+                let (rect, _) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::hover());
+                let response = bevel_widgets::tabs::Tab::new(
+                    ui.scope_id().with(("settings_tab", section.key)),
+                    title,
+                    selected,
+                )
+                .focus_stroke(Stroke::new(2.0, theme.palette.accent))
+                .show_at(ui, rect, |ui, response| {
+                    let p = &theme.palette;
+                    let painter = ui.painter();
+                    let radius = CornerRadius::same(theme.radii.medium);
+                    if selected {
+                        painter.rect_filled(rect, radius, p.selection);
+                        painter.rect_filled(
+                            Rect::from_min_size(
+                                rect.left_top() + Vec2::new(0.0, 9.0),
+                                Vec2::new(3.0, rect.height() - 18.0),
+                            ),
+                            CornerRadius::same(2),
+                            p.accent,
+                        );
+                    } else if response.hovered() {
+                        painter.rect_filled(rect, radius, p.raised);
+                    }
+                    let dim = !query.is_empty() && found == 0;
+                    let color = if selected || (response.hovered() && !dim) {
+                        p.text
+                    } else if dim {
+                        p.text_muted.gamma_multiply(0.6)
                     } else {
-                        "This project"
-                    })
-                    .to_uppercase(),
-                ));
-            });
-            ui.add_space(4.0);
-        }
-        let found = if query.is_empty() {
-            section.rows.len()
-        } else {
-            section
-                .rows
-                .iter()
-                .filter(|row| row_matches(g, **row, query))
-                .count()
-        };
-        let modified = section.rows.iter().any(|row| row_modified(g, *row));
-        let selected = query.is_empty() && section.key == g.settings_tab;
-        let title = section_title(section.key);
-        let (rect, _) =
-            ui.allocate_exact_size(Vec2::new(ui.available_width(), 34.0), Sense::hover());
-        let response = bevel_widgets::tabs::Tab::new(
-            ui.scope_id().with(("settings_tab", section.key)),
-            title,
-            selected,
-        )
-        .focus_stroke(Stroke::new(2.0, theme.palette.accent))
-        .show_at(ui, rect, |ui, response| {
-            let p = &theme.palette;
-            let painter = ui.painter();
-            let radius = CornerRadius::same(theme.radii.medium);
-            if selected {
-                painter.rect_filled(rect, radius, p.selection);
-                painter.rect_filled(
-                    Rect::from_min_size(
-                        rect.left_top() + Vec2::new(0.0, 9.0),
-                        Vec2::new(3.0, rect.height() - 18.0),
-                    ),
-                    CornerRadius::same(2),
-                    p.accent,
-                );
-            } else if response.hovered() {
-                painter.rect_filled(rect, radius, p.raised);
+                        p.text_secondary
+                    };
+                    let icon_color = if selected { p.accent } else { color };
+                    let icon_rect = Rect::from_center_size(
+                        egui::pos2(rect.left() + 21.0, rect.center().y),
+                        Vec2::splat(16.0),
+                    );
+                    icons::paint(painter, icon_rect, section_icon(section.key), icon_color);
+                    // On the right: the matches while searching, a dot for unsaved changes.
+                    let mut right = rect.right() - 10.0;
+                    if !query.is_empty() && found > 0 {
+                        let galley = painter.layout_no_wrap(
+                            found.to_string(),
+                            bevel_theme::fonts::medium(theme.text_size - 2.0),
+                            p.text_muted,
+                        );
+                        right -= galley.size().x;
+                        painter.galley(
+                            egui::pos2(right, rect.center().y - galley.size().y / 2.0),
+                            galley,
+                            p.text_muted,
+                        );
+                        right -= 8.0;
+                    }
+                    if modified {
+                        painter.circle_filled(
+                            egui::pos2(right - 3.5, rect.center().y),
+                            3.5,
+                            theme.tones.amber.fg,
+                        );
+                        right -= 15.0;
+                    }
+                    let font = if selected {
+                        bevel_theme::fonts::semibold(theme.text_size - 0.5)
+                    } else {
+                        bevel_theme::fonts::medium(theme.text_size - 0.5)
+                    };
+                    let left = rect.left() + 38.0;
+                    let galley = one_line(ui, title, font, color, right - left);
+                    painter.galley(
+                        egui::pos2(left, rect.center().y - galley.size().y / 2.0),
+                        galley,
+                        color,
+                    );
+                });
+                let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
+                if modified {
+                    response.clone().tip(tl("Changed, not saved yet"));
+                }
+                if selected && opened {
+                    // Until it is: the dialog's first frames are not at its size yet.
+                    let view = ui.clip_rect().y_range().expand(0.5);
+                    if view.contains(rect.top()) && view.contains(rect.bottom()) {
+                        ui.data_mut(|d| d.insert_temp(shown_id, g.settings_tab.clone()));
+                    } else {
+                        response.scroll_to_me_animation(None, egui::style::ScrollAnimation::none());
+                    }
+                }
+                if response.clicked() {
+                    picked = Some(section.key);
+                }
+                ui.add_space(2.0);
             }
-            let dim = !query.is_empty() && found == 0;
-            let color = if selected || (response.hovered() && !dim) {
-                p.text
-            } else if dim {
-                p.text_muted.gamma_multiply(0.6)
-            } else {
-                p.text_secondary
-            };
-            let icon_color = if selected { p.accent } else { color };
-            let icon_rect = Rect::from_center_size(
-                egui::pos2(rect.left() + 21.0, rect.center().y),
-                Vec2::splat(16.0),
-            );
-            icons::paint(painter, icon_rect, section_icon(section.key), icon_color);
-            // On the right: the matches while searching, a dot for unsaved changes.
-            let mut right = rect.right() - 10.0;
-            if !query.is_empty() && found > 0 {
-                let galley = painter.layout_no_wrap(
-                    found.to_string(),
-                    bevel_theme::fonts::medium(theme.text_size - 2.0),
-                    p.text_muted,
-                );
-                right -= galley.size().x;
-                painter.galley(
-                    egui::pos2(right, rect.center().y - galley.size().y / 2.0),
-                    galley,
-                    p.text_muted,
-                );
-                right -= 8.0;
-            }
-            if modified {
-                painter.circle_filled(
-                    egui::pos2(right - 3.5, rect.center().y),
-                    3.5,
-                    theme.tones.amber.fg,
-                );
-                right -= 15.0;
-            }
-            let font = if selected {
-                bevel_theme::fonts::semibold(theme.text_size - 0.5)
-            } else {
-                bevel_theme::fonts::medium(theme.text_size - 0.5)
-            };
-            let left = rect.left() + 38.0;
-            let galley = one_line(ui, title, font, color, right - left);
-            painter.galley(
-                egui::pos2(left, rect.center().y - galley.size().y / 2.0),
-                galley,
-                color,
-            );
         });
-        let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
-        if modified {
-            response.clone().tip(tl("Changed, not saved yet"));
-        }
-        if response.clicked() {
-            picked = Some(section.key);
-        }
-        ui.add_space(2.0);
-    }
     // At the foot, under a rule: About, the version below it.
     let build = crate::build_info::Build::current();
-    let entry = 44.0 + 9.0;
-    ui.add_space((ui.available_height() - entry).max(8.0));
+    ui.add_space((ui.available_height() - foot).max(8.0));
     let (rule, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 1.0), Sense::hover());
     ui.painter().hairline_h(
         rule.x_range().expand(10.0),

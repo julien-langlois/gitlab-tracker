@@ -60,7 +60,7 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     // columns, the column picker as a grid of cards.
     let room = ctx.content_rect().width() - 96.0;
     let (icon, title, width): (Icon, &str, f32) = match g.app.input_mode {
-        InputMode::Settings => (Icon::Settings, tl("Settings"), room.clamp(560.0, 940.0)),
+        InputMode::Settings => (Icon::Settings, tl("Settings"), room.clamp(560.0, 1040.0)),
         InputMode::ColumnPicker => (Icon::Columns, tl("Columns"), room.clamp(480.0, 700.0)),
         InputMode::ProjectPicker => (Icon::Home, tl("Projects"), room.clamp(440.0, 560.0)),
         InputMode::LogTime => (Icon::Clock, tl("Log time"), room.clamp(400.0, 480.0)),

@@ -167,8 +167,7 @@ pub(super) fn page(g: &mut GuiApp, ui: &mut Ui) {
             ui.response()
         });
         ui.vertical(|ui| {
-            // Level with the fields, under their labels.
-            ui.add_space(theme.text_size + 14.0);
+            level_with_fields(ui);
             let ready = form.from.is_some() && form.to.is_some();
             ui.add_enabled_ui(ready, |ui| {
                 add = button(ui, &theme, Some(Icon::Plus), tl("Add"), false).clicked();

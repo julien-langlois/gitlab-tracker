@@ -9,6 +9,12 @@ pub(super) const GUI_HIDDEN_SETTINGS: &[&str] = &["core.show_cockpit"];
 /// Width of the settings' side tabs.
 pub(super) const NAV_WIDTH: f32 = 216.0;
 
+/// Brings what follows level with the controls of the `FormField`s beside it:
+/// below their label's line and the gap under it.
+pub(super) fn level_with_fields(ui: &mut Ui) {
+    ui.add_space(ui.spacing().interact_size.y + 6.0);
+}
+
 /// Width kept on the right of a setting row for its control.
 pub(super) const CONTROL_WIDTH: f32 = 180.0;
 

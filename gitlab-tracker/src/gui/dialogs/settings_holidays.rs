@@ -12,6 +12,17 @@ use crate::settings_core::PUBLIC_HOLIDAYS_SETTING;
 const PLACE_WIDTH: f32 = 220.0;
 /// The width of the people's list.
 const WHO_WIDTH: f32 = 200.0;
+/// The gap between the fields of the form.
+const FORM_GAP: f32 = 12.0;
+
+/// The widths of the form's people and place lists, beside a button of
+/// `button` points: narrower than their usual width where the line is short.
+/// The region always has its room, so picking a country moves nothing.
+fn form_widths(available: f32, button: f32) -> (f32, f32) {
+    let room = available - button - FORM_GAP * 3.0;
+    let scale = (room / (WHO_WIDTH + PLACE_WIDTH * 2.0)).clamp(0.4, 1.0);
+    ((WHO_WIDTH * scale).floor(), (PLACE_WIDTH * scale).floor())
+}
 
 /// The index of the team's place in the settings editor.
 pub(super) fn setting_index(g: &GuiApp) -> Option<usize> {
@@ -67,7 +78,7 @@ pub(super) fn team_control(g: &mut GuiApp, ui: &mut Ui, i: usize) {
             });
         }
         if let TeamPlace::Place(place) = &current {
-            if let Some(region) = region_select(ui, place, "holidays_team_region") {
+            if let Some(region) = region_select(ui, place, "holidays_team_region", PLACE_WIDTH) {
                 changed = Some(region.key());
             }
         }
@@ -79,7 +90,7 @@ pub(super) fn team_control(g: &mut GuiApp, ui: &mut Ui, i: usize) {
 
 /// A country's regions to pick from, when it has some: the place with the
 /// region picked, once picked.
-fn region_select(ui: &mut Ui, place: &Place, salt: &str) -> Option<Place> {
+fn region_select(ui: &mut Ui, place: &Place, salt: &str, width: f32) -> Option<Place> {
     let regions: Vec<(&str, String)> = holidays::regions(&place.country)
         .map(|(code, _)| {
             (
@@ -102,13 +113,13 @@ fn region_select(ui: &mut Ui, place: &Place, salt: &str) -> Option<Place> {
     let picked = if labels.len() > LONG_LIST {
         searchable(&mut selected, &labels)
             .name(tl("Region"))
-            .width(PLACE_WIDTH)
+            .width(width)
             .id_salt(salt)
             .show(ui)
     } else {
         bevel_widgets::kit::Select::new(&mut selected, &labels)
             .name(tl("Region"))
-            .width(PLACE_WIDTH)
+            .width(width)
             .id_salt(salt)
             .show(ui)
     };
@@ -299,12 +310,14 @@ fn elsewhere(g: &mut GuiApp, ui: &mut Ui) {
         .and_then(|c| countries.iter().position(|(code, _)| *code == c))
         .unwrap_or(usize::MAX);
     let mut add = false;
+    let button_width = super::super::widgets::button_width_for(ui, &theme, true, tl("Add"), false);
+    let (who_width, place_width) = form_widths(ui.available_width(), button_width);
     ui.horizontal_top(|ui| {
-        ui.spacing_mut().item_spacing.x = 12.0;
+        ui.spacing_mut().item_spacing.x = FORM_GAP;
         bevel_widgets::kit::FormField::new(tl("Who")).show(ui, |ui| {
             bevel_widgets::kit::Select::new(&mut form.who, &labels)
                 .name(tl("Who"))
-                .width(WHO_WIDTH)
+                .width(who_width)
                 .id_salt("holidays_who")
                 .show(ui)
         });
@@ -312,7 +325,7 @@ fn elsewhere(g: &mut GuiApp, ui: &mut Ui) {
             let picked = searchable(&mut country, &country_labels)
                 .name(tl("Country"))
                 .placeholder(tl("Pick a country"))
-                .width(PLACE_WIDTH)
+                .width(place_width)
                 .id_salt("holidays_country")
                 .show(ui);
             if picked.changed() {
@@ -328,7 +341,8 @@ fn elsewhere(g: &mut GuiApp, ui: &mut Ui) {
             };
             if holidays::regions(&place.country).next().is_some() {
                 bevel_widgets::kit::FormField::new(tl("Region")).show(ui, |ui| {
-                    if let Some(picked) = region_select(ui, &place, "holidays_region") {
+                    if let Some(picked) = region_select(ui, &place, "holidays_region", place_width)
+                    {
                         form.region = picked.region;
                     }
                     ui.response()
@@ -336,8 +350,7 @@ fn elsewhere(g: &mut GuiApp, ui: &mut Ui) {
             }
         }
         ui.vertical(|ui| {
-            // Level with the fields, under their labels.
-            ui.add_space(theme.text_size + 14.0);
+            level_with_fields(ui);
             ui.add_enabled_ui(form.country.is_some(), |ui| {
                 add = button(ui, &theme, Some(Icon::Plus), tl("Add"), false).clicked();
             });
