@@ -1039,6 +1039,12 @@ date	Merged	Fusionada
 	median cycle {v}	ciclo mediano {v}
 	larger than {p} %	mayor que el {p} %
 	Compared to the tracked MRs	Comparada con las MR seguidas
+	From the opening to the merge, time in draft included.	De la apertura a la fusión, incluido el tiempo en borrador.
+	From the opening to now, against the time the merged MRs took from their opening.	De la apertura hasta ahora, frente al tiempo que tardaron las MR fusionadas desde su apertura.
+	From up for review to the merge: the cycle time without the time in draft.	De lista para revisión a la fusión: el tiempo de ciclo sin el tiempo en borrador.
+	Added	Añadidas
+	Removed	Eliminadas
+	This MR	Esta MR
 @plural	{n} open|{n} open	{n} abierto|{n} abiertos
 @plural	{n} unresolved thread|{n} unresolved threads	{n} hilo sin resolver|{n} hilos sin resolver
 @plural	{n} commit behind {target}|{n} commits behind {target}	{n} commit por detrás de {target}|{n} commits por detrás de {target}

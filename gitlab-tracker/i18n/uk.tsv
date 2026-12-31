@@ -1039,6 +1039,12 @@ date	Merged	Злито
 	median cycle {v}	медіана циклу {v}
 	larger than {p} %	більший за {p} %
 	Compared to the tracked MRs	Порівняно з відстежуваними MR
+	From the opening to the merge, time in draft included.	Від відкриття до злиття, разом із часом у чернетці.
+	From the opening to now, against the time the merged MRs took from their opening.	Від відкриття дотепер, порівняно з часом, який злиті MR потребували від відкриття.
+	From up for review to the merge: the cycle time without the time in draft.	Від готовності до рецензії до злиття: час циклу без часу в чернетці.
+	Added	Додано
+	Removed	Вилучено
+	This MR	Цей MR
 @plural	{n} open|{n} open	{n} відкрите|{n} відкриті|{n} відкритих
 @plural	{n} unresolved thread|{n} unresolved threads	{n} невирішене обговорення|{n} невирішені обговорення|{n} невирішених обговорень
 @plural	{n} commit behind {target}|{n} commits behind {target}	відстає від {target} на {n} коміт|відстає від {target} на {n} коміти|відстає від {target} на {n} комітів

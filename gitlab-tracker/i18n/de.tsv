@@ -1039,6 +1039,12 @@ date	Merged	Gemergt
 	median cycle {v}	mittlere Durchlaufzeit {v}
 	larger than {p} %	größer als {p} %
 	Compared to the tracked MRs	Im Vergleich zu den verfolgten MRs
+	From the opening to the merge, time in draft included.	Vom Öffnen bis zum Merge, einschließlich der Zeit als Entwurf.
+	From the opening to now, against the time the merged MRs took from their opening.	Vom Öffnen bis jetzt, verglichen mit der Zeit, die die gemergten MRs ab dem Öffnen brauchten.
+	From up for review to the merge: the cycle time without the time in draft.	Von bereit zum Review bis zum Merge: die Durchlaufzeit ohne die Zeit als Entwurf.
+	Added	Hinzugefügt
+	Removed	Entfernt
+	This MR	Dieser MR
 @plural	{n} open|{n} open	{n} offen|{n} offen
 @plural	{n} unresolved thread|{n} unresolved threads	{n} offener Thread|{n} offene Threads
 @plural	{n} commit behind {target}|{n} commits behind {target}	{n} Commit hinter {target}|{n} Commits hinter {target}

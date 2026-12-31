@@ -316,6 +316,12 @@ on a page of its own; `Esc` goes back, `J` / `K` move to the next or previous MR
 - **Tiles:** where it is (each tracked branch, and whether the environment
   deployed from it includes the MR), people, and the ticket (status, time spent
   against the estimate, Log time). A wrong ticket is [changed there](#wrong-ticket).
+  A last one compares the MR with the other tracked ones: its wait for a first
+  review, its **cycle time** (opening → merge, time in draft included; *Open so
+  far* until it is merged), *Ready → merge* when it was a draft (the cycle time
+  without the development) and its size, each against the median, in amber when
+  half as long again (and half a day more). A hover says from when to when, and
+  over how many MRs. The four are two by two in a narrower window.
 - **Why it can't merge:** conflicts, pipeline, threads, approval rules, commits
   behind (a click lists the merges and pushes on the target the MR lacks), draft,
   [unsigned commits](signed-commits.md), and a [conflict to come](#overlaps).
@@ -344,8 +350,8 @@ on a page of its own; `Esc` goes back, `J` / `K` move to the next or previous MR
   no wait for runners, and the longest job off the path, which gives nothing.
   The jobs' `needs:` are read over GraphQL; without it, the path follows the
   stage order, and the timeline says so.
-- **Right column:** a timeline, approval rules, related MRs (same ticket, same
-  branch, mentions) and how the MR compares with the other tracked ones.
+- **Right column:** a timeline, approval rules and related MRs (same ticket,
+  same branch, mentions).
 
 Merge checks, approval rules (GitLab Premium; left out otherwise), threads and
 deployments are read when the page opens, and again once the MR changes.
@@ -375,7 +381,7 @@ move to the previous or next section, `Home` goes back to the top. The figures
 lead there too: a click on Pipeline, Threads, Approvals, Size or Effort scrolls
 to its section. Delivery and CI / Pipelines have the same bar.
 
-![An MR page: what holds it back, where it is, people, ticket, lifecycle](assets/desktop/mr-page.png)
+![An MR page: what holds it back, where it is, people, ticket, how it compares, lifecycle](assets/desktop/mr-page.png)
 
 ![The reviewer is away: the banner says until when, and who else knows the files](assets/desktop/mr-absence.png)
 

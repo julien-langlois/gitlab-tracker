@@ -177,6 +177,8 @@ pub struct Memos {
     pub view_counts: Memo<bool, std::collections::HashMap<usize, usize>>,
     /// The MR page's lifecycle, by MR id.
     pub lifecycle: Memo<String, Vec<super::next::Stage>>,
+    /// The MR page's comparison with the other tracked MRs, by MR id.
+    pub compared: Memo<String, Vec<super::mr_page::Line>>,
     /// The cockpit's headline and cards.
     pub cockpit: Memo<(), CockpitRead>,
     /// The cockpit's labels card: (rows, unlabelled).

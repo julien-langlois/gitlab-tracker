@@ -1039,6 +1039,12 @@ date	Merged	合并时间
 	median cycle {v}	周期中位数 {v}
 	larger than {p} %	大于 {p}% 的 MR
 	Compared to the tracked MRs	与跟踪的 MR 相比
+	From the opening to the merge, time in draft included.	从创建到合并，包括处于草稿的时间。
+	From the opening to now, against the time the merged MRs took from their opening.	从创建到现在，与已合并的 MR 从创建起所用的时间相比。
+	From up for review to the merge: the cycle time without the time in draft.	从待评审到合并：不含草稿时间的周期时间。
+	Added	新增
+	Removed	删除
+	This MR	此 MR
 @plural	{n} open|{n} open	{n} 个未解决
 @plural	{n} unresolved thread|{n} unresolved threads	{n} 个未解决讨论
 @plural	{n} commit behind {target}|{n} commits behind {target}	落后 {target} {n} 个提交

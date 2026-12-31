@@ -3,7 +3,8 @@
 //!
 //! Left, the work: why it cannot merge, its description (folded when long), then
 //! its discussions, changes, commits and pipelines. Right, the context: a
-//! timeline, approvals, related MRs, how it compares, and its planning.
+//! timeline, approvals, related MRs, and its planning. Above both, tiles: where
+//! it is, who is on it, its ticket, how it compares.
 //! What the list does not keep (merge checks, approval rules, the threads in full,
 //! deployments) is read when the page opens (`gitlab_detail`).
 
@@ -31,6 +32,7 @@ use gitlab_tracker_core::MergeabilityStatus;
 
 mod checks;
 mod commits;
+mod compare;
 mod discussion;
 mod header;
 mod side;
@@ -39,6 +41,7 @@ mod timeline;
 
 pub use checks::*;
 use commits::*;
+pub use compare::Line;
 use discussion::*;
 pub use header::*;
 pub(in crate::gui) use side::*;
@@ -97,6 +100,8 @@ const BRANCH_LINE: f32 = 26.0;
 /// Branch lines shown before "+N more branches".
 const MAX_BRANCH_LINES: usize = 8;
 const TILES_IN_A_ROW: f32 = 760.0;
+/// The page width four tiles fit side by side from; two by two below it.
+const FOUR_IN_A_ROW: f32 = 1400.0;
 const TWO_COLUMNS: f32 = 1060.0;
 
 pub fn page(g: &mut GuiApp, ui: &mut Ui) {

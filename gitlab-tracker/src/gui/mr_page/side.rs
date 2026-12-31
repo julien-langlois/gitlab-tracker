@@ -2,8 +2,29 @@
 
 use super::*;
 
-/// Where the MR is (branches and deployments), who is on it, and its ticket:
-/// short states, side by side under the figures (stacked when narrow).
+/// What a tile holds.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Tile {
+    Where,
+    People,
+    Ticket,
+    Compared,
+}
+
+/// How many tiles go side by side on a page `width` wide.
+pub(super) fn tiles_in_a_row(count: usize, width: f32) -> usize {
+    if width < TILES_IN_A_ROW {
+        1
+    } else if count == 4 && width < FOUR_IN_A_ROW {
+        2
+    } else {
+        count
+    }
+}
+
+/// Where the MR is (branches and deployments), who is on it, its ticket, and
+/// how it compares with the other MRs: short states, side by side under the
+/// figures (two by two, then stacked, when narrow).
 pub(super) fn tiles(
     g: &mut GuiApp,
     ui: &mut Ui,
@@ -13,14 +34,20 @@ pub(super) fn tiles(
     absent: Option<&Absences>,
 ) {
     let with_ticket = g.app.tracker.is_some() || mr.linked_ticket.is_some();
-    let count = if with_ticket { 3 } else { 2 };
+    // Its medians read every tracked MR: kept between frames (see `memo.rs`).
+    let compared = g.memo.compared.get(&g.app.project_id, mr.id.clone(), || {
+        super::compare::lines(&g.app, mr, chrono::Utc::now())
+    });
+    let mut list = vec![Tile::Where, Tile::People];
+    if with_ticket {
+        list.push(Tile::Ticket);
+    }
+    if !compared.is_empty() {
+        list.push(Tile::Compared);
+    }
     let gap = 12.0;
-    let in_a_row = width >= TILES_IN_A_ROW;
-    let tile_width = if in_a_row {
-        (width - gap * (count as f32 - 1.0)) / count as f32
-    } else {
-        width
-    };
+    let columns = tiles_in_a_row(list.len(), width);
+    let tile_width = (width - gap * (columns as f32 - 1.0)) / columns as f32;
     // Tall enough for every tracked branch; the tiles of a row share it.
     let branches = g.app.branches.len().min(MAX_BRANCH_LINES) as f32;
     // The ticket picker grows its row (its height of the last frame).
@@ -29,21 +56,32 @@ pub(super) fn tiles(
         .as_ref()
         .filter(|e| e.mr_id == mr.id && with_ticket)
         .map_or(0.0, |e| e.height.max(TILE_HEIGHT * 2.0) + 24.0);
-    let tile_height = TILE_HEIGHT.max(52.0 + branches * BRANCH_LINE).max(picker);
+    let tile_height = TILE_HEIGHT.max(52.0 + branches * BRANCH_LINE);
     // The card's border counts in its size.
     let border = 2.0 * crate::gui::widgets::hairline(ui.ctx(), g.theme.palette.border).width;
     let viewport = ui.clip_rect();
     let origin = ui.cursor().min;
-    let mut bottom = origin.y;
+    let mut top = origin.y;
     let mut pick = None;
-    for index in 0..count {
-        let (x, y) = if in_a_row {
-            (origin.x + index as f32 * (tile_width + gap), origin.y)
+    let rows = list.chunks(columns).flat_map(|row| {
+        let height = if row.contains(&Tile::Ticket) {
+            tile_height.max(picker)
         } else {
-            (origin.x, origin.y + index as f32 * (tile_height + gap))
+            tile_height
         };
-        let rect = egui::Rect::from_min_size(egui::pos2(x, y), Vec2::new(tile_width, tile_height));
-        bottom = bottom.max(rect.bottom());
+        row.iter()
+            .enumerate()
+            .map(move |(i, tile)| (i, *tile, height))
+    });
+    let mut bottom = origin.y;
+    for (column, tile, tile_height) in rows {
+        if column == 0 && bottom > origin.y {
+            top = bottom + gap;
+        }
+        let x = origin.x + column as f32 * (tile_width + gap);
+        let rect =
+            egui::Rect::from_min_size(egui::pos2(x, top), Vec2::new(tile_width, tile_height));
+        bottom = rect.bottom();
         let mut tile_ui = ui.new_child(
             egui::UiBuilder::new()
                 .max_rect(rect)
@@ -56,10 +94,13 @@ pub(super) fn tiles(
             .show(&mut tile_ui, |ui| {
                 ui.set_width(tile_width - 28.0 - border);
                 ui.set_height(tile_height - 20.0 - border);
-                match index {
-                    0 => where_it_is(g, ui, mr, data),
-                    1 => people(g, ui, mr, data, absent),
-                    _ => {
+                match tile {
+                    Tile::Where => where_it_is(g, ui, mr, data),
+                    Tile::People => people(g, ui, mr, data, absent),
+                    Tile::Compared => {
+                        super::compare::tile(ui, &g.theme, mr, &compared);
+                    }
+                    Tile::Ticket => {
                         if let Some(action) = ticket(g, ui, mr) {
                             pick = Some(action);
                         }
@@ -410,8 +451,6 @@ pub(super) fn context(
     gap(ui, jumps.drew());
     jumps.section(ui, "related", |ui| related(g, ui, mr));
     gap(ui, jumps.drew());
-    let drew = ui.scope(|ui| compared(g, ui, mr)).response.rect.height() > 0.5;
-    gap(ui, drew);
     jumps.section(ui, "planning", |ui| {
         side_card(ui, &theme, tl("Planning"), |ui| {
             inspector::planning_body(ui, &theme, mr, |ui| {

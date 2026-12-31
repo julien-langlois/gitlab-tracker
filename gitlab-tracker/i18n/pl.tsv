@@ -1039,6 +1039,12 @@ date	Merged	Scalono
 	median cycle {v}	mediana cyklu {v}
 	larger than {p} %	większy niż {p}%
 	Compared to the tracked MRs	W porównaniu ze śledzonymi MR
+	From the opening to the merge, time in draft included.	Od otwarcia do scalenia, łącznie z czasem w szkicu.
+	From the opening to now, against the time the merged MRs took from their opening.	Od otwarcia do teraz, w porównaniu z czasem, jaki scalone MR potrzebowały od otwarcia.
+	From up for review to the merge: the cycle time without the time in draft.	Od gotowości do recenzji do scalenia: czas cyklu bez czasu w szkicu.
+	Added	Dodane
+	Removed	Usunięte
+	This MR	Ten MR
 @plural	{n} open|{n} open	{n} otwarty|{n} otwarte|{n} otwartych
 @plural	{n} unresolved thread|{n} unresolved threads	{n} nierozwiązany wątek|{n} nierozwiązane wątki|{n} nierozwiązanych wątków
 @plural	{n} commit behind {target}|{n} commits behind {target}	{n} commit za {target}|{n} commity za {target}|{n} commitów za {target}

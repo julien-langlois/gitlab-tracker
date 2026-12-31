@@ -497,6 +497,28 @@ fn nth_approval(n: usize) -> String {
     }
 }
 
+/// When `mr` was put up for review: out of draft or its first review request,
+/// the earlier; an MR never in draft with neither, at its opening.
+pub fn up_for_review(mr: &TrackedMr) -> Option<chrono::DateTime<chrono::Utc>> {
+    let review = mr.review.as_ref();
+    let was_draft = review.map_or(
+        mr.mergeability == crate::models::MergeabilityStatus::Draft,
+        |r| r.was_draft,
+    );
+    let up = parse(review.and_then(|r| r.up_for_review_at()));
+    if was_draft {
+        up
+    } else {
+        up.or_else(|| parse(mr.created_at.as_deref()))
+    }
+}
+
+/// Whether `took` days is slow against the `usual` ones: half as long again,
+/// and by half a day at least.
+pub fn is_slow(took: f64, usual: f64) -> bool {
+    took > usual * 1.5 && took - usual > 0.5
+}
+
 /// When each stage of `mr` was reached: created, ready for review, first
 /// review, approved, merged, then each branch up its flow. `None`: not
 /// reached (or not known).
@@ -504,15 +526,8 @@ fn milestones(app: &crate::app::App, mr: &TrackedMr) -> Vec<Milestone> {
     let review = mr.review.as_ref();
     let merged = mr.state == crate::models::GitlabMrState::Merged;
     let created = parse(mr.created_at.as_deref());
-    // Up for review: out of draft or its first review request, the earlier;
-    // an MR never in draft with neither, at its opening. Its development is
-    // the hop before.
-    let was_draft = review.map_or(
-        mr.mergeability == crate::models::MergeabilityStatus::Draft,
-        |r| r.was_draft,
-    );
-    let up = parse(review.and_then(|r| r.up_for_review_at()));
-    let ready = if was_draft { up } else { up.or(created) };
+    // Its development is the hop before.
+    let ready = up_for_review(mr);
     let mut out = vec![
         (tl("Created").to_string(), created, true),
         (
@@ -774,7 +789,7 @@ pub fn lifecycle_strip(ui: &mut Ui, theme: &Theme, stages: &[Stage], tone: Tone)
                     );
                 }
                 if let Some(took) = s.took {
-                    let slow = s.usual.is_some_and(|u| took > u * 1.5 && took - u > 0.5);
+                    let slow = s.usual.is_some_and(|u| is_slow(took, u));
                     let color = if s.current {
                         tone.fg
                     } else if slow {
