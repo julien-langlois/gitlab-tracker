@@ -5,7 +5,8 @@ use bevel_widgets::kit::paint::Crisp as _;
 
 /// The settings, a tab per section on the left: the window's own first, then
 /// the project's. A search goes through every section at once.
-pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
+/// How many settings are changed and not saved.
+pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) -> usize {
     let theme = g.theme;
     ui.spacing_mut().item_spacing.y = 0.0;
     let sections = sections(g);
@@ -59,12 +60,21 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
                 });
         });
 
-    let changes = sections
+    sections
         .iter()
         .flat_map(|s| &s.rows)
         .filter(|row| row_modified(g, **row))
-        .count();
-    footer(ui, &theme, |ui| {
+        .count()
+}
+
+/// What is not saved yet, then "Cancel" and "Save".
+pub(super) fn settings_footer(
+    g: &mut GuiApp,
+    row: &mut bevel_widgets::kit::DialogFooter<'_>,
+    changes: usize,
+) {
+    let theme = g.theme;
+    row.aside(|ui| {
         if changes > 0 {
             tip_dot(ui, theme.tones.amber.fg, 7.0, tl("Changed, not saved yet"));
             ui.label(
@@ -78,19 +88,19 @@ pub(super) fn settings(g: &mut GuiApp, ui: &mut Ui) {
         } else {
             ui.label(muted(&theme, tl("Esc to cancel")));
         }
-        buttons(ui, |ui| {
-            if button(ui, &theme, None, tl("Save"), true).clicked() {
-                g.pending.push(Action::SaveSettings);
-                g.save_language();
-                g.save_rail();
-                g.settings_search.clear();
-                g.about.forget();
-                g.app.input_mode = InputMode::Normal;
-            }
-            if button(ui, &theme, None, tl("Cancel"), false).clicked() {
-                close(g);
-            }
-        });
+    });
+    row.buttons(|ui| {
+        if button(ui, &theme, None, tl("Save"), true).clicked() {
+            g.pending.push(Action::SaveSettings);
+            g.save_language();
+            g.save_rail();
+            g.settings_search.clear();
+            g.about.forget();
+            g.app.input_mode = InputMode::Normal;
+        }
+        if button(ui, &theme, None, tl("Cancel"), false).clicked() {
+            close(g);
+        }
     });
 }
 

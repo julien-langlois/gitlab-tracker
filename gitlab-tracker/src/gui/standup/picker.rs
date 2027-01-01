@@ -2,7 +2,7 @@
 
 use super::*;
 use crate::gui::widgets::text_link;
-use bevel_widgets::kit::paint::Crisp as _;
+use bevel_widgets::kit::{paint::Crisp as _, Popover, SplitButton, SplitButtonResponse};
 
 pub(super) const PANEL_WIDTH: f32 = 780.0;
 pub(super) const LEFT_WIDTH: f32 = 330.0;
@@ -11,96 +11,13 @@ pub(super) const LEFT_WIDTH: f32 = 330.0;
 /// ▾ opens the panel.
 pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
     let theme = g.theme;
-    let p = &theme.palette;
-    let label = tl("Copy my stand-up");
-    let font = fonts::medium(theme.text_size - 0.5);
-    let galley = ui
-        .painter()
-        .layout_no_wrap(label.to_owned(), font, p.text_secondary);
-    let chevron_w = 30.0;
-    let main_w = 10.0 + 20.0 + galley.size().x + 12.0;
-    let height = theme.spacing.control_height + 2.0;
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(main_w + chevron_w, height), Sense::hover());
-    let main_rect = Rect::from_min_size(rect.min, Vec2::new(main_w, height));
-    let chevron_rect = Rect::from_min_max(egui::pos2(main_rect.right(), rect.top()), rect.max);
-    let main = ui
-        .interact(
-            main_rect,
-            ui.scope_id().with("standup-copy"),
-            Sense::click(),
-        )
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
-    let chevron = ui
-        .interact(
-            chevron_rect,
-            ui.scope_id().with("standup-menu"),
-            Sense::click(),
-        )
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
-    let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&chevron));
-    if ui.is_rect_visible(rect) {
-        let r = theme.radii.medium;
-        let painter = ui.painter();
-        let half = |rect: Rect, left: bool, on: bool| {
-            if on {
-                let radius = if left {
-                    CornerRadius {
-                        nw: r,
-                        sw: r,
-                        ne: 0,
-                        se: 0,
-                    }
-                } else {
-                    CornerRadius {
-                        nw: 0,
-                        sw: 0,
-                        ne: r,
-                        se: r,
-                    }
-                };
-                painter.rect_filled(rect, radius, p.raised);
-            }
-        };
-        half(main_rect, true, main.hovered());
-        half(chevron_rect, false, chevron.hovered() || open);
-        painter.crisp_frame(
-            rect,
-            CornerRadius::same(r),
-            egui::Color32::TRANSPARENT,
-            if open { p.accent } else { p.border },
-        );
-        painter.hairline_v(
-            main_rect.right(),
-            egui::Rangef::new(rect.top() + 6.0, rect.bottom() - 6.0),
-            p.border,
-        );
-        let tint = |hovered: bool| if hovered { p.text } else { p.text_secondary };
-        let icon_rect = Rect::from_center_size(
-            egui::pos2(main_rect.left() + 17.0, rect.center().y),
-            Vec2::splat(14.0),
-        );
-        icons::paint(painter, icon_rect, Icon::Copy, tint(main.hovered()));
-        painter.galley(
-            egui::pos2(
-                main_rect.left() + 30.0,
-                rect.center().y - galley.size().y / 2.0,
-            ),
-            galley,
-            tint(main.hovered()),
-        );
-        let chevron_icon = Rect::from_center_size(chevron_rect.center(), Vec2::splat(12.0));
-        icons::paint(
-            painter,
-            chevron_icon,
-            if open { Icon::ArrowUp } else { Icon::ArrowDown },
-            if open {
-                p.accent
-            } else {
-                tint(chevron.hovered())
-            },
-        );
-    }
-    super::super::widgets::focus_ring(ui, &theme, &main, theme.radii.medium);
+    let SplitButtonResponse {
+        main,
+        menu: chevron,
+    } = SplitButton::new(tl("Copy my stand-up"))
+        .icon(|painter, rect, color| icons::paint(painter, rect, Icon::Copy, color))
+        .menu_name(tl("Pick the period, the sections and the format"))
+        .show(ui);
     let main = main.tip(tl(
         "What you did since the last working day, what is on today, and what waits on others, as text for the daily meeting",
     ));
@@ -110,30 +27,27 @@ pub fn button(g: &mut GuiApp, ui: &mut Ui, items: &[Item]) {
 
     let mut settings = g.standup;
     let mut copy = main.clicked();
-    let frame = crate::gui::menus::surface(ui.ctx(), &theme);
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_PAGE=standup` keeps it open.
     #[cfg(debug_assertions)]
     let forced = std::env::var("GITLAB_TRACKER_GUI_PAGE").as_deref() == Ok("standup");
     #[cfg(not(debug_assertions))]
     let forced = false;
     let now = chrono::Local::now();
-    egui::Popup::menu(&chevron)
-        .open_memory(if forced {
-            Some(egui::SetOpenCommand::Bool(true))
-        } else {
-            chevron.clicked().then_some(egui::SetOpenCommand::Toggle)
-        })
+    let mut kept_open = true;
+    let mut popover = Popover::new(&chevron)
         .align(egui::RectAlign::BOTTOM_END)
         .gap(6.0)
-        .frame(frame)
-        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
-        .show(|ui| {
-            let standup = build(g, items, &settings, now);
-            if panel(ui, &theme, &standup, &mut settings, now) {
-                copy = true;
-                ui.close();
-            }
-        });
+        .margin(Margin::ZERO);
+    if forced {
+        popover = popover.open(&mut kept_open);
+    }
+    popover.show(|ui| {
+        let standup = build(g, items, &settings, now);
+        if panel(ui, &theme, &standup, &mut settings, now) {
+            copy = true;
+            ui.close();
+        }
+    });
     if copy {
         ui.ctx().copy_text(text(g, items, &settings, now));
         settings.last_copied = Some(now.timestamp());

@@ -25,7 +25,7 @@ pub(super) fn branches(g: &mut GuiApp, ui: &mut Ui) {
             if let Some(fb) = flow.get(branch) {
                 flow_change = flow_change
                     .take()
-                    .or_else(|| role_chip(g, ui, i, fb, &flow, project.as_deref()));
+                    .or_else(|| role_chip(g, ui, fb, &flow, project.as_deref()));
             }
         });
         // Under it, the merges it still has to take in, when there are some.
@@ -113,7 +113,6 @@ pub(super) fn branches(g: &mut GuiApp, ui: &mut Ui) {
 pub(super) fn role_chip(
     g: &GuiApp,
     ui: &mut Ui,
-    index: usize,
     branch: &FlowBranch,
     flow: &BranchFlow,
     project: Option<&str>,
@@ -127,17 +126,9 @@ pub(super) fn role_chip(
         BranchRole::Production => t.purple,
     };
     let tone = if branch.guessed { t.gray } else { tone };
-    let chip = ui.add(bevel_widgets::kit::Badge::new(
-        tl(branch.role.label()),
-        tone,
-    ));
-    let response = ui
-        .interact(
-            chip.rect,
-            ui.make_persistent_id(("branch_role", index)),
-            Sense::click(),
-        )
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    let response = ui.add(
+        bevel_widgets::kit::Badge::new(tl(branch.role.label()), tone).clickable(!g.app.read_only),
+    );
     let hint = match (&branch.parent, branch.guessed) {
         (Some(parent), true) => tf(
             "Guessed from the name, fed by {parent}: click to set",

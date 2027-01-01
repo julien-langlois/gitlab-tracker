@@ -197,7 +197,12 @@ no state of its own beyond what the views need (page, panels, text being edited)
   callout are the kit's, and so are (bevel 0.1.2) the status legend chips, the
   persona choice chips, the presence badges, the Cockpit's metric rows and KPI
   tiles, Flow's trend tiles, the banners (setup, CI, schedules, refresh errors,
-  merged-list gap), the empty states and the setup fields. Hand-drawn pieces
+  merged-list gap), the empty states and the setup fields. Since bevel 0.1.10, so
+  are the tooltips (`gui/tip.rs` lays a `Tip` out as a kit `Tooltip`; only its pair
+  and moment layouts are drawn by the app), the context menus (`gui/menus.rs`), the
+  settings dialog, an MR page's tabs, the stand-up's split button, the commands to
+  copy and the side panels' check and switch rows. The export, snooze, bell and
+  delivery note panels keep the app's own surface. Hand-drawn pieces
   remain for charts, the freeze banner (a whole-banner click and a side chip),
   the tables and the page-specific cards.
 

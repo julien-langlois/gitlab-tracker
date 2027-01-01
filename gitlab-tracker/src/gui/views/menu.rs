@@ -55,14 +55,15 @@ pub(super) fn show(
     view: &SavedView,
     standing: Standing,
 ) -> Option<Pick> {
-    let theme = g.theme;
     let key = (standing.index + 1).to_string();
     let mut picked = None;
-    menus::context(response, &theme, &format!("view:{key}")).show(|ui| {
-        ui.set_width(WIDTH);
-        ui.spacing_mut().item_spacing.y = 0.0;
-        menus::header(ui, &theme, &view.name, &describe(g, view));
-        menus::entries(ui, WIDTH, |ui| {
+    let name = format!("view:{key}");
+    menus::context(
+        response,
+        WIDTH,
+        &name,
+        (&view.name, &describe(g, view)),
+        |ui| {
             for pick in standing.picks() {
                 let keyed = matches!(pick, Pick::Apply | Pick::Leave) && standing.index < KEYS;
                 let (icon, text) = match pick {
@@ -80,7 +81,7 @@ pub(super) fn show(
             if menus::danger(ui, Icon::Trash, tl("Delete")).clicked() {
                 picked = Some(Pick::Delete);
             }
-        });
-    });
+        },
+    );
     picked
 }

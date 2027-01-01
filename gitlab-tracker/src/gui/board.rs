@@ -17,7 +17,7 @@ use egui::{
 use super::jump::{self, Entry, Jumps};
 use super::shell::Sizes;
 use super::tip::{Tip, TipExt};
-use super::widgets::{focus_ring, muted, rule, semibold};
+use super::widgets::{muted, rule, semibold};
 use super::GuiApp;
 use crate::i18n::{tf, tl};
 use bevel_widgets::kit::paint::Crisp as _;

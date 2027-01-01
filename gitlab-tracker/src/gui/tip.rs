@@ -9,18 +9,11 @@
 //! ```
 
 use bevel_theme::{fonts, Theme, Tone};
-use egui::{Color32, CornerRadius, FontId, Margin, Response, RichText, Ui, Vec2};
+use egui::{Color32, Response, RichText, Ui, Vec2};
 
 use super::icons::Icon;
 use super::widgets::{avatar, split_person};
-use bevel_widgets::kit::paint::Crisp as _;
-
-/// Widest a tooltip grows before its text wraps.
-const MAX_WIDTH: f32 = 320.0;
-/// Narrowest a tooltip with figures is: the values line up on its right edge.
-const FIGURES_MIN_WIDTH: f32 = 220.0;
-/// A figure's row height.
-const STAT_HEIGHT: f32 = 20.0;
+use bevel_widgets::kit::{Figure, Tooltip};
 
 /// How a figure's row is marked, as its chart draws it: a band or a bar (a
 /// square), a point (a dot), a dashed line.
@@ -98,6 +91,30 @@ impl Stat {
     pub fn strong(mut self) -> Self {
         self.strong = true;
         self
+    }
+}
+
+#[cfg_attr(not(feature = "stats"), allow(dead_code))]
+impl Stat {
+    fn in_kit(self) -> Figure<'static> {
+        let mut figure = Figure::new(self.label, self.value);
+        figure = match self.swatch {
+            Some(Swatch::Square(color)) => figure.square(color),
+            Some(Swatch::Dot(color)) => figure.dot(color),
+            Some(Swatch::Dash(color)) => figure.dash(color),
+            None => figure,
+        };
+        if let Some(color) = self.color {
+            figure = figure.color(color);
+        }
+        if let Some(note) = self.note {
+            figure = figure.note(note);
+        }
+        if self.strong {
+            figure.strong()
+        } else {
+            figure
+        }
     }
 }
 
@@ -350,7 +367,7 @@ impl Tip {
 
     /// Attaches the tooltip to `response`.
     pub fn show(self, response: Response) -> Response {
-        response.on_hover_ui(move |ui| self.ui(ui))
+        self.in_kit().show(response)
     }
 
     /// Attaches the tooltip to `response`, beside the pointer and at once (no
@@ -358,88 +375,51 @@ impl Tip {
     /// sweeping across it.
     #[cfg_attr(not(feature = "stats"), allow(dead_code))]
     pub fn show_at_pointer(self, response: Response) -> Response {
-        if response.hovered() {
-            egui::Tooltip::for_widget(&response)
-                .at_pointer()
-                .gap(12.0)
-                .show(move |ui| self.ui(ui));
-        }
-        response
+        self.in_kit().at_pointer().show(response)
     }
 
     /// Attaches the tooltip to `response`, shown while it is disabled.
     pub fn show_disabled(self, response: Response) -> Response {
-        response.on_disabled_hover_ui(move |ui| self.ui(ui))
+        self.in_kit().show(response)
     }
 
-    /// The width of a tooltip with figures or a bar, its table's natural one
-    /// within bounds, for its text to wrap to and its values to line up on;
-    /// none for a tooltip of words alone, which takes what its text needs.
-    fn table_width(&self, ui: &Ui, theme: &Theme) -> Option<f32> {
-        let mut table = None;
-        for part in &self.parts {
-            match part {
-                Part::Stats(rows) => {
-                    let w = Columns::measure(ui, theme, rows).total();
-                    table = Some(table.unwrap_or(0.0_f32).max(w));
+    /// The kit's tooltip that says it: two people and a moment are the app's own.
+    fn in_kit(self) -> Tooltip<'static> {
+        let mut out = Tooltip::new();
+        for (i, part) in self.parts.into_iter().enumerate() {
+            out = match part {
+                Part::Item { id, title } => out.item(id, title),
+                Part::Person(display) => {
+                    let (name, handle) = split_person(&display);
+                    let handle = handle.map(|h| format!("@{h}")).unwrap_or_default();
+                    out.person(name.trim_start_matches('@').to_owned(), handle)
                 }
-                Part::Bar(_) => table = Some(table.unwrap_or(0.0_f32)),
-                _ => {}
-            }
+                Part::Title(text) => out.title(text),
+                Part::Text(text) => out.text(text),
+                Part::Dot(color, text) => out.dot(color, text),
+                Part::Mono(text) => out.mono(text),
+                Part::Subtitle(text) => out.subtitle(text),
+                Part::Note(text) => out.note(text),
+                Part::Stats(rows) => rows
+                    .into_iter()
+                    .fold(out, |out, row| out.figure(row.in_kit())),
+                Part::Bar(shares) => out.bar(shares),
+                Part::Chips(chips) => chips
+                    .into_iter()
+                    .fold(out, |out, (text, tone)| out.badge(text, tone)),
+                own @ (Part::Pair(..) | Part::Moment { .. }) => out.content(move |ui| {
+                    let theme = Theme::get(ui.ctx());
+                    part_ui(ui, &theme, &own, i == 0);
+                }),
+            };
         }
-        table.map(|w| w.clamp(FIGURES_MIN_WIDTH, MAX_WIDTH))
-    }
-
-    fn ui(self, ui: &mut Ui) {
-        let theme = Theme::get(ui.ctx());
-        let width = self.table_width(ui, &theme);
-        // The popup frame brings 6 points; this makes it 12 × 10.
-        egui::Frame::new()
-            .inner_margin(Margin::symmetric(6, 4))
-            .show(ui, |ui| {
-                match width {
-                    Some(width) => {
-                        ui.set_min_width(width);
-                        ui.set_max_width(width);
-                    }
-                    None => ui.set_max_width(MAX_WIDTH),
-                }
-                ui.spacing_mut().item_spacing = Vec2::new(8.0, 7.0);
-                let mut key = self.key.as_deref();
-                for (i, part) in self.parts.iter().enumerate() {
-                    let lead = i == 0;
-                    if let Some(k) = key.take_if(|_| lead) {
-                        ui.horizontal(|ui| {
-                            part_ui(ui, &theme, part, lead);
-                            ui.add_space(4.0);
-                            key_cap(ui, &theme, k);
-                        });
-                    } else {
-                        part_ui(ui, &theme, part, lead);
-                    }
-                }
-                if let Some(k) = key {
-                    key_cap(ui, &theme, k);
-                }
-                if let Some(hint) = &self.hint {
-                    if !self.parts.is_empty() {
-                        ui.add_space(1.0);
-                        let width = ui.min_rect().width().max(120.0);
-                        let (rect, _) =
-                            ui.allocate_exact_size(Vec2::new(width, 1.0), egui::Sense::hover());
-                        ui.painter().hairline_h(
-                            rect.x_range(),
-                            rect.center().y,
-                            theme.palette.border_soft,
-                        );
-                    }
-                    ui.label(
-                        RichText::new(hint)
-                            .size(theme.text_size - 2.0)
-                            .color(theme.palette.text_muted),
-                    );
-                }
-            });
+        if let Some(key) = self.key {
+            out = out.key(key);
+        }
+        match self.hint {
+            Some(hint) => out.hint(hint),
+            None => out,
+        }
     }
 }
 
@@ -517,54 +497,9 @@ impl TipExt for Response {
     }
 }
 
-fn semibold_label(ui: &mut Ui, theme: &Theme, text: &str) {
-    ui.add(
-        egui::Label::new(
-            RichText::new(text)
-                .font(fonts::semibold(theme.text_size - 0.5))
-                .color(theme.palette.text),
-        )
-        .wrap(),
-    );
-}
-
+/// The parts the kit has not: two people, a moment.
 fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
     match part {
-        Part::Item { id, title } => {
-            ui.horizontal_top(|ui| {
-                // The id pill on the content ground: the tooltip is itself raised.
-                let tone = Tone {
-                    bg: theme.palette.content,
-                    fg: theme.palette.text,
-                };
-                ui.add(bevel_widgets::kit::Badge::new(id, tone).mono());
-                if !title.is_empty() {
-                    semibold_label(ui, theme, title);
-                }
-            });
-        }
-        Part::Person(display) => {
-            let (name, handle) = split_person(display);
-            let name = name.trim_start_matches('@');
-            ui.horizontal(|ui| {
-                avatar(ui, theme, name, 26.0);
-                ui.vertical(|ui| {
-                    ui.spacing_mut().item_spacing.y = 1.0;
-                    ui.label(
-                        RichText::new(name)
-                            .font(fonts::semibold(theme.text_size - 0.5))
-                            .color(theme.palette.text),
-                    );
-                    if let Some(handle) = handle {
-                        ui.label(
-                            RichText::new(format!("@{handle}"))
-                                .size(theme.text_size - 2.0)
-                                .color(theme.palette.text_muted),
-                        );
-                    }
-                });
-            });
-        }
         Part::Pair(from, to) => {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 6.0;
@@ -586,75 +521,6 @@ fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
                 }
             });
         }
-        Part::Title(text) => semibold_label(ui, theme, text),
-        Part::Text(text) => {
-            let color = if lead {
-                theme.palette.text
-            } else {
-                theme.palette.text_secondary
-            };
-            ui.add(
-                egui::Label::new(RichText::new(text).size(theme.text_size - 1.0).color(color))
-                    .wrap(),
-            );
-        }
-        Part::Dot(color, text) => {
-            ui.horizontal_top(|ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                ui.vertical(|ui| {
-                    ui.add_space(5.0);
-                    super::widgets::dot(ui, *color, 7.0);
-                });
-                ui.add(
-                    egui::Label::new(
-                        RichText::new(text)
-                            .size(theme.text_size - 1.0)
-                            .color(theme.palette.text_secondary),
-                    )
-                    .wrap(),
-                );
-            });
-        }
-        Part::Mono(text) => {
-            egui::Frame::new()
-                .fill(theme.palette.content)
-                .corner_radius(CornerRadius::same(theme.radii.small))
-                .inner_margin(Margin::symmetric(7, 4))
-                .show(ui, |ui| {
-                    ui.add(
-                        egui::Label::new(
-                            RichText::new(text)
-                                .font(FontId::monospace(theme.text_size - 2.0))
-                                .color(theme.palette.text),
-                        )
-                        .wrap_mode(egui::TextWrapMode::Wrap),
-                    );
-                });
-        }
-        Part::Subtitle(text) => {
-            // Close under the title it qualifies.
-            ui.add_space(-5.0);
-            ui.add(
-                egui::Label::new(
-                    RichText::new(text)
-                        .size(theme.text_size - 2.0)
-                        .color(theme.palette.text_muted),
-                )
-                .wrap(),
-            );
-        }
-        Part::Note(text) => {
-            ui.add(
-                egui::Label::new(
-                    RichText::new(text)
-                        .size(theme.text_size - 2.0)
-                        .color(theme.palette.text_muted),
-                )
-                .wrap(),
-            );
-        }
-        Part::Stats(rows) => stats_ui(ui, theme, rows),
-        Part::Bar(shares) => bar_ui(ui, theme, shares),
         Part::Moment { date, time, zone } => {
             let icon_line = |ui: &mut Ui, icon: Icon, add: &mut dyn FnMut(&mut Ui)| {
                 ui.horizontal(|ui| {
@@ -693,203 +559,8 @@ fn part_ui(ui: &mut Ui, theme: &Theme, part: &Part, lead: bool) {
                 });
             });
         }
-        Part::Chips(chips) => {
-            ui.horizontal_wrapped(|ui| {
-                ui.spacing_mut().item_spacing.x = 6.0;
-                for (text, tone) in chips {
-                    ui.add(bevel_widgets::kit::Badge::new(text, *tone));
-                }
-            });
-        }
+        _ => {}
     }
-}
-
-/// The columns of a table of figures: the swatches, the labels, the values
-/// (right-aligned), the notes.
-struct Columns {
-    swatch: f32,
-    label: f32,
-    value: f32,
-    note: f32,
-}
-
-impl Columns {
-    const GAP: f32 = 24.0;
-    const NOTE_GAP: f32 = 6.0;
-    const SWATCH: f32 = 16.0;
-
-    /// After the notes: a note measured to the point is clipped by the
-    /// popup's edge.
-    const SLACK: f32 = 4.0;
-
-    fn measure(ui: &Ui, theme: &Theme, rows: &[Stat]) -> Self {
-        let width = |text: &str, font: FontId| {
-            ui.fonts_mut(|f| {
-                f.layout_no_wrap(text.to_string(), font, Color32::WHITE)
-                    .size()
-                    .x
-            })
-        };
-        let mut columns = Self {
-            swatch: 0.0,
-            label: 0.0,
-            value: 0.0,
-            note: 0.0,
-        };
-        for row in rows {
-            if row.swatch.is_some() {
-                columns.swatch = Self::SWATCH;
-            }
-            columns.label = columns.label.max(width(&row.label, label_font(theme, row)));
-            columns.value = columns.value.max(width(&row.value, value_font(theme)));
-            if let Some(note) = &row.note {
-                columns.note = columns
-                    .note
-                    .max(width(note, note_font(theme)) + Self::NOTE_GAP);
-            }
-        }
-        columns
-    }
-
-    fn total(&self) -> f32 {
-        self.swatch + self.label + Self::GAP + self.value + self.note + Self::SLACK
-    }
-}
-
-fn label_font(theme: &Theme, row: &Stat) -> FontId {
-    if row.strong {
-        fonts::semibold(theme.text_size - 1.0)
-    } else {
-        FontId::proportional(theme.text_size - 1.0)
-    }
-}
-
-fn value_font(theme: &Theme) -> FontId {
-    fonts::semibold(theme.text_size - 1.0)
-}
-
-fn note_font(theme: &Theme) -> FontId {
-    FontId::proportional(theme.text_size - 2.0)
-}
-
-/// Figures as a table across the tooltip: a swatch, the label, the value on
-/// the right edge (before the notes' column), a total under a rule.
-fn stats_ui(ui: &mut Ui, theme: &Theme, rows: &[Stat]) {
-    let columns = Columns::measure(ui, theme, rows);
-    let width = ui.available_width().max(columns.total());
-    // A strong row under others brings its rule and room around it.
-    let rule = 7.0;
-    let ruled = |i: usize, row: &Stat| row.strong && i > 0;
-    let height: f32 = rows
-        .iter()
-        .enumerate()
-        .map(|(i, r)| STAT_HEIGHT + if ruled(i, r) { rule } else { 0.0 })
-        .sum();
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), egui::Sense::hover());
-    let painter = ui.painter();
-    let value_right = rect.right() - columns.note - Columns::SLACK;
-    let mut top = rect.top();
-    for (i, row) in rows.iter().enumerate() {
-        if ruled(i, row) {
-            painter.hairline_h(rect.x_range(), top + rule / 2.0, theme.palette.border_soft);
-            top += rule;
-        }
-        let y = top + STAT_HEIGHT / 2.0;
-        let mut x = rect.left();
-        if let Some(swatch) = row.swatch {
-            let at = egui::pos2(x + 4.0, y);
-            match swatch {
-                Swatch::Square(color) => {
-                    painter.rect_filled(
-                        egui::Rect::from_center_size(at, Vec2::splat(8.0)),
-                        CornerRadius::same(2),
-                        color,
-                    );
-                }
-                Swatch::Dot(color) => {
-                    painter.circle_filled(at, 4.0, color);
-                }
-                Swatch::Dash(color) => {
-                    for dx in [-4.0, 1.5] {
-                        painter.line_segment(
-                            [egui::pos2(at.x + dx, y), egui::pos2(at.x + dx + 3.0, y)],
-                            egui::Stroke::new(2.0, color),
-                        );
-                    }
-                }
-            }
-        }
-        x += columns.swatch;
-        let (label_color, value_color) = if row.strong {
-            (theme.palette.text, row.color.unwrap_or(theme.palette.text))
-        } else {
-            (
-                theme.palette.text_secondary,
-                row.color.unwrap_or(theme.palette.text),
-            )
-        };
-        painter.text(
-            egui::pos2(x, y),
-            egui::Align2::LEFT_CENTER,
-            &row.label,
-            label_font(theme, row),
-            label_color,
-        );
-        painter.text(
-            egui::pos2(value_right, y),
-            egui::Align2::RIGHT_CENTER,
-            &row.value,
-            value_font(theme),
-            value_color,
-        );
-        if let Some(note) = &row.note {
-            painter.text(
-                egui::pos2(value_right + Columns::NOTE_GAP, y),
-                egui::Align2::LEFT_CENTER,
-                note,
-                note_font(theme),
-                theme.palette.text_muted,
-            );
-        }
-        top += STAT_HEIGHT;
-    }
-}
-
-/// Shares as one rounded bar across the tooltip, a hair of the ground
-/// between them.
-fn bar_ui(ui: &mut Ui, theme: &Theme, shares: &[(f32, Color32)]) {
-    let width = ui.available_width();
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 6.0), egui::Sense::hover());
-    let total: f32 = shares.iter().map(|(share, _)| share).sum();
-    if total <= 0.0 {
-        return;
-    }
-    let painter = ui.painter();
-    painter.rect_filled(rect, CornerRadius::same(3), theme.palette.content);
-    let gap = 2.0;
-    let room = rect.width() - gap * (shares.len() - 1) as f32;
-    let mut x = rect.left();
-    for (i, (share, color)) in shares.iter().enumerate() {
-        let w = room * share / total;
-        let last = i + 1 == shares.len();
-        let part = egui::Rect::from_min_max(
-            egui::pos2(x, rect.top()),
-            egui::pos2(if last { rect.right() } else { x + w }, rect.bottom()),
-        );
-        let radius = CornerRadius {
-            nw: if i == 0 { 3 } else { 0 },
-            sw: if i == 0 { 3 } else { 0 },
-            ne: if last { 3 } else { 0 },
-            se: if last { 3 } else { 0 },
-        };
-        painter.rect_filled(part, radius, *color);
-        x += w + gap;
-    }
-}
-
-/// A key's cap, as the shortcuts dialog draws it ([`bevel_widgets::kit::Keycap`]).
-fn key_cap(ui: &mut Ui, _theme: &Theme, key: &str) {
-    ui.add(bevel_widgets::kit::Keycap::new(key));
 }
 
 #[cfg(test)]

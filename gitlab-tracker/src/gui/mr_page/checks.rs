@@ -595,81 +595,18 @@ pub fn conflicts_ahead(app: &crate::app::App, mr: &TrackedMr) -> Vec<Check> {
         .collect()
 }
 
-/// A command to copy: monospace in a box, with the copy icon in its corner;
-/// copied on click (`true` then).
-pub(in crate::gui) fn command_box(ui: &mut Ui, theme: &Theme, command: &str) -> bool {
-    const ICON: f32 = 14.0;
+/// A command to copy, on as many lines as it has; copied on click (`true` then).
+pub(in crate::gui) fn command_box(ui: &mut Ui, _theme: &Theme, command: &str) -> bool {
     ui.add_space(2.0);
-    let response = egui::Frame::new()
-        .fill(theme.palette.content)
-        .stroke(crate::gui::widgets::hairline(
-            ui.ctx(),
-            theme.palette.border_soft,
-        ))
-        .corner_radius(CornerRadius::same(theme.radii.small))
-        .inner_margin(Margin {
-            left: 8,
-            right: 8 + ICON as i8 + 6,
-            top: 5,
-            bottom: 5,
-        })
-        .show(ui, |ui| {
-            ui.add(egui::Label::new(mono(command, theme.text_size - 1.5)).wrap());
-        })
-        .response
-        .interact(Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
-        .tip(tl("Copy"));
-    let corner = egui::Rect::from_min_size(
-        egui::pos2(
-            response.rect.right() - 8.0 - ICON,
-            response.rect.top() + 6.0,
-        ),
-        Vec2::splat(ICON),
-    );
-    // For a moment after a click, "✓ Copied" in place of the icon.
-    let copied_at = response.id.with("copied at");
-    let now = ui.input(|i| i.time);
-    if response.clicked() {
-        ui.ctx().copy_text(command.to_string());
-        ui.data_mut(|d| d.insert_temp(copied_at, now));
-    }
-    let since = ui
-        .data(|d| d.get_temp::<f64>(copied_at))
-        .map(|at| now - at)
-        .filter(|since| *since < COPIED_FOR);
-    if let Some(since) = since {
-        let galley = ui.painter().layout_no_wrap(
-            format!("✓ {}", tc("clipboard", "Copied")),
-            fonts::medium(theme.text_size - 1.5),
-            theme.tones.green.fg,
-        );
-        let pos = egui::pos2(
-            corner.right() - galley.size().x,
-            corner.center().y - galley.size().y / 2.0,
-        );
-        let behind = egui::Rect::from_min_size(pos, galley.size()).expand2(Vec2::new(6.0, 2.0));
-        ui.painter().rect_filled(
-            behind,
-            CornerRadius::same(theme.radii.small),
-            theme.palette.content,
-        );
-        ui.painter().galley(pos, galley, theme.tones.green.fg);
-        ui.ctx()
-            .request_repaint_after(std::time::Duration::from_secs_f64(COPIED_FOR - since));
-    } else {
-        let color = if response.hovered() {
-            theme.palette.text
-        } else {
-            theme.palette.text_muted
-        };
-        super::super::icons::paint(ui.painter(), corner, Icon::Copy, color);
-    }
-    response.clicked()
+    ui.add(
+        bevel_widgets::kit::CommandBox::new(command)
+            .multiline()
+            .copy_name(tl("Copy"))
+            .copied_text(tc("clipboard", "Copied")),
+    )
+    .tip(tl("Copy"))
+    .clicked()
 }
-
-/// How long a command box says it was copied, in seconds.
-pub(super) const COPIED_FOR: f64 = 1.5;
 
 /// How many files in conflict show at once; the box scrolls past them.
 pub(super) const CONFLICTS_SHOWN: usize = 10;

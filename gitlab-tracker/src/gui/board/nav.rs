@@ -65,7 +65,10 @@ pub fn nav_item(
     dot: Option<Color32>,
     selected: bool,
 ) -> egui::Response {
-    let mut row = bevel_widgets::kit::ListRow::new(label).selected(selected);
+    // The kit's row is an option of a list box; here it stands on its own.
+    let mut row = bevel_widgets::kit::ListRow::new(label)
+        .selected(selected)
+        .role(egui::Role::Button);
     if !trailing.is_empty() {
         row = row.trailing(trailing);
     }
@@ -74,86 +77,26 @@ pub fn nav_item(
             painter.circle_filled(rect.center(), 3.5, color);
         });
     }
-    let response = ui.add(row);
-    // The kit's row is an option of a list box; here it stands on its own.
-    ui.ctx()
-        .accesskit_node_builder(response.id, |node| node.set_role(egui::Role::Button));
-    response
+    ui.add(row)
 }
 
 /// A filter of the side panel that is on or off: a box in `color`, checked
 /// when `on`, its label (dimmed when off) and a count on the right.
 pub fn nav_check(
     ui: &mut Ui,
-    theme: &Theme,
+    _theme: &Theme,
     label: &str,
     trailing: &str,
     color: Color32,
     on: bool,
 ) -> egui::Response {
-    let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
-    if response.hovered() {
-        ui.painter().rect_filled(
-            rect,
-            CornerRadius::same(theme.radii.medium),
-            theme.palette.raised,
-        );
+    let mut shown = on;
+    let tone = bevel_widgets::kit::Tone::new(Color32::TRANSPARENT, color);
+    let mut row = bevel_widgets::kit::ListRow::new(label).checkbox_in(&mut shown, tone);
+    if !trailing.is_empty() {
+        row = row.trailing(trailing);
     }
-    let boxed = Rect::from_center_size(
-        egui::pos2(rect.left() + 17.0, rect.center().y),
-        Vec2::splat(14.0),
-    );
-    if on {
-        ui.painter()
-            .rect_filled(boxed, CornerRadius::same(4), color);
-        let mark = theme.palette.content;
-        ui.painter().add(egui::Shape::line(
-            vec![
-                boxed.left_top() + Vec2::new(3.2, 7.2),
-                boxed.left_top() + Vec2::new(6.0, 10.0),
-                boxed.left_top() + Vec2::new(11.0, 4.2),
-            ],
-            Stroke::new(2.0, mark),
-        ));
-    } else {
-        ui.painter().rect_stroke(
-            boxed,
-            CornerRadius::same(4),
-            Stroke::new(1.5, color.gamma_multiply(0.7)),
-            egui::StrokeKind::Inside,
-        );
-    }
-    let trailing_width = if trailing.is_empty() {
-        0.0
-    } else {
-        12.0 + paint_text(
-            ui,
-            egui::pos2(rect.right() - 10.0, rect.center().y),
-            Align2::RIGHT_CENTER,
-            trailing,
-            FontId::proportional(theme.text_size - 2.0),
-            theme.palette.text_muted,
-            60.0,
-        )
-    };
-    let color = if on {
-        theme.palette.text
-    } else {
-        theme.palette.text_muted
-    };
-    let left = boxed.right() + 10.0;
-    paint_text(
-        ui,
-        egui::pos2(left, rect.center().y),
-        Align2::LEFT_CENTER,
-        label,
-        FontId::proportional(theme.text_size),
-        color,
-        rect.right() - 10.0 - trailing_width - left,
-    );
-    focus_ring(ui, theme, &response, theme.radii.medium);
-    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+    ui.add(row)
 }
 
 /// A segmented control ([`bevel_widgets::kit::Segmented`]); the segment
@@ -195,62 +138,17 @@ pub fn nav_switch(ui: &mut Ui, theme: &Theme, on: bool, label: &str) -> bool {
 }
 
 /// [`nav_switch`] with a count at the end of the line, as the checks have.
-pub fn nav_switch_count(ui: &mut Ui, theme: &Theme, on: bool, label: &str, trailing: &str) -> bool {
-    let (rect, response) =
-        ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), Sense::click());
-    let how_on = ui.ctx().animate_bool(response.id, on);
-    let track = Rect::from_min_size(
-        egui::pos2(rect.left() + 8.0, rect.center().y - 8.5),
-        Vec2::new(30.0, 17.0),
-    );
-    let idle = theme.palette.border;
-    let fill = Color32::from_rgb(
-        egui::lerp(
-            f32::from(idle.r())..=f32::from(theme.palette.accent_fill.r()),
-            how_on,
-        ) as u8,
-        egui::lerp(
-            f32::from(idle.g())..=f32::from(theme.palette.accent_fill.g()),
-            how_on,
-        ) as u8,
-        egui::lerp(
-            f32::from(idle.b())..=f32::from(theme.palette.accent_fill.b()),
-            how_on,
-        ) as u8,
-    );
-    ui.painter().rect_filled(track, CornerRadius::same(9), fill);
-    let x = egui::lerp(track.left() + 8.5..=track.right() - 8.5, how_on);
-    ui.painter()
-        .circle_filled(egui::pos2(x, track.center().y), 6.5, Color32::WHITE);
-    let trailing_width = if trailing.is_empty() {
-        0.0
-    } else {
-        12.0 + paint_text(
-            ui,
-            egui::pos2(rect.right() - 10.0, rect.center().y),
-            Align2::RIGHT_CENTER,
-            trailing,
-            FontId::proportional(theme.text_size - 2.0),
-            theme.palette.text_muted,
-            60.0,
-        )
-    };
-    let left = track.right() + 10.0;
-    let galley = one_line(
-        ui,
-        label,
-        FontId::proportional(theme.text_size),
-        theme.palette.text,
-        rect.right() - 6.0 - trailing_width - left,
-    );
-    let cut = galley.elided;
-    ui.painter().galley(
-        egui::pos2(left, rect.center().y - galley.size().y / 2.0),
-        galley,
-        theme.palette.text,
-    );
-    focus_ring(ui, theme, &response, 9);
-    let response = response.on_hover_cursor(egui::CursorIcon::PointingHand);
-    let response = if cut { response.tip(label) } else { response };
-    response.clicked()
+pub fn nav_switch_count(
+    ui: &mut Ui,
+    _theme: &Theme,
+    on: bool,
+    label: &str,
+    trailing: &str,
+) -> bool {
+    let mut shown = on;
+    let mut row = bevel_widgets::kit::ListRow::new(label).switch(&mut shown);
+    if !trailing.is_empty() {
+        row = row.trailing(trailing);
+    }
+    ui.add(row).clicked()
 }

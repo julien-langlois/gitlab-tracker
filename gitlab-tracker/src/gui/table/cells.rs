@@ -118,7 +118,7 @@ pub(super) fn row(
             theme.palette.accent.gamma_multiply(0.5),
         );
     }
-    if let Some(picked) = context_menu(theme, &response, r) {
+    if let Some(picked) = context_menu(&response, r) {
         action = Some(RowAction::Then(r.index, picked));
     }
     (action, behind)
@@ -636,48 +636,41 @@ const MENU_WIDTH: f32 = 290.0;
 
 /// The right-click menu of a row: the MR, then what to do with it; returns the
 /// action picked.
-pub(super) fn context_menu(
-    theme: &Theme,
-    response: &egui::Response,
-    r: &RowView,
-) -> Option<Action> {
+pub(super) fn context_menu(response: &egui::Response, r: &RowView) -> Option<Action> {
     use super::super::icons::Icon;
     use super::super::menus::{self, danger, item, item_with_key};
     use bevel_widgets::kit::MenuSeparator;
     let mut picked = None;
-    menus::context(response, theme, &format!("mr:{}", r.id)).show(|ui| {
-        ui.set_width(MENU_WIDTH);
-        ui.spacing_mut().item_spacing.y = 0.0;
-        menus::header(ui, theme, &r.title, &format!("!{} · {}", r.id, r.author));
-        menus::entries(ui, MENU_WIDTH, |ui| {
-            if item(ui, Icon::ExternalLink, tl("Open in GitLab (O)")).clicked() {
-                picked = Some(Action::OpenSelectedMr);
-            }
-            if item(ui, Icon::Copy, tl("Copy the git clone command (Y)")).clicked() {
-                picked = Some(Action::YankCloneCommand);
-            }
-            let (icon, text) = if r.flagged {
-                (Icon::Star, tl("Unflag (Space)"))
-            } else {
-                (Icon::StarOutline, tl("Flag (Space)"))
-            };
-            if item(ui, icon, text).clicked() {
-                picked = Some(Action::ToggleFlagSelected);
-            }
-            if r.has_ticket {
-                ui.add(MenuSeparator);
-                if item_with_key(ui, Icon::Ticket, tl("Open the ticket"), Some("T")).clicked() {
-                    picked = Some(Action::OpenSelectedTicket);
-                }
-                if item(ui, Icon::Clock, tl("Log time… (L)")).clicked() {
-                    picked = Some(Action::OpenLogTime);
-                }
-            }
+    let about = format!("!{} · {}", r.id, r.author);
+    let name = format!("mr:{}", r.id);
+    menus::context(response, MENU_WIDTH, &name, (&r.title, &about), |ui| {
+        if item(ui, Icon::ExternalLink, tl("Open in GitLab (O)")).clicked() {
+            picked = Some(Action::OpenSelectedMr);
+        }
+        if item(ui, Icon::Copy, tl("Copy the git clone command (Y)")).clicked() {
+            picked = Some(Action::YankCloneCommand);
+        }
+        let (icon, text) = if r.flagged {
+            (Icon::Star, tl("Unflag (Space)"))
+        } else {
+            (Icon::StarOutline, tl("Flag (Space)"))
+        };
+        if item(ui, icon, text).clicked() {
+            picked = Some(Action::ToggleFlagSelected);
+        }
+        if r.has_ticket {
             ui.add(MenuSeparator);
-            if danger(ui, Icon::Close, tl("Stop tracking (Del)")).clicked() {
-                picked = Some(Action::RemoveSelected);
+            if item_with_key(ui, Icon::Ticket, tl("Open the ticket"), Some("T")).clicked() {
+                picked = Some(Action::OpenSelectedTicket);
             }
-        });
+            if item(ui, Icon::Clock, tl("Log time… (L)")).clicked() {
+                picked = Some(Action::OpenLogTime);
+            }
+        }
+        ui.add(MenuSeparator);
+        if danger(ui, Icon::Close, tl("Stop tracking (Del)")).clicked() {
+            picked = Some(Action::RemoveSelected);
+        }
     });
     picked
 }

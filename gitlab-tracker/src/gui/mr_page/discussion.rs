@@ -54,49 +54,29 @@ pub(super) fn tabs_card(
     let theme = g.theme;
     crate::gui::widgets::card_frame(ui, &theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            for (tab, label, n, alert, _) in tabs {
-                let on = g.mr_tab == tab;
-                let text = RichText::new(format!("{label} · {n}"))
-                    .font(if on {
-                        fonts::medium(theme.text_size)
-                    } else {
-                        egui::FontId::proportional(theme.text_size)
-                    })
-                    .color(if on {
-                        theme.palette.text
-                    } else {
-                        theme.palette.text_secondary
-                    });
-                let response = ui
-                    .add(egui::Label::new(text).sense(Sense::click()))
-                    .on_hover_cursor(egui::CursorIcon::PointingHand);
-                if let Some(color) = alert {
-                    let r = response.rect;
-                    ui.painter().circle_filled(
-                        egui::pos2(r.right() + 6.0, r.center().y),
-                        3.5,
-                        color,
-                    );
-                    ui.add_space(8.0);
-                }
-                if on {
-                    let r = response.rect;
-                    ui.painter().hline(
-                        r.x_range(),
-                        r.bottom() + 6.0,
-                        egui::Stroke::new(2.0, theme.palette.accent),
-                    );
-                }
-                if response.clicked() {
-                    g.mr_tab = tab;
-                }
-                ui.add_space(14.0);
-            }
+        use bevel_widgets::kit::{Status, Tabs};
+        let names = [0, 1, 2, 3].map(|i: usize| tabs[i].1);
+        let counts = [0, 1, 2, 3].map(|i: usize| Some(tabs[i].2 as u64));
+        let dots = [0, 1, 2, 3].map(|i: usize| {
+            let (_, _, _, alert, why) = &tabs[i];
+            let status = if *alert == Some(theme.tones.red.fg) {
+                Status::Danger
+            } else {
+                Status::Warning
+            };
+            alert.map(|_| (status, why.as_deref().unwrap_or_default()))
         });
-        ui.add_space(6.0);
-        super::super::widgets::rule(ui, &theme);
+        let mut picked = tabs.iter().position(|t| t.0 == g.mr_tab).unwrap_or(0);
+        Tabs::new(&mut picked, &names)
+            .counts(&counts)
+            .dots(&dots)
+            .name(tl("Sections"))
+            .id_salt("mr-tabs")
+            .show_each(ui, |i, tab| match &tabs[i].4 {
+                Some(why) => tab.tip(why),
+                None => tab,
+            });
+        g.mr_tab = tabs[picked].0;
         ui.add_space(10.0);
         match g.mr_tab {
             Tab::Discussions => discussions(g, ui, mr, data),

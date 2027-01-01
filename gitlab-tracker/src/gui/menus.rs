@@ -2,13 +2,13 @@
 //! what the menu is about, entries with an icon and their key, and choices with
 //! a tick on the current one. The entries are the bevel kit's.
 
-use bevel_theme::{fonts, Theme};
-use bevel_widgets::kit::{glyph, Menu, MenuItem};
-use egui::{Color32, CornerRadius, Margin, Popup, Response, RichText, Role, Ui};
+use bevel_theme::Theme;
+use bevel_widgets::kit::{Menu, MenuHeading, MenuItem};
+use egui::{Color32, CornerRadius, Margin, Popup, Response, Ui};
 
 use super::icons::{self, Icon};
 use super::tip::split_key;
-use super::widgets::{hairline, muted, rule};
+use super::widgets::hairline;
 
 /// What every menu and panel opened from a button is drawn on.
 pub fn surface(ctx: &egui::Context, theme: &Theme) -> egui::Frame {
@@ -38,17 +38,24 @@ fn forced(name: &str) -> bool {
     }
 }
 
-/// The menu a right click on `response` opens, at the pointer. `name` is for
-/// screenshots.
-pub fn context<'a>(response: &'a Response, theme: &Theme, name: &str) -> Popup<'a> {
-    let popup = Popup::context_menu(response).frame(surface(&response.ctx, theme));
+/// The menu a right click on `response` opens, at the pointer, headed by what it
+/// is about: `title`, and `detail` under it. `name` is for screenshots.
+pub fn context<R>(
+    response: &Response,
+    width: f32,
+    name: &str,
+    (title, detail): (&str, &str),
+    add: impl FnOnce(&mut Ui) -> R,
+) -> Option<R> {
+    let mut kept_open = true;
+    let mut menu = Menu::context(response)
+        .title(title)
+        .subtitle(detail)
+        .width(width);
     if forced(name) {
-        popup
-            .open_memory(Some(egui::SetOpenCommand::Bool(true)))
-            .at_position(response.rect.center())
-    } else {
-        popup
+        menu = menu.open(&mut kept_open);
     }
+    menu.show(add)
 }
 
 /// The menu of entries a click on `response` opens under it, `width` wide (the
@@ -70,30 +77,6 @@ pub fn is_open(response: &Response) -> bool {
     Popup::is_id_open(&response.ctx, Popup::default_response_id(response))
 }
 
-/// What the menu is about: `title`, `detail` under it, and a rule.
-pub fn header(ui: &mut Ui, theme: &Theme, title: &str, detail: &str) {
-    egui::Frame::new()
-        .inner_margin(Margin {
-            left: 14,
-            right: 14,
-            top: 12,
-            bottom: 10,
-        })
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.spacing_mut().item_spacing.y = 3.0;
-            ui.add(
-                egui::Label::new(RichText::new(title).font(fonts::semibold(theme.text_size)))
-                    .truncate(),
-            );
-            // The popup justifies its content: not a paragraph.
-            ui.with_layout(egui::Layout::top_down(egui::Align::Min), |ui| {
-                ui.label(muted(theme, detail).size(theme.text_size - 1.5));
-            });
-        });
-    rule(ui, theme);
-}
-
 /// Where the entries go, `width` wide with their margin.
 pub fn entries<R>(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui) -> R) -> R {
     ui.set_width(width);
@@ -105,17 +88,8 @@ pub fn entries<R>(ui: &mut Ui, width: f32, add: impl FnOnce(&mut Ui) -> R) -> R 
 }
 
 /// The name of a group of entries.
-pub fn heading(ui: &mut Ui, theme: &Theme, text: &str) {
-    egui::Frame::new()
-        .inner_margin(Margin {
-            left: 9,
-            right: 9,
-            top: 6,
-            bottom: 4,
-        })
-        .show(ui, |ui| {
-            ui.label(muted(theme, text).size(theme.text_size - 1.5));
-        });
+pub fn heading(ui: &mut Ui, _theme: &Theme, text: &str) {
+    ui.add(MenuHeading::new(text));
 }
 
 /// An action: `icon`, and `text` with its key at the right when it ends with
@@ -150,16 +124,6 @@ fn entry<'a>(icon: Icon, text: &'a str, key: Option<&'a str>) -> MenuItem<'a> {
 }
 
 /// One choice of a group: a tick on the current one, the others in line with it.
-pub fn choice(ui: &mut Ui, theme: &Theme, on: bool, text: &str) -> Response {
-    let accent = theme.palette.accent;
-    let response = ui.add(MenuItem::new(text).icon(move |painter, rect, _| {
-        if on {
-            glyph::tick(painter, rect, accent);
-        }
-    }));
-    ui.ctx().accesskit_node_builder(response.id, |node| {
-        node.set_role(Role::MenuItemRadio);
-        node.set_toggled(on.into());
-    });
-    response
+pub fn choice(ui: &mut Ui, _theme: &Theme, on: bool, text: &str) -> Response {
+    ui.add(MenuItem::new(text).radio(on))
 }

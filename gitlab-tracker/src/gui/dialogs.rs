@@ -70,35 +70,21 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
     }
 }
 
-/// The settings, in the app's own shell: their tabs run down the dialog's whole
-/// left edge, where the kit's dialog keeps a margin around its body.
+/// The settings: their tabs run down the dialog's whole left edge.
 fn settings_dialog(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
-    let theme = g.theme;
     let subtitle = tf(
         "{project} · saved to projects.toml",
         &[("project", &super::shell::project_name(g))],
     );
-    // A pixel of margin keeps the frame's border clear of the footer's fill.
-    let frame = egui::Frame::new()
-        .fill(theme.palette.raised)
-        .stroke(crate::gui::widgets::hairline(ctx, theme.palette.border))
-        .corner_radius(CornerRadius::same(theme.radii.large))
-        .inner_margin(Margin::same(1));
-    let mut closed = false;
-    let response = egui::Modal::new(egui::Id::unique("dialog"))
-        .frame(frame)
-        .show(ctx, |ui| {
-            ui.set_width(width);
-            ui.spacing_mut().item_spacing.y = 0.0;
-            closed = header(ui, &theme, Icon::Settings, tl("Settings"), Some(&subtitle));
-            rule(ui, &theme);
-            ui.scope(|ui| {
-                ui.spacing_mut().item_spacing.y = theme.spacing.item.y;
-                settings(g, ui);
-            });
+    let shown = dialog("settings", Icon::Settings, tl("Settings"), &subtitle, width)
+        .body_margin(Margin::ZERO)
+        .heading_rule()
+        .show_sections(ctx, |dialog| {
+            let changes = dialog.body(|ui| settings(g, ui));
+            dialog.footer_row(|row| settings_footer(g, row, changes));
         });
     // The close button, Escape or a click outside: cancel, as Esc does in the TUI.
-    if closed || response.should_close() {
+    if shown.close {
         close(g);
     }
 }
@@ -237,14 +223,6 @@ pub(super) fn footer(ui: &mut Ui, theme: &Theme, add: impl FnOnce(&mut Ui)) {
                 add(ui);
             });
         });
-}
-
-/// The buttons at the footer's right end, the first added rightmost.
-fn buttons(ui: &mut Ui, add: impl FnOnce(&mut Ui)) {
-    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-        ui.spacing_mut().item_spacing.x = 8.0;
-        add(ui);
-    });
 }
 
 /// A group's caption: small capitals, muted.
