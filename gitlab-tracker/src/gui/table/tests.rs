@@ -65,9 +65,9 @@ fn columns_come_back_in_reverse_drop_order() {
     let (kept, _, _) = fit_columns(&WANTED, 1100.0, 3);
     assert_eq!(kept, [Col::Effort, Col::Notes, Col::Milestone, Col::Target]);
     // Narrower still: effort and threads, then only the effort.
-    let (kept, _, _) = fit_columns(&WANTED, 780.0, 3);
+    let (kept, _, _) = fit_columns(&WANTED, 835.0, 3);
     assert_eq!(kept, [Col::Effort, Col::Notes]);
-    let (kept, _, _) = fit_columns(&WANTED, 740.0, 3);
+    let (kept, _, _) = fit_columns(&WANTED, 790.0, 3);
     assert_eq!(kept, [Col::Effort]);
 }
 

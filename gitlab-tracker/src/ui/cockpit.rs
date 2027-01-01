@@ -208,6 +208,8 @@ pub struct Headline {
     pub oldest_open_days: Option<i64>,
     pub old_open_warning_days: i64,
     pub old_open_alert_days: i64,
+    /// Days after which a review waits for too long (`review_reminder_hours`).
+    pub review_reminder_days: f64,
     pub releases: Vec<ReleaseView>,
 }
 
@@ -236,6 +238,7 @@ pub fn headline(app: &App) -> Headline {
         oldest_open_days: summary.oldest_open_days,
         old_open_warning_days: thresholds.old_open_warning_days,
         old_open_alert_days: thresholds.old_open_alert_days,
+        review_reminder_days: app.config.review_reminder_hours.max(1) as f64 / 24.0,
         releases,
     }
 }
@@ -303,13 +306,13 @@ fn flow_lines(summary: DashboardSummary, app: &App) -> Vec<CockpitRow> {
             History::Merged(Some(Period::ThisMonth)),
         ),
         history_metric(
-            "Merged last 7d",
+            "Merged last 7 d",
             summary.merged_last_7_days,
             app.theme.accent_green,
             History::Merged(Some(Period::Last7Days)),
         ),
         history_metric(
-            "Merged last 30d",
+            "Merged last 30 d",
             summary.merged_last_30_days,
             app.theme.accent_green,
             History::Merged(Some(Period::Last30Days)),

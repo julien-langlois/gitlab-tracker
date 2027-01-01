@@ -10,6 +10,7 @@ use egui_kittest::Harness;
 use std::collections::BTreeSet;
 use std::sync::Mutex;
 
+mod calm;
 mod clicks;
 mod dialog_shell;
 mod fitting;

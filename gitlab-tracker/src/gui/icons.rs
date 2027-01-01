@@ -86,6 +86,9 @@ pub enum Icon {
     ChevronsLeft,
     /// Two chevrons pointing right: expand the rail.
     ChevronsRight,
+    /// A chevron: unfold what is under it, or fold it back.
+    ChevronDown,
+    ChevronUp,
     /// Circles around a dot: what waits on me.
     Target,
     /// An hourglass: what waits on the others.
@@ -724,6 +727,17 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             ));
             line(p(10.0, 10.5), p(10.0, 16.5));
             line(p(14.0, 10.5), p(14.0, 16.5));
+        }
+        Icon::ChevronDown | Icon::ChevronUp => {
+            let (ends, tip) = if icon == Icon::ChevronDown {
+                (8.5, 15.5)
+            } else {
+                (15.5, 8.5)
+            };
+            painter.add(Shape::line(
+                vec![p(5.0, ends), p(12.0, tip), p(19.0, ends)],
+                stroke,
+            ));
         }
         Icon::Target => {
             circle(p(12.0, 12.0), 9.0);

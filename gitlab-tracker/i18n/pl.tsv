@@ -212,8 +212,8 @@ clipboard	Copied	Skopiowano
 	Merged today	Scalone dziś
 	Merged this week	Scalone w tym tygodniu
 	Merged this month	Scalone w tym miesiącu
-	Merged last 7d	Scalone w ciągu 7 dni
-	Merged last 30d	Scalone w ciągu 30 dni
+	Merged last 7 d	Scalone w ciągu 7 dni
+	Merged last 30 d	Scalone w ciągu 30 dni
 	Conflicts	Konflikty
 	Needs rebase	Wymaga rebase
 	Discussions	Dyskusje
@@ -1097,11 +1097,9 @@ date	Merged	Scalono
 	Sync failed	Błąd synchronizacji
 	Not open	Nieotwarty
 	NOT OPEN	NIEOTWARTY
-	Click it again to show them all	Kliknij ponownie, aby pokazać wszystkie
 	Click to show them all	Kliknij, aby pokazać wszystkie
 	Click to show only these	Kliknij, aby pokazać tylko te
 	Status: {name}	Status: {name}
-@plural	{n} MR in the list|{n} MRs in the list	{n} MR na liście|{n} MR na liście|{n} MR na liście
 @plural	{n} MR|{n} MRs	{n} MR|{n} MR|{n} MR
 	Merged into {branch}	Scalony do {branch}
 	Merged into {branch} by {who}	Scalony do {branch} przez {who}
@@ -3342,3 +3340,6 @@ people	Away	Nieobecni
 	#: change the ticket of this MR	#: zmień zgłoszenie tego MR
 @plural	{n} not found|{n} not found	{n} nie znaleziono|{n} nie znaleziono|{n} nie znaleziono
 @plural	{n} no access|{n} no access	{n} bez dostępu|{n} bez dostępu|{n} bez dostępu
+	Statuses	Statusy
+	Show the count of each status	Pokaż liczbę każdego statusu
+	Hide the count of each status	Ukryj liczbę każdego statusu

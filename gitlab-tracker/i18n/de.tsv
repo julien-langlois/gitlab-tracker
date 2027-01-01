@@ -212,8 +212,8 @@ clipboard	Copied	Kopiert
 	Merged today	Heute gemergt
 	Merged this week	Diese Woche gemergt
 	Merged this month	Diesen Monat gemergt
-	Merged last 7d	Gemergt letzte 7 T
-	Merged last 30d	Gemergt letzte 30 T
+	Merged last 7 d	Gemergt letzte 7 T
+	Merged last 30 d	Gemergt letzte 30 T
 	Conflicts	Konflikte
 	Needs rebase	Rebase nötig
 	Discussions	Diskussionen
@@ -1097,11 +1097,9 @@ date	Merged	Gemergt
 	Sync failed	Sync fehlgeschlagen
 	Not open	Nicht mehr offen
 	NOT OPEN	NICHT OFFEN
-	Click it again to show them all	Erneut klicken, um alle zu zeigen
 	Click to show them all	Klicken, um alle zu zeigen
 	Click to show only these	Klicken, um nur diese zu zeigen
 	Status: {name}	Status: {name}
-@plural	{n} MR in the list|{n} MRs in the list	{n} MR in der Liste|{n} MRs in der Liste
 @plural	{n} MR|{n} MRs	{n} MR|{n} MRs
 	Merged into {branch}	In {branch} gemergt
 	Merged into {branch} by {who}	Von {who} in {branch} gemergt
@@ -3342,3 +3340,6 @@ people	Away	Abwesend
 	#: change the ticket of this MR	#: das Ticket dieses MR ändern
 @plural	{n} not found|{n} not found	{n} nicht gefunden|{n} nicht gefunden
 @plural	{n} no access|{n} no access	{n} ohne Zugriff|{n} ohne Zugriff
+	Statuses	Status
+	Show the count of each status	Anzahl je Status anzeigen
+	Hide the count of each status	Anzahl je Status ausblenden

@@ -30,14 +30,8 @@ pub(super) fn row(
             egui::Color32::TRANSPARENT,
             theme.palette.accent,
         );
+        super::super::widgets::picked_bar(ui.painter(), rect, theme.palette.accent);
     }
-    // The status in the margin, to scan the list by color.
-    let stripe = Rect::from_min_size(
-        egui::pos2(rect.left() + 2.0, rect.top() + 9.0),
-        Vec2::new(3.0, rect.height() - 18.0),
-    );
-    ui.painter()
-        .rect_filled(stripe, CornerRadius::same(2), r.status.1.fg);
 
     let mut action = None;
     let mut behind = None;
@@ -261,7 +255,8 @@ pub(super) fn flow_cell(
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(cells.len() as f32 * step, 22.0), Sense::hover());
     let painter = ui.painter();
-    let center = |i: usize| egui::pos2(rect.left() + 11.0 + i as f32 * step, rect.center().y);
+    let start = rect.left() + flow_start(step);
+    let center = |i: usize| egui::pos2(start + i as f32 * step, rect.center().y);
     for i in 1..cells.len() {
         painter.line_segment(
             [

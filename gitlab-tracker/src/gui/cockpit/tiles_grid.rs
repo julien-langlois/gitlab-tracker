@@ -20,7 +20,10 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
             (
                 r.title.clone(),
                 format!("{caption} · {left}"),
-                tone.map_or(theme.palette.text, |t| t.fg),
+                match tone {
+                    Some(tone) if tone != t.green && tone != t.gray => tone.fg,
+                    _ => theme.palette.text,
+                },
                 Some((format!("release-open:{}", r.title), r.title.clone())),
             )
         }
@@ -34,9 +37,12 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
     let oldest_color = match h.oldest_open_days {
         Some(d) if d >= h.old_open_alert_days => t.red.fg,
         Some(d) if d >= h.old_open_warning_days => t.amber.fg,
-        Some(_) => t.green.fg,
+        Some(_) => theme.palette.text,
         None => theme.palette.text_muted,
     };
+    let review_late = h.awaiting_my_review > 0
+        && h.oldest_review_wait_days
+            .is_some_and(|d| d as f64 >= h.review_reminder_days);
     let review_caption = match h.oldest_review_wait_days {
         Some(d) if h.awaiting_my_review > 0 => {
             tf("the oldest waits for {n} d", &[("n", &d.to_string())])
@@ -48,14 +54,18 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
             caption: tl("Blocked"),
             value: h.blocked.to_string(),
             detail: tf("of {n} open MRs", &[("n", &h.open.to_string())]),
-            color: if h.blocked > 0 { t.red.fg } else { t.green.fg },
+            color: if h.blocked > 0 {
+                t.red.fg
+            } else {
+                theme.palette.text
+            },
             focus: (h.blocked > 0).then(|| ("Blocked".into(), tl("Blocked").into())),
         },
         Tile {
             caption: tl("To review (me)"),
             value: h.awaiting_my_review.to_string(),
             detail: review_caption,
-            color: if h.awaiting_my_review > 0 {
+            color: if review_late {
                 t.amber.fg
             } else {
                 theme.palette.text
@@ -77,7 +87,10 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
                 .map_or("—".into(), |d| tf("{n} d", &[("n", &d.to_string())])),
             detail: tl("since its creation").into(),
             color: oldest_color,
-            focus: None,
+            focus: counts
+                .members
+                .contains_key("Oldest open")
+                .then(|| ("Oldest open".into(), tl("Oldest open").into())),
         },
     ];
 
@@ -120,18 +133,21 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
                         Sense::click(),
                     )
                     .on_hover_cursor(egui::CursorIcon::PointingHand);
-                let response = match counts.members.get(key.as_str()) {
-                    Some(ids) => response.rich(Tip::new().title(label.as_str()).hint(tn(
+                let mut tip = Tip::new().title(label.as_str());
+                if let Some(hint) = explain(key) {
+                    tip = tip.text(tl(hint));
+                }
+                if let Some(moved) = trend(theme, counts, key) {
+                    tip = tip.lines(&moved.tip);
+                }
+                let response = response.rich(match counts.members.get(key.as_str()) {
+                    Some(ids) => tip.hint(tn(
                         ids.len() as u64,
                         "Click to list {n} MR",
                         "Click to list {n} MRs",
-                    ))),
-                    None => response.rich(
-                        Tip::new()
-                            .title(label.as_str())
-                            .hint(tl("Click to list these MRs")),
-                    ),
-                };
+                    )),
+                    None => tip.hint(tl("Click to list these MRs")),
+                });
                 if response.hovered() {
                     hover_ring(ui, theme, response.rect);
                 }
@@ -144,6 +160,9 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
     }
     pick
 }
+
+/// The counters the tiles show: the cards leave them out.
+pub(super) const ON_TILES: [&str; 3] = ["Blocked", "To review (me)", "Oldest open"];
 
 /// A headline tile: its figure, and the counter a click lists (key, label).
 pub(super) struct Tile {
@@ -224,7 +243,11 @@ pub(super) fn grid(
                             }
                         } else {
                             let history = *title == tl("Flow");
-                            for row in rows {
+                            let repeated = |row: &CockpitRow| {
+                                matches!(row, CockpitRow::Metric { label, .. }
+                                    if ON_TILES.iter().any(|t| tl(t) == label))
+                            };
+                            for row in rows.iter().filter(|row| !repeated(row)) {
                                 if let Some(p) = cockpit_row(ui, theme, row, counts, history) {
                                     pick = Some(p);
                                 }

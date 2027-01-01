@@ -212,8 +212,8 @@ clipboard	Copied	已复制
 	Merged today	今日合并
 	Merged this week	本周合并
 	Merged this month	本月合并
-	Merged last 7d	近 7 天合并
-	Merged last 30d	近 30 天合并
+	Merged last 7 d	近 7 天合并
+	Merged last 30 d	近 30 天合并
 	Conflicts	冲突
 	Needs rebase	需要变基
 	Discussions	讨论
@@ -1097,11 +1097,9 @@ date	Merged	合并时间
 	Sync failed	同步失败
 	Not open	已不再打开
 	NOT OPEN	未打开
-	Click it again to show them all	再次点击显示全部
 	Click to show them all	点击显示全部
 	Click to show only these	点击仅显示这些
 	Status: {name}	状态：{name}
-@plural	{n} MR in the list|{n} MRs in the list	列表中有 {n} 个 MR
 @plural	{n} MR|{n} MRs	{n} 个 MR
 	Merged into {branch}	已合并到 {branch}
 	Merged into {branch} by {who}	由 {who} 合并到 {branch}
@@ -3342,3 +3340,6 @@ people	Away	不在
 	#: change the ticket of this MR	#：更改此 MR 的工单
 @plural	{n} not found|{n} not found	{n} 个未找到
 @plural	{n} no access|{n} no access	{n} 个无权访问
+	Statuses	状态
+	Show the count of each status	显示各状态的数量
+	Hide the count of each status	隐藏各状态的数量

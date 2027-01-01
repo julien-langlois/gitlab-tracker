@@ -220,9 +220,10 @@ Both settings are yours, for every project, kept with the window's other
 preferences.
 
 **Marks on the rail.** Only **Today** carries a number: what waits for you, in
-every tab. The other pages watch the project and show at most a dot, in the
-tone of the worst thing they flag (blocked MRs, reviews past the reminder
-delay, a failed deployment, a late milestone…), and only while it is news: the
+every tab. The other pages watch the project and show at most a grey dot, only
+while what they flag is news (blocked MRs, reviews past the reminder delay, a
+late milestone…); the dot is red when something is broken, a failed deployment
+or an MR held back by a failed pipeline. The
 dot goes once the page has been open, and comes back when what it flags
 changes — after a restart too: what each page flagged when last open is kept
 with the window's preferences. Its tooltip says what it counts. In `Ctrl+K`, a hidden page says so under its name, with a button to
@@ -260,6 +261,10 @@ the sidebar and an inspector on the right. The inspector also reads, on demand,
 the MR's changed files with their patches (**Changes**) and, for a failed job,
 the end of its log (**Log**, in Pipelines). A click on a desktop notification
 brings the window forward on that MR, in its tab.
+
+The bar over the table shares it out by status, a segment each: hovering one
+names it and counts its MRs, a click lists them alone. **Statuses**, at its end,
+unfolds the count of each; it stays as you leave it.
 
 **Filters add up.** A view of the sidebar (All, Flagged, CI failing…) shows one
 set of MRs at a time; the **Filters** under it add up on top of it, every one to
@@ -479,7 +484,8 @@ sent, and the delay starts again from the days you are there.
 Where MRs wait (review, author, approved but not merged, between branches) with
 the bottleneck (**Hide zeros**, on by default, leaves out the cards' rows at
 zero); the headline counters (blocked, to review, next release, oldest);
-the attention, delivery, quality and release cards; four weekly trends (merges,
+the attention, delivery, quality and release cards, where only what is wrong is
+in colour and the tiles' counters are not repeated; four weekly trends (merges,
 time to first review — from ready for review —, lead time to production, CI
 success); then the MRs that need attention, most urgent first.
 **Open MRs by label** gives, for each label, how many open MRs carry it, where

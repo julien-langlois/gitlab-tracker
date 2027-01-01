@@ -76,7 +76,7 @@ impl Col {
 
     pub(super) fn width(self) -> f32 {
         match self {
-            Col::Next => 196.0,
+            Col::Next => 168.0,
             Col::Ci => 36.0,
             Col::Queue => 60.0,
             Col::Effort => 92.0,
@@ -143,13 +143,17 @@ pub(crate) fn shows_column(app: &App, id: &str) -> bool {
 
 pub(super) const FLAG_WIDTH: f32 = 18.0;
 pub(super) const ID_WIDTH: f32 = 52.0;
-pub(super) const STATUS_WIDTH: f32 = 116.0;
+pub(super) const STATUS_WIDTH: f32 = 108.0;
 /// Fixed columns: flag, MR, status (the title takes the rest).
 pub(super) const FIXED_COLUMNS_WIDTH: f32 = FLAG_WIDTH + ID_WIDTH + STATUS_WIDTH;
 /// The title never gets narrower than this; below, the table scrolls sideways.
 pub(super) const MIN_TITLE_WIDTH: f32 = 200.0;
+/// Once the title has this room, the Next step column takes up to
+/// [`NEXT_STRETCH`] more.
+pub(super) const TITLE_WIDE: f32 = 360.0;
+pub(super) const NEXT_STRETCH: f32 = 28.0;
 /// Room the title keeps before an optional column is dropped.
-pub(super) const TITLE_COMFORT_WIDTH: f32 = 220.0;
+pub(super) const TITLE_COMFORT_WIDTH: f32 = 280.0;
 pub(super) const COLUMN_GAP: f32 = 8.0;
 /// A dot per branch: narrow, the branch's name on top (in full on hover).
 pub(super) const BRANCH_WIDTH: f32 = 50.0;
@@ -157,7 +161,7 @@ pub(super) const BRANCH_WIDTH: f32 = 50.0;
 pub(super) const BRANCH_MAX_WIDTH: f32 = 72.0;
 /// Inside a row, left and right.
 pub(super) const ROW_PADDING: f32 = 8.0;
-pub(super) const ROW_HEIGHT: f32 = 50.0;
+pub(super) const ROW_HEIGHT: f32 = 46.0;
 /// A row in the compact density: the title only.
 pub(super) const COMPACT_ROW_HEIGHT: f32 = 34.0;
 pub(super) const ROW_GAP: f32 = 2.0;
@@ -236,7 +240,13 @@ pub(super) fn branch_order(app: &crate::app::App) -> Vec<(String, String)> {
 
 /// The flow cell: a dot per branch, joined.
 pub(super) fn flow_width(branches: usize, step: f32) -> f32 {
-    (branches as f32 * step + 12.0).max(64.0)
+    (branches as f32 * step - 6.0).max(64.0)
+}
+
+/// Where the first dot of the flow cell is, from its left: its short name,
+/// centred over it, fits.
+pub(super) fn flow_start(step: f32) -> f32 {
+    (step / 2.0 - 3.0).max(11.0)
 }
 /// The narrowest space between two dots of the flow cell.
 pub(super) const FLOW_STEP: f32 = 30.0;
@@ -281,7 +291,17 @@ impl Grid {
         let fixed: f32 = cells.iter().map(|(_, w)| w).sum::<f32>()
             + COLUMN_GAP * (cells.len() - 1) as f32
             + ROW_PADDING * 2.0;
-        let title = (width - fixed).max(MIN_TITLE_WIDTH);
+        let mut title = (width - fixed).max(MIN_TITLE_WIDTH);
+        let mut fixed = fixed;
+        if let Some(next) = cells
+            .iter_mut()
+            .find(|(c, _)| *c == Cell::Optional(Col::Next))
+        {
+            let more = (title - TITLE_WIDE).clamp(0.0, NEXT_STRETCH);
+            next.1 += more;
+            fixed += more;
+            title -= more;
+        }
         let mut x = ROW_PADDING;
         let cells = cells
             .into_iter()

@@ -302,6 +302,8 @@ struct GuiApp {
     compact: bool,
     /// The table's Next step column is hidden (the window's column picker).
     hide_next_column: bool,
+    /// The count of each status shown under the table's bar.
+    status_legend: bool,
     /// The table shows the branches as one flow cell instead of a column each.
     flow_cells: bool,
     /// The settings dialog's tab (a section's name) and its search.
@@ -494,6 +496,7 @@ impl GuiApp {
             bell_open: false,
             compact: false,
             hide_next_column: false,
+            status_legend: false,
             flow_cells: true,
             settings_tab: String::new(),
             settings_search: String::new(),

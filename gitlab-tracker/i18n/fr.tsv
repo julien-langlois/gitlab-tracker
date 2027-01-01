@@ -212,8 +212,8 @@ clipboard	Copied	Copié
 	Merged today	Fusionnées aujourd'hui
 	Merged this week	Fusionnées cette semaine
 	Merged this month	Fusionnées ce mois-ci
-	Merged last 7d	Fusionnées sur 7 j
-	Merged last 30d	Fusionnées sur 30 j
+	Merged last 7 d	Fusionnées sur 7 j
+	Merged last 30 d	Fusionnées sur 30 j
 	Conflicts	Conflits
 	Needs rebase	Rebase nécessaire
 	Discussions	Discussions
@@ -1097,11 +1097,9 @@ date	Merged	Fusionnée
 	Sync failed	Sync en échec
 	Not open	Plus ouverte
 	NOT OPEN	PLUS OUVERTE
-	Click it again to show them all	Recliquer pour tout afficher
 	Click to show them all	Cliquer pour tout afficher
 	Click to show only these	Cliquer pour n'afficher que celles-ci
 	Status: {name}	Statut : {name}
-@plural	{n} MR in the list|{n} MRs in the list	{n} MR dans la liste|{n} MR dans la liste
 @plural	{n} MR|{n} MRs	{n} MR|{n} MR
 	Merged into {branch}	Fusionnée dans {branch}
 	Merged into {branch} by {who}	Fusionnée dans {branch} par {who}
@@ -3342,3 +3340,6 @@ people	Away	Absents
 	#: change the ticket of this MR	# : changer le ticket de cette MR
 @plural	{n} not found|{n} not found	{n} introuvable|{n} introuvables
 @plural	{n} no access|{n} no access	{n} sans accès|{n} sans accès
+	Statuses	Statuts
+	Show the count of each status	Afficher le nombre de chaque statut
+	Hide the count of each status	Masquer le nombre de chaque statut

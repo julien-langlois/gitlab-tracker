@@ -31,6 +31,8 @@ pub struct Prefs {
     pub hide_zeros: bool,
     /// The table's Next step column is hidden.
     pub hide_next_column: bool,
+    /// The count of each status shown under the table's bar (folded otherwise).
+    pub status_legend: bool,
     /// Today's reviews by the longest wait, not by what each lets go.
     pub today_oldest_first: bool,
     /// Availability's calendar without its Saturdays and Sundays.
@@ -233,6 +235,7 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.tracker_board = prefs.tracker_board;
     g.hide_zeros = prefs.hide_zeros;
     g.hide_next_column = prefs.hide_next_column;
+    g.status_legend = prefs.status_legend;
     g.today_oldest_first = prefs.today_oldest_first;
     g.availability.hide_weekends = prefs.availability_hide_weekends;
     g.flow_cells = !prefs.branch_columns;
@@ -288,6 +291,7 @@ pub fn current(g: &GuiApp) -> Prefs {
         tracker_board: g.tracker_board,
         hide_zeros: g.hide_zeros,
         hide_next_column: g.hide_next_column,
+        status_legend: g.status_legend,
         today_oldest_first: g.today_oldest_first,
         availability_hide_weekends: g.availability.hide_weekends,
         branch_columns: !g.flow_cells,
@@ -357,6 +361,7 @@ mod tests {
             tracker_board: true,
             hide_zeros: true,
             hide_next_column: false,
+            status_legend: true,
             today_oldest_first: true,
             availability_hide_weekends: true,
             branch_columns: false,

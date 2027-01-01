@@ -307,7 +307,7 @@ pub(super) fn header(
                 );
                 let font = egui::FontId::monospace(theme.text_size - 3.0);
                 for (i, alias) in grid.aliases.iter().enumerate() {
-                    let x = rect.left() + 11.0 + i as f32 * grid.flow_step;
+                    let x = rect.left() + flow_start(grid.flow_step) + i as f32 * grid.flow_step;
                     ui.painter().text(
                         egui::pos2(x, rect.center().y),
                         egui::Align2::CENTER_CENTER,

@@ -28,9 +28,9 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
             let tones = &theme.tones;
             // The rail's rule: a number only on Today, the one page about what
             // waits on you (your reviews among it). The other pages watch the
-            // project: a dot in the tone of the worst they flag, only while it
-            // is news (it changed since the page was last open), the count in
-            // the tooltip, so the rail stays calm.
+            // project: a grey dot, only while what they flag is news (it changed
+            // since the page was last open), the count in the tooltip, so the
+            // rail stays calm. A red dot is kept for what is broken.
             let today = super::super::today::waiting_count(g);
             let fixed = [
                 (Page::Today, today, tones.amber, tl("waiting for you")),
@@ -268,7 +268,8 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                             Some((_, tone, what))
                                 if g.rail_seen.get(&(project.clone(), target)) != Some(&what) =>
                             {
-                                rail_dot(ui, &theme, response.rect, tone, wide);
+                                let broken = tone == theme.tones.red && can_break(target);
+                                rail_dot(ui, &theme, response.rect, broken, wide);
                             }
                             Some(_) => {}
                             None => {}
@@ -419,16 +420,28 @@ pub(super) fn rail_badge(
     );
 }
 
+/// The pages whose worst is something broken (a failed deployment, a failed
+/// pipeline); the worst of the others is late, or waiting.
+fn can_break(page: Page) -> bool {
+    matches!(page, Page::Environments | Page::Ci)
+}
+
 /// A dot on a rail entry's top-right corner (at the row's end on the expanded
-/// rail), in `tone`: the page flags something, its tooltip says what.
-pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, tone: bevel_theme::Tone, wide: bool) {
+/// rail), red when something is `broken`, else grey: the page has news, its
+/// tooltip says what.
+pub(super) fn rail_dot(ui: &Ui, theme: &Theme, item: Rect, broken: bool, wide: bool) {
     let center = if wide {
         egui::pos2(item.right() - 14.0, item.center().y)
     } else {
         egui::pos2(item.right() - 3.0, item.top() + 3.0)
     };
     ui.painter().circle_filled(center, 5.5, theme.palette.rail);
-    ui.painter().circle_filled(center, 4.0, tone.fg);
+    let (radius, color) = if broken {
+        (4.0, theme.tones.red.fg)
+    } else {
+        (3.0, theme.palette.text_secondary)
+    };
+    ui.painter().circle_filled(center, radius, color);
 }
 
 /// A rail entry: its page, icon, caption and what its tooltip says.

@@ -49,8 +49,14 @@ pub(super) fn cockpit_row(
             let clickable = key.as_ref().is_some_and(|k| counts.members.contains_key(k))
                 || of_history.is_some();
             let moved = key.as_deref().and_then(|key| trend(theme, counts, key));
+            // In colour only what is wrong: a red among plain figures shows.
+            let wrong = counts.app.is_some_and(|a| *color == a.theme.accent_red);
             let mut row = bevel_widgets::kit::MetricRow::new(label, value)
-                .color(colors::foreground(*color, theme).unwrap_or(theme.palette.text))
+                .color(if wrong {
+                    theme.tones.red.fg
+                } else {
+                    theme.palette.text
+                })
                 .dimmed(zero)
                 .clickable(clickable);
             if *nested {

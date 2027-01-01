@@ -212,8 +212,8 @@ clipboard	Copied	Скопійовано
 	Merged today	Злито сьогодні
 	Merged this week	Злито цього тижня
 	Merged this month	Злито цього місяця
-	Merged last 7d	Злито за 7 днів
-	Merged last 30d	Злито за 30 днів
+	Merged last 7 d	Злито за 7 днів
+	Merged last 30 d	Злито за 30 днів
 	Conflicts	Конфлікти
 	Needs rebase	Потрібен rebase
 	Discussions	Обговорення
@@ -1097,11 +1097,9 @@ date	Merged	Злито
 	Sync failed	Помилка синхронізації
 	Not open	Не відкрито
 	NOT OPEN	НЕ ВІДКРИТО
-	Click it again to show them all	Натисніть ще раз, щоб показати всі
 	Click to show them all	Натисніть, щоб показати всі
 	Click to show only these	Натисніть, щоб показати лише ці
 	Status: {name}	Статус: {name}
-@plural	{n} MR in the list|{n} MRs in the list	{n} MR у списку|{n} MR у списку|{n} MR у списку
 @plural	{n} MR|{n} MRs	{n} MR|{n} MR|{n} MR
 	Merged into {branch}	Злито до {branch}
 	Merged into {branch} by {who}	Злито до {branch} · {who}
@@ -3342,3 +3340,6 @@ people	Away	Відсутні
 	#: change the ticket of this MR	#: змінити тікет цього MR
 @plural	{n} not found|{n} not found	{n} не знайдено|{n} не знайдено|{n} не знайдено
 @plural	{n} no access|{n} no access	{n} без доступу|{n} без доступу|{n} без доступу
+	Statuses	Статуси
+	Show the count of each status	Показати кількість для кожного статусу
+	Hide the count of each status	Сховати кількість для кожного статусу

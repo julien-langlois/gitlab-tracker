@@ -3,8 +3,9 @@
 use super::*;
 
 /// The MRs of the list by status at a glance: a bar, a segment per status as
-/// wide as its share, over a legend with the counts. A click on either shows
-/// that status alone (again: all of them).
+/// wide as its share; its button unfolds the legend with the counts (the rows'
+/// badges name the statuses already). A click on either shows that status alone
+/// (again: all of them).
 pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
     let counts = g.app.status_counts();
     let total: usize = counts.iter().map(|(_, n)| n).sum();
@@ -14,22 +15,24 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
     let picked = g.app.status_pick;
     let mut clicked = None;
+    let mut unfold = false;
     egui::Frame::new()
         .inner_margin(Margin {
             left: 16,
             right: 16,
-            top: 10,
-            bottom: 6,
+            top: 8,
+            bottom: 4,
         })
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             // The bar.
             const HEIGHT: f32 = 8.0;
             const GAP: f32 = 3.0;
-            let (bar, _) = ui.allocate_exact_size(
-                Vec2::new(ui.available_width(), HEIGHT + 8.0),
-                Sense::hover(),
-            );
+            let (line, _) =
+                ui.allocate_exact_size(Vec2::new(ui.available_width(), 22.0), Sense::hover());
+            let button = legend_button(ui, &theme, line, g.status_legend);
+            unfold = button.clicked();
+            let bar = line.with_max_x(button.rect.left() - 10.0);
             let usable = bar.width() - GAP * (counts.len() - 1) as f32;
             let mut x = bar.left();
             for &(kind, n) in &counts {
@@ -67,52 +70,74 @@ pub(super) fn status_bar(g: &mut GuiApp, ui: &mut Ui) {
                     clicked = Some(kind);
                 }
             }
-            ui.add_space(4.0);
-            // The legend, the total on the right.
-            let total_text = if picked.is_some() {
-                tl("Click it again to show them all").to_string()
-            } else {
-                tn(total as u64, "{n} MR in the list", "{n} MRs in the list")
-            };
-            let total_galley = ui.painter().layout_no_wrap(
-                total_text,
-                egui::FontId::proportional(theme.text_size - 2.0),
-                theme.palette.text_muted,
-            );
-            ui.horizontal_top(|ui| {
-                let legend_width = ui.available_width() - total_galley.size().x - 16.0;
-                ui.allocate_ui_with_layout(
-                    Vec2::new(legend_width, 0.0),
-                    Layout::left_to_right(Align::Center).with_main_wrap(true),
-                    |ui| {
-                        ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
-                        for &(kind, n) in &counts {
-                            let on = picked == Some(kind);
-                            let dim = picked.is_some() && !on;
-                            let response = legend_item(ui, &theme, kind, n, on, dim);
-                            if status_hint(response, kind, n, total, on).clicked() {
-                                clicked = Some(kind);
-                            }
+            if g.status_legend {
+                ui.add_space(2.0);
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
+                    for &(kind, n) in &counts {
+                        let on = picked == Some(kind);
+                        let dim = picked.is_some() && !on;
+                        let response = legend_item(ui, &theme, kind, n, on, dim);
+                        if status_hint(response, kind, n, total, on).clicked() {
+                            clicked = Some(kind);
                         }
-                    },
-                );
-                ui.with_layout(Layout::right_to_left(Align::Min), |ui| {
-                    let (rect, _) = ui.allocate_exact_size(
-                        Vec2::new(total_galley.size().x, 24.0),
-                        Sense::hover(),
-                    );
-                    ui.painter().galley(
-                        egui::pos2(rect.left(), rect.center().y - total_galley.size().y / 2.0),
-                        total_galley,
-                        theme.palette.text_muted,
-                    );
+                    }
                 });
-            });
+            }
         });
+    if unfold {
+        g.status_legend = !g.status_legend;
+    }
     if let Some(kind) = clicked {
         let pick = (picked != Some(kind)).then_some(kind);
         g.pending.push(Action::SetStatusPick(pick));
     }
+}
+
+/// The button at the end of the bar's line: shows or folds its legend.
+fn legend_button(ui: &mut Ui, theme: &Theme, line: Rect, open: bool) -> egui::Response {
+    let galley = ui.painter().layout_no_wrap(
+        tl("Statuses").to_string(),
+        fonts::medium(theme.text_size - 1.5),
+        theme.palette.text_secondary,
+    );
+    let width = galley.size().x + 32.0;
+    let rect = Rect::from_min_max(egui::pos2(line.right() - width, line.top()), line.max);
+    let name = tl(if open {
+        "Hide the count of each status"
+    } else {
+        "Show the count of each status"
+    });
+    let response = ui
+        .interact(
+            rect,
+            ui.scope_id().with("status legend button"),
+            Sense::click(),
+        )
+        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    let p = &theme.palette;
+    if response.hovered() {
+        ui.painter()
+            .rect_filled(rect, CornerRadius::same(theme.radii.medium), p.raised);
+    }
+    ui.painter().galley(
+        egui::pos2(rect.left() + 8.0, rect.center().y - galley.size().y / 2.0),
+        galley,
+        p.text_secondary,
+    );
+    let chevron = Rect::from_center_size(
+        egui::pos2(rect.right() - 13.0, rect.center().y),
+        Vec2::splat(12.0),
+    );
+    let icon = if open {
+        Icon::ChevronUp
+    } else {
+        Icon::ChevronDown
+    };
+    icons::paint(ui.painter(), chevron, icon, p.text_muted);
+    super::super::widgets::focus_ring(ui, theme, &response, theme.radii.medium);
+    response.tip(name)
 }
 
 /// A status of the legend under the bar: its dot, name and count, filled when
