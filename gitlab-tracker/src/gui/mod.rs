@@ -61,6 +61,7 @@ mod schedules;
 mod setup;
 mod shell;
 mod sidebar;
+mod since_visit;
 mod stacks;
 mod standup;
 #[cfg(feature = "stats")]
@@ -373,6 +374,10 @@ struct GuiApp {
     update_check: bool,
     /// No transitions (Settings › Interface).
     reduce_motion: bool,
+    /// The table's columns, as moved and resized.
+    column_layout: table::ColumnLayout,
+    /// The MR whose page is open, and its visit before this one.
+    visiting: Option<since_visit::Visiting>,
     #[cfg(debug_assertions)]
     tour: Option<tour::Tour>,
     #[cfg(target_os = "macos")]
@@ -539,6 +544,8 @@ impl GuiApp {
             update_rx: None,
             update_check: true,
             reduce_motion: false,
+            column_layout: table::ColumnLayout::default(),
+            visiting: None,
             #[cfg(debug_assertions)]
             tour: tour::Tour::from_env(),
             #[cfg(target_os = "macos")]
@@ -998,6 +1005,7 @@ impl eframe::App for GuiApp {
         // Snapshot the visible list for this frame (see `App::begin_render_cache`):
         // drawing records actions instead of changing the list.
         self.app.begin_render_cache();
+        since_visit::follow(self);
         if self.present.show.is_some() {
             present::screen(self, ui);
         } else if self.retro.show.is_some() {
@@ -1053,6 +1061,7 @@ impl eframe::App for GuiApp {
     /// Writes the last state queued before the window closed, and the window's
     /// preferences.
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
+        since_visit::leave_at_exit(self);
         // What a refresh read since the last copy is saved before the window goes.
         if self.save_clock.take_due() {
             save_state(&self.app, &self.last_known_branches, &self.state_writer);

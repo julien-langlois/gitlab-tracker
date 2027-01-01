@@ -7,7 +7,7 @@ use egui::accesskit::Role;
 use egui_kittest::kittest::{by, Queryable};
 
 /// The texts drawn.
-fn drawn(h: &Harness<'_, GuiApp>) -> Vec<String> {
+pub(super) fn drawn(h: &Harness<'_, GuiApp>) -> Vec<String> {
     let shapes = h.output().shapes.iter();
     shapes
         .filter_map(|s| match &s.shape {
@@ -18,7 +18,7 @@ fn drawn(h: &Harness<'_, GuiApp>) -> Vec<String> {
 }
 
 /// The merge requests, tooltips at once, and the first open MR not selected.
-fn on_the_table(launch: Launch) -> (Harness<'static, GuiApp>, String) {
+pub(super) fn on_the_table(launch: Launch) -> (Harness<'static, GuiApp>, String) {
     let mut h = harness(launch);
     h.set_size(egui::vec2(1600.0, 900.0));
     h.run_steps(4);

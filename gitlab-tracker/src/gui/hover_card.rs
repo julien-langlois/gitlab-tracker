@@ -131,6 +131,9 @@ fn build(g: &GuiApp) -> Cards {
                 let when = crate::utils::format_relative_date(at);
                 facts.push(Stat::new(tl("Updated"), when).color(muted));
             }
+            if let Some(news) = app.news(mr) {
+                facts.extend(super::since_visit::facts(&news, theme));
+            }
             let card = MrCard {
                 title: mr.title.clone(),
                 chips,

@@ -276,6 +276,22 @@ on every page: the MR's status, pipeline, author, next step and open threads;
 the reviews waiting on the person, their open MRs and the threads to answer, and
 until when they are away.
 
+**Columns.** In the table's head, drag a name to move its column, or its left
+edge to make it wider or narrower: the title gives the room, or takes it back. A
+double click on the edge is the default width again. The head's menu (right
+click, or `Shift+F10`) does the same from the keyboard, hides the column, and
+puts every one back as it was. The order and the widths are the window's, for
+every project; which columns show is the project's (`C`, see [Settings and
+columns](#settings-and-columns)).
+
+**Since your last visit.** A blue dot at the left of a row: something happened on
+that MR since you last opened it. Hovering the dot says what, as the line at the
+top of the [MR's page](#mr-page) does.
+
+**Stop tracking, and undo.** An MR taken off the list (`Del`, or the bulk bar)
+can be put back where it was, with its flag and its data: **Undo** in the
+notice, or `Ctrl+Z` later on, until others are taken off.
+
 **Filters add up.** A view of the sidebar (All, Flagged, CI failing…) shows one
 set of MRs at a time; the **Filters** under it add up on top of it, every one to
 pass: absent from staging *and* from production (several branch pills can be on),
@@ -328,6 +344,12 @@ asks where to write it (the system's file dialog; the XDG portal on Linux).
 A double click on a row (or `Enter`, or the inspector's ⤢ button) opens the MR
 on a page of its own; `Esc` goes back, `J` / `K` move to the next or previous MR.
 
+- **Since your last visit:** what the others did on the MR since you last opened
+  its page (or opened it on GitLab from here): commits, new threads, replies,
+  approvals, the pipeline that ended, the merge. Each is a link to where it is on
+  the page; × marks it all as seen. It stays while the page is open, and an MR
+  never opened has none. Nothing more is asked of GitLab: the dates come with the
+  MR. The visits are kept on this machine, in `tracker.db`.
 - **Tiles:** where it is (each tracked branch, and whether the environment
   deployed from it includes the MR), people, and the ticket (status, time spent
   against the estimate, Log time). A wrong ticket is [changed there](#wrong-ticket).

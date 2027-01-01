@@ -3349,3 +3349,24 @@ people	Away	Ausentes
 	No data that week	Sin datos esa semana
 	Reduce motion	Reducir el movimiento
 	Rows, pages and panels change at once, without a transition. Applied at once.	Las filas, las páginas y los paneles cambian al instante, sin transición. Se aplica al momento.
+	!{id} is no longer tracked	!{id} ya no se sigue
+	Undo	Deshacer
+	Track again the MRs just taken off the list	Volver a seguir las MR recién quitadas de la lista
+	Column	Columna
+	Move left	Mover a la izquierda
+	Move right	Mover a la derecha
+	Wider	Más ancha
+	Narrower	Más estrecha
+	Default width	Anchura predeterminada
+	Hide this column	Ocultar esta columna
+	Reset every column	Restablecer todas las columnas
+	Drag to move · right click for more	Arrastra para mover · clic derecho para más
+	In the table's head, drag a name to move its column, its left edge to resize it.	En el encabezado de la tabla, arrastra un nombre para mover su columna y su borde izquierdo para cambiar la anchura.
+	Mark as seen	Marcar como visto
+	New since your last visit	Novedades desde tu última visita
+	Since your last visit, {when}:	Desde tu última visita ({when}):
+	branch rewritten	rama reescrita
+@plural	{n} MR is no longer tracked|{n} MRs are no longer tracked	{n} MR ya no se sigue|{n} MR ya no se siguen
+@plural	{n} new commit|{n} new commits	{n} commit nuevo|{n} commits nuevos
+@plural	{n} new thread|{n} new threads	{n} hilo nuevo|{n} hilos nuevos
+@plural	a reply in {n} thread|replies in {n} threads	respuesta en {n} hilo|respuestas en {n} hilos

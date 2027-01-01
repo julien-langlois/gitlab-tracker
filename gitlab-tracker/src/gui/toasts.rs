@@ -43,6 +43,8 @@ pub enum Kind {
     /// A newer version of the app is out: its id is the release's page, which
     /// it opens.
     Update,
+    /// MRs are no longer tracked: it takes that back, and the bell leaves it out.
+    Removed,
     /// A tracked branch turned red: its id is `branch:<name>`, it opens the CI
     /// page.
     BranchRed,
@@ -54,7 +56,7 @@ fn status_of(kind: Kind) -> bevel_widgets::kit::Status {
     match kind {
         Kind::PipelineFailed | Kind::ScheduleFailed | Kind::BranchRed => Status::Danger,
         Kind::PipelinePassed | Kind::Merged => Status::Success,
-        Kind::Status | Kind::Update => Status::Info,
+        Kind::Status | Kind::Update | Kind::Removed => Status::Info,
     }
 }
 
@@ -97,6 +99,8 @@ pub struct Toasts {
     /// The data revision and project last compared (see `memo.rs`): nothing to
     /// compare again until an event changes them.
     compared: Option<(u64, String)>,
+    /// The last removal said: its serial, and how many MRs it had then.
+    removal: (u64, usize),
 }
 
 impl Toasts {
@@ -114,6 +118,43 @@ impl Toasts {
             self.compare(app, theme, now);
         }
         self.list.retain(|t| now - t.born < LIFETIME);
+        self.say_removal(app, theme, now);
+    }
+
+    /// MRs just taken off the list: says so, with the way back; the last time
+    /// only, as the undo knows no other.
+    fn say_removal(&mut self, app: &App, theme: &Theme, now: f64) {
+        let Some(removal) = &app.removal else { return };
+        let n = removal.ids().len();
+        if n == 0 {
+            // Taken back (the toast's link, or Ctrl+Z).
+            self.list.retain(|t| t.kind != Kind::Removed);
+        } else if self.removal != (removal.serial, n) {
+            self.removal = (removal.serial, n);
+            self.list.retain(|t| t.kind != Kind::Removed);
+            let text = match removal.ids().next() {
+                Some(id) if n == 1 => tf("!{id} is no longer tracked", &[("id", id)]),
+                _ => tn(
+                    n as u64,
+                    "{n} MR is no longer tracked",
+                    "{n} MRs are no longer tracked",
+                ),
+            };
+            self.show_one(String::new(), text, Kind::Removed, theme.tones.gray, now);
+        }
+    }
+
+    fn show_one(&mut self, id: String, text: String, kind: Kind, tone: Tone, now: f64) {
+        self.list.push(Toast {
+            id,
+            text,
+            kind,
+            tone,
+            born: now,
+        });
+        if self.list.len() > MAX_SHOWN {
+            self.list.remove(0);
+        }
     }
 
     fn compare(&mut self, app: &App, theme: &Theme, now: f64) {
@@ -198,16 +239,7 @@ impl Toasts {
         if self.history.len() > HISTORY {
             self.history.remove(0);
         }
-        self.list.push(Toast {
-            id: id.to_string(),
-            text,
-            kind,
-            tone,
-            born: now,
-        });
-        if self.list.len() > MAX_SHOWN {
-            self.list.remove(0);
-        }
+        self.show_one(id.to_string(), text, kind, tone, now);
     }
 }
 
@@ -234,7 +266,11 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
                         bevel_widgets::kit::Toast::new(&toast.text)
                             .status(status_of(toast.kind))
                             .tone(toast.tone)
-                            .action(tc("action", "Open"))
+                            .action(if toast.kind == Kind::Removed {
+                                tl("Undo")
+                            } else {
+                                tc("action", "Open")
+                            })
                             .dismiss_name(tl("Dismiss"))
                             .width(320.0)
                             .show(ui)
@@ -251,7 +287,9 @@ pub fn show(g: &mut GuiApp, ctx: &egui::Context) {
         g.toasts.list.remove(i);
     } else if let Some(i) = clicked {
         let toast = g.toasts.list.remove(i);
-        if is_page(&toast.id) {
+        if toast.kind == Kind::Removed {
+            g.pending.push(crate::actions::Action::UndoRemoval);
+        } else if is_page(&toast.id) {
             ctx.open_url(egui::OpenUrl::new_tab(&toast.id));
         } else if opens_ci(&toast.id) {
             g.open_page(super::Page::Ci);

@@ -3349,3 +3349,24 @@ people	Away	Nieobecni
 	No data that week	Brak danych w tym tygodniu
 	Reduce motion	Ogranicz animacje
 	Rows, pages and panels change at once, without a transition. Applied at once.	Wiersze, strony i panele zmieniają się od razu, bez przejścia. Działa od razu.
+	!{id} is no longer tracked	!{id} nie jest już śledzony
+	Undo	Cofnij
+	Track again the MRs just taken off the list	Śledź ponownie MR-y właśnie usunięte z listy
+	Column	Kolumna
+	Move left	Przesuń w lewo
+	Move right	Przesuń w prawo
+	Wider	Szersza
+	Narrower	Węższa
+	Default width	Domyślna szerokość
+	Hide this column	Ukryj tę kolumnę
+	Reset every column	Przywróć wszystkie kolumny
+	Drag to move · right click for more	Przeciągnij, aby przesunąć · prawy przycisk: więcej
+	In the table's head, drag a name to move its column, its left edge to resize it.	W nagłówku tabeli przeciągnij nazwę, aby przesunąć kolumnę, a lewą krawędź, aby zmienić jej szerokość.
+	Mark as seen	Oznacz jako widziane
+	New since your last visit	Nowości od ostatniej wizyty
+	Since your last visit, {when}:	Od ostatniej wizyty ({when}):
+	branch rewritten	gałąź przepisana
+@plural	{n} MR is no longer tracked|{n} MRs are no longer tracked	{n} MR nie jest już śledzony|{n} MR-y nie są już śledzone|{n} MR-ów nie jest już śledzonych
+@plural	{n} new commit|{n} new commits	{n} nowy commit|{n} nowe commity|{n} nowych commitów
+@plural	{n} new thread|{n} new threads	{n} nowy wątek|{n} nowe wątki|{n} nowych wątków
+@plural	a reply in {n} thread|replies in {n} threads	odpowiedź w {n} wątku|odpowiedzi w {n} wątkach|odpowiedzi w {n} wątkach

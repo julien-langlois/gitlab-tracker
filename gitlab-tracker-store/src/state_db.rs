@@ -54,6 +54,7 @@ mod retro_notes;
 mod ticket_choices;
 mod ticket_misses;
 mod tracked;
+mod visits;
 mod writes;
 
 pub use absences::Absence;
@@ -61,6 +62,7 @@ pub use events::*;
 pub use retro_notes::RetroNote;
 pub use ticket_choices::TicketChoice;
 pub use ticket_misses::TicketMiss;
+pub use visits::Visit;
 use writes::*;
 
 /// The database file, in the config directory.
@@ -76,6 +78,7 @@ const MIGRATIONS: &[&str] = &[
     include_str!("../migrations/0005_holiday_places.sql"),
     include_str!("../migrations/0006_ticket_choices.sql"),
     include_str!("../migrations/0007_ticket_misses.sql"),
+    include_str!("../migrations/0008_mr_visits.sql"),
 ];
 
 /// The schema this version writes: the number of its migrations.

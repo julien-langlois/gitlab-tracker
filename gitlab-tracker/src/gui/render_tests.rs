@@ -12,6 +12,7 @@ use std::sync::Mutex;
 
 mod calm;
 mod clicks;
+mod columns_and_visits;
 mod dialog_shell;
 mod fitting;
 mod hovering;

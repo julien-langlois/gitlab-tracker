@@ -433,6 +433,44 @@ pub async fn load_ticket_choices_async(
     })
 }
 
+/// When each of the project's MRs was last opened (none when the database cannot
+/// be read: nothing then shows as new).
+pub async fn load_visits_async(
+    gitlab_url: &str,
+    project_id: &str,
+) -> HashMap<String, crate::state_db::Visit> {
+    let Some(dir) = get_save_dir() else {
+        return HashMap::new();
+    };
+    let loaded = match crate::state_db::open_in(&dir).await {
+        Ok(db) => db.load_visits(gitlab_url, project_id).await,
+        Err(e) => Err(e),
+    };
+    loaded.unwrap_or_else(|e| {
+        tracing::warn!(error = %e, "Cannot read when the MRs were last opened");
+        HashMap::new()
+    })
+}
+
+/// Records that `mr_id` was opened.
+pub async fn save_visit_async(
+    gitlab_url: &str,
+    project_id: &str,
+    mr_id: &str,
+    visit: &crate::state_db::Visit,
+) {
+    let Some(dir) = get_save_dir() else {
+        return;
+    };
+    let saved = match crate::state_db::open_in(&dir).await {
+        Ok(db) => db.save_visit(gitlab_url, project_id, mr_id, visit).await,
+        Err(e) => Err(e),
+    };
+    if let Err(e) = saved {
+        tracing::warn!(error = %e, mr_id, "Cannot record that the MR was opened");
+    }
+}
+
 /// The tickets `tracker` said it cannot give for the project's MRs (none when
 /// the database cannot be read: they are asked again).
 pub async fn load_ticket_misses_async(

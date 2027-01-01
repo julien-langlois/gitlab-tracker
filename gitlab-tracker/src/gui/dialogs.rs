@@ -36,6 +36,7 @@ mod settings_theme;
 
 use about::*;
 use bevel_widgets::kit::{self, paint::Crisp as _};
+pub use columns::hide_column;
 use columns::*;
 use help::*;
 use projects::*;

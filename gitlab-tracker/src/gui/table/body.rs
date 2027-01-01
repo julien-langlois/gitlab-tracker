@@ -28,24 +28,43 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
     let mut behind_cells: Vec<(String, egui::Response)> = Vec::new();
     let lines = lines(g);
     let (branches, aliases): (Vec<String>, Vec<String>) = branch_order(&g.app).into_iter().unzip();
-    let wanted = wanted_columns(&g.app, g.hide_next_column, !g.queues.is_empty());
+    let wanted = wanted_columns(g);
     let flow = g.flow_cells && !branches.is_empty();
     let step = flow_step(ui, &theme, &aliases);
     let (columns, dropped, branch_width) = if flow {
-        fit_columns_with(
+        fit_columns(
             &wanted,
+            &g.column_layout,
             ui.available_width(),
             0,
             flow_width(branches.len(), step) + COLUMN_GAP,
         )
     } else {
-        fit_columns(&wanted, ui.available_width(), branches.len())
+        fit_columns(
+            &wanted,
+            &g.column_layout,
+            ui.available_width(),
+            branches.len(),
+            0.0,
+        )
     };
     g.shown_columns.clone_from(&columns);
     let mut grid = if flow {
-        Grid::with_flow(&columns, branches.len(), step, ui.available_width())
+        Grid::with_flow(
+            &columns,
+            &g.column_layout,
+            branches.len(),
+            step,
+            ui.available_width(),
+        )
     } else {
-        Grid::new(&columns, branches.len(), branch_width, ui.available_width())
+        Grid::new(
+            &columns,
+            &g.column_layout,
+            branches.len(),
+            branch_width,
+            ui.available_width(),
+        )
     };
     if g.compact {
         grid.row_height = COMPACT_ROW_HEIGHT;
@@ -76,7 +95,7 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
     }
 
     let sort = (g.app.sort_column, g.app.sort_order);
-    let mut sort_by = None;
+    let mut ask = None;
     let mut action = None;
     let mut fold = None;
     // From the hidden-columns note: the columns (false), or more room (true).
@@ -85,7 +104,7 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
         .auto_shrink(false)
         .show(ui, |ui| {
             ui.set_width(grid.width);
-            header(ui, &theme, &grid, &branches, sort, &mut sort_by);
+            ask = header(ui, &theme, &grid, &branches, sort, &g.column_layout);
             let mut area = egui::ScrollArea::vertical()
                 .id_salt("table_rows")
                 .auto_shrink(false);
@@ -174,8 +193,8 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
             }
         });
 
-    if let Some(column) = sort_by {
-        g.pending.push(Action::SortBy(column));
+    if let Some(ask) = ask {
+        layout::apply(g, ask);
     }
     behind_popups(g, ui, &behind_cells);
     if let Some(key) = fold {
@@ -254,16 +273,25 @@ pub(super) fn header(
     grid: &Grid,
     branches: &[String],
     sort: (SortColumn, SortOrder),
-    sort_by: &mut Option<SortColumn>,
-) {
+    layout: &ColumnLayout,
+) -> Option<layout::Ask> {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(grid.width, 34.0), Sense::hover());
     ui.painter().hairline_h(
         rect.x_range(),
         rect.bottom() - 0.5,
         theme.palette.border_soft,
     );
+    let heads = layout::Heads::of(grid, rect, layout);
+    let mut ask = None;
     for &(cell, x, w) in &grid.cells {
         let cell_rect = grid.rect(rect, x, w);
+        if let Cell::Optional(col) = cell {
+            if let Some(i) = heads.cells.iter().position(|(c, _)| *c == col) {
+                let sort = (col == Col::Milestone).then_some(SortColumn::Milestone);
+                ask = ask.or(heads.name(ui, theme, i, sort));
+                ask = ask.or(heads.edge(ui, theme, i));
+            }
+        }
         let mut ui = ui.new_child(
             UiBuilder::new()
                 .max_rect(cell_rect)
@@ -291,12 +319,15 @@ pub(super) fn header(
                 } else {
                     caption(title)
                 };
-                if ui
+                if matches!(cell, Cell::Optional(_)) {
+                    // Its whole cell sorts (see `layout.rs`).
+                    column_name(&mut ui, text);
+                } else if ui
                     .add(egui::Label::new(text).sense(Sense::click()))
                     .tip(tl("Sort by this column"))
                     .clicked()
                 {
-                    *sort_by = Some(column);
+                    ask = Some(layout::Ask::Sort(column));
                 }
             }
             (Cell::Status, _) => {
@@ -304,12 +335,11 @@ pub(super) fn header(
             }
             (Cell::Optional(Col::Notes), _) => {
                 // The column is narrower than its name: an icon, named on hover.
-                let (rect, response) = ui.allocate_exact_size(Vec2::splat(13.0), Sense::hover());
+                let (rect, _) = ui.allocate_exact_size(Vec2::splat(13.0), Sense::hover());
                 icons::paint(ui.painter(), rect, Icon::Comment, theme.palette.text_muted);
-                response.tip(tl("Unresolved threads"));
             }
             (Cell::Optional(col), _) => {
-                ui.label(caption(col.title()));
+                column_name(&mut ui, caption(col.title()));
             }
             (Cell::Flow, _) => {
                 // Each branch's short name over its dot (see `flow_cell`).
@@ -345,6 +375,14 @@ pub(super) fn header(
             _ => {}
         }
     }
+    ask
+}
+
+/// A column's name in the header, cut to its width: what is under it takes the
+/// pointer.
+fn column_name(ui: &mut Ui, text: RichText) {
+    let label = egui::Label::new(text).truncate().selectable(false);
+    ui.add(label.show_tooltip_when_elided(false).sense(Sense::hover()));
 }
 
 /// A group's heading, as tall as a row: a chevron, its name and its count.

@@ -22,7 +22,7 @@ async fn a_wrong_ticket_is_shown_as_such_and_changed_in_the_tile() {
     let launch = demo_launch().await;
     tokio::task::block_in_place(|| {
         // Tall enough for the picker's buttons without scrolling the page.
-        let mut harness = builder(egui::vec2(1440.0, 1200.0))
+        let mut harness = builder(egui::vec2(1440.0, 1300.0))
             .build_eframe(move |cc| GuiApp::new(cc, launch, bevel_window::Frame::Desktop));
         harness.run_steps(10);
 

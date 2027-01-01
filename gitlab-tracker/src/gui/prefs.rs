@@ -31,6 +31,8 @@ pub struct Prefs {
     pub hide_zeros: bool,
     /// The table's Next step column is hidden.
     pub hide_next_column: bool,
+    /// The table's columns moved and resized in its head.
+    pub columns: super::table::ColumnLayout,
     /// The count of each status shown under the table's bar (folded otherwise).
     pub status_legend: bool,
     /// Today's reviews by the longest wait, not by what each lets go.
@@ -226,6 +228,7 @@ pub fn apply(g: &mut GuiApp, prefs: &Prefs) {
     g.set_theme_choice(theme(prefs));
     g.update_check = !prefs.no_update_check;
     g.reduce_motion = prefs.reduce_motion;
+    g.column_layout = prefs.columns.clone();
     g.group_by = match prefs.group_by.as_deref() {
         Some("status") => GroupBy::Status,
         Some("milestone") => GroupBy::Milestone,
@@ -327,6 +330,7 @@ pub fn current(g: &GuiApp) -> Prefs {
             .collect(),
         no_update_check: !g.update_check,
         reduce_motion: g.reduce_motion,
+        columns: g.column_layout.clone(),
         persona: Some(g.rail.persona.key().to_string()),
         pages_added: g.rail.added.clone(),
         pages_removed: g.rail.removed.clone(),
@@ -404,6 +408,8 @@ mod tests {
             }],
             no_update_check: true,
             reduce_motion: true,
+            columns: serde_json::from_str(r#"{"order": ["ticket"], "widths": {"ci": 40.0}}"#)
+                .unwrap(),
             persona: Some("release_manager".into()),
             pages_added: vec!["stacks".into()],
             pages_removed: vec!["stats".into(), "not_a_page".into()],
@@ -436,6 +442,7 @@ mod tests {
         assert_eq!(back.present_notes, prefs.present_notes);
         assert_eq!(back.knowledge_unfolded, prefs.knowledge_unfolded);
         assert!(back.no_update_check && back.reduce_motion);
+        assert_eq!(back.columns, prefs.columns);
         // The rail read back, an unknown page left out.
         let read = rail(&back);
         assert_eq!(read.persona, super::super::persona::Persona::ReleaseManager);
@@ -460,7 +467,7 @@ mod tests {
             !partial.no_update_check,
             "new versions are looked for by default"
         );
-        assert!(!partial.reduce_motion);
+        assert!(!partial.reduce_motion && partial.columns.is_default());
         assert!(partial.hide_zeros, "the cockpit hides its zeros by default");
         assert!(
             !partial.today_oldest_first,

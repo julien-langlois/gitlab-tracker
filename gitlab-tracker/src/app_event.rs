@@ -21,6 +21,8 @@ pub enum AppEvent {
     /// Fired when the user removes a MR: Delete key on the selected row, or `-<id>`
     /// typed in the input field.
     MrRemovedById(String),
+    /// The MRs last taken off the list come back.
+    RemovalUndone,
     /// The GitLab username of the token's owner, read in the background when the
     /// project had none (the window opens without waiting for GitLab).
     #[cfg_attr(not(feature = "gui"), allow(dead_code))]
@@ -151,6 +153,7 @@ impl AppEvent {
             self,
             AppEvent::MrAdded(_)
                 | AppEvent::MrRemovedById(_)
+                | AppEvent::RemovalUndone
                 | AppEvent::MrLoaded(_)
                 | AppEvent::SignaturesChecked { .. }
                 // Saved with the MR: a restart shows it without asking the tracker.

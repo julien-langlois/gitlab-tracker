@@ -90,6 +90,16 @@ impl Col {
         }
     }
 
+    /// The narrowest it gets by hand: what it shows is cut, not gone.
+    pub(super) fn min_width(self) -> f32 {
+        match self {
+            Col::Ci => 28.0,
+            Col::Notes => 32.0,
+            Col::Queue | Col::Behind => 48.0,
+            _ => 64.0,
+        }
+    }
+
     pub(crate) fn title(self) -> &'static str {
         tl(self.source_title())
     }
@@ -114,7 +124,13 @@ impl Col {
 
 /// The columns the user chose. Until they pick some (here or in the TUI), the
 /// window shows a set suited to its width rather than the TUI's empty default.
-pub(crate) fn wanted_columns(app: &App, hide_next: bool, queue: bool) -> Vec<Col> {
+/// In the order they gave them.
+pub(crate) fn wanted_columns(g: &GuiApp) -> Vec<Col> {
+    let wanted = picked_columns(&g.app, g.hide_next_column, !g.queues.is_empty());
+    g.column_layout.arrange(wanted)
+}
+
+fn picked_columns(app: &App, hide_next: bool, queue: bool) -> Vec<Col> {
     let offered: Vec<&str> = app.visible_column_defs().iter().map(|c| c.id).collect();
     Col::ALL
         .into_iter()
@@ -170,13 +186,10 @@ pub(super) const ROW_GAP: f32 = 2.0;
 /// title keeps its room, and widens the branch cells with what is left.
 /// Returns the columns kept (in display order), how many were dropped, and the
 /// width of each branch column.
-pub fn fit_columns(wanted: &[Col], width: f32, branch_count: usize) -> (Vec<Col>, usize, f32) {
-    fit_columns_with(wanted, width, branch_count, 0.0)
-}
-
-/// [`fit_columns`], with `extra` points taken by another fixed cell (the flow).
-pub fn fit_columns_with(
+/// `extra` points are taken by another fixed cell (the flow).
+pub fn fit_columns(
     wanted: &[Col],
+    layout: &ColumnLayout,
     width: f32,
     branch_count: usize,
     extra: f32,
@@ -187,17 +200,25 @@ pub fn fit_columns_with(
         + branch_count as f32 * BRANCH_WIDTH
         + (3 + branch_count) as f32 * COLUMN_GAP;
     let mut kept: Vec<Col> = wanted.to_vec();
-    let used = |cols: &[Col]| cols.iter().map(|c| c.width() + COLUMN_GAP).sum::<f32>();
+    let used = |cols: &[Col]| {
+        cols.iter()
+            .map(|c| layout.width(*c) + COLUMN_GAP)
+            .sum::<f32>()
+    };
     let mut drop = Col::DROP_ORDER.iter();
     while base + used(&kept) + TITLE_COMFORT_WIDTH > width {
         let Some(next) = drop.next() else { break };
         kept.retain(|c| c != next);
     }
-    let left = (width - base - used(&kept) - TITLE_COMFORT_WIDTH).max(0.0);
+    let left = |used: f32| (width - base - used - TITLE_COMFORT_WIDTH).max(0.0);
+    // A share of what the default widths leave: resizing a column moves no branch
+    // (its edge would not stay under the pointer) until nothing is left.
+    let by_default = kept.iter().map(|c| c.width() + COLUMN_GAP).sum();
+    let share = (left(by_default) / 4.0).min(left(used(&kept)));
     let branch_width = if branch_count == 0 {
         BRANCH_WIDTH
     } else {
-        (BRANCH_WIDTH + left / branch_count as f32 / 4.0).min(BRANCH_MAX_WIDTH)
+        (BRANCH_WIDTH + share / branch_count as f32).min(BRANCH_MAX_WIDTH)
     };
     (kept.clone(), wanted.len() - kept.len(), branch_width)
 }
@@ -269,9 +290,15 @@ pub(super) fn flow_step(ui: &Ui, theme: &Theme, aliases: &[String]) -> f32 {
 
 impl Grid {
     /// The branches in one flow cell instead of a column each.
-    pub(super) fn with_flow(columns: &[Col], branches: usize, step: f32, width: f32) -> Self {
+    pub(super) fn with_flow(
+        columns: &[Col],
+        layout: &ColumnLayout,
+        branches: usize,
+        step: f32,
+        width: f32,
+    ) -> Self {
         let flow = flow_width(branches, step);
-        let mut grid = Self::new(columns, 0, BRANCH_WIDTH, width - flow - COLUMN_GAP);
+        let mut grid = Self::new(columns, layout, 0, BRANCH_WIDTH, width - flow - COLUMN_GAP);
         let x = grid.width - ROW_PADDING + COLUMN_GAP;
         grid.cells.push((Cell::Flow, x, flow));
         grid.width += flow + COLUMN_GAP;
@@ -279,14 +306,24 @@ impl Grid {
         grid
     }
 
-    pub(super) fn new(columns: &[Col], branches: usize, branch_width: f32, width: f32) -> Self {
+    pub(super) fn new(
+        columns: &[Col],
+        layout: &ColumnLayout,
+        branches: usize,
+        branch_width: f32,
+        width: f32,
+    ) -> Self {
         let mut cells: Vec<(Cell, f32)> = vec![
             (Cell::Flag, FLAG_WIDTH),
             (Cell::Id, ID_WIDTH),
             (Cell::Title, 0.0),
             (Cell::Status, STATUS_WIDTH),
         ];
-        cells.extend(columns.iter().map(|c| (Cell::Optional(*c), c.width())));
+        cells.extend(
+            columns
+                .iter()
+                .map(|c| (Cell::Optional(*c), layout.width(*c))),
+        );
         cells.extend((0..branches).map(|i| (Cell::Branch(i), branch_width)));
         let fixed: f32 = cells.iter().map(|(_, w)| w).sum::<f32>()
             + COLUMN_GAP * (cells.len() - 1) as f32
@@ -295,7 +332,7 @@ impl Grid {
         let mut fixed = fixed;
         if let Some(next) = cells
             .iter_mut()
-            .find(|(c, _)| *c == Cell::Optional(Col::Next))
+            .find(|(c, _)| *c == Cell::Optional(Col::Next) && !layout.is_resized(Col::Next))
         {
             let more = (title - TITLE_WIDE).clamp(0.0, NEXT_STRETCH);
             next.1 += more;

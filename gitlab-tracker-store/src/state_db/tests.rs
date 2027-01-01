@@ -461,3 +461,30 @@ async fn ticket_misses_are_replaced_by_tracker_and_go_with_the_project() {
         .is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[tokio::test]
+async fn an_mr_s_last_visit_is_kept_replaced_and_goes_with_the_project() {
+    let (db, dir) = db().await;
+    assert!(db.load_visits(URL, "1").await.unwrap().is_empty());
+    let visit = |at: &str, head: Option<&str>| Visit {
+        at: at.into(),
+        seen_until: "2026-12-17T09:00:00Z".into(),
+        head: head.map(str::to_string),
+    };
+    for (id, seen) in [
+        ("7", visit("2026-12-17T10:00:00Z", Some("a"))),
+        ("8", visit("2026-12-17T11:00:00Z", None)),
+        ("7", visit("2026-12-18T10:00:00Z", Some("b"))),
+        // Written late: the later visit stays.
+        ("7", visit("2026-12-16T10:00:00Z", Some("old"))),
+    ] {
+        db.save_visit(URL, "1", id, &seen).await.unwrap();
+    }
+    let visits = db.load_visits(URL, "1").await.unwrap();
+    assert_eq!(visits.len(), 2);
+    assert_eq!(visits["7"], visit("2026-12-18T10:00:00Z", Some("b")));
+    assert!(db.load_visits(URL, "2").await.unwrap().is_empty());
+    assert!(db.forget_project(URL, "1").await.unwrap());
+    assert!(db.load_visits(URL, "1").await.unwrap().is_empty());
+    let _ = std::fs::remove_dir_all(&dir);
+}

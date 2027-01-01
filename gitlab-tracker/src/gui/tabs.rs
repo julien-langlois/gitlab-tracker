@@ -313,6 +313,7 @@ impl GuiApp {
     /// Exchanges the tab shown with `tab`.
     pub(super) fn swap_tab(&mut self, tab: &mut Tab) {
         use std::mem::swap;
+        since_visit::leave(self);
         views::park(self);
         swap(&mut self.app, &mut tab.app);
         swap(&mut self.tx, &mut tab.tx);

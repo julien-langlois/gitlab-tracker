@@ -11,6 +11,8 @@ pub(super) struct RowView {
     pub(super) url: String,
     /// Its snooze panel, apart from the same number in another project.
     pub(super) snooze_panel: egui::Id,
+    /// What is new since it was last opened.
+    pub(super) news: Option<Tip>,
     /// Out of Today for now.
     pub(super) snoozed: bool,
     pub(super) author: String,
@@ -238,6 +240,9 @@ pub(super) fn row_views(g: &GuiApp, indexes: &[usize]) -> Vec<RowView> {
                 },
                 url: app.mr_url(mr),
                 snooze_panel: egui::Id::unique(("row snooze", &app.project_id, &mr.id)),
+                news: app
+                    .news(mr)
+                    .map(|news| super::super::since_visit::tip(mr, &news, theme)),
                 snoozed: mr.snooze.is_some(),
                 loading: mr.title.is_empty() && fetching,
                 age: [tones.amber, tones.red]

@@ -3349,3 +3349,24 @@ people	Away	Відсутні
 	No data that week	Немає даних за той тиждень
 	Reduce motion	Зменшити рух
 	Rows, pages and panels change at once, without a transition. Applied at once.	Рядки, сторінки та панелі змінюються миттєво, без переходу. Застосовується одразу.
+	!{id} is no longer tracked	!{id} більше не відстежується
+	Undo	Скасувати
+	Track again the MRs just taken off the list	Знову відстежувати щойно прибрані MR
+	Column	Стовпець
+	Move left	Пересунути ліворуч
+	Move right	Пересунути праворуч
+	Wider	Ширший
+	Narrower	Вужчий
+	Default width	Стандартна ширина
+	Hide this column	Сховати цей стовпець
+	Reset every column	Скинути всі стовпці
+	Drag to move · right click for more	Перетягніть, щоб пересунути · правий клік: більше
+	In the table's head, drag a name to move its column, its left edge to resize it.	У заголовку таблиці перетягніть назву, щоб пересунути стовпець, а лівий край, щоб змінити його ширину.
+	Mark as seen	Позначити як переглянуте
+	New since your last visit	Нове від останнього візиту
+	Since your last visit, {when}:	Від останнього візиту ({when}):
+	branch rewritten	гілку переписано
+@plural	{n} MR is no longer tracked|{n} MRs are no longer tracked	{n} MR більше не відстежується|{n} MR більше не відстежуються|{n} MR більше не відстежуються
+@plural	{n} new commit|{n} new commits	{n} новий коміт|{n} нові коміти|{n} нових комітів
+@plural	{n} new thread|{n} new threads	{n} нове обговорення|{n} нові обговорення|{n} нових обговорень
+@plural	a reply in {n} thread|replies in {n} threads	відповідь у {n} обговоренні|відповіді у {n} обговореннях|відповіді у {n} обговореннях

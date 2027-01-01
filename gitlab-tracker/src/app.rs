@@ -23,6 +23,7 @@ mod events;
 mod filters;
 mod mr_changes;
 mod refresh;
+mod removal;
 mod selection;
 mod session;
 #[cfg(feature = "stats")]
@@ -33,12 +34,14 @@ mod ticket_choice;
 mod ticket_misses;
 mod ticks;
 mod tracker_sync;
+mod visits;
 
 use branches::newly_copied;
 #[cfg(any(test, feature = "stats"))]
 use branches::reached_branches;
 use mr_changes::branches_to_notify;
 use refresh::RefreshCycle;
+pub use removal::Removal;
 use session::{session_changes, session_digest, MrBaseline};
 #[cfg_attr(not(feature = "gui"), allow(unused_imports))]
 pub use session::{ChangeKind, SessionChange};
@@ -54,6 +57,9 @@ use tracker_sync::{
     TicketTransitionRequest,
 };
 pub use tracker_sync::{spawn_tickets_fetch, TimeLogState};
+#[cfg_attr(not(feature = "gui"), allow(unused_imports))]
+pub use visits::News;
+pub use visits::Visit;
 
 /// Shared handle to the active tracker provider (Redmine, Jira, Trello, …).
 ///
@@ -512,6 +518,11 @@ pub struct App {
     /// The tickets chosen by hand, by MR id (`ticket_choice.rs`), loaded with the
     /// project.
     pub ticket_choices: HashMap<String, TicketChoice>,
+    /// When each MR was last opened, by MR id (`visits.rs`), loaded with the
+    /// project.
+    pub visits: HashMap<String, Visit>,
+    /// The MRs last taken off the list, for the undo (`removal.rs`).
+    pub removal: Option<Removal>,
     /// The tickets asked of the tracker for the ticket picker, by id without its
     /// leading zeros; a detected ticket the tracker does not have lands here too.
     pub ticket_lookups: HashMap<String, TicketLookup>,
@@ -753,6 +764,8 @@ impl App {
             activities: Vec::new(),
             time_entries: HashMap::new(),
             ticket_choices: HashMap::new(),
+            visits: HashMap::new(),
+            removal: None,
             ticket_lookups: HashMap::new(),
             ticket_missed_at: HashMap::new(),
             ticket_troubles: HashMap::new(),

@@ -21,7 +21,7 @@ pub(in crate::gui) fn export_table(
             .filter(|c| c.window_only() || offered.contains(&c.id()))
             .collect()
     } else {
-        wanted_columns(app, g.hide_next_column, !g.queues.is_empty())
+        wanted_columns(g)
     };
     let order = branch_order(app);
     let mut headers = vec![

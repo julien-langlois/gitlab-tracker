@@ -90,6 +90,12 @@ pub enum Action {
     ToggleSortOrder,
     /// Stops tracking the selected MR.
     RemoveSelected,
+    /// Stops tracking these MRs.
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    StopTracking(Vec<String>),
+    /// Puts the MRs last taken off the list back.
+    #[cfg_attr(not(feature = "gui"), allow(dead_code))]
+    UndoRemoval,
     /// Moves a tracked branch (its table column) from one place to another.
     #[cfg_attr(not(feature = "gui"), allow(dead_code))]
     MoveBranch {
@@ -164,6 +170,18 @@ async fn save_state(app: &App, ctx: &ActionContext<'_>) {
     }
 }
 
+/// Records that `!id` was opened (on GitLab when `live`), here and in the
+/// database: in the background, as a write can wait for the one of a refresh.
+pub(crate) fn visit(app: &mut App, id: &str, live: bool) {
+    let visit = app.visit(id, live);
+    if let Some(visit) = visit.filter(|_| !app.read_only) {
+        let (url, project, id) = (app.base_url.clone(), app.project_id.clone(), id.to_string());
+        tokio::spawn(async move {
+            crate::storage::save_visit_async(&url, &project, &id, &visit).await;
+        });
+    }
+}
+
 /// Performs `action` on `app`.
 pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>) {
     let tx = ctx.tx;
@@ -223,7 +241,9 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
 
         Action::OpenSelectedMr => {
             if let Some(mr) = app.selected_mr() {
+                let id = mr.id.clone();
                 let _ = open::that_detached(app.mr_url(mr));
+                visit(app, &id, true);
             }
         }
 
@@ -287,6 +307,15 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
             if let Some(id) = app.selected_mr().map(|mr| mr.id.clone()) {
                 let _ = tx.send(AppEvent::MrRemovedById(id));
             }
+        }
+
+        Action::StopTracking(ids) => {
+            for id in ids {
+                let _ = tx.send(AppEvent::MrRemovedById(id));
+            }
+        }
+        Action::UndoRemoval => {
+            let _ = tx.send(AppEvent::RemovalUndone);
         }
 
         Action::OpenLogTime => {

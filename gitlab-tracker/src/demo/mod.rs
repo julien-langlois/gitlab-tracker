@@ -214,6 +214,21 @@ async fn app_for(world: &'static World, config: AppConfig, first_time_entry: u64
             },
         );
     }
+    // Opened two days ago: what came since is marked in the table and said on
+    // the MRs' pages.
+    let visited = clock::clock().now - chrono::Duration::days(2);
+    for mr in &app.mrs {
+        if mr.state == crate::models::GitlabMrState::Opened {
+            // Two commits short of the head, where there are more.
+            let head = mr.commits.get(2).or(mr.commits.first());
+            let visit = crate::app::Visit {
+                at: visited.to_rfc3339(),
+                seen_until: visited.to_rfc3339(),
+                head: head.map(|c| c.sha.clone()),
+            };
+            app.visits.insert(mr.id.clone(), visit);
+        }
+    }
     // What the demo's Redmine cannot give: the audit's finding numbers (#5 gives
     // way to the MR's real ticket), and a ticket of a partner's project the key
     // may not read.
@@ -266,6 +281,14 @@ pub fn apply_demo_event(app: &mut App, event: AppEvent) {
             } else {
                 app.sentinel_left = app.sentinel_interval_secs;
             }
+        }
+        // In memory only, as the demo writes nothing: the undo is there to see.
+        AppEvent::MrRemovedById(id) => {
+            app.stop_tracking(&id);
+        }
+        AppEvent::RemovalUndone => {
+            app.undo_removal();
+            app.flush_pending_sort();
         }
         // The ticket picker's lookups (the demo tracker has no other ticket).
         AppEvent::TicketLookedUp { id, result } => {

@@ -261,9 +261,8 @@ impl GuiApp {
                 }
             }
             table::Bulk::StopTracking => {
-                for id in &ids {
-                    self.pending.push(Action::SubmitInput(format!("-{id}")));
-                }
+                let ids = ids.into_iter().collect();
+                self.pending.push(Action::StopTracking(ids));
                 self.marked.clear();
                 self.dispatch_pending();
             }

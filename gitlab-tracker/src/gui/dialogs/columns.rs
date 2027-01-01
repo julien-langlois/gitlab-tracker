@@ -1,6 +1,7 @@
 //! The column picker: a live preview of the table's head, then the columns as cards.
 
 use super::*;
+use crate::gui::widgets::text_link;
 use bevel_widgets::kit::paint::Crisp as _;
 
 /// What a shared column shows, by its id.
@@ -28,7 +29,18 @@ pub(super) fn columns(g: &mut GuiApp, ctx: &egui::Context, width: f32) {
         caption(ui, &theme, tl("Preview"));
         ui.add_space(2.0);
         preview(g, ui);
-        ui.add_space(20.0);
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = 8.0;
+            let how = tl(
+                "In the table's head, drag a name to move its column, its left edge to resize it.",
+            );
+            ui.label(muted(&theme, how).size(theme.text_size - 1.5));
+            if !g.column_layout.is_default() && text_link(ui, tl("Reset every column")).clicked() {
+                g.column_layout = table::ColumnLayout::default();
+            }
+        });
+        ui.add_space(14.0);
 
         caption(ui, &theme, tl("Shared with the terminal UI"));
         ui.add_space(4.0);
@@ -94,6 +106,16 @@ pub(super) fn toggle_column(g: &mut GuiApp, id: &str) {
     g.app.project_settings.visible_columns = Some(g.app.config.visible_columns.clone());
 }
 
+/// Hides `col` from the table's head, as its card here does.
+pub fn hide_column(g: &mut GuiApp, col: table::Col) {
+    if col == table::Col::Next {
+        g.hide_next_column = true;
+    } else {
+        toggle_column(g, col.id());
+        save_columns(g);
+    }
+}
+
 pub(super) fn save_columns(g: &mut GuiApp) {
     // Under a saved view with its own columns, they are the view's to save.
     if g.app.project_settings.visible_columns.is_some() && !super::super::views::sets_columns(g) {
@@ -116,7 +138,7 @@ pub(super) enum Head {
 /// accent; those the window has no room for, dashed.
 pub(super) fn preview(g: &GuiApp, ui: &mut Ui) {
     let theme = g.theme;
-    let wanted = table::wanted_columns(&g.app, g.hide_next_column, !g.queues.is_empty());
+    let wanted = table::wanted_columns(g);
     // The table fits its columns while drawn: elsewhere, nothing is dropped.
     let on_table = matches!(g.page(), super::super::Page::MergeRequests);
     let shown = |col: &table::Col| !on_table || g.shown_columns.contains(col);

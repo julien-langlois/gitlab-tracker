@@ -70,9 +70,11 @@ impl World {
                     files,
                     files_listed: true,
                 }),
+                // The latest first, as GitLab lists them.
                 commits: mr
                     .commits
                     .iter()
+                    .rev()
                     .map(|c| MrCommit {
                         sha: c.sha.clone(),
                         fingerprint: mr.fingerprint(c),

@@ -36,6 +36,13 @@ pub fn handle(g: &mut GuiApp, ctx: &egui::Context) {
         g.toggle_rail();
         return;
     }
+    // Ctrl+Z: the MRs no longer tracked come back.
+    let on_page = g.app.input_mode == InputMode::Normal && g.wizard.is_none();
+    if on_page && ctx.input_mut(|i| !i.modifiers.shift && i.consume_key(Modifiers::COMMAND, Key::Z))
+    {
+        g.pending.push(Action::UndoRemoval);
+        return;
+    }
     // Ctrl+Shift+C: the table's MRs, in the export's last format.
     if g.page() == Page::MergeRequests
         && ctx.input_mut(|i| i.consume_key(Modifiers::COMMAND | Modifiers::SHIFT, Key::C))

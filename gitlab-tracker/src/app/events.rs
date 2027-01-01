@@ -215,14 +215,19 @@ impl App {
             }
 
             AppEvent::MrRemovedById(id) => {
-                let before = self.mrs.len();
-                self.mrs.retain(|m| m.id != id);
-                if self.mrs.len() == before {
-                    return false; // Nothing removed — no state change.
+                // Nothing removed: no state change.
+                self.stop_tracking(&id) && needs_persist
+            }
+            AppEvent::RemovalUndone => {
+                // Nothing was read of them while they were away.
+                let ids = self.undo_removal();
+                let gone = self.mrs.iter_mut().filter(|mr| ids.contains(&mr.id));
+                let batch: Vec<_> = gone.map(|mr| (mr.id.clone(), mr.begin_fetch())).collect();
+                if batch.is_empty() {
+                    return false;
                 }
-                self.dismissed_mr_ids.insert(id);
-                self.clamp_selection();
-                self.recompute_api_call_estimate();
+                let ctx = self.fetch_context();
+                crate::gitlab::spawn_mr_fetches(ctx, batch, semaphore.clone(), tx.clone());
                 needs_persist
             }
 

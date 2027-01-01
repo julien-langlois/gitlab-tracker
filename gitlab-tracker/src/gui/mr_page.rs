@@ -142,6 +142,9 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         .auto_shrink(false)
         .show(ui, |ui| {
             jumps.begin(ui);
+            if let Some(section) = super::since_visit::banner(g, ui, &mr) {
+                jump_to(g, &mut jumps, section);
+            }
             next_banner(g, ui, &mut jumps, &mr, absent.as_deref());
             // On the merge train, or in the queue of the MRs set to auto-merge.
             let theme = g.theme;

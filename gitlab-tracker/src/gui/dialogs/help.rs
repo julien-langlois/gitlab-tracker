@@ -21,6 +21,7 @@ pub(super) const SHORTCUTS: &[(&str, &[(&str, &str)])] = &[
                 "Copy the MRs shown in the export's last format",
             ),
             ("Del", "Stop tracking the selected MR"),
+            ("Ctrl+Z", "Track again the MRs just taken off the list"),
             ("R", "Refresh now"),
             (
                 "Ctrl+click  or  Shift+click",

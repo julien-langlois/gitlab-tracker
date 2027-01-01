@@ -3349,3 +3349,24 @@ people	Away	不在
 	No data that week	该周无数据
 	Reduce motion	减少动态效果
 	Rows, pages and panels change at once, without a transition. Applied at once.	行、页面和面板立即切换，没有过渡效果。立即生效。
+	!{id} is no longer tracked	已停止跟踪 !{id}
+	Undo	撤销
+	Track again the MRs just taken off the list	重新跟踪刚移出列表的 MR
+	Column	列
+	Move left	左移
+	Move right	右移
+	Wider	加宽
+	Narrower	变窄
+	Default width	默认宽度
+	Hide this column	隐藏此列
+	Reset every column	重置所有列
+	Drag to move · right click for more	拖动以移动 · 右键查看更多
+	In the table's head, drag a name to move its column, its left edge to resize it.	在表头中，拖动列名可移动该列，拖动其左边缘可调整宽度。
+	Mark as seen	标记为已看
+	New since your last visit	自上次访问以来有更新
+	Since your last visit, {when}:	自上次访问（{when}）以来：
+	branch rewritten	分支已重写
+@plural	{n} MR is no longer tracked|{n} MRs are no longer tracked	已停止跟踪 {n} 个 MR
+@plural	{n} new commit|{n} new commits	{n} 个新提交
+@plural	{n} new thread|{n} new threads	{n} 个新讨论
+@plural	a reply in {n} thread|replies in {n} threads	{n} 个讨论有新回复

@@ -106,6 +106,12 @@ pub(super) fn row(
         }
     }
 
+    if let Some(tip) = &r.news {
+        // On the left edge, as the bell's unread events.
+        let center = egui::pos2(rect.left() + 5.0, rect.center().y);
+        super::super::since_visit::mark(ui, theme, center, tip.clone());
+    }
+
     let mut menu_from = None;
     if let Some(title) = title {
         let picked = row_actions::show(ui, theme, title, &response, lit, r);

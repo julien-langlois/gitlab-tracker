@@ -23,6 +23,8 @@ No code outside of `app::apply_event` is allowed to mutate `app.mrs` directly.
 | `app/tracker_sync.rs` | Linked-ticket fetches, automatic status transitions, TimeLog cache |
 | `app/ticket_choice.rs` | Tickets chosen by hand (`ticket_ref`: the choice, else detection), the picker's lookups |
 | `app/ticket_misses.rs` | The tracker's 404/403 answers (saved with the state, asked again after a day) and the MRs they leave to check |
+| `app/removal.rs` | "Stop tracking" and its undo: the last MRs taken off the list, with their place |
+| `app/visits.rs` | What is new on an MR since it was last opened (`News`, from the MR's own dates) |
 | `app/stats_recorder.rs` | Stats snapshots on MR loads (`stats` feature) |
 | `app/stats_view.rs` | Stats overlay state: tab, window, last report, generation guard against late responses |
 
@@ -210,6 +212,13 @@ no state of its own beyond what the views need (page, panels, text being edited)
   names them. `gui/hover_card.rs` keeps the facts of the project shown, worked out
   through the memos only while a tooltip asks; the title must match, as the same
   number is another MR in another tab.
+* **Visits.** `gui/since_visit.rs` follows the MR page: opening it and leaving it
+  are visits (`App::visit`, saved in `mr_visits` with what was known of
+  the MR then, not the clock's time); the visit before is kept
+  while the page is open, so what was new stays said.
+* **Columns.** `gui/table/layout.rs` holds the user's order and widths
+  (`ColumnLayout`, in the window's preferences) and the head's handles. The
+  optional columns hang from the right: a column is resized by its left edge.
 * **Linked charts.** `gui/linked.rs` holds the period under the pointer, by its
   first day: a chart says which one it has (`hover`) and marks the one of another
   (`marked`), a frame later. A `Spark` takes its periods in `keys`.
@@ -308,6 +317,8 @@ gitlab-tracker/                  # Binary crate — desktop window, terminal UI,
     │   ├── tracker_sync.rs   # Linked-ticket fetches, status transitions, TimeLog cache
     │   ├── ticket_choice.rs  # Tickets chosen by hand, the picker's lookups (+ tests.rs)
     │   ├── ticket_misses.rs  # 404/403 answers kept in tracker.db, the tickets to check (+ tests.rs)
+    │   ├── removal.rs        # "Stop tracking" and its undo
+    │   ├── visits.rs         # What is new on an MR since it was last opened
     │   ├── stats_recorder.rs # Stats snapshots on MR loads (feature `stats`)
     │   └── stats_view.rs     # Stats overlay state: tab, window, report, generation guard
     ├── models.rs        # MrData (single MR model), TrackedMr / SavedMr, AppEvent, MrStatus, Effort
