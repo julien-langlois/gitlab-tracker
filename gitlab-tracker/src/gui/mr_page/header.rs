@@ -369,10 +369,9 @@ pub(super) fn facts(
                             });
                         });
                     if link {
-                        let response = frame
-                            .response
-                            .interact(Sense::click())
-                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        let said = format!("{name}: {value}");
+                        let response =
+                            crate::gui::widgets::clickable(ui, &frame.response, &said, 0);
                         if response.hovered() {
                             ui.painter().crisp_frame(
                                 response.rect,
@@ -386,10 +385,9 @@ pub(super) fn facts(
                         }
                     } else if let Some(to) = to {
                         // A shortcut to the section it sums up.
-                        let response = frame
-                            .response
-                            .interact(Sense::click())
-                            .on_hover_cursor(egui::CursorIcon::PointingHand);
+                        let said = format!("{name}: {value}");
+                        let response =
+                            crate::gui::widgets::clickable(ui, &frame.response, &said, 0);
                         if response.hovered() {
                             ui.painter().crisp_frame(
                                 response.rect,

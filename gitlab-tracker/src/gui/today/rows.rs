@@ -42,9 +42,7 @@ pub(super) fn tile(ui: &mut Ui, theme: &Theme, kind: Kind, n: usize) -> bool {
     if kind != Kind::Merged {
         return false;
     }
-    response
-        .interact(Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
+    crate::gui::widgets::clickable(ui, &response, kind.title(), theme.radii.large)
         .tip(tl(
             "Everything I merged, by merge day, in the merge requests",
         ))

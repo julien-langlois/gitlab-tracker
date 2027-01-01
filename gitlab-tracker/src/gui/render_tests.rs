@@ -16,6 +16,7 @@ mod kit_controls;
 mod menus;
 mod rail;
 mod settings_form;
+mod tab_order;
 mod ticket;
 
 /// The characters no bundled font could draw: shown as a box ("tofu") on a

@@ -56,9 +56,10 @@ pub(super) fn threads(ui: &mut Ui, theme: &Theme, mr: &TrackedMr, me: Option<&st
                         .truncate(),
                     );
                 })
-                .response
-                .interact(Sense::click())
-                .on_hover_cursor(egui::CursorIcon::PointingHand)
+                .response;
+            let name = format!("@{}: {}", thread.author, thread.excerpt);
+            let radius = theme.radii.medium;
+            let response = crate::gui::widgets::clickable(ui, &response, &name, radius)
                 .tip(tl("Open the thread in GitLab"));
             if response.clicked() {
                 ui.ctx().open_url(egui::OpenUrl::new_tab(format!(

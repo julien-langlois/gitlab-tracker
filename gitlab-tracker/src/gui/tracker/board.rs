@@ -10,7 +10,7 @@ use gitlab_tracker_core::LinkedTicket;
 use super::super::icons::{self, Icon};
 use super::super::tip::{Tip, TipExt};
 use super::super::tones;
-use super::super::widgets::{avatar, bar, dot, mono, muted, semibold, split_person};
+use super::super::widgets::{avatar, bar, clickable, dot, mono, muted, semibold, split_person};
 use super::{
     consumption_color, fraction_done, out_of_view, quick_log, remember_height, time_text,
     time_total, Move, Picks, Row,
@@ -233,9 +233,9 @@ fn board_card(
             ui.add_space(2.0);
             progress(ui, theme, ticket);
         })
-        .response
-        .interact(Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
+        .response;
+    let name = format!("#{} {}", ticket.id, ticket.subject);
+    let response = clickable(ui, &response, &name, theme.radii.medium);
     if response.hovered() && !selected {
         ui.painter().crisp_frame(
             response.rect,

@@ -434,6 +434,28 @@ pub fn focus_ring(ui: &Ui, _theme: &Theme, response: &egui::Response, radius: u8
     }
 }
 
+/// A click anywhere on `shown` (a card, a tile), said as a button named `name`, with
+/// the accent ring inside its edge while it has the keyboard focus.
+///
+/// Under an id of its own: `shown.interact(Sense::click())` keeps the id of a frame
+/// that takes no click, and egui takes the focus back from it on the next frame.
+pub fn clickable(ui: &Ui, shown: &egui::Response, name: &str, radius: u8) -> egui::Response {
+    let response = ui.interact(shown.rect, shown.id.with("click"), egui::Sense::click());
+    response.widget_info(|| {
+        egui::WidgetInfo::labeled(egui::Role::Button, ui.is_enabled(), name.to_owned())
+    });
+    let focus = kit::Kit::for_ui(ui).focus;
+    if response.has_focus() && !focus.is_empty() {
+        ui.painter().rect_stroke(
+            response.rect,
+            CornerRadius::same(radius),
+            focus,
+            egui::StrokeKind::Inside,
+        );
+    }
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 /// A one-device-pixel stroke in `color`, for a frame's border: with the frame's rect
 /// on the pixel grid (egui rounds it), the border is one sharp pixel at any scale,
 /// where a 1-point stroke tints a second, paler pixel row at 125 % or 150 %.
@@ -724,9 +746,7 @@ pub fn label_chip(ui: &mut Ui, app: &App, label: &str, theme: &Theme) -> egui::R
 
 /// [`label_chip`] in a tone already worked out.
 pub fn toned_label_chip(ui: &mut Ui, _theme: &Theme, label: &str, tone: Tone) -> egui::Response {
-    ui.add(kit::Badge::new(label, tone).mono())
-        .interact(egui::Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand)
+    ui.add(kit::Badge::new(label, tone).mono().clickable(true))
         .tip(crate::i18n::tl("Show only the MRs with this label"))
 }
 
