@@ -161,11 +161,9 @@ pub fn banner(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) -> Option<&'static st
 }
 
 /// What the dot of the table's row says.
-pub fn tip(mr: &TrackedMr, news: &News, theme: &Theme) -> Tip {
+pub fn tip(news: &News, theme: &Theme) -> Tip {
     lines(news, theme).into_iter().fold(
-        Tip::new()
-            .mr(&mr.id, &mr.title)
-            .note(tl("Since your last visit")),
+        Tip::new().title(tl("Since your last visit")),
         |tip, (text, tone, _)| tip.dot(tone.map_or(theme.palette.accent, |t| t.fg), text),
     )
 }

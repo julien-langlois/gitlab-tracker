@@ -242,7 +242,7 @@ pub(super) fn row_views(g: &GuiApp, indexes: &[usize]) -> Vec<RowView> {
                 snooze_panel: egui::Id::unique(("row snooze", &app.project_id, &mr.id)),
                 news: app
                     .news(mr)
-                    .map(|news| super::super::since_visit::tip(mr, &news, theme)),
+                    .map(|news| super::super::since_visit::tip(&news, theme)),
                 snoozed: mr.snooze.is_some(),
                 loading: mr.title.is_empty() && fetching,
                 age: [tones.amber, tones.red]
