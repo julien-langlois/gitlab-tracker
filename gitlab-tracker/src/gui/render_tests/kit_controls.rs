@@ -62,6 +62,21 @@ async fn a_context_menu_opens_at_the_pointer_and_works_with_the_keyboard() {
         h.key_press(Key::Escape);
         h.run_steps(4);
         assert!(h.query(item("Unflag")).is_none());
+        // From the keyboard: Tab from the toolbar to the row, then the menu key.
+        h.get(by().role(Role::Button).label(tl("Export"))).focus();
+        h.step();
+        let on_the_row = (0..90).any(|_| {
+            h.key_press(Key::Tab);
+            h.step();
+            let focus = h.ctx.memory(|m| m.focused());
+            focus
+                .and_then(|id| h.ctx.read_response(id))
+                .is_some_and(|r| r.rect.contains(at) && r.rect.width() > 300.0)
+        });
+        assert!(on_the_row, "Tab reaches the row");
+        h.key_press_modifiers(egui::Modifiers::SHIFT, Key::F10);
+        h.run_steps(4);
+        assert!(h.query(item("Unflag")).is_some(), "Shift+F10 opens it");
     })
     .await;
 }
