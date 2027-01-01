@@ -3,6 +3,18 @@
 use super::*;
 
 impl App {
+    /// The MR's page on GitLab; by the project's id until the MR is loaded.
+    pub fn mr_url(&self, mr: &TrackedMr) -> String {
+        if mr.web_url.is_empty() {
+            format!(
+                "{}/projects/{}/merge_requests/{}",
+                self.base_url, self.project_id, mr.id
+            )
+        } else {
+            mr.web_url.clone()
+        }
+    }
+
     /// Copies the selected MR's `git clone -b <branch> <ssh url>` command to the clipboard.
     pub fn yank_clone_command(&mut self) {
         let Some(cmd) = self

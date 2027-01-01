@@ -504,7 +504,7 @@ pub(super) fn control_width(g: &GuiApp, ui: &Ui, row: Row) -> f32 {
         },
         Row::Language => CONTROL_WIDTH,
         Row::Theme => 0.0,
-        Row::UpdateCheck => 40.0,
+        Row::UpdateCheck | Row::ReduceMotion => 40.0,
         Row::OpenMrs => super::super::widgets::button_width_for(
             ui,
             &theme,
@@ -529,6 +529,11 @@ pub(super) fn control(g: &mut GuiApp, ui: &mut Ui, row: Row) {
         Row::UpdateCheck => {
             if switch(ui, &theme, g.update_check, "").clicked() {
                 g.set_update_check(!g.update_check);
+            }
+        }
+        Row::ReduceMotion => {
+            if switch(ui, &theme, g.reduce_motion, "").clicked() {
+                g.reduce_motion = !g.reduce_motion;
             }
         }
         Row::Language => language_control(ui, &mut g.language_draft),

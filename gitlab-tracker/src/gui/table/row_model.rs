@@ -7,6 +7,12 @@ pub(super) struct RowView {
     pub(super) index: usize,
     pub(super) id: String,
     pub(super) title: String,
+    /// Its page on GitLab.
+    pub(super) url: String,
+    /// Its snooze panel, apart from the same number in another project.
+    pub(super) snooze_panel: egui::Id,
+    /// Out of Today for now.
+    pub(super) snoozed: bool,
     pub(super) author: String,
     pub(super) updated: String,
     pub(super) labels: Vec<(String, Tone)>,
@@ -230,6 +236,9 @@ pub(super) fn row_views(g: &GuiApp, indexes: &[usize]) -> Vec<RowView> {
                 } else {
                     mr.title.clone()
                 },
+                url: app.mr_url(mr),
+                snooze_panel: egui::Id::unique(("row snooze", &app.project_id, &mr.id)),
+                snoozed: mr.snooze.is_some(),
                 loading: mr.title.is_empty() && fetching,
                 age: [tones.amber, tones.red]
                     .iter()

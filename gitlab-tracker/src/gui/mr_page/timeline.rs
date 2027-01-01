@@ -273,8 +273,9 @@ pub fn display_of(mr: &TrackedMr, data: Option<&PageData>, login: &str) -> Strin
 /// A person: initials avatar, full name, and the login muted.
 pub(super) fn person_chip(ui: &mut Ui, theme: &Theme, display: &str) {
     let (name, handle) = split_person(display);
-    avatar(ui, theme, name, 18.0);
-    ui.label(RichText::new(name).font(fonts::medium(theme.text_size)));
+    avatar(ui, theme, name, 18.0).rich(Tip::new().person(display));
+    ui.label(RichText::new(name).font(fonts::medium(theme.text_size)))
+        .rich(Tip::new().person(display));
     if let Some(handle) = handle {
         ui.label(muted(theme, format!("(@{handle})")));
     }
@@ -336,7 +337,8 @@ pub(super) fn related(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     ui.label(
                         mono(format!("!{}", other.id), theme.text_size - 1.0)
                             .color(theme.palette.text_secondary),
-                    );
+                    )
+                    .rich(Tip::new().mr(&other.id, &other.title));
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         let (status, tone) =
                             tones::status(other.state, &other.mergeability, &theme);

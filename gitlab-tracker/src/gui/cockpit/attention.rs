@@ -420,7 +420,8 @@ pub(super) fn urgent_row(
 
     let mut c = cell(ui, rect.left(), x.title_end - rect.left(), left_aligned);
     c.spacing_mut().item_spacing.x = 8.0;
-    c.label(mono(format!("!{}", u.id), theme.text_size - 1.0).color(theme.palette.text_secondary));
+    c.label(mono(format!("!{}", u.id), theme.text_size - 1.0).color(theme.palette.text_secondary))
+        .rich(Tip::new().mr(&u.id, &u.title));
     let (name, _) = split_person(&u.author);
     avatar(&mut c, theme, name, 18.0).rich(Tip::new().person(&u.author));
     c.add(

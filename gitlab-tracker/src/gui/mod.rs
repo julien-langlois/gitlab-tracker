@@ -22,6 +22,7 @@ mod flow;
 mod freeze;
 mod history;
 mod hotspots;
+mod hover_card;
 pub(crate) mod i18n;
 mod icons;
 mod inspector;
@@ -29,12 +30,14 @@ mod journal;
 mod jump;
 mod keys;
 mod labels;
+mod linked;
 mod markdown;
 mod memo;
 mod menus;
 mod merge_queue;
 mod merged_list;
 mod milestones;
+mod motion;
 mod mr_page;
 mod mr_pipelines;
 mod next;
@@ -368,6 +371,8 @@ struct GuiApp {
     update_rx: Option<std::sync::mpsc::Receiver<crate::update_check::Release>>,
     /// Whether to look for newer versions (Settings › Interface).
     update_check: bool,
+    /// No transitions (Settings › Interface).
+    reduce_motion: bool,
     #[cfg(debug_assertions)]
     tour: Option<tour::Tour>,
     #[cfg(target_os = "macos")]
@@ -533,6 +538,7 @@ impl GuiApp {
             update: None,
             update_rx: None,
             update_check: true,
+            reduce_motion: false,
             #[cfg(debug_assertions)]
             tour: tour::Tour::from_env(),
             #[cfg(target_os = "macos")]
@@ -583,6 +589,7 @@ impl GuiApp {
 
 impl eframe::App for GuiApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        motion::set(ui.ctx(), self.reduce_motion);
         self.poll_tabs(ui.input(|i| i.time));
         self.poll_reload();
         self.poll_clicks();
@@ -950,6 +957,8 @@ impl eframe::App for GuiApp {
         self.dispatch_pending();
         self.count_members();
         rail_badges::refresh(self, ui.ctx());
+        hover_card::refresh(self, ui.ctx());
+        linked::turn(ui.ctx());
         self.track_sync();
         self.poll_tracker();
         self.window_size = ui
@@ -1030,11 +1039,7 @@ impl eframe::App for GuiApp {
             return;
         };
         if ctx.cumulative_pass_nr() == 5 {
-            // No fade either: the capture would catch the tooltip half drawn.
-            ctx.global_style_mut(|style| {
-                style.interaction.tooltip_delay = 0.0;
-                style.animation_time = 0.0;
-            });
+            ctx.global_style_mut(|style| style.interaction.tooltip_delay = 0.0);
         }
         // Again each pass: the pointer leaving the window (none over it in a
         // headless run) would end the hover.

@@ -112,7 +112,8 @@ pub(super) fn ready_row(
         click = Some(ReadyClick::Toggle);
     }
     let mut c = child(ui, cell(1, COL_MR));
-    c.label(mono(format!("!{}", r.id), theme.text_size - 1.0).color(theme.palette.text_secondary));
+    c.label(mono(format!("!{}", r.id), theme.text_size - 1.0).color(theme.palette.text_secondary))
+        .rich(Tip::new().mr(&r.id, &r.title));
     let mut c = child(ui, cell(2, title_width));
     c.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;

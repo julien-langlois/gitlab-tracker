@@ -196,7 +196,8 @@ fn title_row(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         ui.spacing_mut().item_spacing.x = 8.0;
         ui.label(
             mono(format!("!{}", mr.id), theme.text_size - 1.0).color(theme.palette.text_muted),
-        );
+        )
+        .rich(Tip::new().mr(&mr.id, &mr.title));
         ui.add(egui::Label::new(&mr.title).truncate());
     });
 }
@@ -218,7 +219,8 @@ fn line(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) -> boo
             ui.spacing_mut().item_spacing.x = 8.0;
             ui.label(
                 mono(format!("!{}", mr.id), theme.text_size - 1.0).color(theme.palette.text_muted),
-            );
+            )
+            .rich(Tip::new().mr(&mr.id, &mr.title));
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
                 let (label, tone) = unreadable_badge(trouble.no_access, &theme);
@@ -252,7 +254,8 @@ fn stand_in(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr, trouble: &TicketTrouble) ->
             ui.spacing_mut().item_spacing.x = 8.0;
             ui.label(
                 mono(format!("!{}", mr.id), theme.text_size - 1.0).color(theme.palette.text_muted),
-            );
+            )
+            .rich(Tip::new().mr(&mr.id, &mr.title));
             ui.label(muted(&theme, gone));
             ui.label(muted(&theme, "→"));
             ui.label(mono(format!("#{to}"), theme.text_size - 1.0).color(theme.palette.accent));

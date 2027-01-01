@@ -266,6 +266,16 @@ The bar over the table shares it out by status, a segment each: hovering one
 names it and counts its MRs, a click lists them alone. **Statuses**, at its end,
 unfolds the count of each; it stays as you leave it.
 
+**Under the pointer**, a row offers its page (⤢), GitLab, its link to copy and a
+snooze (out of [Today](#today) until a time you pick, or until it moves) at the
+end of its title. The row's menu (right click, or `Shift+F10`) has them too,
+with the rest.
+
+**An MR's number or a person, hovered**, says what the project knows of them,
+on every page: the MR's status, pipeline, author, next step and open threads;
+the reviews waiting on the person, their open MRs and the threads to answer, and
+until when they are away.
+
 **Filters add up.** A view of the sidebar (All, Flagged, CI failing…) shows one
 set of MRs at a time; the **Filters** under it add up on top of it, every one to
 pass: absent from staging *and* from production (several branch pills can be on),
@@ -487,7 +497,8 @@ zero); the headline counters (blocked, to review, next release, oldest);
 the attention, delivery, quality and release cards, where only what is wrong is
 in colour and the tiles' counters are not repeated; four weekly trends (merges,
 time to first review — from ready for review —, lead time to production, CI
-success); then the MRs that need attention, most urgent first.
+success), a week hovered in one being marked in the others; then the MRs that
+need attention, most urgent first.
 **Open MRs by label** gives, for each label, how many open MRs carry it, where
 they wait (the next step, as the table's chips), their median age and the oldest;
 sorted by count or by age. A click on a label lists its MRs in the table, a click
@@ -1117,6 +1128,10 @@ Gruvbox Dark ↔ Light), or to GitLab Tracker Dark or Light for a scheme that ha
 only one, and stops following the system.
 
 ![Settings › Interface: the theme cards, then the colour schemes](assets/desktop/settings-theme.png)
+
+**Reduce motion** (Settings › Interface) turns the window's short transitions
+off: the highlight of a row, a page coming in, a panel unfolding. Everything is
+then at once in its final state, and what is still loading no longer pulses.
 
 **New versions.** Once a day at most, the window reads the latest release of
 gitlab-tracker on GitHub (`api.github.com`, without a token; with a linked

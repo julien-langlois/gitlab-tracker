@@ -11,6 +11,7 @@
 use bevel_theme::{fonts, Theme, Tone};
 use egui::{Color32, Response, RichText, Ui, Vec2};
 
+use super::hover_card;
 use super::icons::Icon;
 use super::widgets::{avatar, split_person};
 use bevel_widgets::kit::{Figure, Tooltip};
@@ -120,6 +121,11 @@ impl Stat {
 
 #[derive(Clone)]
 enum Part {
+    /// An MR: its id without the "!", and its title.
+    Mr {
+        id: String,
+        title: String,
+    },
     /// An id pill (`!12`, `#34`) and a title.
     Item {
         id: String,
@@ -159,6 +165,8 @@ pub struct Tip {
     parts: Vec<Part>,
     key: Option<String>,
     hint: Option<String>,
+    /// About another project than the one shown.
+    elsewhere: bool,
 }
 
 impl Tip {
@@ -166,9 +174,14 @@ impl Tip {
         Self::default()
     }
 
-    /// An MR: its `!id` pill and its title, whole.
-    pub fn mr(self, id: impl std::fmt::Display, title: &str) -> Self {
-        self.item(format!("!{id}"), title)
+    /// An MR: its `!id` pill and its title, whole. Alone in the tooltip, its
+    /// status, author, next step and threads follow (see [`hover_card`]).
+    pub fn mr(mut self, id: impl std::fmt::Display, title: &str) -> Self {
+        self.parts.push(Part::Mr {
+            id: id.to_string(),
+            title: title.to_string(),
+        });
+        self
     }
 
     /// A ticket: its `#id` pill and its subject, whole.
@@ -185,9 +198,17 @@ impl Tip {
         self
     }
 
-    /// A person, from a "Full Name (@login)" string: avatar, name, handle.
+    /// A person, from a "Full Name (@login)" string: avatar, name, handle. Alone
+    /// in the tooltip, what waits on them follows (see [`hover_card`]).
     pub fn person(mut self, display: &str) -> Self {
         self.parts.push(Part::Person(display.to_string()));
+        self
+    }
+
+    /// When `other`, what the tooltip is about belongs to another project than
+    /// the one shown: nothing is added to it.
+    pub fn elsewhere(mut self, other: bool) -> Self {
+        self.elsewhere = other;
         self
     }
 
@@ -339,6 +360,7 @@ impl Tip {
         let mut out: Vec<String> = Vec::new();
         for part in &self.parts {
             match part {
+                Part::Mr { id, title } => out.push(format!("!{id} {title}")),
                 Part::Item { id, title } => out.push(format!("{id} {title}")),
                 Part::Person(text)
                 | Part::Title(text)
@@ -367,7 +389,51 @@ impl Tip {
 
     /// Attaches the tooltip to `response`.
     pub fn show(self, response: Response) -> Response {
-        self.in_kit().show(response)
+        self.with_details(&response).in_kit().show(response)
+    }
+
+    /// Adds what the project knows of the one MR or person the tooltip is
+    /// about, while it is (about to be) shown; a fact the caller says already
+    /// is left out.
+    fn with_details(mut self, response: &Response) -> Self {
+        if self.elsewhere || !(response.hovered() || response.has_focus()) {
+            return self;
+        }
+        let mut mrs = self.parts.iter().filter_map(|p| match p {
+            Part::Mr { id, title } => Some((id, title)),
+            _ => None,
+        });
+        let mut people = self.parts.iter().filter_map(|p| match p {
+            Part::Person(display) => Some(display),
+            _ => None,
+        });
+        let (chips, facts) = match (mrs.next(), mrs.next(), people.next(), people.next()) {
+            (Some((id, title)), None, ..) => {
+                hover_card::mr(id, title, |card| (card.chips.clone(), card.facts.clone()))
+            }
+            (None, None, Some(display), None) => hover_card::person(display)
+                .map(|card| (card.away.iter().cloned().collect(), card.facts.clone())),
+            _ => None,
+        }
+        .unwrap_or_default();
+        let said = |text: &str| {
+            self.parts.iter().any(|p| match p {
+                Part::Chips(chips) => chips.iter().any(|(chip, _)| chip == text),
+                Part::Stats(rows) => rows.iter().any(|row| row.label == text),
+                Part::Person(display) => split_person(display).0 == text,
+                Part::Text(line) | Part::Dot(_, line) => line == text,
+                _ => false,
+            })
+        };
+        let chips: Vec<_> = chips.into_iter().filter(|(c, _)| !said(c)).collect();
+        let facts: Vec<_> = facts
+            .into_iter()
+            .filter(|f| !said(&f.label) && !said(&f.value))
+            .collect();
+        for (text, tone) in chips {
+            self = self.chip(text, tone);
+        }
+        facts.into_iter().fold(self, Self::stat)
     }
 
     /// Attaches the tooltip to `response`, beside the pointer and at once (no
@@ -388,6 +454,7 @@ impl Tip {
         let mut out = Tooltip::new();
         for (i, part) in self.parts.into_iter().enumerate() {
             out = match part {
+                Part::Mr { id, title } => out.item(format!("!{id}"), title),
                 Part::Item { id, title } => out.item(id, title),
                 Part::Person(display) => {
                     let (name, handle) = split_person(&display);

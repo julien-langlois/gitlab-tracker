@@ -6,6 +6,7 @@ use bevel_theme::{fonts, Theme};
 use chrono::{DateTime, Utc};
 use egui::{CornerRadius, RichText, Sense, Ui, Vec2};
 
+use super::linked;
 use super::tip::{Tip, TipExt};
 use super::widgets::muted;
 use crate::app::App;
@@ -558,6 +559,9 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
             .trend_name(spoken);
     }
     let response = stat.show(ui);
+    if week_bars(ui, theme, t, response.rect, &caption) {
+        return;
+    }
     let mut tip = Tip::new()
         .title(&t.name)
         .subtitle(&caption)
@@ -581,6 +585,63 @@ fn tile(ui: &mut Ui, theme: &Theme, t: &Trend) {
         );
     }
     response.rich(tip);
+}
+
+/// The tile's bars under the pointer, or under it in another tile: the week
+/// marked, its value in the tooltip. Whether the pointer is on this tile's.
+fn week_bars(ui: &mut Ui, theme: &Theme, t: &Trend, tile: egui::Rect, caption: &str) -> bool {
+    // As the kit lays its tile out: the bars, then the caption under them.
+    const HEIGHT: f32 = 30.0;
+    let inner = tile.shrink2(Vec2::new(16.0, 14.0));
+    let font = bevel_widgets::kit::Kit::for_ui(ui).font(-1.5);
+    let under = ui
+        .painter()
+        .layout(caption.to_owned(), font, theme.palette.text, inner.width())
+        .size()
+        .y;
+    let bottom = inner.bottom() - under - 6.0;
+    let band = egui::Rect::from_x_y_ranges(inner.x_range(), bottom - HEIGHT..=bottom);
+    let n = t.weeks.len();
+    let gap = 4.0_f32.min(band.width() / (2 * n - 1) as f32);
+    let pitch = (band.width() + gap) / n as f32;
+    let column = |i: usize| {
+        let left = band.left() + pitch * i as f32;
+        egui::Rect::from_x_y_ranges(left..=left + pitch - gap, band.y_range())
+    };
+    let response = ui.interact(
+        band.expand(gap / 2.0),
+        ui.scope_id().with(("trend", t.name.as_str())),
+        Sense::hover(),
+    );
+    let hovered = response
+        .hover_pos()
+        .map(|at| (((at.x - band.left()) / pitch).max(0.0) as usize).min(n - 1));
+    // Weeks back from now, the same in every tile.
+    let keys: Vec<linked::Key> = (0..n)
+        .map(|i| i as linked::Key - n as linked::Key)
+        .collect();
+    if let Some(i) = hovered {
+        linked::hover(keys[i]);
+    }
+    if let Some(i) = hovered.or_else(|| linked::marked(&keys)) {
+        ui.painter().rect_filled(
+            column(i).expand(gap / 2.0),
+            CornerRadius::same(theme.radii.small),
+            theme.palette.text.gamma_multiply(0.14),
+        );
+    }
+    let Some(i) = hovered else { return false };
+    let when = match (n - 1 - i) as u64 {
+        0 => tl("This week").to_string(),
+        ago => tn(ago, "{n} week ago", "{n} weeks ago"),
+    };
+    let tip = Tip::new().title(when);
+    response.rich_at_pointer(match t.weeks[i] {
+        Some(v) => tip
+            .stat(crate::gui::tip::Stat::new(&t.name, (t.format)(v)).square(theme.palette.accent)),
+        None => tip.note(tl("No data that week")),
+    });
+    true
 }
 
 #[cfg(test)]

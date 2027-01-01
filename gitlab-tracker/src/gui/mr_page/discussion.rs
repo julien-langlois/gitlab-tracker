@@ -361,7 +361,8 @@ pub(super) fn thread_card(
                         ui.add_space(6.0);
                         ui.horizontal_top(|ui| {
                             ui.spacing_mut().item_spacing.x = 8.0;
-                            avatar(ui, theme, &note.author, 20.0);
+                            avatar(ui, theme, &note.author, 20.0)
+                                .rich(Tip::new().person(&note.author));
                             ui.vertical(|ui| {
                                 ui.spacing_mut().item_spacing.y = 2.0;
                                 ui.horizontal(|ui| {

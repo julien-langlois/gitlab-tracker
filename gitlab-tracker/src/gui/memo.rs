@@ -96,6 +96,9 @@ pub type CockpitRead = (
 /// The pages' memos.
 #[derive(Default)]
 pub struct Memos {
+    /// What tooltips add on an MR or a person: by theme (the facts carry their
+    /// tones).
+    pub hover_cards: Memo<super::themes::ThemeId, super::hover_card::Cards>,
     /// Overlaps: (lock files, drafts).
     pub overlaps: Memo<(bool, bool), super::overlaps::Overlaps>,
     /// Overlaps' hot spots of the last 30 days.

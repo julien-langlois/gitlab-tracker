@@ -14,6 +14,7 @@ mod calm;
 mod clicks;
 mod dialog_shell;
 mod fitting;
+mod hovering;
 mod kit_controls;
 mod menus;
 mod rail;

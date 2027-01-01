@@ -677,7 +677,7 @@ pub(super) fn inspector(g: &mut GuiApp, ui: &mut Ui, read: &Read) {
             for k in &area.knowers {
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 10.0;
-                    avatar(ui, &theme, &k.name, 24.0);
+                    avatar(ui, &theme, &k.name, 24.0).rich(Tip::new().person(&k.name));
                     ui.add(egui::Label::new(RichText::new(&k.name)).truncate());
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         let mut parts = Vec::new();

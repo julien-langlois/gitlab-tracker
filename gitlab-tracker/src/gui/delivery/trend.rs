@@ -86,6 +86,14 @@ pub(super) fn sparks(
         };
         let spark = Spark {
             points,
+            keys: shown
+                .iter()
+                .map(|m| {
+                    crate::gui::linked::key(
+                        chrono::Datelike::with_day(&m.start, 1).unwrap_or(m.start),
+                    )
+                })
+                .collect(),
             first: shown.first().map(name).unwrap_or_default().to_string(),
             last: shown.last().map(name).unwrap_or_default().to_string(),
             tips,

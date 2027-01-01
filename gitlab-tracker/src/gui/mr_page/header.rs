@@ -89,7 +89,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                     let (status, tone) = tones::status(mr.state, &mr.mergeability, &theme);
                     badge(ui, &theme, status, tone);
                     let (name, _) = split_person(&mr.author);
-                    avatar(ui, &theme, name, 20.0);
+                    avatar(ui, &theme, name, 20.0).rich(Tip::new().person(&mr.author));
                     let mine = me
                         .as_deref()
                         .is_some_and(|u| matches_gitlab_username(&mr.author, u));
@@ -564,7 +564,7 @@ pub(super) fn commit_row(
             .layout(Layout::left_to_right(Align::Center)),
     );
     let ui = &mut child;
-    avatar(ui, &theme, &commit.author, 26.0);
+    avatar(ui, &theme, &commit.author, 26.0).rich(Tip::new().person(&commit.author));
     ui.add_space(4.0);
     ui.with_layout(Layout::top_down(Align::Min), |ui| {
         ui.spacing_mut().item_spacing.y = 1.0;

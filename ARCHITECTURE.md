@@ -205,6 +205,16 @@ no state of its own beyond what the views need (page, panels, text being edited)
   delivery note panels keep the app's own surface. Hand-drawn pieces
   remain for charts, the freeze banner (a whole-banner click and a side chip),
   the tables and the page-specific cards.
+* **Hover cards.** A `Tip` about one MR (`.mr(id, title)`) or one person
+  (`.person(display)`) gets their facts added where it is shown, so a page only
+  names them. `gui/hover_card.rs` keeps the facts of the project shown, worked out
+  through the memos only while a tooltip asks; the title must match, as the same
+  number is another MR in another tab.
+* **Linked charts.** `gui/linked.rs` holds the period under the pointer, by its
+  first day: a chart says which one it has (`hover`) and marks the one of another
+  (`marked`), a frame later. A `Spark` takes its periods in `keys`.
+* **Motion.** `gui/motion.rs` owns the transitions (100 ms, egui's
+  `animation_time`): zero with *Reduce motion* and in screenshots.
 
 ---
 

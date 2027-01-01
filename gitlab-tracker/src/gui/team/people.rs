@@ -133,7 +133,8 @@ pub(super) fn people_table(
                     Vec2::new(26.0, rect.height()),
                 ),
             );
-            avatar(&mut cell, theme, &person.name, 24.0);
+            avatar(&mut cell, theme, &person.name, 24.0)
+                .rich(Tip::new().person(&format!("{} (@{})", person.name, person.login)));
             let text_left = x(c.person) + 34.0;
             let width = c.person.1 - 34.0;
             board::paint_text(

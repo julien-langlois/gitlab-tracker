@@ -6,6 +6,7 @@ use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Ui, Ve
 use gitlab_tracker_stats::poisson::{AnomalySeverity, QueueStatus};
 use gitlab_tracker_stats::{CorrelationStrength, MetricPair, StatReport};
 
+use super::linked;
 use super::shell::Sizes;
 use super::tip::{Stat, Tip, TipExt};
 use super::widgets::{

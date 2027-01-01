@@ -291,7 +291,8 @@ fn mr_lines(ui: &mut Ui, theme: &Theme, row: &Row) -> Vec<(egui::Rect, usize)> {
                 ui.label(
                     mono(format!("!{}", mr.id), theme.text_size - 1.5)
                         .color(theme.palette.text_secondary),
-                );
+                )
+                .rich(Tip::new().mr(&mr.id, &mr.title));
                 ui.add(egui::Label::new(muted(theme, &mr.title)).truncate());
             });
             (line.response.rect, mr.index)

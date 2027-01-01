@@ -399,13 +399,18 @@ pub(super) fn summary(analysis: &Analysis, now: DateTime<Utc>) -> String {
     text
 }
 
+/// The team over the page's period, without the bots: kept between frames.
+pub fn analysis(g: &GuiApp, now: DateTime<Utc>) -> std::rc::Rc<Analysis> {
+    let days = PERIODS[g.team.period.min(PERIODS.len() - 1)].0;
+    g.memo.team.get(&g.app.project_id, (days, false), || {
+        analyze(&g.app, now, days, false)
+    })
+}
+
 /// The rail's badge: the reviews waiting past the reminder delay (red past
 /// twice that delay, else orange), else the overloaded reviewers (amber).
 pub fn badge(g: &GuiApp, now: DateTime<Utc>) -> Option<Badge> {
-    let days = PERIODS[g.team.period.min(PERIODS.len() - 1)].0;
-    let analysis = g.memo.team.get(&g.app.project_id, (days, false), || {
-        analyze(&g.app, now, days, false)
-    });
+    let analysis = analysis(g, now);
     let reminder = g.app.config.review_reminder_hours.max(1) as f64 / 24.0;
     let tones = &g.theme.tones;
     let mut late: Vec<(&Person, &Waiting, f64)> = analysis

@@ -52,6 +52,7 @@ pub fn draw(g: &mut GuiApp, ui: &mut Ui) {
     );
 
     let content = g.theme.content_frame();
+    ui.multiply_opacity(super::motion::page_in(ui, page));
     match page {
         #[cfg(feature = "stats")]
         Page::Stats => super::stats::screen(g, ui, &sizes),

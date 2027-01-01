@@ -407,7 +407,7 @@ fn person_row(
                         if late {
                             ui.multiply_opacity(0.55);
                         }
-                        avatar(ui, theme, &p.name, 24.0);
+                        avatar(ui, theme, &p.name, 24.0).rich(Tip::new().person(&p.name));
                     });
                     ui.vertical(|ui| {
                         // The name, and its chip under it when there is one,
@@ -742,7 +742,7 @@ fn owners_cell(ui: &mut Ui, theme: &Theme, s: &Suggestions, f: &crate::owners::F
         match crate::owners::owner_login(owner) {
             Some(login) => {
                 let name = s.names.get(login).map_or(login, String::as_str);
-                avatar(ui, theme, name, 16.0);
+                avatar(ui, theme, name, 16.0).rich(Tip::new().person(name));
                 line(ui, RichText::new(name).size(size).color(color)).tip(owner);
             }
             // A group, a role or an email: no one person to show.
@@ -794,7 +794,7 @@ fn matrix(ui: &mut Ui, theme: &Theme, s: &Suggestions, mr_id: &str) {
             cell(ui, PERSON_W, header_h, false, |ui| {
                 ui.add_space((PERSON_W - 20.0) / 2.0);
                 let n = name(login);
-                avatar(ui, theme, &n, 20.0).tip(n);
+                avatar(ui, theme, &n, 20.0).rich(Tip::new().person(&n));
             });
         }
     });

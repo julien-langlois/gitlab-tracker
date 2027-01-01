@@ -34,6 +34,8 @@ pub(super) enum Row {
     Theme,
     /// Look for newer versions.
     UpdateCheck,
+    /// No transitions.
+    ReduceMotion,
     /// The persona whose pages the rail shows (Settings › Pages).
     Persona,
     /// The pages shown or hidden on top of it.
@@ -54,7 +56,12 @@ pub(super) fn sections(g: &GuiApp) -> Vec<Section> {
     let mut sections = vec![
         Section {
             key: "Interface",
-            rows: vec![Row::Language, Row::Theme, Row::UpdateCheck],
+            rows: vec![
+                Row::Language,
+                Row::Theme,
+                Row::ReduceMotion,
+                Row::UpdateCheck,
+            ],
         },
         Section {
             key: "Pages",
@@ -177,6 +184,9 @@ pub(super) const UPDATE_CHECK_HELP: &str =
     "Once a day, look on GitHub for a newer release and say so in \
      the title bar. Applied at once; nothing is downloaded.";
 
+pub(super) const REDUCE_MOTION_HELP: &str =
+    "Rows, pages and panels change at once, without a transition. Applied at once.";
+
 /// A row's name and help, in the window's language.
 pub(super) fn row_text(g: &GuiApp, row: Row) -> (&'static str, &'static str) {
     match row {
@@ -189,6 +199,7 @@ pub(super) fn row_text(g: &GuiApp, row: Row) -> (&'static str, &'static str) {
             tl("Applied at once, as with the title bar's button."),
         ),
         Row::UpdateCheck => (tl("New versions"), tl(UPDATE_CHECK_HELP)),
+        Row::ReduceMotion => (tl("Reduce motion"), tl(REDUCE_MOTION_HELP)),
         Row::Persona => (tl("Persona"), tl(PERSONA_HELP)),
         Row::RailPages => (tl("Pages"), tl(PAGES_HELP)),
         Row::Start => (tl("Opens on"), tl(START_HELP)),
@@ -218,6 +229,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
         Row::Language => ["Language", ""],
         Row::Theme => ["Theme", ""],
         Row::UpdateCheck => ["New versions", UPDATE_CHECK_HELP],
+        Row::ReduceMotion => ["Reduce motion", REDUCE_MOTION_HELP],
         Row::Persona => ["Persona", PERSONA_HELP],
         Row::RailPages => ["Pages", PAGES_HELP],
         Row::Start => ["Opens on", START_HELP],
@@ -233,7 +245,7 @@ pub(super) fn row_matches(g: &GuiApp, row: Row, query: &str) -> bool {
 pub(super) fn row_modified(g: &GuiApp, row: Row) -> bool {
     match row {
         Row::Language => g.language_draft != g.language,
-        Row::Theme | Row::UpdateCheck | Row::OpenMrs | Row::Absences => false,
+        Row::Theme | Row::UpdateCheck | Row::ReduceMotion | Row::OpenMrs | Row::Absences => false,
         Row::Persona => g.rail_draft.persona != g.rail.persona,
         Row::RailPages => {
             g.rail_draft.added != g.rail.added || g.rail_draft.removed != g.rail.removed

@@ -26,7 +26,7 @@ pub(super) fn item_row(ui: &mut Ui, theme: &Theme, item: &Item, ordered: &[Strin
     {
         let mut cell = board::inside(ui, author_rect);
         cell.spacing_mut().item_spacing.x = 6.0;
-        avatar(&mut cell, theme, name, 20.0);
+        avatar(&mut cell, theme, name, 20.0).rich(Tip::new().person(&item.author));
         cell.add(
             egui::Label::new(
                 egui::RichText::new(board::first_name(&item.author))

@@ -364,7 +364,8 @@ pub(in crate::gui) fn behind_row(
                     ui.spacing_mut().item_spacing.x = 6.0;
                     ui.label(
                         mono(format!("!{}", mr.id), theme.text_size - 1.5).color(p.text_muted),
-                    );
+                    )
+                    .rich(Tip::new().mr(&mr.id, &mr.title));
                     ui.add(
                         egui::Label::new(
                             RichText::new(&mr.title)

@@ -21,6 +21,20 @@ pub(super) fn snooze_menu(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> 
     .rich(Tip::new().title(tl("Snooze")).text(tl(
         "Out of Today until then; back early on a push, a failed pipeline or a new comment",
     )));
+    let panel = egui::Popup::default_response_id(&response);
+    snooze_popup(ui, theme, &response, panel, id, title)
+}
+
+/// The popup `panel` of the button `response`: until when `!id` is snoozed, once
+/// picked.
+pub fn snooze_popup(
+    ui: &Ui,
+    theme: &Theme,
+    response: &egui::Response,
+    panel: egui::Id,
+    id: &str,
+    title: &str,
+) -> Option<Until> {
     let frame = crate::gui::menus::surface(ui.ctx(), theme);
     let mut picked = None;
     // Development aid (debug builds): `GITLAB_TRACKER_GUI_SNOOZE=214` keeps the
@@ -29,7 +43,8 @@ pub(super) fn snooze_menu(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> 
     let forced = std::env::var("GITLAB_TRACKER_GUI_SNOOZE").as_deref() == Ok(id);
     #[cfg(not(debug_assertions))]
     let forced = false;
-    egui::Popup::menu(&response)
+    egui::Popup::menu(response)
+        .id(panel)
         .open_memory(if forced {
             Some(egui::SetOpenCommand::Bool(true))
         } else {
@@ -127,6 +142,28 @@ pub(super) fn snooze_menu(ui: &mut Ui, theme: &Theme, id: &str, title: &str) -> 
     picked
 }
 
+/// Snoozes `!id` of the tab at `tab`, or wakes it (`None`), and says so.
+pub fn snooze(g: &mut GuiApp, tab: usize, id: &str, until: Option<Until>) {
+    let now = chrono::Local::now();
+    let mut text = None;
+    g.edit_tab(tab, |app| {
+        let Some(mr) = app.mrs.iter_mut().find(|m| m.id == id) else {
+            return;
+        };
+        mr.snooze = until.map(|until| Snooze::new(mr, until.resolve(&now)));
+        text = Some(match &mr.snooze {
+            Some(s) => tf(
+                "!{id} snoozed {until}",
+                &[("id", id), ("until", &s.text(&now))],
+            ),
+            None => tf("!{id} is back in Today", &[("id", id)]),
+        });
+    });
+    if let Some(text) = text {
+        g.app.flash(text, false);
+    }
+}
+
 /// One choice of the snooze panel; `true` when clicked.
 pub(super) fn snooze_choice(
     ui: &mut Ui,
@@ -145,9 +182,10 @@ pub(super) fn snooze_choice(
     };
     let (outer, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), SNOOZE_ROW), Sense::click());
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, until.label()));
     let rect = outer.shrink2(Vec2::new(8.0, 2.0));
     let painter = ui.painter();
-    if response.hovered() {
+    if response.hovered() || response.has_focus() {
         painter.rect_filled(
             rect,
             CornerRadius::same(theme.radii.medium),
@@ -321,7 +359,8 @@ pub(super) fn snoozed_card<'a>(
                     ui.label(
                         mono(format!("!{}", item.id), theme.text_size - 1.0)
                             .color(theme.palette.text_secondary),
-                    );
+                    )
+                    .rich(Tip::new().mr(&item.id, &item.title));
                 },
             );
             line.with_layout(Layout::right_to_left(Align::Center), |ui| {

@@ -3,6 +3,7 @@
 //! state.
 
 use super::*;
+use crate::gui::linked;
 
 /// A figure: its name, the value large, a caption under it in `caption_color`.
 pub struct Figure {
@@ -20,6 +21,9 @@ pub struct Spark {
     /// Under the line's ends: its first and last period.
     pub first: String,
     pub last: String,
+    /// The period of each point, for the page's other charts to mark the one
+    /// under the pointer; none: read on its own.
+    pub keys: Vec<linked::Key>,
     /// What each point says on hover.
     pub tips: Vec<Tip>,
     pub color: Color32,
@@ -249,6 +253,14 @@ pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &s
         half,
     );
     let response = ui.interact(band, ui.scope_id().with(("spark", id)), Sense::hover());
+    // The period under the pointer in another chart of the page.
+    if let Some(i) = linked::marked(&spark.keys).filter(|_| !response.hovered()) {
+        ui.painter()
+            .hairline_v(x(i), line.y_range(), theme.palette.text_muted);
+        if let Some((_, at)) = points.iter().find(|(k, _)| *k == i) {
+            ui.painter().circle_filled(*at, 4.0, spark.color);
+        }
+    }
     if let Some(pointer) = response.hover_pos() {
         let nearest = (0..n).min_by(|a, b| {
             (x(*a) - pointer.x)
@@ -256,6 +268,9 @@ pub fn paint_spark(ui: &mut Ui, theme: &Theme, band: Rect, spark: &Spark, id: &s
                 .total_cmp(&(x(*b) - pointer.x).abs())
         });
         if let Some(i) = nearest {
+            if let Some(key) = spark.keys.get(i) {
+                linked::hover(*key);
+            }
             ui.painter()
                 .hairline_v(x(i), line.y_range(), theme.palette.border);
             if let Some(tip) = spark.tips.get(i) {

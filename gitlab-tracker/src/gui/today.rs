@@ -26,6 +26,7 @@ use feed::*;
 pub use model::*;
 pub(in crate::gui) use rows::*;
 use snoozing::*;
+pub use snoozing::{snooze, snooze_popup};
 
 pub fn page(g: &mut GuiApp, ui: &mut Ui) {
     let theme = g.theme;
@@ -60,6 +61,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
     });
     ui.add_space(14.0);
 
+    let active = g.active();
     // A deploy freeze of the open project, holding or about to.
     let ctx = ui.ctx().clone();
     let overview = g.details.project(&g.app, &ctx).cloned();
@@ -78,7 +80,6 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
 
     // The counts, one tile per kind that matters for the day.
     let mut show_merged = None;
-    let shown = g.active();
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 10.0;
         for kind in [Kind::Review, Kind::Fix, Kind::Ready, Kind::Merged] {
@@ -91,7 +92,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 let tab = items
                     .iter()
                     .find(|i| i.kind == kind)
-                    .map_or(shown, |i| i.tab);
+                    .map_or(active, |i| i.tab);
                 show_merged = Some(tab);
             }
         }
@@ -165,7 +166,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
                 }
                 ui.spacing_mut().item_spacing.y = 2.0;
                 for item in list {
-                    match row(ui, &theme, item, several) {
+                    match row(ui, &theme, item, several, item.tab == active) {
                         Some(RowClick::Open) => *pick = Some((item.tab, item.id.clone(), None)),
                         Some(RowClick::Page(tab)) => {
                             *pick = Some((item.tab, item.id.clone(), Some(tab)))
@@ -280,24 +281,7 @@ pub fn page(g: &mut GuiApp, ui: &mut Ui) {
         );
     }
     if let Some((tab, id, until)) = snooze {
-        let now = chrono::Local::now();
-        let mut text = None;
-        g.edit_tab(tab, |app| {
-            let Some(mr) = app.mrs.iter_mut().find(|m| m.id == id) else {
-                return;
-            };
-            mr.snooze = until.map(|until| Snooze::new(mr, until.resolve(&now)));
-            text = Some(match &mr.snooze {
-                Some(s) => tf(
-                    "!{id} snoozed {until}",
-                    &[("id", &id), ("until", &s.text(&now))],
-                ),
-                None => tf("!{id} is back in Today", &[("id", &id)]),
-            });
-        });
-        if let Some(text) = text {
-            g.app.flash(text, false);
-        }
+        snoozing::snooze(g, tab, &id, until);
     }
     if seen {
         g.feed_seen_at = Some(chrono::Local::now());

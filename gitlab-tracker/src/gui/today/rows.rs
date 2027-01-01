@@ -101,7 +101,14 @@ fn waited(ui: &mut Ui, theme: &Theme, since: &str, color: egui::Color32, off: f6
 /// One MR, on two lines as in the mockup: its title, then why it is here in the
 /// section's tone; on the right since when it waits (amber when late) and the
 /// button that helps (the threads, the new commits, a reminder).
-pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -> Option<RowClick> {
+/// `here`: of the project shown, whose facts the tooltips know.
+pub(super) fn row(
+    ui: &mut Ui,
+    theme: &Theme,
+    item: &Item,
+    show_project: bool,
+    here: bool,
+) -> Option<RowClick> {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 50.0), Sense::click());
     if response.hovered() {
@@ -150,11 +157,12 @@ pub(super) fn row(ui: &mut Ui, theme: &Theme, item: &Item, show_project: bool) -
             ui.label(
                 mono(format!("!{}", item.id), theme.text_size - 1.0)
                     .color(theme.palette.text_secondary),
-            );
+            )
+            .rich(Tip::new().mr(&item.id, &item.title));
         },
     );
     let (name, _) = split_person(&item.author);
-    avatar(&mut line, theme, name, 18.0).rich(Tip::new().person(&item.author));
+    avatar(&mut line, theme, name, 18.0).rich(Tip::new().person(&item.author).elsewhere(!here));
     let mut click = None;
     line.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 12.0;

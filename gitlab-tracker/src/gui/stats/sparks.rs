@@ -93,6 +93,21 @@ fn ends(series: &StatSeries) -> (String, String) {
     (first, last)
 }
 
+/// The periods of a series, for the tab's charts to mark the same one.
+pub(super) fn keys(series: &StatSeries) -> Vec<linked::Key> {
+    series
+        .periods
+        .iter()
+        .enumerate()
+        // A date that does not read: a key of its own, no other chart's.
+        .map(|(i, p)| {
+            local(&p.start).map_or(linked::Key::MIN + i as linked::Key, |at| {
+                linked::key(at.date_naive())
+            })
+        })
+        .collect()
+}
+
 /// The window's lines, from `series` (`None`: no line at all).
 pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
     let none = || Sparks {
@@ -120,6 +135,7 @@ pub(super) fn sparks(theme: &Theme, series: Option<&StatSeries>) -> Sparks {
         let points: Vec<Option<f64>> = series.periods.iter().map(value).collect();
         points.iter().any(Option::is_some).then(|| Spark {
             points,
+            keys: keys(series),
             first: first.clone(),
             last: last.clone(),
             tips: series
@@ -274,6 +290,7 @@ pub(super) fn promotion_sparks(theme: &Theme, series: Option<&StatSeries>) -> Ve
                 .collect();
             let spark = Spark {
                 points: b.median_hours.clone(),
+                keys: keys(series),
                 first: first.clone(),
                 last: last.clone(),
                 tips,

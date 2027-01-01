@@ -12,15 +12,23 @@ pub(super) fn row(
 ) -> (Option<RowAction>, Option<egui::Response>) {
     let (rect, _) = ui.allocate_exact_size(Vec2::new(grid.width, grid.row_height), Sense::hover());
     let response = ui.interact(rect, ui.scope_id().with(("row", &r.id)), Sense::click());
+    // The row's own ids: what one row shows under the pointer (its buttons) must
+    // not change those of the rows after it, and close their popups.
+    let ui = &mut ui.new_child(
+        UiBuilder::new()
+            .scope_id(ui.scope_id().with(("row content", &r.id)))
+            .max_rect(rect),
+    );
     let radius = CornerRadius::same(theme.radii.medium);
+    // Also over a control of the row, which takes the hover from it.
+    let pointed = response.contains_pointer();
+    let lit = super::super::motion::fade(ui.ctx(), response.id, pointed);
     let fill = if r.selected || r.marked {
         theme.palette.selection
     } else if r.fresh {
         theme.tones.green.bg.gamma_multiply(0.55)
-    } else if response.hovered() {
-        theme.palette.border_soft.gamma_multiply(0.6)
     } else {
-        Color32::TRANSPARENT
+        theme.palette.border_soft.gamma_multiply(0.6 * lit)
     };
     ui.painter().rect_filled(rect, radius, fill);
     if r.selected {
@@ -35,8 +43,12 @@ pub(super) fn row(
 
     let mut action = None;
     let mut behind = None;
+    let mut title = None;
     for &(cell, x, w) in &grid.cells {
         let cell_rect = grid.rect(rect, x, w);
+        if matches!(cell, Cell::Title) {
+            title = Some(cell_rect);
+        }
         let mut ui = ui.new_child(
             UiBuilder::new()
                 .max_rect(cell_rect)
@@ -65,7 +77,8 @@ pub(super) fn row(
                 } else {
                     theme.palette.text_secondary
                 };
-                ui.label(mono(format!("!{}", r.id), theme.text_size - 1.0).color(color));
+                ui.label(mono(format!("!{}", r.id), theme.text_size - 1.0).color(color))
+                    .rich(Tip::new().mr(&r.id, &r.title));
             }
             Cell::Title => {
                 if let Some(label) = title_cell(&mut ui, theme, r, grid) {
@@ -93,6 +106,13 @@ pub(super) fn row(
         }
     }
 
+    let mut menu_from = None;
+    if let Some(title) = title {
+        let picked = row_actions::show(ui, theme, title, &response, lit, r);
+        action = picked.action.or(action);
+        menu_from = picked.menu;
+    }
+
     let modifiers = ui.input(|i| i.modifiers);
     if super::super::widgets::double_clicked(ui, &response, ("mr", &r.id)) {
         action = Some(RowAction::Open(r.index));
@@ -112,8 +132,13 @@ pub(super) fn row(
             theme.palette.accent.gamma_multiply(0.5),
         );
     }
-    if let Some(picked) = context_menu(&response, r) {
-        action = Some(RowAction::Then(r.index, picked));
+    // A right click on a button of the row is one on the row.
+    let for_menu = match menu_from {
+        Some(button) => response.union(button),
+        None => response,
+    };
+    if let Some(picked) = context_menu(&for_menu, r) {
+        action = Some(picked);
     }
     (action, behind)
 }
@@ -481,7 +506,7 @@ pub(super) fn meta_line(ui: &mut Ui, theme: &Theme, r: &RowView) {
     let size = theme.text_size - 1.5;
     let (name, handle) = split_person(&r.author);
     let response = avatar(ui, theme, name, 18.0);
-    if handle.is_some() {
+    if handle.is_some() || !r.author.is_empty() {
         response.rich(Tip::new().person(&r.author));
     }
     ui.label(
@@ -631,19 +656,26 @@ const MENU_WIDTH: f32 = 290.0;
 
 /// The right-click menu of a row: the MR, then what to do with it; returns the
 /// action picked.
-pub(super) fn context_menu(response: &egui::Response, r: &RowView) -> Option<Action> {
+pub(super) fn context_menu(response: &egui::Response, r: &RowView) -> Option<RowAction> {
     use super::super::icons::Icon;
     use super::super::menus::{self, danger, item, item_with_key};
     use bevel_widgets::kit::MenuSeparator;
     let mut picked = None;
+    let then = |action| Some(RowAction::Then(r.index, action));
     let about = format!("!{} · {}", r.id, r.author);
     let name = format!("mr:{}", r.id);
     menus::context(response, MENU_WIDTH, &name, (&r.title, &about), |ui| {
+        if item_with_key(ui, Icon::Expand, tl("Open the MR's page"), Some("Enter")).clicked() {
+            picked = Some(RowAction::Open(r.index));
+        }
         if item(ui, Icon::ExternalLink, tl("Open in GitLab (O)")).clicked() {
-            picked = Some(Action::OpenSelectedMr);
+            picked = then(Action::OpenSelectedMr);
+        }
+        if item(ui, Icon::Copy, tl("Copy the link")).clicked() {
+            picked = Some(RowAction::CopyLink(r.url.clone()));
         }
         if item(ui, Icon::Copy, tl("Copy the git clone command (Y)")).clicked() {
-            picked = Some(Action::YankCloneCommand);
+            picked = then(Action::YankCloneCommand);
         }
         let (icon, text) = if r.flagged {
             (Icon::Star, tl("Unflag (Space)"))
@@ -651,20 +683,29 @@ pub(super) fn context_menu(response: &egui::Response, r: &RowView) -> Option<Act
             (Icon::StarOutline, tl("Flag (Space)"))
         };
         if item(ui, icon, text).clicked() {
-            picked = Some(Action::ToggleFlagSelected);
+            picked = then(Action::ToggleFlagSelected);
+        }
+        if r.bulk_mode {
+            // The panel hangs from the row's buttons, which the boxes replace.
+        } else if r.snoozed {
+            if item(ui, Icon::Sun, tl("Wake now")).clicked() {
+                picked = Some(RowAction::Snooze(r.id.clone(), None));
+            }
+        } else if r.opened && item(ui, Icon::Moon, tl("Snooze…")).clicked() {
+            row_actions::ask_snooze(ui.ctx(), r);
         }
         if r.has_ticket {
             ui.add(MenuSeparator);
             if item_with_key(ui, Icon::Ticket, tl("Open the ticket"), Some("T")).clicked() {
-                picked = Some(Action::OpenSelectedTicket);
+                picked = then(Action::OpenSelectedTicket);
             }
             if item(ui, Icon::Clock, tl("Log time… (L)")).clicked() {
-                picked = Some(Action::OpenLogTime);
+                picked = then(Action::OpenLogTime);
             }
         }
         ui.add(MenuSeparator);
         if danger(ui, Icon::Close, tl("Stop tracking (Del)")).clicked() {
-            picked = Some(Action::RemoveSelected);
+            picked = then(Action::RemoveSelected);
         }
     });
     picked

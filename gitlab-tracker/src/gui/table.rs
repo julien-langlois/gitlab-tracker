@@ -7,8 +7,7 @@
 use bevel_theme::{fonts, Theme, Tone};
 use bevel_widgets::buttons::IconButton;
 use egui::{
-    Align, Color32, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, Ui, UiBuilder,
-    Vec2,
+    Align, CornerRadius, Layout, Margin, Rect, RichText, Sense, Stroke, Ui, UiBuilder, Vec2,
 };
 
 use super::icons::{self, Icon};
@@ -29,6 +28,7 @@ pub(in crate::gui) mod cells;
 mod columns;
 mod export;
 mod filters;
+mod row_actions;
 mod row_model;
 mod status;
 mod toolbar;

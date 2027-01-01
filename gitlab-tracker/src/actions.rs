@@ -223,15 +223,7 @@ pub async fn dispatch(action: Action, app: &mut App, ctx: &mut ActionContext<'_>
 
         Action::OpenSelectedMr => {
             if let Some(mr) = app.selected_mr() {
-                let target_url = if !mr.web_url.is_empty() {
-                    mr.web_url.clone()
-                } else {
-                    format!(
-                        "{}/projects/{}/merge_requests/{}",
-                        app.base_url, app.project_id, mr.id
-                    )
-                };
-                let _ = open::that_detached(target_url);
+                let _ = open::that_detached(app.mr_url(mr));
             }
         }
 

@@ -48,10 +48,11 @@ async fn a_context_menu_opens_at_the_pointer_and_works_with_the_keyboard() {
             h.query_all_by_label(&title).count() >= 1,
             "headed by the MR"
         );
-        h.key_press(Key::ArrowDown);
-        h.run_steps(2);
-        h.key_press(Key::ArrowDown);
-        h.run_steps(2);
+        // Its page, GitLab, its link, the clone command, then the flag.
+        for _ in 0..4 {
+            h.key_press(Key::ArrowDown);
+            h.run_steps(2);
+        }
         assert!(h.get(item("Flag")).is_focused());
         h.key_press(Key::Enter);
         h.run_steps(4);

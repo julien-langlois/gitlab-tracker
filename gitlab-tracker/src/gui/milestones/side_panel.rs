@@ -97,7 +97,7 @@ pub(super) fn inspector(
         for (name, (n, done)) in list {
             ui.horizontal(|ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
-                avatar(ui, &theme, &name, 22.0);
+                avatar(ui, &theme, &name, 22.0).rich(Tip::new().person(&name));
                 ui.add(
                     egui::Label::new(egui::RichText::new(&name).size(theme.text_size - 0.5))
                         .truncate(),

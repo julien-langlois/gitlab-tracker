@@ -434,7 +434,11 @@ fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
         let k = ((at.x - rect.left()) / rect.width() * (points.len() - 1) as f32).round();
         (k.max(0.0) as usize).min(points.len() - 1)
     });
+    let keys = super::sparks::keys(series);
     if let Some(k) = hovered {
+        linked::hover(keys[k]);
+    }
+    if let Some(k) = hovered.or_else(|| linked::marked(&keys)) {
         let x = x_of(k);
         painter.hairline_v(x, rect.y_range(), theme.palette.border);
         if let Some(v) = points[k] {
@@ -445,7 +449,9 @@ fn large_share(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 egui::Stroke::new(1.5, theme.palette.content),
             );
         }
-        response.rich_at_pointer(large_tip(theme, &series.periods[k], previous));
+        if hovered.is_some() {
+            response.rich_at_pointer(large_tip(theme, &series.periods[k], previous));
+        }
     }
     ui.horizontal(|ui| {
         let first = series.periods.first().map(|p| period_name(series.step, p));

@@ -57,7 +57,8 @@ pub(super) fn side_row(
         egui::Label::new(
             mono(format!("!{}", r.id), theme.text_size - 1.5).color(theme.palette.text_muted),
         ),
-    );
+    )
+    .rich(Tip::new().mr(&r.id, &r.title));
     line.with_layout(Layout::right_to_left(Align::Center), |ui| {
         ui.spacing_mut().item_spacing.x = 8.0;
         if let Some(note) = &note {

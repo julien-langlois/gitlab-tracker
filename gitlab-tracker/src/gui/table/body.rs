@@ -14,6 +14,10 @@ pub(super) enum RowAction {
     Then(usize, Action),
     /// Double click: the MR's page.
     Open(usize),
+    /// Copy the MR's address.
+    CopyLink(String),
+    /// Snooze the MR of this id, or wake it.
+    Snooze(String, Option<crate::snooze::Until>),
     /// A click on a label chip: the MRs carrying that label alone.
     Label(String),
 }
@@ -232,6 +236,14 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
             g.open_page(Page::Mr);
         }
         Some(RowAction::Label(label)) => g.filter_by_label(&label),
+        Some(RowAction::CopyLink(url)) => {
+            ui.ctx().copy_text(url);
+            g.app.flash(tl("Link copied"), false);
+        }
+        Some(RowAction::Snooze(id, until)) => {
+            let tab = g.active();
+            super::super::today::snooze(g, tab, &id, until);
+        }
         None => {}
     }
 }
@@ -412,14 +424,21 @@ pub(super) fn group_heading(
 pub(super) fn shimmer(ui: &mut Ui, theme: &Theme, width: f32, height: f32) -> egui::Response {
     let (rect, response) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
     let time = ui.input(|i| i.time);
-    let pulse = 0.35 + 0.25 * ((time * 3.0).sin() as f32 + 1.0) / 2.0;
+    let still = crate::gui::motion::reduced(ui.ctx());
+    let pulse = if still {
+        0.5
+    } else {
+        0.35 + 0.25 * ((time * 3.0).sin() as f32 + 1.0) / 2.0
+    };
     ui.painter().rect_filled(
         rect,
         CornerRadius::same((height / 2.0) as u8),
         theme.palette.text_muted.gamma_multiply(pulse * 0.5),
     );
-    ui.ctx()
-        .request_repaint_after(std::time::Duration::from_millis(50));
+    if !still {
+        ui.ctx()
+            .request_repaint_after(std::time::Duration::from_millis(50));
+    }
     response
 }
 

@@ -601,10 +601,12 @@ pub(super) fn rail_item(
     let p = &theme.palette;
     let (fill, color) = if active {
         (p.rail_active, p.accent)
-    } else if response.hovered() {
-        (p.raised, p.text)
     } else {
-        (Color32::TRANSPARENT, p.text_secondary)
+        let lit = crate::gui::motion::fade(ui.ctx(), response.id, response.hovered());
+        (
+            p.raised.gamma_multiply(lit),
+            p.text_secondary.lerp_to_gamma(p.text, lit),
+        )
     };
     ui.painter().rect_filled(rect, CornerRadius::same(8), fill);
     let font = |size: f32| {

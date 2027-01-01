@@ -172,6 +172,7 @@ fn share_line(ui: &mut Ui, theme: &Theme, series: &StatSeries) {
             })
             .collect(),
         points: points.iter().map(|p| p.map(|v| v * 100.0)).collect(),
+        keys: super::sparks::keys(series),
         first: start,
         last: end,
         color: theme.tones.blue.fg,
@@ -238,8 +239,25 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
         let width = (slot * 0.6).min(56.0);
         let font = egui::FontId::proportional(theme.text_size - 1.0);
         let small = egui::FontId::proportional(theme.text_size - 2.0);
+        let keys = super::sparks::keys(series);
+        let marked = linked::marked(&keys);
         for (i, (period, flow)) in series.periods.iter().zip(&flows).enumerate() {
             let center = rect.left() + slot * (i as f32 + 0.5);
+            let column = egui::Rect::from_x_y_ranges(
+                (center - slot / 2.0)..=(center + slot / 2.0),
+                rect.y_range(),
+            );
+            let response = ui.interact(column, ui.scope_id().with(("net_flow", i)), Sense::hover());
+            if response.hovered() {
+                linked::hover(keys[i]);
+            }
+            if response.hovered() || marked == Some(i) {
+                ui.painter().rect_filled(
+                    column,
+                    CornerRadius::same(theme.radii.medium),
+                    theme.palette.raised.gamma_multiply(0.6),
+                );
+            }
             let height = *flow as f32 / most * reach;
             let (top, bottom) = if *flow >= 0 {
                 (zero - height, zero)
@@ -279,30 +297,25 @@ pub(super) fn net_flow(ui: &mut Ui, theme: &Theme, report: &StatReport) {
                 small.clone(),
                 theme.palette.text_muted,
             );
-            let column = egui::Rect::from_x_y_ranges(
-                (center - slot / 2.0)..=(center + slot / 2.0),
-                rect.y_range(),
+            response.rich_at_pointer(
+                Tip::new()
+                    .title(period_range(period))
+                    .stat(Stat::new(tc("count", "Opened"), period.opened.to_string()))
+                    .stat(Stat::new(tl("Merged"), period.merged.to_string()))
+                    .stat(Stat::new(tl("Closed"), period.closed.to_string()))
+                    .stat(
+                        Stat::new(tl("Net flow"), signed(*flow))
+                            .square(color)
+                            .strong(),
+                    )
+                    .note(if *flow > 0 {
+                        tl("More MRs came in than went out: the backlog grew.")
+                    } else if *flow < 0 {
+                        tl("More MRs went out than came in: the backlog shrank.")
+                    } else {
+                        ""
+                    }),
             );
-            ui.interact(column, ui.scope_id().with(("net_flow", i)), Sense::hover())
-                .rich_at_pointer(
-                    Tip::new()
-                        .title(period_range(period))
-                        .stat(Stat::new(tc("count", "Opened"), period.opened.to_string()))
-                        .stat(Stat::new(tl("Merged"), period.merged.to_string()))
-                        .stat(Stat::new(tl("Closed"), period.closed.to_string()))
-                        .stat(
-                            Stat::new(tl("Net flow"), signed(*flow))
-                                .square(color)
-                                .strong(),
-                        )
-                        .note(if *flow > 0 {
-                            tl("More MRs came in than went out: the backlog grew.")
-                        } else if *flow < 0 {
-                            tl("More MRs went out than came in: the backlog shrank.")
-                        } else {
-                            ""
-                        }),
-                );
         }
         let total: i64 = flows.iter().sum();
         ui.horizontal(|ui| {

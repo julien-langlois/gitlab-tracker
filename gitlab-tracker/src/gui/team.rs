@@ -29,6 +29,7 @@ mod signals;
 
 pub use analysis::*;
 use matrix::*;
+pub(super) use people::away_text;
 use people::*;
 pub use side_panel::*;
 use signals::*;
