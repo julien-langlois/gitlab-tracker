@@ -544,7 +544,8 @@ pub fn seed_demo_tab(state: &mut State, app: &App) {
     let list = reviewer.map(|r| Away {
         login: crate::next_step::login(r).to_string(),
         first: today - Duration::days(2),
-        last: today + Duration::days(1),
+        // Past a long weekend: a working day is left whatever today is.
+        last: today + Duration::days(4),
         source: Source::Here,
     });
     state
