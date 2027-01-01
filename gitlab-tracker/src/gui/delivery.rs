@@ -107,7 +107,8 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         Some((|g| &mut g.delivery.jumps, entries)),
         |g, ui| nav(g, ui, &d, before, period),
         |g, ui| inspector(g, ui, &d, now),
-        |g, ui, jumps| main(g, ui, jumps, &d, before, period, overview.as_ref()),
+        |g, ui| head(g, ui, overview.as_ref(), now),
+        |g, ui, jumps| main(g, ui, jumps, &d, before, period),
     );
 }
 
@@ -171,97 +172,102 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, d: &Delivery, before: Option<&Delivery>, per
     );
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
-        if let Some(i) = board::segmented(ui, &theme, "delivery_period", &labels, g.delivery.period)
+        if let Some(i) =
+            board::nav_segmented(ui, &theme, "delivery_period", &labels, g.delivery.period)
         {
             g.delivery.period = i;
         }
     });
     board::nav_group(ui, &theme, tl("Compare with"), |ui| {
-        let labels = [period.before_label(), tl("Off").to_string()];
-        let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
-        if let Some(i) = board::segmented(
-            ui,
-            &theme,
-            "delivery_compare",
-            &labels,
-            usize::from(!g.delivery.compare),
-        ) {
-            g.delivery.compare = i == 0;
-        }
-        if let Some(before) = before {
-            let day =
-                |t: DateTime<Utc>| t.with_timezone(&chrono::Local).format("%d/%m").to_string();
-            let start = period.now - Duration::days(period.days);
-            let earlier = start - Duration::days(period.days);
-            ui.add_space(6.0);
-            ui.label(
-                muted(
-                    &theme,
-                    tf(
-                        "{from} – {to} against {from_before} – {to_before}",
-                        &[
-                            ("from", &day(start)),
-                            ("to", &day(period.now)),
-                            ("from_before", &day(earlier)),
-                            ("to_before", &day(start)),
-                        ],
-                    ),
-                )
-                .size(theme.text_size - 1.5),
-            );
-            ui.label(
-                muted(
-                    &theme,
-                    tn(
-                        before.merged.len() as u64,
-                        "{n} MR merged then",
-                        "{n} MRs merged then",
-                    ),
-                )
-                .size(theme.text_size - 1.5),
-            );
-            ui.add_space(6.0);
-            let size = theme.text_size - 1.5;
-            ui.label(muted(&theme, tl("▲ ▼ the way the figure went")).size(size));
-            ui.label(
-                RichText::new(tl("green: better"))
-                    .size(size)
-                    .color(theme.tones.green.fg),
-            );
-            ui.label(
-                RichText::new(tl("orange: worse"))
-                    .size(size)
-                    .color(theme.tones.orange.fg),
-            );
-            ui.label(
-                muted(
-                    &theme,
-                    tf(
-                        "grey: too few to tell (under {n} on either side)",
-                        &[("n", &MIN_SAMPLE.to_string())],
-                    ),
-                )
-                .size(size),
-            );
-        }
+        board::nav_inset(ui, |ui| {
+            let labels = [period.before_label(), tl("Off").to_string()];
+            let labels: Vec<&str> = labels.iter().map(String::as_str).collect();
+            if let Some(i) = board::segmented(
+                ui,
+                &theme,
+                "delivery_compare",
+                &labels,
+                usize::from(!g.delivery.compare),
+            ) {
+                g.delivery.compare = i == 0;
+            }
+            if let Some(before) = before {
+                let day =
+                    |t: DateTime<Utc>| t.with_timezone(&chrono::Local).format("%d/%m").to_string();
+                let start = period.now - Duration::days(period.days);
+                let earlier = start - Duration::days(period.days);
+                ui.add_space(6.0);
+                ui.label(
+                    muted(
+                        &theme,
+                        tf(
+                            "{from} – {to} against {from_before} – {to_before}",
+                            &[
+                                ("from", &day(start)),
+                                ("to", &day(period.now)),
+                                ("from_before", &day(earlier)),
+                                ("to_before", &day(start)),
+                            ],
+                        ),
+                    )
+                    .size(theme.text_size - 1.5),
+                );
+                ui.label(
+                    muted(
+                        &theme,
+                        tn(
+                            before.merged.len() as u64,
+                            "{n} MR merged then",
+                            "{n} MRs merged then",
+                        ),
+                    )
+                    .size(theme.text_size - 1.5),
+                );
+                ui.add_space(6.0);
+                let size = theme.text_size - 1.5;
+                ui.label(muted(&theme, tl("▲ ▼ the way the figure went")).size(size));
+                ui.label(
+                    RichText::new(tl("green: better"))
+                        .size(size)
+                        .color(theme.tones.green.fg),
+                );
+                ui.label(
+                    RichText::new(tl("orange: worse"))
+                        .size(size)
+                        .color(theme.tones.orange.fg),
+                );
+                ui.label(
+                    muted(
+                        &theme,
+                        tf(
+                            "grey: too few to tell (under {n} on either side)",
+                            &[("n", &MIN_SAMPLE.to_string())],
+                        ),
+                    )
+                    .size(size),
+                );
+            }
+        });
     });
     #[cfg(feature = "stats")]
     if g.app.dora_months.iter().any(|m| m.covered()) {
         board::nav_group(ui, &theme, tl("Trend"), |ui| {
-            let labels: Vec<&str> = trend::TRENDS.iter().map(|t| tl(t.1)).collect();
-            if let Some(i) =
-                board::segmented(ui, &theme, "delivery_trend", &labels, g.delivery.trend)
-            {
-                g.delivery.trend = i;
-            }
-            ui.add_space(6.0);
-            ui.label(
+            board::nav_inset(ui, |ui| {
+                let labels: Vec<&str> = trend::TRENDS.iter().map(|t| tl(t.1)).collect();
+                if let Some(i) =
+                    board::segmented(ui, &theme, "delivery_trend", &labels, g.delivery.trend)
+                {
+                    g.delivery.trend = i;
+                }
+                ui.add_space(6.0);
+                ui.label(
                 muted(
                     &theme,
                     tl("One point a month from the stats database; a month with too few cases has none (dashed)."),
                 )
                 .size(theme.text_size - 1.5),
             );
+            });
         });
     }
     // The steps' medians are the "Where the time goes" card's: not repeated
@@ -279,16 +285,8 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, d: &Delivery, before: Option<&Delivery>, per
     }
 }
 
-fn main(
-    g: &mut GuiApp,
-    ui: &mut Ui,
-    jumps: &mut Jumps,
-    d: &Delivery,
-    before: Option<&Delivery>,
-    period: Period,
-    overview: Option<&ProjectOverview>,
-) {
-    let now = period.now;
+/// The page's heading, with the weekly report to copy.
+fn head(g: &mut GuiApp, ui: &mut Ui, overview: Option<&ProjectOverview>, now: DateTime<Utc>) {
     let theme = g.theme;
     let mut copy = false;
     board::heading(
@@ -311,7 +309,18 @@ fn main(
             false,
         );
     }
-    ui.add_space(14.0);
+}
+
+fn main(
+    g: &mut GuiApp,
+    ui: &mut Ui,
+    jumps: &mut Jumps,
+    d: &Delivery,
+    before: Option<&Delivery>,
+    period: Period,
+) {
+    let now = period.now;
+    let theme = g.theme;
     // One unit for the frequency's tile: its value, the period before and
     // the months of its trend.
     #[cfg(feature = "stats")]

@@ -372,6 +372,9 @@ fn row(
     };
     let radius = CornerRadius::same(theme.radii.medium);
     ui.painter().rect_filled(rect, radius, fill);
+    if selected {
+        super::widgets::picked_bar(ui.painter(), rect, p.accent);
+    }
     let y = rect.center().y;
     // The key, in a little box.
     if index < KEYS {

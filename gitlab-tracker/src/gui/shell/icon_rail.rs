@@ -206,11 +206,12 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                 let room = ui.available_height() - bottom - 16.0;
                 // Only the expanded rail names the roles on their bands.
                 let names = wide && !g.rail.ungrouped;
-                let needed = |size: RailSize| {
+                let needed_with = |size: RailSize, gap: f32| {
                     shown.len() as f32 * (size.height() + gap)
                         + rules as f32 * (rule_height(size, names) + gap)
                         + 9.0
                 };
+                let needed = |size: RailSize| needed_with(size, gap);
                 let size = if wide {
                     RailSize::Wide
                 } else {
@@ -220,7 +221,9 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         .find(|size| needed(*size) <= room)
                         .unwrap_or(RailSize::Small)
                 };
-                let scrolls = needed(size) > room;
+                // Before they scroll, the entries sit closer: none is cut in half.
+                let gap = if needed(size) > room { 2.0 } else { gap };
+                let scrolls = needed_with(size, gap) > room;
                 let entries = |ui: &mut Ui| {
                     let mut previous = None;
                     for (group, (target, icon, label, hint)) in shown {
@@ -291,7 +294,10 @@ pub(super) fn rail(g: &mut GuiApp, ui: &mut Ui, page: Page) {
                         < out.content_size.y - 0.5;
                     scroll_fades(ui, &theme, out.inner_rect, hidden_above, hidden_below);
                 } else {
-                    entries(ui);
+                    ui.scope(|ui| {
+                        ui.spacing_mut().item_spacing.y = gap;
+                        entries(ui);
+                    });
                 }
                 // From the bottom: the rail's own button, a hairline, then the
                 // settings and the shortcuts.

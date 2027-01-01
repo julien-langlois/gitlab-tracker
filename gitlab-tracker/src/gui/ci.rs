@@ -110,6 +110,7 @@ pub fn screen(g: &mut GuiApp, ui: &mut Ui, sizes: &Sizes) {
         Some((|g| &mut g.ci.jumps, entries)),
         |g, ui| nav(g, ui, &ci, days),
         |g, ui| inspector(g, ui, &ci, overview.as_ref(), selected.as_deref(), now),
+        |g, ui| head(g, ui, &ci),
         |g, ui, jumps| {
             main(
                 g,
@@ -159,7 +160,7 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, ci: &Ci, days: i64) {
     });
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
-        if let Some(i) = board::segmented(ui, &theme, "ci_period", &labels, g.ci.period) {
+        if let Some(i) = board::nav_segmented(ui, &theme, "ci_period", &labels, g.ci.period) {
             g.ci.period = i;
         }
     });
@@ -190,19 +191,8 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, ci: &Ci, days: i64) {
 
 // ── Main area ────────────────────────────────────────────────────────────────
 
-#[allow(
-    clippy::too_many_arguments,
-    reason = "the page's data, and its sections"
-)]
-fn main(
-    g: &mut GuiApp,
-    ui: &mut Ui,
-    jumps: &mut Jumps,
-    ci: &Ci,
-    overview: Option<&crate::gitlab_detail::ProjectOverview>,
-    selected: Option<&str>,
-    now: DateTime<Utc>,
-) {
+/// The page's heading, with the way to the MRs the CI holds back.
+fn head(g: &mut GuiApp, ui: &mut Ui, ci: &Ci) {
     let theme = g.theme;
     let mut show_blocked = false;
     board::heading(
@@ -225,7 +215,22 @@ fn main(
         }));
         g.open_page(super::Page::MergeRequests);
     }
-    ui.add_space(14.0);
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "the page's data, and its sections"
+)]
+fn main(
+    g: &mut GuiApp,
+    ui: &mut Ui,
+    jumps: &mut Jumps,
+    ci: &Ci,
+    overview: Option<&crate::gitlab_detail::ProjectOverview>,
+    selected: Option<&str>,
+    now: DateTime<Utc>,
+) {
+    let theme = g.theme;
     // A schedule failing run after run: nobody watches the nightly runs.
     let schedules = overview.map(|o| o.schedules.as_slice()).unwrap_or(&[]);
     let project = g

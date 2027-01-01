@@ -7,7 +7,6 @@ use bevel_theme::{fonts, Theme};
 use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Sense, Stroke, Ui, Vec2};
 
 use super::details;
-use super::inspector::duration;
 use super::tip::{Tip, TipExt};
 use super::widgets::{button, icon_button, mono, muted};
 use super::{icons::Icon, tones, GuiApp};
@@ -219,7 +218,7 @@ fn long_duration(seconds: f64) -> String {
     } else if s < 3600 {
         format!("{}m {:02}s", s / 60, s % 60)
     } else {
-        duration(s)
+        format!("{}h {}m", s / 3600, s % 3600 / 60)
     }
 }
 

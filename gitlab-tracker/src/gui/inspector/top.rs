@@ -79,7 +79,7 @@ pub(super) fn header(g: &mut GuiApp, ui: &mut Ui, mr: &TrackedMr) {
                         && icon_button(
                             ui,
                             tl("Open the MR's page (Enter, or a double click on its row)"),
-                            Icon::Maximize,
+                            Icon::Expand,
                             &outlined,
                             height,
                         )

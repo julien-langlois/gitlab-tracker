@@ -12,6 +12,7 @@ use std::sync::Mutex;
 
 mod clicks;
 mod dialog_shell;
+mod fitting;
 mod kit_controls;
 mod menus;
 mod rail;

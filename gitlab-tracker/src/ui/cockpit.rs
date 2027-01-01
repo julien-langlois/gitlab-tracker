@@ -358,10 +358,12 @@ fn attention_lines(summary: DashboardSummary, app: &App) -> Vec<CockpitRow> {
             // Count, then the age of the oldest request (short: narrow column).
             Some(match summary.oldest_review_wait_days {
                 Some(0) if summary.awaiting_my_review > 0 => {
-                    format!("{} (<1d)", summary.awaiting_my_review)
+                    let day = tf("{n} d", &[("n", "1")]);
+                    format!("{} (<{day})", summary.awaiting_my_review)
                 }
                 Some(days) if summary.awaiting_my_review > 0 => {
-                    format!("{} ({days}d)", summary.awaiting_my_review)
+                    let days = tf("{n} d", &[("n", &days.to_string())]);
+                    format!("{} ({days})", summary.awaiting_my_review)
                 }
                 _ => summary.awaiting_my_review.to_string(),
             }),
@@ -386,7 +388,10 @@ fn delivery_health_lines(summary: DashboardSummary, app: &App) -> Vec<CockpitRow
     let mut lines = vec![
         cockpit_metric_dynamic(
             "Stale",
-            tf("Stale > {n}d", &[("n", &thresholds.stale_days.to_string())]),
+            tf(
+                "Stale > {n} d",
+                &[("n", &thresholds.stale_days.to_string())],
+            ),
             summary.stale_7_days,
             warning_color(summary.stale_7_days, app),
         ),
@@ -394,7 +399,7 @@ fn delivery_health_lines(summary: DashboardSummary, app: &App) -> Vec<CockpitRow
             "Oldest open",
             summary
                 .oldest_open_days
-                .map(|days| tf("{n}d", &[("n", &days.to_string())])),
+                .map(|days| tf("{n} d", &[("n", &days.to_string())])),
             summary
                 .oldest_open_days
                 .map_or(app.theme.muted_inactive, |days| {
@@ -415,7 +420,7 @@ fn delivery_health_lines(summary: DashboardSummary, app: &App) -> Vec<CockpitRow
         cockpit_metric_dynamic(
             "Due soon",
             tf(
-                "Due next {n}d",
+                "Due next {n} d",
                 &[("n", &thresholds.due_soon_days.to_string())],
             ),
             summary.due_this_week,

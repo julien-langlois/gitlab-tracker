@@ -88,7 +88,12 @@ pub(super) fn table(g: &mut GuiApp, ui: &mut Ui, shown: usize, inspector_shown: 
             if let Some(y) = scroll_to {
                 area = area.vertical_scroll_offset(y);
             }
-            let footer = if dropped > 0 { 32.0 } else { 0.0 };
+            // The note's line, its links as tall as a control, and the gaps around it.
+            let footer = if dropped > 0 {
+                ui.spacing().interact_size.y + ui.spacing().item_spacing.y + 12.0
+            } else {
+                0.0
+            };
             let output = area
                 .max_height(ui.available_height() - footer)
                 .show_rows(ui, stride, lines.len(), |ui, range| {

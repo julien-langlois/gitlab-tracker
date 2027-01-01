@@ -307,7 +307,9 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, all: &[Event], tabs: &[(usize, String)], fla
     }
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
-        if let Some(i) = board::segmented(ui, &theme, "journal_period", &labels, g.journal.period) {
+        if let Some(i) =
+            board::nav_segmented(ui, &theme, "journal_period", &labels, g.journal.period)
+        {
             g.journal.period = i;
         }
     });

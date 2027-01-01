@@ -30,18 +30,18 @@ use filters::*;
 use search_box::*;
 use views::*;
 
-/// Views listed first, with their glyph; the other one-click filters are under
+/// Views listed first, with their icon; the other one-click filters are under
 /// "More views".
-const MAIN_VIEWS: &[(&str, &str)] = &[
-    ("all", "≡"),
-    ("flagged", "★"),
-    ("reviewer_me", "◉"),
-    ("assigned_to_me", "@"),
-    ("merged_by_me", "✓"),
-    ("has_notes", "✎"),
-    ("ci_failing", "✕"),
+const MAIN_VIEWS: &[(&str, Icon)] = &[
+    ("all", Icon::List),
+    ("flagged", Icon::Star),
+    ("reviewer_me", Icon::Eye),
+    ("assigned_to_me", Icon::Person),
+    ("merged_by_me", Icon::Merge),
+    ("has_notes", Icon::Comment),
+    ("ci_failing", Icon::CircleCross),
     // Listed while not empty (with a ticket tracker).
-    (crate::app::TICKETS_TO_CHECK, "#"),
+    (crate::app::TICKETS_TO_CHECK, Icon::Ticket),
 ];
 
 /// Filters with a value shown directly; the others are under "More filters".
@@ -61,8 +61,8 @@ type Entry = (usize, &'static FilterDef);
 /// exactly one group, so one a plugin registers shows up without changes here.
 #[derive(Default)]
 struct Groups {
-    /// [`MAIN_VIEWS`], in that order, with their glyph.
-    views: Vec<(Entry, &'static str)>,
+    /// [`MAIN_VIEWS`], in that order, with their icon.
+    views: Vec<(Entry, Icon)>,
     /// The other one-click filters, under "More views".
     more_views: Vec<Entry>,
     /// The [`EFFORT_FILTERS`], as pills.
@@ -76,12 +76,12 @@ struct Groups {
 impl Groups {
     fn of(visible: &[Entry]) -> Self {
         let mut groups = Groups::default();
-        for &(id, glyph) in MAIN_VIEWS {
+        for &(id, icon) in MAIN_VIEWS {
             if let Some(&entry) = visible
                 .iter()
                 .find(|(_, d)| d.id == id && !d.needs_text_input)
             {
-                groups.views.push((entry, glyph));
+                groups.views.push((entry, icon));
             }
         }
         for &(id, effort) in &EFFORT_FILTERS {
@@ -197,14 +197,14 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
                     bottom: 6,
                 })
                 .show(ui, |ui| section_title(ui, &theme, tl("Views")));
-            for (i, &((index, def), glyph)) in groups.views.iter().enumerate() {
+            for (i, &((index, def), icon)) in groups.views.iter().enumerate() {
                 if def.id == crate::app::TICKETS_TO_CHECK
                     && index != g.app.active_filter.index
                     && view_count(g, index) == 0
                 {
                     continue;
                 }
-                view_item(g, ui, index, def, glyph);
+                view_item(g, ui, index, def, Some(icon));
                 // Who the MRs wait on, under "All".
                 if i == 0 {
                     next_views(g, ui);
@@ -219,7 +219,7 @@ fn content(g: &mut GuiApp, ui: &mut Ui) {
                     .default_open(active_inside)
                     .show(ui, |ui| {
                         for &(index, def) in more {
-                            view_item(g, ui, index, def, "•");
+                            view_item(g, ui, index, def, None);
                         }
                     });
             }

@@ -86,6 +86,20 @@ pub enum Icon {
     ChevronsLeft,
     /// Two chevrons pointing right: expand the rail.
     ChevronsRight,
+    /// Circles around a dot: what waits on me.
+    Target,
+    /// An hourglass: what waits on the others.
+    Hourglass,
+    /// An eye: to review.
+    Eye,
+    /// One person: assigned to me.
+    Person,
+    /// A branch joining another: merged.
+    Merge,
+    /// A cross in a circle: failing.
+    CircleCross,
+    /// Two arrows apart: open in full.
+    Expand,
 }
 
 /// Paints `icon` centered in `rect`.
@@ -710,6 +724,80 @@ pub fn paint(painter: &Painter, rect: Rect, icon: Icon, color: Color32) {
             ));
             line(p(10.0, 10.5), p(10.0, 16.5));
             line(p(14.0, 10.5), p(14.0, 16.5));
+        }
+        Icon::Target => {
+            circle(p(12.0, 12.0), 9.0);
+            circle(p(12.0, 12.0), 5.0);
+            painter.circle_filled(p(12.0, 12.0), 1.6 * scale, color);
+        }
+        Icon::Hourglass => {
+            line(p(6.0, 3.0), p(18.0, 3.0));
+            line(p(6.0, 21.0), p(18.0, 21.0));
+            painter.add(Shape::line(
+                vec![
+                    p(7.5, 3.0),
+                    p(7.5, 7.0),
+                    p(12.0, 12.0),
+                    p(7.5, 17.0),
+                    p(7.5, 21.0),
+                ],
+                stroke,
+            ));
+            painter.add(Shape::line(
+                vec![
+                    p(16.5, 3.0),
+                    p(16.5, 7.0),
+                    p(12.0, 12.0),
+                    p(16.5, 17.0),
+                    p(16.5, 21.0),
+                ],
+                stroke,
+            ));
+        }
+        Icon::Eye => {
+            // Two lids meeting at the corners, the iris between them.
+            for (y, from, to) in [(17.0, 217.0, 323.0), (7.0, 37.0, 143.0)] {
+                painter.add(Shape::line(
+                    arc(p(12.0, y), 12.5, 12.5, from, to, scale),
+                    stroke,
+                ));
+            }
+            circle(p(12.0, 12.0), 2.8);
+        }
+        Icon::Person => {
+            circle(p(12.0, 8.0), 4.0);
+            painter.add(Shape::line(
+                arc(p(12.0, 21.0), 7.5, 7.0, 180.0, 360.0, scale),
+                stroke,
+            ));
+        }
+        Icon::Merge => {
+            circle(p(6.5, 5.5), 2.5);
+            circle(p(6.5, 18.5), 2.5);
+            circle(p(17.5, 14.0), 2.5);
+            line(p(6.5, 8.0), p(6.5, 16.0));
+            painter.add(Shape::line(
+                vec![p(6.5, 8.0), p(8.5, 11.5), p(11.5, 13.5), p(15.0, 14.0)],
+                stroke,
+            ));
+        }
+        Icon::CircleCross => {
+            circle(p(12.0, 12.0), 9.0);
+            line(p(9.0, 9.0), p(15.0, 15.0));
+            line(p(15.0, 9.0), p(9.0, 15.0));
+        }
+        Icon::Expand => {
+            for (corner, wings, tail) in [
+                ((20.0, 4.0), [(14.0, 4.0), (20.0, 10.0)], (13.5, 10.5)),
+                ((4.0, 20.0), [(10.0, 20.0), (4.0, 14.0)], (10.5, 13.5)),
+            ] {
+                let corner = p(corner.0, corner.1);
+                line(corner, p(tail.0, tail.1));
+                painter.add(Shape::line(
+                    vec![p(wings[0].0, wings[0].1), corner, p(wings[1].0, wings[1].1)],
+                    stroke,
+                ));
+            }
         }
         Icon::ChevronsLeft | Icon::ChevronsRight => {
             for chevron in chevrons(icon == Icon::ChevronsLeft) {

@@ -222,11 +222,10 @@ clipboard	Copied	Copié
 	To review (me)	À relire (moi)
 	No assignee	Sans assigné
 	Flagged	Marquées
-	{n}d	{n} j
-	Stale > {n}d	Dormantes > {n} j
+	Stale > {n} d	Dormantes > {n} j
 	Oldest open	Plus ancienne
 	No milestone	Sans jalon
-	Due next {n}d	Échéance sous {n} j
+	Due next {n} d	Échéance sous {n} j
 	Overdue	En retard
 	Behind target	En retard sur la cible
 	Hot threads	Discussions animées
@@ -465,7 +464,7 @@ clipboard	Copied	Copié
 	cherry-picked	cherry-pickée
 	copied	copiée
 	MR !{id} waits for your review	La MR !{id} attend votre relecture
-	Requested {n}h ago	Demandée il y a {n} h
+	Requested {n} h ago	Demandée il y a {n} h
 	MR !{id}: new commits since your review	MR !{id} : nouveaux commits depuis votre relecture
 	MR !{id} updated	MR !{id} mise à jour
 	unknown date	date inconnue
@@ -685,13 +684,12 @@ date	Merged	Fusionnée
 @plural	{n} open MR has had no merge for 14 days or more; the oldest is {days} days old.|{n} open MRs have had no merge for 14 days or more; the oldest is {days} days old.	{n} MR ouverte n'a pas été fusionnée depuis 14 jours ou plus ; la plus ancienne a {days} jours.|{n} MR ouvertes n'ont pas été fusionnées depuis 14 jours ou plus ; la plus ancienne a {days} jours.
 @plural	Checklist copied ({n} MR)|Checklist copied ({n} MRs)	Checklist copiée ({n} MR)|Checklist copiée ({n} MR)
 @plural	{n} min ago|{n} min ago	il y a {n} min|il y a {n} min
-@plural	{n}h ago|{n}h ago	il y a {n} h|il y a {n} h
+@plural	{n} h ago|{n} h ago	il y a {n} h|il y a {n} h
 @plural	{n} day ago|{n} days ago	il y a {n} jour|il y a {n} jours
 @plural	{n} week ago|{n} weeks ago	il y a {n} semaine|il y a {n} semaines
 @plural	{n} month ago|{n} months ago	il y a {n} mois|il y a {n} mois
 @plural	{n} year ago|{n} years ago	il y a {n} an|il y a {n} ans
 @plural	in {n} min|in {n} min	dans {n} min|dans {n} min
-@plural	in {n}h|in {n}h	dans {n} h|dans {n} h
 @plural	in {n} day|in {n} days	dans {n} jour|dans {n} jours
 @plural	in {n} week|in {n} weeks	dans {n} semaine|dans {n} semaines
 @plural	in {n} month|in {n} months	dans {n} mois|dans {n} mois
@@ -701,7 +699,7 @@ date	Merged	Fusionnée
 	Hide zeros	Masquer les zéros
 	Hide the counters at zero	Masquer les compteurs à zéro
 	No milestone on the listed MRs	Aucun jalon sur les MR listées
-	the oldest waits for {n}d	la plus ancienne attend depuis {n} j
+	the oldest waits for {n} d	la plus ancienne attend depuis {n} j
 	nothing waits for you	rien ne vous attend
 	of {n} open MRs	sur {n} MR ouvertes
 	Next release	Prochaine release
@@ -854,7 +852,7 @@ date	Merged	Fusionnée
 @plural	{n} merged MR|{n} merged MRs	{n} MR fusionnée|{n} MR fusionnées
 @plural	{n} MR could not be refreshed|{n} MRs could not be refreshed	{n} MR n'a pas pu être rafraîchie|{n} MR n'ont pas pu être rafraîchies
 @plural	Updated {n} min ago|Updated {n} min ago	Mis à jour il y a {n} min|Mis à jour il y a {n} min
-@plural	Updated {n}h ago|Updated {n}h ago	Mis à jour il y a {n} h|Mis à jour il y a {n} h
+@plural	Updated {n} h ago|Updated {n} h ago	Mis à jour il y a {n} h|Mis à jour il y a {n} h
 @plural	Updated {n} day ago|Updated {n} days ago	Mis à jour il y a {n} jour|Mis à jour il y a {n} jours
 	Projects	Projets
 	Each project opens in its own tab, and keeps refreshing while another one is shown.	Chaque projet s'ouvre dans son propre onglet, et continue de se rafraîchir pendant qu'un autre est affiché.
@@ -1425,9 +1423,7 @@ date	Merged	Fusionnée
 	{done} / {n}	{done} / {n}
 	{done} / {total} delivered	{done} / {total} livrées
 	{d} faster than before	{d} plus rapide qu'avant
-	{d} faster than the period before	{d} plus rapide que la période précédente
 	{d} slower than before	{d} plus lent qu'avant
-	{d} slower than the period before	{d} plus lent que la période précédente
 	{env} was never deployed	{env} n'a jamais été déployé
 	{events} · {tabs}	{events} · {tabs}
 	{job} failed on them	{job} a échoué sur elles

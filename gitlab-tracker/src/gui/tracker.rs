@@ -304,7 +304,7 @@ pub struct Move {
     pub label: String,
 }
 
-/// Spent / estimated over the tickets (one row each): "5h / 8h".
+/// Spent / estimated over the tickets (one row each): "5 h / 8 h".
 fn time_total(rows: &[&Row]) -> Option<String> {
     let tickets: Vec<&LinkedTicket> = rows.iter().map(|r| &r.ticket).collect();
     let spent: u32 = tickets.iter().filter_map(|t| t.time_spent).sum();
@@ -312,7 +312,7 @@ fn time_total(rows: &[&Row]) -> Option<String> {
     (spent > 0 || estimated > 0).then(|| time_text(Some(spent), Some(estimated).filter(|e| *e > 0)))
 }
 
-/// "5h / 8h", a dash for what is not known.
+/// "5 h / 8 h", a dash for what is not known.
 fn time_text(spent: Option<u32>, estimate: Option<u32>) -> String {
     format!(
         "{} / {}",

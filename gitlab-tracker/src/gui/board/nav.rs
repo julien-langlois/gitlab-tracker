@@ -131,6 +131,26 @@ pub fn segmented(
     (picked != selected).then_some(picked)
 }
 
+/// A [`segmented`] control of the side panel, starting where its heading does.
+pub fn nav_segmented(
+    ui: &mut Ui,
+    theme: &Theme,
+    id: &str,
+    labels: &[&str],
+    selected: usize,
+) -> Option<usize> {
+    nav_inset(ui, |ui| segmented(ui, theme, id, labels, selected))
+}
+
+/// What a group of the side panel holds besides rows: starts where its heading does.
+pub fn nav_inset<R>(ui: &mut Ui, body: impl FnOnce(&mut Ui) -> R) -> R {
+    let margin = Margin {
+        left: 6,
+        ..Margin::ZERO
+    };
+    egui::Frame::new().inner_margin(margin).show(ui, body).inner
+}
+
 /// A switch on its own line of the side panel, its label cut to the panel's
 /// width (the whole label on hover when cut); whether it was clicked.
 pub fn nav_switch(ui: &mut Ui, theme: &Theme, on: bool, label: &str) -> bool {

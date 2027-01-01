@@ -4,8 +4,8 @@ use super::*;
 fn last_update_reads_in_hours_then_days() {
     assert_eq!(updated_ago(0), "Updated just now");
     assert_eq!(updated_ago(59), "Updated 59 min ago");
-    assert_eq!(updated_ago(60), "Updated 1h ago");
-    assert_eq!(updated_ago(23 * 60 + 59), "Updated 23h ago");
+    assert_eq!(updated_ago(60), "Updated 1 h ago");
+    assert_eq!(updated_ago(23 * 60 + 59), "Updated 23 h ago");
     assert_eq!(updated_ago(24 * 60), "Updated 1 day ago");
     // A window left open over a weekend.
     assert_eq!(updated_ago(3785), "Updated 2 days ago");

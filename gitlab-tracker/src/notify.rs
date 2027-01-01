@@ -187,7 +187,7 @@ pub fn review_waiting(mr_id: &str, title: &str, hours: i64, web_url: &str) {
         summary: tf("MR !{id} waits for your review", &[("id", mr_id)]),
         body: format!(
             "{title}\n{}",
-            tf("Requested {n}h ago", &[("n", &hours.to_string())])
+            tf("Requested {n} h ago", &[("n", &hours.to_string())])
         ),
         icon: "dialog-information",
         action_label: tl("Open MR"),

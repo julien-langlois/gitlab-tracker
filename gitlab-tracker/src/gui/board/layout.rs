@@ -10,7 +10,8 @@ pub fn section(ui: &mut Ui, theme: &Theme, title: &str, note: &str, body: impl F
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
             if !title.is_empty() {
-                title_row(ui, theme, title, note, theme.text_size - 1.0);
+                let (size, color) = (theme.text_size - 1.0, theme.palette.text_secondary);
+                title_row(ui, theme, title, note, size, color);
                 ui.add_space(8.0);
             }
             body(ui);
@@ -20,21 +21,23 @@ pub fn section(ui: &mut Ui, theme: &Theme, title: &str, note: &str, body: impl F
 
 /// A title on the left, a muted note on the right, on one line. The title
 /// keeps its room; the note takes what is left, cut short.
-pub(super) fn title_row(ui: &mut Ui, theme: &Theme, title: &str, note: &str, size: f32) {
-    let (rect, _) =
+pub(super) fn title_row(
+    ui: &mut Ui,
+    theme: &Theme,
+    title: &str,
+    note: &str,
+    size: f32,
+    color: Color32,
+) -> Rect {
+    let (rect, response) =
         ui.allocate_exact_size(Vec2::new(ui.available_width(), size + 6.0), Sense::hover());
-    let title_galley = one_line(
-        ui,
-        title,
-        fonts::semibold(size),
-        theme.palette.text_secondary,
-        rect.width(),
-    );
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Heading, true, title));
+    let title_galley = one_line(ui, title, fonts::semibold(size), color, rect.width());
     let title_width = title_galley.size().x;
     ui.painter().galley(
         egui::pos2(rect.left(), rect.center().y - title_galley.size().y / 2.0),
         title_galley,
-        theme.palette.text_secondary,
+        color,
     );
     let room = rect.width() - title_width - 16.0;
     if !note.is_empty() && room > 30.0 {
@@ -48,6 +51,13 @@ pub(super) fn title_row(ui: &mut Ui, theme: &Theme, title: &str, note: &str, siz
             room,
         );
     }
+    rect
+}
+
+/// A card's title, `note` muted on its right: the same on every page. Returns
+/// its row, for what goes on its right instead of a note.
+pub fn card_title(ui: &mut Ui, theme: &Theme, title: &str, note: &str) -> Rect {
+    title_row(ui, theme, title, note, theme.text_size, theme.palette.text)
 }
 
 /// Caption / value lines, the captions in a column as wide as the longest
@@ -244,7 +254,7 @@ pub fn card(
             ui.set_width(ui.available_width());
             ui.set_min_height((min_height - 28.0).max(0.0));
             if !title.is_empty() {
-                title_row(ui, theme, title, note, theme.text_size);
+                card_title(ui, theme, title, note);
                 ui.add_space(10.0);
             }
             body(ui);

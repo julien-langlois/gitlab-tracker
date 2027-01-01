@@ -434,6 +434,16 @@ pub fn focus_ring(ui: &Ui, _theme: &Theme, response: &egui::Response, radius: u8
     }
 }
 
+/// The accent bar on the left edge of a picked row, as the kit's `ListRow` has it, for
+/// the rows the app draws itself.
+pub fn picked_bar(painter: &egui::Painter, row: Rect, color: Color32) {
+    let bar = Rect::from_min_max(
+        egui::pos2(row.left(), row.top() + 8.0),
+        egui::pos2(row.left() + 3.0, row.bottom() - 8.0),
+    );
+    painter.crisp_fill(bar, CornerRadius::same(2), color);
+}
+
 /// A click anywhere on `shown` (a card, a tile), said as a button named `name`, with
 /// the accent ring inside its edge while it has the keyboard focus.
 ///

@@ -319,11 +319,23 @@ pub(super) fn facts(
         .show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 ui.spacing_mut().item_spacing = Vec2::splat(gap);
-                for (name, value, tone, caption) in &list {
+                let per_row =
+                    (((ui.available_width() + gap) / (width + gap)) as usize).clamp(1, columns);
+                let last = columns - 1;
+                for (i, (name, value, tone, caption)) in list.iter().enumerate() {
+                    // The strip's own corners, on the cells in them.
+                    let r = |corner: bool| if corner { theme.radii.medium } else { 0 };
+                    let corners = CornerRadius {
+                        nw: r(i == 0),
+                        ne: r(i + 1 == per_row),
+                        sw: r(i == last / per_row * per_row),
+                        se: r(i == last),
+                    };
                     let link = behind_name == Some(*name);
                     let to = target(name);
                     let frame = egui::Frame::new()
                         .fill(theme.palette.panel)
+                        .corner_radius(corners)
                         .inner_margin(Margin::symmetric(14, 9))
                         .show(ui, |ui| {
                             ui.set_width(width - 28.0);

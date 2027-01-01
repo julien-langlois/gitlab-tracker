@@ -51,9 +51,8 @@ pub fn screen(
     inspector: impl FnOnce(&mut GuiApp, &mut Ui),
     main: impl FnOnce(&mut GuiApp, &mut Ui),
 ) {
-    screen_with_jumps(g, ui, sizes, id, None, nav, inspector, |g, ui, _| {
-        main(g, ui)
-    });
+    let middle = |g: &mut GuiApp, ui: &mut Ui, _: &mut Jumps| main(g, ui);
+    screen_with_jumps(g, ui, sizes, id, None, nav, inspector, |_, _| {}, middle);
 }
 
 /// The sections of a page's middle column, for [`screen_with_jumps`]: where the
@@ -61,7 +60,8 @@ pub fn screen(
 pub type PageJumps = (fn(&mut GuiApp) -> &mut Jumps, Vec<Entry>);
 
 /// [`screen`], with a bar of shortcuts to the sections of the middle column
-/// above it when that column is long. `main` gets the page's [`Jumps`] to wrap
+/// above it when that column is long, under `head` (the page's heading), which
+/// stays in view as the bar does. `main` gets the page's [`Jumps`] to wrap
 /// its sections in (a default one without a bar).
 #[allow(
     clippy::too_many_arguments,
@@ -75,6 +75,7 @@ pub fn screen_with_jumps(
     jumps: Option<PageJumps>,
     nav: impl FnOnce(&mut GuiApp, &mut Ui),
     inspector: impl FnOnce(&mut GuiApp, &mut Ui),
+    head: impl FnOnce(&mut GuiApp, &mut Ui),
     main: impl FnOnce(&mut GuiApp, &mut Ui, &mut Jumps),
 ) {
     let theme = g.theme;
@@ -140,6 +141,9 @@ pub fn screen_with_jumps(
             if get.is_some() {
                 let room = ui.available_width() - 10.0;
                 ui.allocate_ui(Vec2::new(room, 0.0), |ui| {
+                    ui.set_width(room);
+                    head(g, ui);
+                    ui.add_space(10.0);
                     if jump::bar(ui, &theme, &mut page_jumps, &entries).is_some() {
                         ui.ctx().request_repaint();
                     }

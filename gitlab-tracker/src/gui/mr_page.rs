@@ -394,10 +394,11 @@ fn lifecycle(g: &GuiApp, ui: &mut Ui, mr: &TrackedMr) {
         .inner_margin(Margin::symmetric(14, 12))
         .show(ui, |ui| {
             ui.set_width(ui.available_width());
-            ui.add(
-                bevel_widgets::kit::SectionHeader::new(&tl("Lifecycle").to_uppercase()).hint(tl(
-                    "Time between steps · the median of the tracked MRs in grey",
-                )),
+            super::board::card_title(
+                ui,
+                &theme,
+                tl("Lifecycle"),
+                tl("Time between steps · the median of the tracked MRs in grey"),
             );
             ui.add_space(6.0);
             super::next::lifecycle_strip(ui, &theme, &stages, tone);

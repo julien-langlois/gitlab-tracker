@@ -357,8 +357,10 @@ pub fn card(
                 });
             } else {
                 body(ui);
-                ui.add_space(8.0);
-                ui.horizontal_wrapped(|ui| buttons(ui, &mut action));
+                if step.todos.iter().any(has_button) {
+                    ui.add_space(8.0);
+                    ui.horizontal_wrapped(|ui| buttons(ui, &mut action));
+                }
             }
             if let Some(notice) = notice {
                 if absence(ui, theme, notice) {
@@ -367,6 +369,18 @@ pub fn card(
             }
         });
     action
+}
+
+/// Whether the card has a button for `todo`.
+fn has_button(todo: &Todo) -> bool {
+    matches!(
+        todo,
+        Todo::AnswerThreads { .. }
+            | Todo::ReadAnswers { .. }
+            | Todo::Rebase { .. }
+            | Todo::FixPipeline
+            | Todo::Promote { .. }
+    )
 }
 
 /// Under a hairline, who the MR waits on that is away, what it means, and the

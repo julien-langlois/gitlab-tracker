@@ -39,7 +39,7 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
     };
     let review_caption = match h.oldest_review_wait_days {
         Some(d) if h.awaiting_my_review > 0 => {
-            tf("the oldest waits for {n}d", &[("n", &d.to_string())])
+            tf("the oldest waits for {n} d", &[("n", &d.to_string())])
         }
         _ => tl("nothing waits for you").into(),
     };
@@ -74,7 +74,7 @@ pub(super) fn tiles(ui: &mut Ui, theme: &Theme, h: &Headline, counts: &Counts<'_
             caption: tl("Oldest open"),
             value: h
                 .oldest_open_days
-                .map_or("—".into(), |d| tf("{n}d", &[("n", &d.to_string())])),
+                .map_or("—".into(), |d| tf("{n} d", &[("n", &d.to_string())])),
             detail: tl("since its creation").into(),
             color: oldest_color,
             focus: None,

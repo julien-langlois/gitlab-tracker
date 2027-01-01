@@ -125,8 +125,9 @@ pub fn fuzzy_score(query: &str, haystack: &str) -> Option<f64> {
     Some(score.clamp(0.0, 0.79))
 }
 
-/// A day as the window shows it: "Fri 27/11", or "27/11/2025" when it is not
-/// this year. Text meant to be pasted elsewhere (reports, notes) keeps ISO
+/// A day as the window shows it: "Fri 27/11", or "27/11/2025" when it is
+/// neither this year nor within six months (in January, last December reads as
+/// well without its year). Text meant to be pasted elsewhere (reports, notes) keeps ISO
 /// dates instead.
 #[cfg_attr(not(feature = "gui"), allow(dead_code))]
 pub fn day_text(day: chrono::NaiveDate) -> String {
@@ -136,7 +137,7 @@ pub fn day_text(day: chrono::NaiveDate) -> String {
 #[cfg_attr(not(feature = "gui"), allow(dead_code))]
 fn day_text_at(day: chrono::NaiveDate, today: chrono::NaiveDate) -> String {
     use chrono::Datelike;
-    if day.year() == today.year() {
+    if day.year() == today.year() || (day - today).num_days().abs() <= 180 {
         format!(
             "{} {}",
             crate::snooze::weekday_short(day.weekday()),
@@ -148,7 +149,7 @@ fn day_text_at(day: chrono::NaiveDate, today: chrono::NaiveDate) -> String {
 }
 
 /// A moment in the machine's zone, as the window shows it: "Fri 27/11 09:00",
-/// or "27/11/2025 09:00" when it is not this year.
+/// or "27/11/2025 09:00" when [`day_text`] writes the year.
 #[cfg_attr(not(feature = "gui"), allow(dead_code))]
 pub fn moment_text(at: DateTime<Utc>) -> String {
     let local = at.with_timezone(&chrono::Local);
@@ -189,7 +190,7 @@ pub fn format_relative_date(iso: &str) -> String {
         return match (future_secs, future_minutes, future_hours, future_days) {
             (s, _, _, _) if s < 60 => tl("just now").to_string(),
             (_, m, _, _) if m < 60 => tn(n(m), "in {n} min", "in {n} min"),
-            (_, _, h, _) if h < 24 => tn(n(h), "in {n}h", "in {n}h"),
+            (_, _, h, _) if h < 24 => tn(n(h), "in {n} h", "in {n} h"),
             (_, _, _, 1) => tl("tomorrow").to_string(),
             (_, _, _, d) if d < 7 => tn(n(d), "in {n} day", "in {n} days"),
             (_, _, _, d) if d < 14 => tl("next week").to_string(),
@@ -207,7 +208,7 @@ pub fn format_relative_date(iso: &str) -> String {
     match (secs, minutes, hours, days) {
         (s, _, _, _) if s < 60 => tl("just now").to_string(),
         (_, m, _, _) if m < 60 => tn(n(m), "{n} min ago", "{n} min ago"),
-        (_, _, h, _) if h < 24 => tn(n(h), "{n}h ago", "{n}h ago"),
+        (_, _, h, _) if h < 24 => tn(n(h), "{n} h ago", "{n} h ago"),
         (_, _, _, 1) => tl("yesterday").to_string(),
         (_, _, _, d) if d < 7 => tn(n(d), "{n} day ago", "{n} days ago"),
         (_, _, _, d) if d < 14 => tl("last week").to_string(),
@@ -342,6 +343,13 @@ mod tests {
         let fri = crate::snooze::weekday_short(chrono::Weekday::Fri);
         assert_eq!(day_text_at(d(2026, 11, 27), today), format!("{fri} 27/11"));
         assert_eq!(day_text_at(d(2025, 12, 31), today), "31/12/2025");
+        // Just over New Year, the day is enough.
+        let january = d(2027, 1, 1);
+        assert_eq!(
+            day_text_at(d(2026, 11, 27), january),
+            format!("{fri} 27/11")
+        );
+        assert_eq!(day_text_at(d(2026, 6, 1), january), "01/06/2026");
     }
 
     #[test]

@@ -238,7 +238,7 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis) {
     }
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
-        if let Some(i) = board::segmented(ui, &theme, "team_period", &labels, g.team.period) {
+        if let Some(i) = board::nav_segmented(ui, &theme, "team_period", &labels, g.team.period) {
             g.team.period = i;
         }
     });
@@ -246,7 +246,7 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, analysis: &Analysis) {
         let sorts = [Sort::Load, Sort::Wait, Sort::Name];
         let labels = [tl("Load"), tl("Wait"), tl("Name")];
         let current = sorts.iter().position(|s| *s == g.team.sort).unwrap_or(0);
-        if let Some(i) = board::segmented(ui, &theme, "team_sort", &labels, current) {
+        if let Some(i) = board::nav_segmented(ui, &theme, "team_sort", &labels, current) {
             g.team.sort = sorts[i];
         }
     });
@@ -329,12 +329,12 @@ fn main(
             let text = board::duration_text(delta.abs());
             if delta <= 0.0 {
                 (
-                    tf("{d} faster than the period before", &[("d", &text)]),
+                    tf("{d} faster than before", &[("d", &text)]),
                     Some(t.green.fg),
                 )
             } else {
                 (
-                    tf("{d} slower than the period before", &[("d", &text)]),
+                    tf("{d} slower than before", &[("d", &text)]),
                     Some(t.amber.fg),
                 )
             }

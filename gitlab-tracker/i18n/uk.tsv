@@ -222,11 +222,10 @@ clipboard	Copied	Скопійовано
 	To review (me)	На рецензію (мені)
 	No assignee	Без виконавця
 	Flagged	Позначені
-	{n}d	{n} дн
-	Stale > {n}d	Застарілі > {n} дн
+	Stale > {n} d	Застарілі > {n} дн
 	Oldest open	Найстаріший відкритий
 	No milestone	Без етапу
-	Due next {n}d	Термін за {n} дн
+	Due next {n} d	Термін за {n} дн
 	Overdue	Прострочено
 	Behind target	Відстає від цільової
 	Hot threads	Гарячі обговорення
@@ -465,7 +464,7 @@ clipboard	Copied	Скопійовано
 	cherry-picked	перенесено через cherry-pick
 	copied	скопійовано
 	MR !{id} waits for your review	MR !{id} чекає на вашу рецензію
-	Requested {n}h ago	Запит {n} год тому
+	Requested {n} h ago	Запит {n} год тому
 	MR !{id}: new commits since your review	MR !{id}: нові коміти після вашої рецензії
 	MR !{id} updated	MR !{id} оновлено
 	unknown date	дата невідома
@@ -685,13 +684,12 @@ date	Merged	Злито
 @plural	{n} open MR has had no merge for 14 days or more; the oldest is {days} days old.|{n} open MRs have had no merge for 14 days or more; the oldest is {days} days old.	{n} відкритий MR не злито вже 14 днів або довше; найстаріший має {days} дн.|{n} відкриті MR не злито вже 14 днів або довше; найстаріший має {days} дн.|{n} відкритих MR не злито вже 14 днів або довше; найстаріший має {days} дн.
 @plural	Checklist copied ({n} MR)|Checklist copied ({n} MRs)	Контрольний список скопійовано ({n} MR)|Контрольний список скопійовано ({n} MR)|Контрольний список скопійовано ({n} MR)
 @plural	{n} min ago|{n} min ago	{n} хв тому|{n} хв тому|{n} хв тому
-@plural	{n}h ago|{n}h ago	{n} год тому|{n} год тому|{n} год тому
+@plural	{n} h ago|{n} h ago	{n} год тому|{n} год тому|{n} год тому
 @plural	{n} day ago|{n} days ago	{n} день тому|{n} дні тому|{n} днів тому
 @plural	{n} week ago|{n} weeks ago	{n} тиждень тому|{n} тижні тому|{n} тижнів тому
 @plural	{n} month ago|{n} months ago	{n} місяць тому|{n} місяці тому|{n} місяців тому
 @plural	{n} year ago|{n} years ago	{n} рік тому|{n} роки тому|{n} років тому
 @plural	in {n} min|in {n} min	за {n} хв|за {n} хв|за {n} хв
-@plural	in {n}h|in {n}h	за {n} год|за {n} год|за {n} год
 @plural	in {n} day|in {n} days	за {n} день|за {n} дні|за {n} днів
 @plural	in {n} week|in {n} weeks	за {n} тиждень|за {n} тижні|за {n} тижнів
 @plural	in {n} month|in {n} months	за {n} місяць|за {n} місяці|за {n} місяців
@@ -701,7 +699,7 @@ date	Merged	Злито
 	Hide zeros	Сховати нулі
 	Hide the counters at zero	Сховати лічильники з нулем
 	No milestone on the listed MRs	У MR зі списку немає етапів
-	the oldest waits for {n}d	найстаріший чекає {n} дн
+	the oldest waits for {n} d	найстаріший чекає {n} дн
 	nothing waits for you	на вас нічого не чекає
 	of {n} open MRs	з {n} відкритих MR
 	Next release	Наступний реліз
@@ -854,7 +852,7 @@ date	Merged	Злито
 @plural	{n} merged MR|{n} merged MRs	{n} злитий MR|{n} злиті MR|{n} злитих MR
 @plural	{n} MR could not be refreshed|{n} MRs could not be refreshed	Не вдалося оновити {n} MR|Не вдалося оновити {n} MR|Не вдалося оновити {n} MR
 @plural	Updated {n} min ago|Updated {n} min ago	Оновлено {n} хв тому|Оновлено {n} хв тому|Оновлено {n} хв тому
-@plural	Updated {n}h ago|Updated {n}h ago	Оновлено {n} год тому|Оновлено {n} год тому|Оновлено {n} год тому
+@plural	Updated {n} h ago|Updated {n} h ago	Оновлено {n} год тому|Оновлено {n} год тому|Оновлено {n} год тому
 @plural	Updated {n} day ago|Updated {n} days ago	Оновлено {n} день тому|Оновлено {n} дні тому|Оновлено {n} днів тому
 	Projects	Проєкти
 	Each project opens in its own tab, and keeps refreshing while another one is shown.	Кожен проєкт відкривається у власній вкладці й оновлюється, навіть коли показано інший.
@@ -1425,9 +1423,7 @@ date	Merged	Злито
 	{done} / {n}	{done} / {n}
 	{done} / {total} delivered	доставлено {done} / {total}
 	{d} faster than before	на {d} швидше, ніж раніше
-	{d} faster than the period before	на {d} швидше, ніж за попередній період
 	{d} slower than before	на {d} повільніше, ніж раніше
-	{d} slower than the period before	на {d} повільніше, ніж за попередній період
 	{env} was never deployed	На {env} ще ніколи не розгортали
 	{events} · {tabs}	{events} · {tabs}
 	{job} failed on them	На них не пройшло завдання {job}

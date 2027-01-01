@@ -178,7 +178,7 @@ pub(super) fn updated_ago(minutes: i64) -> String {
     } else if n < 60 {
         tn(n, "Updated {n} min ago", "Updated {n} min ago")
     } else if n < 24 * 60 {
-        tn(n / 60, "Updated {n}h ago", "Updated {n}h ago")
+        tn(n / 60, "Updated {n} h ago", "Updated {n} h ago")
     } else {
         tn(n / (24 * 60), "Updated {n} day ago", "Updated {n} days ago")
     }

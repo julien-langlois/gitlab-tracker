@@ -132,7 +132,8 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, model: &Model, overview: Option<&ProjectOver
     }
     board::nav_group(ui, &theme, tl("Period"), |ui| {
         let labels: Vec<&str> = PERIODS.iter().map(|p| tl(p.1)).collect();
-        if let Some(i) = board::segmented(ui, &theme, "envs_period", &labels, g.environments.period)
+        if let Some(i) =
+            board::nav_segmented(ui, &theme, "envs_period", &labels, g.environments.period)
         {
             g.environments.period = i;
         }

@@ -153,6 +153,9 @@ fn nav(g: &mut GuiApp, ui: &mut Ui, all: &[Milestone], shown: Option<&str>, now:
             };
             ui.painter()
                 .rect_filled(rect, CornerRadius::same(theme.radii.medium), fill);
+            if selected {
+                super::widgets::picked_bar(ui.painter(), rect, theme.palette.accent);
+            }
             let inner = rect.shrink2(Vec2::new(10.0, 8.0));
             let (due, color) = due_text(m.due, now, m.done(), &theme);
             let due_w = if m.title.is_empty() {

@@ -207,7 +207,7 @@ fn footer(g: &mut GuiApp, ui: &mut Ui) {
                 if let Some(at) = at {
                     tip = tip.stat(Stat::new(
                         tl("Computed on"),
-                        at.format("%d/%m/%Y %H:%M").to_string(),
+                        crate::utils::moment_text(at.to_utc()),
                     ));
                 }
                 if let Some(sample) = sample {
@@ -247,15 +247,15 @@ fn relative(at: chrono::DateTime<chrono::Local>) -> String {
     match (today - at.date_naive()).num_days() {
         0 => tf("Today, {time}", &[("time", &time)]),
         1 => tf("Yesterday, {time}", &[("time", &time)]),
-        _ => at.format("%d/%m/%Y %H:%M").to_string(),
+        _ => crate::utils::moment_text(at.to_utc()),
     }
 }
 
-/// When the report was computed, in local time: "Generated 16/12/2026 14:32".
+/// When the report was computed, in local time: "Generated Wed 16/12 14:32".
 fn generated(report: &StatReport) -> String {
     let date = computed_at(report).map_or_else(
         || report.generated_at.clone(),
-        |at| at.format("%d/%m/%Y %H:%M").to_string(),
+        |at| crate::utils::moment_text(at.to_utc()),
     );
     tf("Generated {date}", &[("date", &date)])
 }

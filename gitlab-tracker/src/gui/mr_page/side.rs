@@ -116,12 +116,10 @@ pub(super) fn tiles(
 
 /// A card's title, on a row of its own: the header takes the whole width, so
 /// what goes on its right is put in the rect returned.
-pub(super) fn tile_title(ui: &mut Ui, _theme: &Theme, title: &str) -> egui::Rect {
-    let row = ui.add(bevel_widgets::kit::SectionHeader::new(
-        &title.to_uppercase(),
-    ));
+pub(super) fn tile_title(ui: &mut Ui, theme: &Theme, title: &str) -> egui::Rect {
+    let row = crate::gui::board::card_title(ui, theme, title, "");
     ui.add_space(6.0);
-    row.rect
+    row
 }
 
 /// Each tracked branch: whether the MR is on it, and the environment deployed

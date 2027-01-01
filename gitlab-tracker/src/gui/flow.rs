@@ -183,11 +183,11 @@ pub fn flow_card(ui: &mut Ui, theme: &Theme, app: &App) -> Option<(String, Strin
     let mut picked = None;
     crate::gui::widgets::card_frame(ui, theme).show(ui, |ui| {
         ui.set_width(ui.available_width());
-        ui.add(
-            bevel_widgets::kit::SectionHeader::new(
-                &tl("Delivery flow · where MRs wait").to_uppercase(),
-            )
-            .hint(tl("Count now · median time spent in the stage")),
+        super::board::card_title(
+            ui,
+            theme,
+            tl("Delivery flow · where MRs wait"),
+            tl("Count now · median time spent in the stage"),
         );
         ui.add_space(12.0);
         let per_row = if ui.available_width() < 760.0 {

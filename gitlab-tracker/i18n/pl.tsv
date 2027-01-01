@@ -222,11 +222,10 @@ clipboard	Copied	Skopiowano
 	To review (me)	Do recenzji (ja)
 	No assignee	Bez przypisanej osoby
 	Flagged	Oznaczone
-	{n}d	{n} d
-	Stale > {n}d	Nieaktywne > {n} d
+	Stale > {n} d	Nieaktywne > {n} d
 	Oldest open	Najstarszy otwarty
 	No milestone	Bez kamienia milowego
-	Due next {n}d	Termin w ciągu {n} d
+	Due next {n} d	Termin w ciągu {n} d
 	Overdue	Po terminie
 	Behind target	Za gałęzią docelową
 	Hot threads	Gorące wątki
@@ -465,7 +464,7 @@ clipboard	Copied	Skopiowano
 	cherry-picked	przeniesiono przez cherry-pick
 	copied	skopiowano
 	MR !{id} waits for your review	MR !{id} czeka na Twoją recenzję
-	Requested {n}h ago	Poproszono {n} h temu
+	Requested {n} h ago	Poproszono {n} h temu
 	MR !{id}: new commits since your review	MR !{id}: nowe commity od Twojej recenzji
 	MR !{id} updated	MR !{id} zaktualizowany
 	unknown date	data nieznana
@@ -685,13 +684,12 @@ date	Merged	Scalono
 @plural	{n} open MR has had no merge for 14 days or more; the oldest is {days} days old.|{n} open MRs have had no merge for 14 days or more; the oldest is {days} days old.	{n} otwarty MR nie został scalony od co najmniej 14 dni; najstarszy ma {days} dni.|{n} otwarte MR nie zostały scalone od co najmniej 14 dni; najstarszy ma {days} dni.|{n} otwartych MR nie zostało scalonych od co najmniej 14 dni; najstarszy ma {days} dni.
 @plural	Checklist copied ({n} MR)|Checklist copied ({n} MRs)	Skopiowano listę kontrolną ({n} MR)|Skopiowano listę kontrolną ({n} MR)|Skopiowano listę kontrolną ({n} MR)
 @plural	{n} min ago|{n} min ago	{n} min temu|{n} min temu|{n} min temu
-@plural	{n}h ago|{n}h ago	{n} h temu|{n} h temu|{n} h temu
+@plural	{n} h ago|{n} h ago	{n} h temu|{n} h temu|{n} h temu
 @plural	{n} day ago|{n} days ago	{n} dzień temu|{n} dni temu|{n} dni temu
 @plural	{n} week ago|{n} weeks ago	{n} tydzień temu|{n} tygodnie temu|{n} tygodni temu
 @plural	{n} month ago|{n} months ago	{n} miesiąc temu|{n} miesiące temu|{n} miesięcy temu
 @plural	{n} year ago|{n} years ago	{n} rok temu|{n} lata temu|{n} lat temu
 @plural	in {n} min|in {n} min	za {n} min|za {n} min|za {n} min
-@plural	in {n}h|in {n}h	za {n} h|za {n} h|za {n} h
 @plural	in {n} day|in {n} days	za {n} dzień|za {n} dni|za {n} dni
 @plural	in {n} week|in {n} weeks	za {n} tydzień|za {n} tygodnie|za {n} tygodni
 @plural	in {n} month|in {n} months	za {n} miesiąc|za {n} miesiące|za {n} miesięcy
@@ -701,7 +699,7 @@ date	Merged	Scalono
 	Hide zeros	Ukryj zera
 	Hide the counters at zero	Ukryj liczniki równe zero
 	No milestone on the listed MRs	Brak kamieni milowych w MR z listy
-	the oldest waits for {n}d	najstarszy czeka od {n} d
+	the oldest waits for {n} d	najstarszy czeka od {n} d
 	nothing waits for you	nic na Ciebie nie czeka
 	of {n} open MRs	z {n} otwartych MR
 	Next release	Następne wydanie
@@ -854,7 +852,7 @@ date	Merged	Scalono
 @plural	{n} merged MR|{n} merged MRs	{n} scalony MR|{n} scalone MR|{n} scalonych MR
 @plural	{n} MR could not be refreshed|{n} MRs could not be refreshed	Nie udało się odświeżyć {n} MR|Nie udało się odświeżyć {n} MR|Nie udało się odświeżyć {n} MR
 @plural	Updated {n} min ago|Updated {n} min ago	Zaktualizowano {n} min temu|Zaktualizowano {n} min temu|Zaktualizowano {n} min temu
-@plural	Updated {n}h ago|Updated {n}h ago	Zaktualizowano {n} h temu|Zaktualizowano {n} h temu|Zaktualizowano {n} h temu
+@plural	Updated {n} h ago|Updated {n} h ago	Zaktualizowano {n} h temu|Zaktualizowano {n} h temu|Zaktualizowano {n} h temu
 @plural	Updated {n} day ago|Updated {n} days ago	Zaktualizowano {n} dzień temu|Zaktualizowano {n} dni temu|Zaktualizowano {n} dni temu
 	Projects	Projekty
 	Each project opens in its own tab, and keeps refreshing while another one is shown.	Każdy projekt otwiera się we własnej karcie i odświeża się także wtedy, gdy wyświetlany jest inny.
@@ -1425,9 +1423,7 @@ date	Merged	Scalono
 	{done} / {n}	{done} / {n}
 	{done} / {total} delivered	dostarczono {done} / {total}
 	{d} faster than before	o {d} szybciej niż wcześniej
-	{d} faster than the period before	o {d} szybciej niż w poprzednim okresie
 	{d} slower than before	o {d} wolniej niż wcześniej
-	{d} slower than the period before	o {d} wolniej niż w poprzednim okresie
 	{env} was never deployed	Na {env} nigdy nic nie wdrożono
 	{events} · {tabs}	{events} · {tabs}
 	{job} failed on them	Nie powiodło się na nich zadanie {job}

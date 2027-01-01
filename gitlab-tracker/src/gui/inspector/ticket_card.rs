@@ -183,13 +183,13 @@ pub(in crate::gui) fn progress(ticket: &gitlab_tracker_core::LinkedTicket) -> (O
     (fraction, over)
 }
 
-/// "1h 30m" for a number of seconds.
+/// "1 h 30" for a number of seconds.
 pub fn duration(seconds: u32) -> String {
     let minutes = seconds / 60;
     match (minutes / 60, minutes % 60) {
-        (0, m) => format!("{m}m"),
-        (h, 0) => format!("{h}h"),
-        (h, m) => format!("{h}h {m}m"),
+        (0, m) => tf("{n} min", &[("n", &m.to_string())]),
+        (h, 0) => tf("{n} h", &[("n", &h.to_string())]),
+        (h, m) => format!("{} {m:02}", tf("{n} h", &[("n", &h.to_string())])),
     }
 }
 
